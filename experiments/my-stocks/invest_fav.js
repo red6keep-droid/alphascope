@@ -1,4 +1,4 @@
-/* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록과 거래 내역(최근 30일 — 체결된 매수 · 매도 + 체결을 기다리는 매수 예약 · 매도 예약)을 보고, 그 사람의 그날 거래와 예약을 MY 보유 종목의 종목 줄 위에 글 줄로 본다.
+/* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록과 거래 내역(최근 30일 — 체결된 매수 · 매도 + 체결을 기다리는 매수 예정 · 매도 예정)을 보고, 그 사람의 그날 거래와 예정 주문을 MY 보유 종목의 종목 줄 위에 글 줄로 본다.
    쓰는 곳 = 모의투자 페이지(한 사람 화면 제목 줄의 별) · 가상 투자자 소개 페이지(한 사람 화면 제목 줄 = 얼굴 + 이름 + 별) · MY(`관심투자자` 탭 = 아래 탭 `관심 투자자 목록` · `거래 내역` · 보유 종목 위 그날 거래 글 줄 · 거래 이유 팝업).
    C = fav_kit.py 가 넣는 값(window.NF_FAV_K). 이 파일만으로 돈다(page_kit.js 없이 — 소개 페이지에는 없다).
    저장 = 이 브라우저 as-inv-fav {v, l: [{id, on 알림, at 담은 날}]} — 서버로 보내는 것 없음. 별 = 종목 제목 옆 관심 종목 별과 같은 그림 · 같은 모양(테마 .as-star · .as-toast).
@@ -100,21 +100,21 @@ window.NFFav = function (C) {
       return WS[f.id] ? null : file('bots/' + f.id + '.json').then(function (w) { WS[f.id] = w; }).catch(function () {});
     })));
   }
-  function trades(m, all, from) {   // 체결된 거래 + 아직 체결되지 않은 예약 주문(지갑 파일의 orders — 다음 거래일 종가에 체결) — m = 시장('kr' · ['kr', 'us'] · 없으면 모두), 알림을 켠 사람만(all = 꺼 둔 사람도), from = 그날부터(없으면 최근 30일), 새것부터 · 같은 날은 예약 먼저
+  function trades(m, all, from) {   // 체결된 거래 + 아직 체결되지 않은 예정 주문(지갑 파일의 orders — 다음 거래일 종가에 체결) — m = 시장('kr' · ['kr', 'us'] · 없으면 모두), 알림을 켠 사람만(all = 꺼 둔 사람도), from = 그날부터(없으면 최근 30일), 새것부터 · 같은 날은 예정 먼저
     var f0 = from || back(LAST || today(), DAYS), its = [], ok = function (x) { return x.day >= f0 && (!m || m.indexOf(x.mkt) >= 0); };
     load().l.forEach(function (f) {
       var w = WS[f.id]; if (!w || (!f.on && !all)) return;
       (w.trades || []).forEach(function (x, i) { if (ok(x)) its.push({ id: f.id, x: x, i: i, k: [f.id, x.day, x.mkt, x.code, i].join('|') }); });
-      (w.orders || []).forEach(function (o, i) { if (!o.code || !ok(o)) return; its.push({ id: f.id, i: 1e6 + i, k: [f.id, o.day, o.mkt, o.code, 'o' + i].join('|'), x: { od: 1, day: o.day, mkt: o.mkt, code: o.code, kind: o.side === 'sell' ? '매도 예약' : '매수 예약', qty: o.qty, why: o.why, n: o.n } }); });
+      (w.orders || []).forEach(function (o, i) { if (!o.code || !ok(o)) return; its.push({ id: f.id, i: 1e6 + i, k: [f.id, o.day, o.mkt, o.code, 'o' + i].join('|'), x: { od: 1, day: o.day, mkt: o.mkt, code: o.code, kind: o.side === 'sell' ? '매도 예정' : '매수 예정', qty: o.qty, why: o.why, n: o.n } }); });
     });
     return its.sort(function (a, b) { return a.x.day < b.x.day ? 1 : a.x.day > b.x.day ? -1 : b.i - a.i; });
   }
-  function todays(m) { return trades(m).filter(function (t) { return t.x.od || t.x.day === (DAY[t.x.mkt] || LAST); }); }   // 그날 = 그 시장의 마지막 정산일 하루 + 체결을 기다리는 예약
+  function todays(m) { return trades(m).filter(function (t) { return t.x.od || t.x.day === (DAY[t.x.mkt] || LAST); }); }   // 그날 = 그 시장의 마지막 정산일 하루 + 체결을 기다리는 예정 주문
   function pops(its) {   // 거래 이유 팝업 글 — 화면 밖 한 칸에 모아 둔다
     var box = D.getElementById('nf-fav-pops'); if (!box) { box = D.createElement('div'); box.id = 'nf-fav-pops'; box.hidden = true; D.body.appendChild(box); }
     its.forEach(function (t) { if (box.querySelector('[data-news-pop-body="' + t.k + '"]')) return; var d = D.createElement('div'); d.setAttribute('data-news-pop-body', t.k); d.setAttribute('data-news-pop-title', (t.x.n || t.x.code) + ' ' + t.x.kind); d.hidden = true; d.innerHTML = popBody(t.id, t.x); box.appendChild(d); });
   }
-  function kind(x) {   // 체결된 것 = 글자(매수 · 매도), 예약 = 라벨(매수 예약 · 매도 예약)
+  function kind(x) {   // 체결된 것 = 글자(매수 · 매도), 예정 = 라벨(매수 예정 · 매도 예정)
     var buy = x.kind.indexOf('매수') === 0;
     return x.od ? C.pill[buy ? 'positive' : 'negative'].replace('%T%', esc(x.kind)) : '<span style="font-weight:700;color:' + (buy ? C.up : C.down) + ';">' + esc(x.kind) + '</span>';
   }
@@ -152,7 +152,7 @@ window.NFFav = function (C) {
           '<span style="display:block;' + C.small + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.m) + '</span></span></span>' +
           '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;"><span style="' + C.small + '">알림</span>' + C.sw[f.on ? 'on' : 'off'].split('%ID%').join(f.id) + '<button type="button" data-fav-del="' + f.id + '" aria-label="' + esc(p.n) + ' 삭제" style="' + C.back + 'font-family:inherit;padding:6px 10px;font-size:14px;line-height:20px;">삭제</button></span></span>';
       }).join('') + '</span></div>' + add;
-      /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 새것부터 10건씩. 예약은 라벨, 체결된 것은 글자 */
+      /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 새것부터 10건씩. 예정은 라벨, 체결된 것은 글자 */
       var log = '<div data-fav-log>' + (its.length ? '<div style="' + C.card + 'padding-top:3px;padding-bottom:3px;">' + its.slice(0, HN).map(line).join('') + '</div>' +
           (its.length > HN ? '<button type="button" data-fav-more style="' + C.whiteBtn + 'width:100%;margin:8px 0 0;font-family:inherit;cursor:pointer;">' + Math.min(10, its.length - HN) + '건 더 보기</button>' : '')
           : '<div style="' + C.card + C.small + '">최근 ' + DAYS + '일 동안 거래가 없습니다</div>') + '<span style="display:block;padding:6px 6px 4px;' + C.small + '">최근 ' + DAYS + '일</span></div>';
