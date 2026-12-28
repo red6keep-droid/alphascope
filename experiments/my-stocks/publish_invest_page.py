@@ -54,7 +54,7 @@ REP_WORDS = [["투자 분석", "성적표"], ["추가 매수를 3번 이상 적�
              ["적은 날 환율 평균", "매수한 날 환율 평균"], ["적은 매수 · 매도를", "매수 · 매도를"], ["적은 뒤 지수가", "첫 매수 뒤 지수가"], ["적은 뒤 ", "매수한 뒤 "]]
 REP_WORDS_WHO = [["오늘 ", "지금 "], ["내 평균 매수가", "평균 매수가"], ["내 종목", "보유 종목"]]
 TEXTS = os.path.join(EXP, "mock-invest", "texts")   # 투자법 · 투자자 소개 글 조각(how/ · intro/) — 정산 뒤 공개 파일(bots_public.py)이 함께 싣는다
-TEXT_CSS = re.sub(r"\.pc-text h2", ".pc-text [data-h2]", "".join(re.findall(r"^\.pc-(?:wrap|text|head|av|name|scene)[^\n]*\n", WAY.MP.CSS, re.M)) + WAY.CSS.replace("<style>", "").replace("</style>", "") + WAY.MCH.CSS)
+TEXT_CSS = re.sub(r"\.pc-text h2", ".pc-text [data-h2]", "".join(re.findall(r"^\.pc-(?:wrap|text|head|av|name|scene)[^\n]*\n", WAY.MP.CSS, re.M)) + WAY.CSS.replace("<style>", "").replace("</style>", "").replace(".pc-one ", "[data-inv-how] ") + WAY.MCH.CSS)
 
 POP_CSS = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
 SHEET_CSS = "[data-iv-sheet] .mi-calc .mi-row>span:last-child{flex:none;white-space:nowrap;}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{user-select:none;}"
@@ -62,7 +62,7 @@ SHEET_CSS = "[data-iv-sheet] .mi-calc .mi-row>span:last-child{flex:none;white-sp
 
 def text_files(dst):
     """탭 안에 넣는 글 조각 — how/<투자법>.html = 투자법 소개(시장의 투자법들), intro/<사람>.html = 자기소개 페이지 글. h2 는 테마가 탭으로 옮기지 않게 다른 태그로.
-    뺀 것: 투자법의 맨 위 그림 · 이 사람 자신을 소개하는 카드, 자기소개의 `모의투자` 자리(옆 탭에 있다)."""
+    뺀 것: 투자법의 이 사람 자신을 소개하는 카드, 자기소개의 `모의투자` 자리(옆 탭에 있다)."""
     doc, people, urls = WAY.load("methods.json"), {p["id"]: p for p in WAY.load("personas.json")["people"]}, WAY.study_urls()
     bad = WAY.check_pairs(doc, list(people.values()))
     if bad:
@@ -78,7 +78,7 @@ def text_files(dst):
         h, n = re.subn(cut, "", h, flags=re.S)
         h = re.sub(r"^<section[^>]*>|</section>$", "", h.replace(WAY.RC.TABLE_JS, ""))   # 표 넘겨 보기 장치는 페이지에 한 번(body)
         h = h.replace("<h2 ", '<div role="heading" aria-level="2" data-h2 ').replace("</h2>", "</div>").replace("<img ", '<img loading="lazy" ')
-        h = h.replace('src="personas/', f'src="{IMG}personas/').replace('src="avatars/', f'src="{IMG}avatars/')
+        h = h.replace('src="methods/', f'src="{IMG}methods/').replace('src="personas/', f'src="{IMG}personas/').replace('src="avatars/', f'src="{IMG}avatars/')
         left = re.findall(r'(?:src|href)="(?!https://)[^"]{0,60}', h) + re.findall(r"<h[1-6]|<script|data:image|목업|pc-pick", h)
         if n != 1 or left:
             sys.exit(f"[모의투자] 글 조각 {name}: 뺀 자리 {n} · 남은 것 {left[:3]}")
@@ -87,7 +87,9 @@ def text_files(dst):
     was, WAY.RC.IMG_BASE, seen = WAY.RC.IMG_BASE, MYP.IMG + "study/", {}
     for m in doc["methods"]:
         c = WAY.body_char(m)
-        h = re.sub(r'<div class="pc-scene">.*?</div>', "", WAY.one(m, people[m["id"]], doc, urls, seen.get(c, 0)), flags=re.S)
+        h = WAY.one(m, people[m["id"]], doc, urls, seen.get(c, 0))
+        if h.count('<div class="pc-scene">') != 1:
+            sys.exit(f"[모의투자] 투자법 맨 위 그림 없음: {m['id']}")
         seen[c] = seen.get(c, 0) + 1
         save("how/" + m["id"], h, r'<div class="pm-h">(?:(?!<div class="pm-h">).)*?이 투자법을 쓰는 Newfact 가상 투자자</span></div><a class="pm-who".*?</a>')
     for p in people.values():
@@ -152,14 +154,14 @@ def pub_pops():
 
 
 # 한 사람 화면(html.inv-who = invest_open.js)만 — 제목 줄 · 탭 줄의 흰 바탕을 실제 칸으로 화면 끝까지(테마의 border-image 는 아이폰에서 옆을 못 덮는 때가 있다),
-# 스크롤할 때 제목 줄 아래 선 없음, 투자자 탭은 장면 그림이 탭 줄 선에 바로 붙음(선도 그림 너비)
+# 스크롤할 때 제목 줄 아래 선 없음, 투자자 · 투자법 탭은 맨 위 그림이 탭 줄 선에 바로 붙음(선도 그림 너비 · 투자법에 하위 탭이 있으면 빼고)
 WHO_CSS = """
 html.inv-who .pr-sticky,html.inv-who .post-body .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}
 html.inv-who.nf-scrolled .pr-sticky{border-image:linear-gradient(var(--bg,#fff),var(--bg,#fff)) fill 0 / 0 / 0 100vmax;}
 html.inv-who .post-body .rt-tabs-wrap:not([data-stuck]){background-size:calc(100% - 28px) 2px;background-position:center bottom;}
 html.inv-who .post-body .rt-tabs-wrap::before{left:14px;}
 html.inv-who .post-body .rt-tabs-wrap::after{right:14px;}
-html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-intro]){margin-bottom:0;background-size:100% 2px;}
+html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-intro]),html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-how]:first-child){margin-bottom:0;background-size:100% 2px;}
 @media (max-width:680px){html.inv-who .post-body .rt-tabs-wrap>.rt-tabs{gap:0;justify-content:space-between;}html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:6px;padding-right:6px;}}
 @media (max-width:374px){html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:2px;padding-right:2px;font-size:16px;}}
 """
