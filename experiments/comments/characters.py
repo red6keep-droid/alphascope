@@ -495,7 +495,7 @@ def answers(card, I, log, state, today, slot, send):
                 reply_as(c["id"], it["parent"], ans["text"])
                 rec["sent"] = True
             except Exception as e:  # noqa: BLE001
-                rec["why"] = [f"올리기 실패: {str(e)[:80]}"]
+                rec["why"], rec["ok"] = [f"올리기 실패: {str(e)[:80]}"], False
         out.append(rec)
         print(f"  답글 {'통과' if rec['ok'] else '버림'} {c['name']} → {nick}: {q[:30]}" + (f" — {' · '.join(rec['why'])}" if rec["why"] else ""))
     return out
@@ -547,7 +547,8 @@ def main():
                 post_as(x["char"]["id"], x["key"], post["title"], post["text"], x["sym"])
                 rec["sent"] = True
             except Exception as e:  # noqa: BLE001
-                rec["why"] = [f"올리기 실패: {str(e)[:80]}"]
+                rec["why"], rec["ok"] = [f"올리기 실패: {str(e)[:80]}"], False   # 못 올린 글은 쓴 것으로 세지 않는다 — 그 사람 · 상황은 다음 때 다시
+                ok = False
         if ok:
             today_texts.append(post["text"])
         results.append(rec)
