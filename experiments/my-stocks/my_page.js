@@ -1,17 +1,17 @@
 /* MY 페이지 /p/my.html — 화면 확정본 = mock_my_page.py · mock_my_stocks.py, 게시 = publish_my_page.py(디자인 조각을 window.NF_MY_K 로 넣어 줌).
-   한 페이지가 주소 끝 ?v= 로 여섯 화면: (없음) MY · edit 보유 종목 편집 · trade 거래(추가 매수 · 매도) · set 설정 · move 다른 기기로 옮기기 · news 보유 종목 뉴스.
+   한 페이지가 주소 끝 ?v= 로 일곱 화면: (없음) MY · edit 보유 종목 편집 · trade 거래(추가 매수 · 매도) · set 설정 · move 다른 기기로 옮기기 · news 보유 종목 뉴스 · alert 알림(이번 주 주요 일정).
    저장 = 이 브라우저 localStorage `as-holdings` 하나(서버 0). 옮길 때만 api.newfact.app /v1/transfer 에 사본 하나(10일).
      { v:1, h:[{m,t,q,a,g,s,u}], log:[{i,d,k,m,t,q,p,rq,ra,fx,w,n}], cash:{k,d}|null, fx:{날짜:원/달러} }
        h   = 지금 보유(시장 · 코드 · 수량 · 평균 매수가 · 목표가 · 손절가 · 고친 때)
        log = 고친 기록 — k: new 처음 적음 · buy 추가 매수 · sell 매도 · set 직접 수정 · del 삭제, rq · ra = 그 뒤 수량 · 평균. 자산 흐름 · 거래 · 수익 · 투자 분석이 여기서 센다
-   자료 = 이미 공개한 파일만: <시장>/_lists.json(종가) · <시장>/<코드>.json(일봉 · 200일선 · 실적일 · 배당) · bench.json(지수) · gh-pages kr.json(환율). */
+   자료 = 이미 공개한 파일만: <시장>/_lists.json(종가) · <시장>/<코드>.json(일봉 · 200일선 · 실적일 · 배당) · bench.json(지수) · gh-pages kr.json(환율) · schedule.json(주요 일정). */
 (function () {
   'use strict';
   var R = document.getElementById('nf-my'), K = window.NF_MY_K, NC = window.NFCandle;   // NC = 봉차트 파일(candle_chart.js)이 내놓는 봉 자료 · 작은 봉차트 함수
   if (!R || !K || !NC) return;
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', HERE = '/p/my.html';
   var sp = new URLSearchParams(location.search), V = sp.get('v') || '';
-  if (!/^(edit|trade|set|move|news)$/.test(V) || (V === 'move' && !K.move)) V = '';
+  if (!/^(edit|trade|set|move|news|alert)$/.test(V) || (V === 'move' && !K.move)) V = '';
   if (K.here) HERE = K.here;
   function url(v, more) { return HERE + (v ? '?v=' + v + (more || '') : ''); }
   var HKEY = 'as-holdings', HMAX = 30, API = 'https://api.newfact.app';
@@ -99,7 +99,7 @@
   /* ───────── 뼈대 — 테마 탭 장치보다 먼저 넣는다(탭은 테마가 h2 로 만든다) ───────── */
   var WAIT = '<p style="font-size:15px;line-height:24px;color:' + NOTE + ';margin:12px 0;padding-left:6px;">불러오는 중…</p>';
   function tab(n, id, h) { return '<h2 data-tab="' + n + '">' + n + '</h2><div id="' + id + '">' + (h == null ? WAIT : h) + '</div>'; }
-  var HEADS = { edit: '보유 종목 편집', trade: '거래', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스' };
+  var HEADS = { edit: '보유 종목 편집', trade: '거래', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스', alert: '알림' };
   function skeleton() {
     var lead = '<span data-lead="1" hidden></span>' + (V ? '<span data-head-title="' + HEADS[V] + '" data-title-back="' + url(V === 'move' ? 'set' : '') + '" hidden></span>' : '');
     if (V === 'trade' && !H.h.length) return lead + small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;');
@@ -374,7 +374,7 @@
   function title() {
     if (V === 'set') outBtn();
     if (V) return; var h = $('.pr-sticky'), old = h && $('[data-my-who]', h), w = X.titleWho('button', face(32), USER ? nick() : '로그인'); if (!w || old) return;
-    var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; X.titleBtn(g);
+    var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('alert'); g.setAttribute('aria-label', '알림'); g.style.marginRight = '6px'; g.innerHTML = K.icon.bell; X.titleBtn(g);
     w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }
@@ -405,6 +405,20 @@
     else if (k === 'prof') W.NFBoard.editProfile(); else if (k === 'leave') W.NFBoard.leave(); else if (k === 'ops') { if (W.NFAuth.ops) W.NFAuth.ops(); } else pop(k);
   }
   function wipe() { ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-home-mkt', 'as-alert-seen-us', 'as-alert-seen-kr', GK].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { Object.keys(sessionStorage).forEach(function (k) { if (!k.indexOf(NK)) sessionStorage.removeItem(k); }); } catch (e) {} location.replace(url('')); }
+
+  /* ───────── 알림 — 이번 주 주요 일정(토 · 일에는 다음 주) ───────── */
+  function alertPage() {
+    var b = $('#my-alert'); if (!b) return; b.innerHTML = WAIT;
+    var G = 'red6keep-droid/alphascope';
+    (K.sched ? Promise.resolve(K.sched) : X.getJ(['https://raw.githubusercontent.com/' + G + '/gh-pages/schedule.json', 'https://cdn.jsdelivr.net/gh/' + G + '@gh-pages/schedule.json'])).then(function (s) {
+      var t = today(), w = s.weeks.filter(function (x) { return x.to >= t; })[0]; if (!w) throw 0;
+      b.innerHTML = '<div role="heading" aria-level="2" style="margin:16px 0 4px;padding-left:6px;font-size:20px;line-height:28px;font-weight:700;color:#111;">' + esc(w.name) + ' 주요 일정</div>' +
+        (w.days.length ? w.days.map(function (d) {
+          return '<div style="margin:20px 0 8px;padding-left:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + (+d.day.slice(5, 7)) + '월 ' + (+d.day.slice(8)) + '일 (' + esc(d.wd) + ')</div>' +
+            scard(d.items.map(function (i) { return '<span style="min-width:0;font-size:16px;line-height:24px;color:#111;word-break:keep-all;">' + esc(i.w) + '</span>' + (i.t ? '<span style="flex:none;font-size:14px;line-height:24px;color:' + NOTE + ';white-space:nowrap;">' + esc(i.t) + '</span>' : ''); }));
+        }).join('') : small('이번 주 주요 일정이 없습니다.', 'padding:20px 0;'));
+    }).catch(function () { b.innerHTML = small('일정을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.', 'padding:20px 0;'); });
+  }
 
   /* ───────── 다른 기기로 옮기기 ───────── */
   var MV = 'start', GOT = null, UNTIL = 0;
@@ -471,12 +485,13 @@
   function all() {
     var ms = mkts(), us = ms.indexOf('us') >= 0 || !!(H.cash && H.cash.d > 0); fail = false; draw();
     return Promise.all(ms.map(list).concat(us ? [fxLoad()] : [])).then(function () { one(); draw(); }, function () { fail = true; draw(); throw 0; }).then(function () {
-      if (V === 'news') newsAll(); if (V === 'set' || V === 'move') return;
+      if (V === 'news') newsAll(); if (V === 'set' || V === 'move' || V === 'alert') return;
       return Promise.all(allStocks().map(function (x) { return stock(x.m, x.t); }).concat(V ? [] : ms.map(bench))).then(function () { if (!OPEN) draw(); });
     }).catch(function (e) { if (e) console.error('[MY]', e); if (V === 'news') { news(); sched(); } });
   }
   W.NFMy = { H: function () { return H; }, F: F, B: B, posAt: posAt, fxAt: fxAt, sells: sells, name: name, line: line, ud: ud, cards: cards, tip: tip, sw: sw, K: K, r1: r1, pctS: pctS, wonH: wonH, krw: krw, sector: function (x) { var r = row(x); return (r && r.s) || (r && L[x.m].etf[x.t] ? 'ETF' : '기타'); }, dayMove: dayMove, toEnd: toEnd, today: today, logo: logo, order: order };
   if (V === 'set') settings();
+  if (V === 'alert') alertPage();
   if (V === 'move') { move('start'); Promise.all(['us', 'kr'].map(list)).then(function () { move(MV); }, function () {}); }
   all();
   if (V === '') { posts(); (function w(n) { if (!watchEmpty() && n) setTimeout(function () { w(n - 1); }, 200); })(100); }

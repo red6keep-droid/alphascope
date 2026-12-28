@@ -1,4 +1,4 @@
-"""MY 고정 페이지 /p/my.html 하나 만들기 · 고치기 (한 페이지가 주소 끝 ?v= 로 MY · 편집 · 설정 · 옮기기 · 뉴스 다섯 화면).
+"""MY 고정 페이지 /p/my.html 하나 만들기 · 고치기 (한 페이지가 주소 끝 ?v= 로 MY · 편집 · 거래 · 설정 · 옮기기 · 뉴스 · 알림 일곱 화면).
 
     python experiments/my-stocks/publish_my_page.py --mock    # 로컬 목업 output/mock_my-live.html (실제 스크립트 + 공개 종가 파일)
     python experiments/my-stocks/publish_my_page.py --dry     # 본문만 만들어 보기 (output/my_page.html)
@@ -9,15 +9,18 @@
 그림은 img.newfact.app/my/ (img_store.py 가 올림). 이 페이지는 AI · 서버 호출이 없고, Blogger 쓰기는 고칠 때 한 번뿐이다.
 """
 import argparse
+import datetime
 import json
 import os
 import re
 import sys
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar")]
 import design_kit as dk  # noqa: E402
+import market_schedule  # noqa: E402  알림 화면의 주요 일정
 import mock_invest_report as IR  # noqa: E402
 import mock_my_page as MY  # noqa: E402
 import publish_stock_lists_page as SL  # noqa: E402
@@ -90,6 +93,17 @@ Q_TITLES = ("지수에 넣었다면 어땠나?", "수익은 몇 종목에서 나
             "한 종목 · 한 업종에¶얼마나 몰려 있나?", "지수가 크게 하락한 날,¶내 종목은 얼마나 하락했나?")
 
 
+def mock_calendar():
+    """목업에 넣을 미국 발표 일정 — 이미 올라간 오늘 아침 묶음의 calendar 칸. 못 읽으면 None(그 줄만 빠짐)."""
+    day = datetime.datetime.now(market_schedule.KST).date().isoformat()
+    try:
+        with urllib.request.urlopen(f"https://raw.githubusercontent.com/red6keep-droid/alphascope/gh-pages/briefing/{day}-am.json", timeout=20) as r:
+            return json.load(r).get("calendar")
+    except Exception as e:  # noqa: BLE001
+        print(f"[MY] 오늘 묶음 못 읽음 — 미국 발표 없이 그림: {e}")
+        return None
+
+
 def kit(mock):
     """스크립트에 넘기는 디자인 조각."""
     here = MOCK if mock else "/p/my.html"
@@ -111,6 +125,7 @@ def kit(mock):
     s0 = dk.CHART_SERIES[0]
     say = IR.says("%T%", img="@").replace(IR.UP_IMG.format("@"), "%I%").replace("margin:24px 0 0;", "margin:0;")
     k = {
+        "sched": market_schedule.build(datetime.datetime.now(market_schedule.KST).date(), mock_calendar()) if mock else None,   # 게시본은 gh-pages schedule.json 을 읽는다
         "move": mock or MOVE_ON,   # 목업은 화면 확인용으로 켬
         "up": dk.UP, "down": dk.DOWN, "here": here, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "stk": MS.STK.format("@").replace("c_@.webp", ""),
         "card": dk.CARD_DIR, "dcard": {d: dk.dcard("%T%", d) for d in ("positive", "negative", "neutral")},
@@ -119,7 +134,7 @@ def kit(mock):
         "dot": dk.dot_li("%T%", margin="0 0 8px"), "tip": tip(), "plus": dk.plus_btn(), "popFix": POP_FIX, "excl": dk.excl_note("%T%", margin="8px 0 0"), "fold": dk.fold_btn(),
         "pill": {p: dk.pill("%T%", p, bare=True) for p in ("area", "positive", "negative", "uncertain", "neutral")},
         "foldCard": dk.fold_card("%A%", "%B%", "%L%"), "bell": bell, "iconBtn": MS.ICON_BTN, "whiteBtn": MS.WHITE_BTN,
-        "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "gear": MY.GEAR, "my": MY.ICON_MY},
+        "icon": {"edit": MS.icon_svg(MS.EDIT_GLYPH), "trash": MS.icon_svg(MS.TRASH_GLYPH), "close": MS.icon_svg(MS.CLOSE_GLYPH), "cal": MY.CAL_ICON, "chev": MY.CHEV, "bell": MY.BELL, "my": MY.ICON_MY},
         "addLink": re.search(r"<a data-ms-add.*?</a>", MY.hold_foot(), re.S).group(0), "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
         "main": dk.CHART_MAIN, "mainInk": dk.CHART_MAIN_TEXT, "cmp": dk.CHART_CMP, "series": [*dk.CHART_SERIES, "#94A3B8", "#F9A8D4", "#CBD5E1"],
         "barUp": MY.MF.cards.PASTEL_UP, "barDn": MY.MF.cards.PASTEL_DN, "chartTitle": dk.CHART_TITLE_M,

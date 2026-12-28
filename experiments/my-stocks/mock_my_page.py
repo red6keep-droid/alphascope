@@ -4,7 +4,7 @@
     python experiments/my-stocks/mock_my_stocks.py → output/mock_my-page-send.html · -receive (설정 → 다른 기기로 옮기기)
 
 화면 (비공개 기획 `doc/기획/MY-페이지-기획.md` 3절):
-  제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 톱니바퀴(설정) · 전체 메뉴
+  제목 줄  = 뒤로 가기 · `MY` 글자 대신 내 캐릭터 그림 + 별명(로그인 안 함 = 사람 그림 + `로그인`) · 오른쪽 종(알림) · 전체 메뉴. 설정 톱니바퀴 = 전체 메뉴 맨 위 로그아웃 앞(테마)
   탭 셋    = 보유 종목 · 관심 종목 · 내가 쓴 글 (내 전망 · 모의투자 · 뉴스 = 따로 페이지, 하단 MY 메뉴 `홈 · MY · 모의투자 · 내 전망 · 뉴스` + 토글)
     보유 종목   = 총액 카드 · 콘텐츠 탭(미국 · 한국 · 자산 · 거래 · 수익). 종목 탭 = `가격 | 차트`(가격이 먼저 · 기본) — 가격일 때 오른쪽 `? 추세는 200일 평균선 기준` · 연필(→ 보유 종목 편집),
                   차트일 때 오른쪽 `네 칸 | 두 칸` · `일봉 | 주봉`(관심 종목과 같음). 목록 끝 = 왼쪽 `종가 기준입니다 ?` · 오른쪽 `⊕ 보유 종목 추가`(누를 때만 아래 창)
@@ -18,7 +18,7 @@
     뉴스 -news  = 1단 탭 뉴스 · 일정. 뉴스 = 종목 고르기(전체 · 보유 종목마다) + 종목 페이지 뉴스 구획 꼴, 일정 = 실적 발표 날짜 · D-10 라벨
     내 전망 -fc = 1단 탭 기록 · 성적표(전망 시나리오 `내 기록` 본문 그대로) / 로그인 안 함(-fc-empty) = 처음 화면(제목 · 그림 · 쓰기 버튼) + 쓰면 이런 게 좋아요(그림 카드) · 이렇게 써 보세요(걸음 줄) · 쓰기 전에 궁금한 것(묻고 답하기)
     모의투자 -invest = 1단 탭 자산(미국 · 한국 · 자산 · 현금) · 거래(매수 · 매도 · 미체결) · 수익 · 성적표 · 뉴스(뉴스 · 일정) · 알림 · 세금 · 순위 · 설정
-    설정 -settings = 톱니바퀴. 프로필 · 보유 종목(보유 종목 공개 · 매수 가격대 공개) · 모의투자(켜기 · 내 수익 공개 · 성적표 공개 · 다시 시작)
+    설정 -settings = 전체 메뉴의 톱니바퀴. 프로필 · 보유 종목(보유 종목 공개 · 매수 가격대 공개) · 모의투자(켜기 · 내 수익 공개 · 성적표 공개 · 다시 시작)
                   · 전망 시나리오(성적표 공개) · 홈 화면(홈 첫 화면) · 계정(옮기기 · 로그아웃 · 지우기 · 탈퇴) / 로그인 안 함 = -settings-guest
 회원 예시 = 댓글 · 전망 목업과 같은 `주린이탈출`(오리 캐릭터 a12). 저장은 이 브라우저(보유 · 관심 종목 · 설정), 글 · 전망은 서버. 인터넷 · AI 0.
 """
@@ -62,6 +62,8 @@ GEAR = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="cur
         '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>')
 CHEV = ('<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;">'
         '<path d="M6 3.5l4.5 4.5L6 12.5"/></svg>')
+BELL = GEAR[:GEAR.index("<circle")] + '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>'   # 제목 줄 알림 = 모의투자 알림과 같은 종
+ALERT_PAGE = "mock_my-live.html?v=alert"   # 알림 화면 = 실제 스크립트로 그린 목업
 esc = MS.esc
 GRAY = dk.NOTE
 
@@ -1214,7 +1216,7 @@ SET_JS = ("<script>document.addEventListener('click',function(e){var s=e.target.
 
 
 def title_js(signed, edit=False, title=None, back=None, sub="", out=False):
-    """제목 줄: 뒤로 가기(테마 그대로) 뒤 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 톱니바퀴(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
+    """제목 줄: 뒤로 가기(테마 그대로) 뒤 `MY` 자리에 캐릭터 그림 + 별명 · 오른쪽 종(전체 메뉴 앞). 테마가 제목 줄을 만든 뒤(load) 고친다."""
     who = (f'<img src="{CM}avatars/{ME_AVA}.webp" alt="" width="32" height="32" style="flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#F1F5F9;">'
            f'<span>{esc(ME)}</span>') if signed else (
            f'<span style="flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#F1F5F9;color:#6B7280;">'
@@ -1223,14 +1225,14 @@ def title_js(signed, edit=False, title=None, back=None, sub="", out=False):
     if edit:   # `보유 종목 편집` · `모의투자` 화면 = 제목 글자만(내 그림 · 별명 · 톱니바퀴 없음)
         # sub = 제목 뒤 작은 라벨(HTML) — 전망 시나리오 기록의 내 등급 알약 (12-17 사용자)
         who = f"<span>{esc(title or '보유 종목 편집')}</span>" + (sub or "")
-    gear = f'<button type="button" class="pr-back" data-my-gear aria-label="설정" style="margin-right:6px;">{GEAR}</button>'
+    bell = f'<button type="button" class="pr-back" data-my-bell aria-label="알림" style="margin-right:6px;">{BELL}</button>'
     return ("<script>window.addEventListener('load',function(){setTimeout(function(){"
             "var h=document.querySelector('.pr-sticky');if(!h)return;"
             "var l=h.querySelector('.post-title-label')||h.querySelector('.post-title');if(l){l.innerHTML=" + json.dumps(who) + ";l.style.display='inline-flex';l.style.alignItems='center';l.style.gap='10px';}"
             + ("" if edit else "var meta=h.querySelector('.post-title-meta')||h.querySelector('.post-title'),tg=h.querySelector('.nav-toggle');"
-            "var g=document.createElement('span');g.innerHTML=" + json.dumps(gear) + ";g=g.firstChild;"
+            "var g=document.createElement('span');g.innerHTML=" + json.dumps(bell) + ";g=g.firstChild;"
             "if(tg&&tg.parentNode)tg.parentNode.insertBefore(g,tg);else meta.appendChild(g);"
-            "g.addEventListener('click',function(){location.href=" + json.dumps(SET_PAGE if signed else SET_GUEST) + ";});")
+            "g.addEventListener('click',function(){location.href=" + json.dumps(ALERT_PAGE) + ";});")
             + ("var tg=h.querySelector('.nav-toggle'),o=document.createElement('button');o.type='button';o.className='pr-back';o.setAttribute('data-mi-open','logout');o.textContent='로그아웃';"   # 설정 제목 줄 오른쪽 `로그아웃` = my_page.js outBtn 과 같은 꼴
                "o.style.cssText='width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;';if(tg)tg.parentNode.insertBefore(o,tg);else h.appendChild(o);" if out else "")
             + ("var bk=h.querySelector('.pr-back');if(bk)bk.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();location.href=" + json.dumps(back) + ";},true);" if back else "")

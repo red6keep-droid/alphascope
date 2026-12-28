@@ -554,8 +554,8 @@ def tail_section(t, us_last, color):
 def week_label(monday):
     """`11월 넷째 주` — 그 주 목요일이 든 달 · 그 달의 몇째 목요일인가(달을 걸친 주는 날이 더 많은 달로)."""
     import datetime as _dt
-    th = _dt.date.fromisoformat(monday) + _dt.timedelta(days=3)
-    return f'{th.month}월 {["첫째", "둘째", "셋째", "넷째", "다섯째"][(th.day - 1) // 7]} 주'
+    import market_schedule
+    return market_schedule.week_name(_dt.date.fromisoformat(monday))
 
 
 def icon_heads(html, col, first_gap=False):

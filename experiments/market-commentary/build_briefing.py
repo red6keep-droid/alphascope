@@ -467,6 +467,15 @@ def main():
             f.write(body)
         print(f"[묶음] {path} {len(body.encode('utf-8')):,}B session={out['session']} "
               f"뉴스 {len(out['news'])} · 일정 {len(out['next_session']['items'])} · 신호 {len(out['signals'])}")
+    if a.slot == "am":   # MY 알림 화면의 주요 일정 — 같은 푸시에 얹는다. 실패해도 묶음은 그대로 나간다(전날 파일이 남음)
+        try:
+            import market_schedule
+            sch = market_schedule.build(datetime.date.fromisoformat(day), outs[0].get("calendar"))
+            with open(os.path.join(a.out_dir, "schedule.json"), "w", encoding="utf-8") as f:
+                f.write(json.dumps(sch, ensure_ascii=False, separators=(",", ":")))
+            print(f"[묶음] schedule.json {len(sch['weeks'])}주")
+        except Exception as e:  # noqa: BLE001
+            print(f"::warning::[묶음] 주요 일정 파일 못 만듦: {str(e)[:120]}")
     return 0
 
 
