@@ -280,6 +280,15 @@ jobs:
 
       # Cloudflare Pages alpha-scope.pages.dev — jsDelivr 예비이자 먼저 읽는 곳.
       # 순서: 독자가 먼저 읽는 곳이라 목록 파일 바로 뒤 — 옛 자리는 Blogger 페이지 정리(10~24분) 뒤라 한국 화면이 그만큼 늦었다.
+      # 종목 · ETF 공유 카드 — 배포가 사이트 전체 교체라 지난 카드를 먼저 싣고(날짜가 적혀 있음), 데이터를 올린 뒤 아래 단계가 오늘 종가로 다시 그린다
+      - name: Restore share cards
+        if: "!cancelled() && steps.collect.outputs.code == '0'"
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/card
+          key: share-card-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: share-card-
+
       # 블로그 Cloudflare 계정(red6)만 — 계정 ID 고정, 토큰 = Pages 쓰기 권한만. 독자가 보는 페이지가 아직 없어 그림자 모드에서도 올린다(확인용).
       # 배포 하나 = 사이트 전체: us/ · kr/ · _headers(CORS · 검색 제외) · robots.txt · 404.html. 바뀐 파일만 올라간다. 실패해도 jsDelivr 길은 그대로.
       - name: Publish Cloudflare Pages (spare)
@@ -299,6 +308,7 @@ jobs:
           else curl -sf https://alpha-scope.pages.dev/shells.json -o /tmp/cfp/shells.json || { rm -f /tmp/cfp/shells.json; echo "::warning::주소표 못 받음 — 이번 배포에 shells.json 없음"; }; fi
           # 검색어 미리보기 목록(정식 · 간단 종목 이름 · 티커 · 주소 · 거래소 · 시가총액 억원, 약 145KB) — 블로그 검색 창이 처음 열 때 한 번 읽는다
           python experiments/site-search/build_names.py --cache /tmp/qcache --qd /tmp/qd --shells /tmp/cfp/shells.json --out /tmp/cfp/names.json || echo "::warning::검색어 미리보기 목록 실패 — 검색 창은 정식 종목만 미리 보인다"
+          [ -d /tmp/card ] && cp -r /tmp/card /tmp/cfp/card || echo "지난 공유 카드 없음 — 아래 단계가 새로 그린다"
           echo "Pages 파일 $(find /tmp/cfp -type f | wc -l)개 · $(du -sh /tmp/cfp | cut -f1)"
           npx --yes wrangler@4.162.0 pages deploy /tmp/cfp --project-name alpha-scope --branch main --commit-dirty=true
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://alpha-scope.pages.dev/us/UBER")
@@ -326,6 +336,28 @@ jobs:
             curl -sS -f "https://purge.jsdelivr.net/gh/${{ github.repository }}@quick-$m/version.json" || echo "purge 실패 — 최대 12시간 뒤 갱신"
             cd /tmp
           done
+
+      # 공유 카드 약 900장(종목 이름 · 종가 · 등락 · 로고 · 캐릭터) — 크롬으로 그려 같은 Pages 의 /card/<페이지 이름>.jpg. AI 0 · 야후 ETF 일봉 1번. 실패해도 지난 카드 그대로
+      - name: Share cards (종목 공유 카드)
+        id: cards
+        if: "!cancelled() && steps.collect.outputs.code == '0'"
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_PAGES_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: a8718df7edc5f8f6ce88e75b6545e5cb
+        run: |
+          [ -z "$CLOUDFLARE_API_TOKEN" ] || [ ! -f /tmp/cfp/names.json ] && { echo "건너뜀 (토큰 · 앞 배포 없음)"; exit 0; }
+          python experiments/share-cards/stock_cards.py --qd /tmp/qd --names /tmp/cfp/names.json --out /tmp/card
+          mkdir -p /tmp/cfp/card && cp -r /tmp/card/. /tmp/cfp/card/
+          npx --yes wrangler@4.162.0 pages deploy /tmp/cfp --project-name alpha-scope --branch main --commit-dirty=true
+      - name: Save share cards
+        if: "!cancelled() && steps.cards.outcome == 'success'"
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/card
+          key: share-card-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Shell pages (Blogger, 종목 전용 페이지)
         id: shells

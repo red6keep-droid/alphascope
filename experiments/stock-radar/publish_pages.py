@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(BASE, "..", "daily-report"))
 sys.path.insert(0, os.path.join(BASE, ".."))
 import publish_blogger  # noqa: E402
 import universe as U  # noqa: E402
+import share_img as SI  # noqa: E402  — 공유 썸네일
 import notify  # noqa: E402  — 운영 알림 (experiments/notify.py, 2026-10-21)
 
 OUT = os.path.join(BASE, "output")
@@ -165,7 +166,7 @@ def publish(only=None, dry=False):
         if not page and new_tries >= U.NEW_PAGES_PER_RUN:   # 새 페이지는 실행 한 번에 상한까지 — 나머지는 다음 날
             waiting += 1
             continue
-        content = _body(path)
+        content = SI.with_stock(_body(path), url)   # 종목 · ETF = 공유 그림 한 줄
         digest = _digest(title, content)
         if page and hashes.get(key) == digest:   # 바뀐 것이 없으면 쓰지 않는다 (운영지침 2-2)
             unchanged += 1

@@ -3609,6 +3609,13 @@ function newsStrip(box, track, dotBox) {
       shareUrl = one ? pageUrl.split('#')[0] + location.hash : pageUrl;
     }
     btn.addEventListener('click', pickOne);
+    /* 종목 · ETF 페이지 = 그날 종가 카드(share-cards/stock_cards.py, 하루 두 번 새로 그림). 카톡이 그림을 주소로 기억하므로 시각을 붙인다. 카드가 없으면(새 종목) 아래 다른 그림 */
+    var stockImg = '', sp = /^\/p\/([a-z0-9-]+-(?:stock|etf))\.html/.exec(location.pathname);
+    btn.addEventListener('click', function () {
+      if (!sp) return;
+      var u = 'https://alpha-scope.pages.dev/card/' + sp[1] + '.jpg?t=' + new Date().toISOString().slice(0, 13).replace(/\D/g, ''), im = new Image();
+      stockImg = u; im.onerror = function () { stockImg = ''; }; im.src = u;
+    });
     function mkItem(name, svg, act) {
       var li = document.createElement('li'), b = document.createElement('span');
       b.className = 'sharing-platform-button'; b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0');
@@ -3665,13 +3672,14 @@ function newsStrip(box, track, dotBox) {
         function send() {
           try {
             if (!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
-            /* 썸네일 카드: 켜진 개별 화면의 그림(data-share-src) → 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
+            /* 썸네일 카드: 켜진 개별 화면의 그림(data-share-src) → 종목 · ETF 의 그날 종가 카드 → 본문의 data-share-img(주식 공부 = 전용 썸네일) → 글(/p/ 고정 페이지는 화면에서 그림을 넣어 뺌)의 본문 첫 그림이 큰 그림(width 속성 600 이상)이면 그 그림 → 없으면 공통 로고.
                첫 그림은 Blogger 가 og:image 로 달아 둔 판을 JPG(-rj)로 받는다(1200×630 으로 자름, 그보다 작은 그림은 원래 크기). 작은 그림(회사 로고 · 얼굴 · 캐릭터)은 쓰지 않는다 */
             var si = document.querySelector('img[data-share-img]'), shareW = 1200, shareH = 600;
             var shareImg = si ? si.getAttribute('src') : 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/images/share/share_logo.png';
             /* 날마다 나가는 글 = 주소 이름으로 종류마다 한 장(지난 글 본문에는 그림이 없거나 로고라서) */
             var DAY = [['market-moving-remarks-', 'remarks'], ['kr-market-news-', 'briefing'], ['us-stock-market-report-', 'report_us'], ['korea-stock-market-report-', 'report_kr']].filter(function (d) { return location.pathname.indexOf('/' + d[0]) > 0; })[0];
             if (oneImg) shareImg = oneImg;
+            else if (stockImg) { shareImg = stockImg; shareW = 800; shareH = 400; }
             else if (DAY) shareImg = 'https://img.newfact.app/board/share/share_' + DAY[1] + '.jpg';
             else if (!si && !/^\/p\//.test(location.pathname)) {
               var fi = document.querySelector('.post-body img'), og = (document.querySelector('meta[property="og:image"]') || {}).content || '';

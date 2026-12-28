@@ -36,6 +36,7 @@ EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "kr-stocks"), os.path.join(EXP, "daily-report")]
 import design_kit as dk  # noqa: E402
 import company_intro as CI  # noqa: E402
+import share_img as SI  # noqa: E402  — 공유 썸네일
 
 NEW_CAP, UPDATE_CAP = 25, 100   # 새 페이지 하루 50 → 25
 BUNDLE = os.path.join(HERE, "pages_static", "js", "quick.js")   # 저장소에 둔다 — Pages 가 같은 폴더를 올리고, jsDelivr(@main)가 예비
@@ -339,7 +340,7 @@ def publish(cache, ref, intros, new_cap=NEW_CAP, update_cap=UPDATE_CAP, dry=Fals
     made = updated = same = waiting = failed = 0
     stopped = False
     for s, e in targets(ref, intros, markets):
-        content, t = body(s, e, intros[s], fx, ref), title(s, e)
+        content, t = SI.with_stock(body(s, e, intros[s], fx, ref), slug(s, e)), title(s, e)
         h = hashlib.sha256((t + "\n" + content).encode("utf-8")).hexdigest()[:16]
         rec = done.get(s)
         if rec and rec.get("hash") == h:
