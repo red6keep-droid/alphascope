@@ -154,6 +154,7 @@ def pub_pops():
 
 
 # 한 사람 화면(html.inv-who = invest_open.js)만 — 제목 줄 · 탭 줄의 흰 바탕을 실제 칸으로 화면 끝까지(테마의 border-image 는 아이폰에서 옆을 못 덮는 때가 있다),
+# 투자법 탭 소제목 = 강좌 소제목과 같은 크기 · 행간(테마는 h2 에만 폰 20/26 · PC 26/45 · 아이콘 1.44배를 주는데 여기 소제목은 h2 가 아니라서 직접 준다),
 # 스크롤할 때 제목 줄 아래 선 없음, 투자자 · 투자법 탭은 맨 위 그림이 탭 줄 선에 바로 붙음(선도 그림 너비 · 투자법에 하위 탭이 있으면 빼고)
 WHO_CSS = """
 html.inv-who .pr-sticky,html.inv-who .post-body .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}
@@ -163,6 +164,8 @@ html.inv-who .post-body .rt-tabs-wrap::before{left:14px;}
 html.inv-who .post-body .rt-tabs-wrap::after{right:14px;}
 html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-intro]),html.inv-who .post-body .rt-tabs-wrap:has(~ .rt-panel:not([hidden]) [data-inv-how]:first-child){margin-bottom:0;background-size:100% 2px;}
 @media (max-width:680px){html.inv-who .post-body .rt-tabs-wrap>.rt-tabs{gap:0;justify-content:space-between;}html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:6px;padding-right:6px;}}
+@media (max-width:680px){html.inv-who .post-body [data-inv-how] [data-h2]{font-size:20px !important;line-height:26px !important;}}
+@media (min-width:901px){html.inv-who body .post-body [data-inv-how] [data-h2]>span:last-child{font-size:26px !important;line-height:45px !important;margin-top:calc((36px * 1.44 - 1lh) / 2) !important;}html.inv-who body .post-body [data-inv-how] [data-h2]>span[aria-hidden]{zoom:1.44 !important;position:relative;top:-1px !important;}}
 @media (max-width:374px){html.inv-who .post-body .rt-tabs-wrap .rt-tab{padding-left:2px;padding-right:2px;font-size:16px;}}
 """
 FONT = "../../mock-invest/output/fonts/mi_title.woff"   # 시작 화면 제목 글꼴 — 발행 본문에는 바로 넣는다(MYP.font_uri 와 같은 까닭)
