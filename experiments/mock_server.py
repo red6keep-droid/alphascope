@@ -124,6 +124,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
+    ("관심 투자법 (가상 투자자의 투자법 등록 · 새 거래 알림 줄 · 거래 이유 팝업)", "목업 확인 대기 (12-28) · 코드는 브랜치 invest-fav", ["my-stocks/mock_invest-fav.html"]),
     ("왜 이런 움직임일까? 기록에서만 만든 여섯 장 — 미국 증시 · 반도체 업종 · 엔비디아 · 한국 증시 · 한국 반도체 업종 · 삼성전자 (단계 줄 · 다음 일정 · 같은 일 한 줄)", "목업 확인(사용자) → 날마다 AI 잇기를 운영할지 결정", ["cause-records/mock_cause_us_r.html", "cause-records/mock_cause_smh_r.html", "cause-records/mock_cause_nvda_r.html", "cause-records/mock_cause_kr_r.html", "cause-records/mock_cause_krsemi_r.html", "cause-records/mock_cause_samsung_r.html"]),
     ("Newfact 가상 투자자 소개 — 글 맨 아래 버튼 둘 (투자자 자산 보기 · 모의투자 순위 보기)", "발행 끝 (12-28 실제 화면 확인)", ["comments/mock_investors-live.html"]),
     ("홈 `모의투자 순위` 카드 — 한국 홈 · 미국 홈 (주요 인물 발언 아래 · 상위 3명 · 제목 오른쪽 전체 순위 ›)", "발행 끝 (12-28 두 홈 확인)", ["my-stocks/mock_home_rank_kr.html", "my-stocks/mock_home_rank_us.html"]),

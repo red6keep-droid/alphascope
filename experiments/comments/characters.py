@@ -1,4 +1,4 @@
-"""가상 투자자 댓글 3판 — 30명이 각자 사연과 지금 투자 상황에서 쓴다. 하루 8개(미국 아침 3 · 한국 오후 3 · 저녁 2).
+"""가상 투자자 댓글 3판 — 30명이 각자 사연과 지금 투자 상황에서 쓴다. 하루 12개(미국 아침 4 · 한국 오후 4 · 저녁 4).
 
 기획 = 비공개 doc/기획/댓글-캐릭터-기획.md. 카드 = characters.json(3판) · 사람 = personas.json · 지시문 = characters_prompt.txt ·
 검사 = characters_check.py · 투자 상황과 사연 조각 = characters_invest.py.
@@ -8,7 +8,7 @@
     python experiments/comments/characters.py --slot kr --send                # 올림 — BOARD_ADMIN_KEY 필요(GitHub 실행에서만)
 
 글 하나 = 그날 변화 하나(매수 · 매도 체결 · 거래 계획 · 가진 종목이 크게 움직임 · 손실 · 수익 · 부러움 · 관망 · 위로) + 사연 한 조각 + 그날 시장 분위기.
-누가 · 어떤 상황으로 쓸지는 코드가 고른다(그날 변화가 있는 사람 먼저 · 쓴 사람은 며칠 쉼 · 같은 상황은 하루 한 번 · 쓴 조각은 돌려 씀).
+누가 · 어떤 상황으로 쓸지는 코드가 고른다(그날 변화가 있는 사람 먼저 · 쓴 사람은 며칠 쉼 · 같은 상황은 하루 2번까지 · 쓴 조각은 돌려 씀).
 손익 · 거래 · 계획은 기록(공개 브랜치 quick-bots · 대기 주문)에 있는 사실만 AI 에게 준다. 시장 재료 = 이미 공개한 파일만(새 수집 0).
 검사 = 길이 · 금지어(독자에게 사라 · 팔라는 말 · 앞날 단정 · AI) · 소수점 · 숫자 수 · 비슷한 글 · 같은 말 되풀이 · 견본 베끼기 · 모의투자 낱말. 걸리면 까닭을 붙여 1회만 다시.
 """
@@ -33,7 +33,7 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 OUT = os.path.join(HERE, "output")
 LOG = os.path.join(OUT, "characters_log.jsonl")          # 만든 글(올린 것 · dry-run 모두) — 최근 글 · 비슷한 글 검사 재료
 SLOT_MARKET = {"us": "us", "kr": "kr", "evening": "kr"}
-# 글 쓰는 모델 사슬 — 우리말 댓글은 Gemini lite 가 낫다(11-30 gpt-oss 는 말이 꼬임). lite 하루 500회 가운데 최대 16회(글 8 × 다시 쓰기 1)
+# 글 쓰는 모델 사슬 — 우리말 댓글은 Gemini lite 가 낫다(11-30 gpt-oss 는 말이 꼬임). lite 하루 500회 가운데 최대 24회(글 12 × 다시 쓰기 1) + 독자 답글 최대 20회
 CHAIN = os.environ.get("CHAR_CHAIN", "json-lite")
 MOOD_KO = {"up_big": "크게 오른 날", "up": "오른 날", "flat": "조용한 날", "down": "내린 날", "down_big": "크게 내린 날"}
 # 그날 댓글 칸에 있을 법한 사람들 — 캐릭터가 말을 걸 상대(한 글에 한 부류만). 지시문에 고정 문구로 두면 모든 글이 같은 인사를 한다(11-30)
@@ -274,7 +274,7 @@ def places(D, slot, state, log, today):
 def pick(card, D, I, log, today, slot, state):
     """자리마다 n 개 — 사람과 상황을 함께 고른다. 돌려줌 = (쓸 글 목록, 자리 목록, 이벤트인지).
     그날 변화가 큰 상황(CI.ORDER 앞쪽)을 가진 사람이 먼저. 쓴 사람은 rest_days 동안 쉬고(모자라면 오래 쉰 사람부터),
-    같은 상황은 하루 한 번(위로만 여러 번), 그 사람이 지난번에 쓴 상황 · 종목은 건너뛴다. 종목 댓글 칸은 그 종목을 가진 사람이 먼저."""
+    같은 상황은 하루 same_sit_day 번까지(위로는 더), 그 사람이 지난번에 쓴 상황 · 종목은 건너뛴다. 종목 댓글 칸은 그 종목을 가진 사람이 먼저."""
     lim = card["limits"]
     log = posts(log)
     P = places(D, slot, state, log, today)
@@ -294,7 +294,7 @@ def pick(card, D, I, log, today, slot, state):
     names = {c["id"]: c["name"] for c in card["chars"]}
     head = next((cid for cid, (n, _r) in I.rank.items() if n == 1), None)
     sits = {c["id"]: I.situations(c["id"], names.get(head)) for c in pool}
-    used_sits = {x.get("sit") for x in done}   # 같은 상황은 하루 한 번(위로는 여러 번) — 하루 8개가 서로 다른 이야기가 되게
+    used_sits = [x.get("sit") for x in done]   # 같은 상황은 하루 same_sit_day 번까지(위로는 더) — 하루 글이 서로 다른 이야기가 되게
     out = []
     # 자리 차례 = 이벤트 자리 → 시황 · 리포트 → 나머지(날마다 돌아가며). 한 바퀴에 자리마다 하나씩 — 몫이 적어도 여러 자리에 나뉜다
     core = [p for p in P if not p["event"] and p["key"].startswith(("post-us", "market-", "kr-report"))]
@@ -313,7 +313,7 @@ def pick(card, D, I, log, today, slot, state):
             if p.get("sym"):   # 종목 댓글 칸 — 가진 사람 먼저
                 hold = I.holders(p["sym"]) if I.ok else {}
                 for c in pool:
-                    if c["id"] in hold:
+                    if c["id"] in hold and rested(c):   # 며칠 안에 쓴 사람은 가진 종목 칸이어도 쉰다
                         kind, row = hold[c["id"]][0]
                         label = dict((w[0], w[1]) for w in CI.WALLETS)[kind]
                         s = {"sit": "stock_place", "wallet": label, "syms": [p["sym"]],
@@ -325,7 +325,7 @@ def pick(card, D, I, log, today, slot, state):
                 for c in pool:
                     prev = last.get(c["id"], {})
                     for s in sits[c["id"]]:
-                        if s["sit"] in used_sits and s["sit"] != "comfort":
+                        if used_sits.count(s["sit"]) >= lim["same_sit_day"] and s["sit"] != "comfort":
                             continue
                         if s["sit"] == prev.get("sit") and s["syms"] == (prev.get("syms") or []):
                             continue
@@ -339,7 +339,7 @@ def pick(card, D, I, log, today, slot, state):
                 continue
             c, s = choice
             pool.remove(c)
-            used_sits.add(s["sit"])
+            used_sits.append(s["sit"])
             on_key.add(c["id"])
             mat = D.material(p.get("stock"), who=len(out) + k)
             if p.get("extra"):
@@ -529,7 +529,7 @@ def main():
         chosen = chosen[:a.max]
     if a.send:
         sent_today = sum(1 for x in posts(log) if x.get("day") == today and x.get("sent"))
-        chosen = chosen[:max(0, card["limits"]["per_day"] - sent_today)]   # 하루 8개 — 때마다 몫은 pick 이 자른다(3 · 3 · 2)
+        chosen = chosen[:max(0, card["limits"]["per_day"] - sent_today)]   # 하루 상한 — 때마다 몫은 pick 이 자른다
     print(f"[characters] {a.slot} · {md(D.day)} {MOOD_KO[D.mood]}{' · 이벤트' if event else ''} · 자리 {len(P)} · 쓸 글 {len(chosen)}")
     for p in P:
         print(f"    자리 {p['key']} · {p['n']}개{' (이벤트)' if p['event'] else ''}")
