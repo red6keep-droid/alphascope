@@ -1,15 +1,15 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
-   한 페이지가 주소 끝으로 세 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
+   한 페이지가 주소 끝으로 네 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?v=fav 관심 투자법(등록한 가상 투자자의 새 거래 = invest_fav.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
    자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · hold/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 독자 순위(K.pub) = board.newfact.app/v1/invest/rank.json(참가를 켠 회원의 별명 · 성적, infra/board writeRank) — 같은 줄에 섞는다. */
 (function () {
   'use strict';
-  var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
+  var D = document, ME = /[?&]v=me\b/.test(location.search), FV = /[?&]v=fav\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' }, BENCH = [['KOSPI', '코스피'], ['US', 'S&P 500']];
-  var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
+  var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = FV = false; if (ME) FV = false;
   var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
 
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
-  var IV = window.NFInvest(K, X), MINE = IV.load();
+  var IV = window.NFInvest(K, X), MINE = IV.load(), FAV = window.NFFav(K, X, why), BASES = [];   // FAV = 관심 투자법(invest_fav.js)
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
@@ -54,7 +54,7 @@
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { by[top.rows.concat(top.people).map(function (r) { return r[k].from; }).join()] = k; });   // 시작일이 같아 값이 같은 기간은 하나로(긴 쪽 이름)
     ['1m', '3m', 'ytd', 'all'].forEach(function (k) { for (var x in by) if (by[x] === k) ks.push(k); });
     var same = top.last.slice(0, 4) === start.slice(0, 4), span = same ? start.slice(0, 4) + '.' + md(start) + ' ~ ' + md(top.last) : start.slice(2, 4) + '.' + md(start) + ' ~ ' + top.last.slice(2, 4) + '.' + md(top.last);   // 해가 다르면 두 자리 해로 — 한 줄에 들어가게
-    R.innerHTML = (MINE ? K.mineBtn : '') + '<div data-inv-mine style="margin-top:10px;">' + mineCard(top, ks[0]) + '</div><div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + (K.pub ? '전체 순위' : 'Newfact 가상 투자자 순위') + '</span><span style="' + K.small + '">' + span + '</span></div>' +
+    R.innerHTML = (MINE ? K.mineBtn : '') + '<div data-inv-mine style="margin-top:10px;">' + mineCard(top, ks[0]) + '</div><div data-inv-fav></div><div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;padding:0 6px;">' + K.h + (K.pub ? '전체 순위' : 'Newfact 가상 투자자 순위') + '</span><span style="' + K.small + '">' + span + '</span></div>' +
       (ks.length < 2 ? '' : '<div class="wg-sw" style="margin-bottom:8px;"><div class="mkt-tabs seg-row" role="tablist">' + ks.map(function (k, i) { return '<button class="seg" type="button" role="tab" data-inv-k="' + k + '" aria-selected="' + !i + '">' + LABEL[k] + '</button>'; }).join('') + '</div></div>') +
       '<div data-inv-list>' + rankList(top, ks[0]) + '</div>' + K.rankTip;
     R.addEventListener('click', function (e) {
@@ -63,12 +63,13 @@
       draw(b.getAttribute('data-inv-k'));
     });
     function draw(k) { R.querySelector('[data-inv-list]').innerHTML = rankList(top, k); R.querySelector('[data-inv-mine]').innerHTML = mineCard(top, k); }
+    FAV.view(R.querySelector('[data-inv-fav]'), BASES, top.last, true);   // 관심 투자법을 등록한 브라우저만 — 순위 위에 새 거래 줄
     if (top.people.some(function (r) { return !r.ava; })) X.until(function () { return window.NFBoard; }).then(function () { var b = R.querySelector('[data-inv-k][aria-selected="true"]'); draw(b ? b.getAttribute('data-inv-k') : ks[0]); }, function () {});   // 그림을 고르지 않은 회원 = 댓글과 같은 그림(별명으로 정함)
   }
 
-  /* 거래 이유 — 기록의 숫자에 단위를 붙인다. `순위 합` 은 고르는 계산 값이라 뺀다 */
+  /* 거래 이유 — 기록의 숫자에 단위를 붙인다. `순위 합` 은 고르는 계산 값이라 빼고, `후보 n종목 중 …번째` 는 거래 이유 팝업(invest_fav.js)에만 싣는다 */
   function why(t) {
-    return String(t || '').split(' · ').filter(function (p) { return p.indexOf('순위 합') !== 0; }).map(function (p) {
+    return String(t || '').split(' · ').filter(function (p) { return p.indexOf('순위 합') !== 0 && p.indexOf('후보 ') !== 0; }).map(function (p) {
       var m = /^(.*?) (-?[\d,.]+)$/.exec(p), u = m && K.unit.filter(function (x) { return m[1].slice(-x[0].length) === x[0]; })[0];
       return (u ? m[1] + ' ' + m[2].replace(/\.0$/, '') + u[1] : p).replace(m ? /-/g : /$^/, K.minus);
     }).join(' · ');
@@ -123,14 +124,14 @@
     var CARD = { total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan };
     function draw() {
       report();
-      if (me) { box(3).innerHTML = me.setting(); }
+      if (me) { box(3).innerHTML = me.setting(); FAV.view(box('f'), BASES, top.last); }
       if (me && !H.h.length) {   // 아직 보유 종목이 없을 때
         var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab() + (IV.pub() ? K.meTipPub : K.meTip);
         box(1).innerHTML = pd + (w.trades.length ? HD.view('trade') : pd ? '' : K.none); box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none; return;
       }
       var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
       IT = IT || T[0][0]; HD.home();
-      box(0).innerHTML = HD.grand(CARD) + (me ? K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? IV.pub() ? K.meTipPub : K.meTip : HOLD ? K.holdTip : K.whoTip);
+      box(0).innerHTML = HD.grand(CARD) + (me ? K.orderBtn : HOLD ? '' : FAV.btn(id, top.last)) + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (me ? IV.pub() ? K.meTipPub : K.meTip : HOLD ? K.holdTip : K.whoTip);
       pane();
       box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
     }
@@ -159,14 +160,14 @@
   function textView(bases) {
     var p = K.who[id], how = HOLD ? p.hold : p.how, el = R.querySelector('[data-inv="4"]'), put = function (k) { piece(bases, el.querySelector('[data-inv-how]'), 'how/' + how[k][1]); };
     R.querySelector('[data-inv="3"]').innerHTML = '<div class="pc-wrap" data-inv-intro></div>'; piece(bases, R.querySelector('[data-inv-intro]'), 'intro/' + id);
-    el.innerHTML = (how.length > 1 ? X.tabs('data-inv-m', how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>' + K.ways; put(0);
+    el.innerHTML = (how.length > 1 ? X.tabs('data-inv-m', how.map(function (x, i) { return [i, x[0]]; }), 0) : '') + '<div class="pc-wrap" data-inv-how></div>' + K.ways + (HOLD ? '' : FAV.btn(id, '')); put(0);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-m]'); if (!b) return; [].forEach.call(el.querySelectorAll('[data-inv-m]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); put(+b.getAttribute('data-inv-m')); });
   }
   function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }
 
   function ready(f) { if (D.readyState === 'complete') f(); else window.addEventListener('load', function () { setTimeout(f, 0); }); }   // 테마가 제목 줄을 만든 뒤
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
-  R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
+  R.innerHTML = FV ? K.favShell : ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
   if (ME) {
     D.title = '모의투자 - Newfact';
     D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-mi-go]') && !IV.load()) IV.begin(); }, true);   // 시작 단추 — 움직임이 끝나면 이 주소를 다시 연다
@@ -180,13 +181,14 @@
   // 자료 번호는 원본(GitHub, 5분 캐시)에서 먼저 — 배달망(jsDelivr)은 비운 뒤에도 옛 번호를 다시 붙잡는 일이 있다. 큰 파일은 번호가 붙은 배달망 주소로
   var AT = K.local ? Promise.resolve([K.local]) : X.getJ(['https://raw.githubusercontent.com/red6keep-droid/alphascope/quick-bots/version.json', CDN + 'quick-bots/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + 'quick-bots/']; }, function () { return [CDN + 'quick-bots/']; });
   if (id) AT.then(textView);
-  if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
+  if (!ME || MINE) AT.then(function (bases) { BASES = bases; return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) {
       if (!ME) {
         if (id && x[0].hold) ready(function () {   // 두 지갑 — 제목 줄 전체 메뉴 앞 버튼이 다른 지갑을 연다(보던 탭 그대로)
           var b = X.titleBtn(X.textBtn(HOLD ? '모의투자' : '보유종목')); if (b) b.onclick = function () { var t = R.querySelector('.rt-tab[aria-selected="true"]') || D.querySelector('.rt-tab[aria-selected="true"]'); location.replace(K.here + '?n=' + id + (HOLD ? '' : '&w=hold') + (t ? '#tab-' + encodeURIComponent(t.textContent.trim()) : '')); };
         });
         if (id) return void whoView(x[0], x[1]);
+        if (FV) return void FAV.view(R.querySelector('[data-inv-fav]'), BASES, x[0].last);   // 관심 투자법 화면 — 새 거래 줄 + 등록한 투자법
         var none = { rows: [], rets: {} }, mine = IV.pub();   // 독자 순위를 못 받아도 가상 투자자 순위는 그대로
         return Promise.all([K.pub ? X.getJ([K.pub]).catch(function () { return none; }) : none, mine ? IV.sync() : null]).then(function (y) { x[0].people = y[0].rows; x[0].rets = y[0].rets; IV.rate(x[0]); rankView(x[0]); });
       }

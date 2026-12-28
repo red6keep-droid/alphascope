@@ -119,8 +119,14 @@ def kit(mock, two=None):
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
          "rankTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", RANK_TIP + (AGAIN_TIP if mock or MI.RANK_OPEN else ""))), "whoTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", MP.WHO_TIP)), "holdTip": MP.tips_to_front(MP.foot_tip("매일 장 마감 뒤 갱신", HOLD_TIP)),
-         "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", "")}
-    k["none"], k["fail"] = (x if mock else x.replace("../../comments/output/", IMG) for x in (k["none"], k["fail"]))
+         "none": MS.empty_card("아직 거래가 없습니다", ""), "fail": MS.empty_card("지금은 불러오지 못했습니다", ""),
+         # 관심 투자법(invest_fav.js) — 투자법 여덟 칸 · 새 거래 표시 · 알림 스위치 · 빈 화면
+         "spec": {m["id"]: m["spec"] for m in doc["methods"]}, "specHeads": doc["spec_heads"], "newMark": MI.NEW_MARK, "back": dk.BTN_BACK,
+         "favSw": {x: re.search(r"<button.*</button>", MP.set_sw("알림", "", x == "on")).group(0).replace("data-set-sw", 'data-fav-sw="%ID%"') for x in ("on", "off")},
+         "favShell": f'<span data-title-back="{MOCK if mock else f"/p/{KEY}.html"}" data-title-back-label="순위" data-head-title="관심 투자법" hidden></span><div data-inv-fav style="min-height:60vh;"></div>',
+         "favNone": MS.empty_card("관심 투자법이 없습니다", ""), "favQuiet": MS.empty_card("최근 30일 거래가 없습니다", "")}
+    for x in ("none", "fail", "favNone", "favQuiet"):
+        k[x] = k[x] if mock else k[x].replace("../../comments/output/", IMG)
     return k
 
 
@@ -191,7 +197,7 @@ def me_kit(mock, here):
             **pub_pops(), "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
-    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "설정")))
+    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), ("f", "관심 투자법"), (3, "설정")))
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start, "mineBtn": btn("내 모의투자"),
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
@@ -208,7 +214,7 @@ def me_kit(mock, here):
 
 
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_fav.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -216,6 +222,7 @@ def body(mock=False, two=None):
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>[data-rk-g][hidden]{{display:none !important;}}#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MP.mc.CSS) if re.search(r"cv-toast|cv-tdlg|cv-tbtns|cv-tno|cv-tyes|@keyframes t", l)).replace("<style>", "")   # 알림창 = 댓글 화면과 같은 CSS
+    css += "<style>" + MYP.POP_CSS.replace("body:has(#nf-my)", "body:has(#nf-inv)") + "</style>"   # 거래 이유 팝업 = Newfact 브리핑 팝업과 같은 꼴
     css += MI.BAR_CSS + f"<style>{pop}[data-mi-pop][hidden]{{display:none !important;}}[data-iv-sheet] .mi-calc .mi-row>span:last-child{{flex:none;white-space:nowrap;}}[data-iv-sheet] .mi-chips a,[data-iv-sheet] .mi-seg a{{user-select:none;}}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js)
     return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{rank_js}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
