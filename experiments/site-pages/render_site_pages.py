@@ -750,7 +750,7 @@ PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방�
 if BOARD_ON:
     PAGES.append(("comment", "댓글", comment_page))   # 주소 /p/comment.html
     PAGES.append(("board", "토론방", board_page))   # 주소 /p/board.html (12-23)
-    PAGES.append(("characters", "Newfact 캐릭터", characters))   # 주소 /p/characters.html — 댓글의 캐릭터 이름 · 그림 · 왕관이 여는 곳
+    # 옛 `Newfact 캐릭터`(/p/characters.html) = 12-28 내림(블로그 초안) — 지금은 Newfact 가상 투자자(/p/investors.html)
 
 
 def publish(dry=False, only=None):
