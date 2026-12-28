@@ -64,12 +64,12 @@ INPUT:
 """
 
 
-_WORD_UNIT = [(re.compile(r"(\d+(?:\.\d+)?)\s*(billion|bn)\b", re.I), r"\1B"), (re.compile(r"(\d+(?:\.\d+)?)\s*million\b", re.I), r"\1M"),
-              (re.compile(r"(\d+(?:\.\d+)?)\s*trillion\b", re.I), r"\1T")]
+_WORD_UNIT = [(re.compile(r"(\d+(?:\.\d+)?)[\s-]*(billion|bn)\b", re.I), r"\1B"), (re.compile(r"(\d+(?:\.\d+)?)[\s-]*million\b", re.I), r"\1M"),
+              (re.compile(r"(\d+(?:\.\d+)?)[\s-]*trillion\b", re.I), r"\1T")]
 
 
 def _units(text):
-    """'$60 billion' → '$60B' — 공용 숫자 검사(fact_check)가 단위 글자만 읽는다 (10-19: 600억 달러가 원문에 없는 숫자로 탈락)."""
+    """'$60 billion' → '$60B' — 공용 숫자 검사(fact_check)가 단위 글자만 읽는다 (10-19: 600억 달러가 원문에 없는 숫자로 탈락). '1.8-Trillion' 처럼 붙임표로 이은 꼴도."""
     for rx, rep in _WORD_UNIT:
         text = rx.sub(rep, text or "")
     return text

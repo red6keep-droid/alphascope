@@ -9,6 +9,8 @@
 
 검사 두 가지
   A. 파일 몇 개만 받는 잡(워크플로의 sparse-checkout 목록): 그 파일들만 빈 폴더에 두고 목록 속 .py 를 하나씩 실행해 본다.
+     폴더로 받는 잡(cone — `sparse-checkout-cone-mode: false` 가 없음)은 깃처럼 위 폴더들의 바로 아래 파일도 함께 두고,
+     그 잡이 부르는 .py(워크플로 · 받은 .sh 에 이름이 나오는 것)만 연다 — 폴더에 딸려 온 안 쓰는 파일은 거짓 경보.
   B. 저장소 전체: 모든 .py 를 `python 그파일.py` 와 같은 경로로 열되 `__main__` 이 아닌 이름으로 연다(본 작업 안 돎).
 판정: `No module named X` · `cannot import name … from X` 에서 X 가 **우리 저장소 파일**일 때만 실패.
   외부 라이브러리 없음(이 검사엔 설치 안 함) · 자료 파일 없음 · 비밀값 없음 같은 다른 오류는 무시한다 — 거짓 경보를 막으려고.
@@ -88,7 +90,7 @@ def run_one(path, cwd, local):
 
 
 def sparse_jobs():
-    """워크플로마다 sparse-checkout 목록(cone 아님) → [(워크플로, 파일 목록)]."""
+    """워크플로마다 sparse-checkout 목록 → [(워크플로, 목록, 폴더로 받는지(cone))]."""
     jobs = []
     for wf in sorted(glob.glob(".github/workflows/*.yml")):
         lines = open(wf, encoding="utf-8").read().splitlines()
@@ -97,10 +99,16 @@ def sparse_jobs():
             if not m:
                 continue
             one = m.group(1).split("#", 1)[0].strip()
-            if one and one != "|":   # 한 줄 꼴 `sparse-checkout: 파일`
-                jobs.append((wf, [one]))
-                continue
             ind = len(ln) - len(ln.lstrip())
+            step = []   # 같은 with: 묶음의 나머지 줄 — cone 여부를 여기서 읽는다
+            for nxt in lines[i + 1:]:
+                if nxt.strip() and len(nxt) - len(nxt.lstrip()) < ind:
+                    break
+                step.append(nxt)
+            cone = not any(re.match(r"\s*sparse-checkout-cone-mode:\s*['\"]?false", x) for x in step)
+            if one and one != "|":   # 한 줄 꼴 `sparse-checkout: 파일`
+                jobs.append((wf, [one], cone))
+                continue
             items = []
             for nxt in lines[i + 1:]:
                 if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= ind:
@@ -108,17 +116,37 @@ def sparse_jobs():
                 s = nxt.split("#", 1)[0].strip()
                 if s:
                     items.append(s)
-            jobs.append((wf, items))
+            jobs.append((wf, items, cone))
     return jobs
+
+
+def cone_parents(items):
+    """폴더로 받을 때 깃이 함께 주는 파일 — 저장소 맨 위와 위 폴더들의 바로 아래 파일."""
+    dirs = {"."}
+    for it in items:
+        d = os.path.dirname(it.strip("/"))
+        while d:
+            dirs.add(d)
+            d = os.path.dirname(d)
+    return [os.path.normpath(p) for d in sorted(dirs) for p in glob.glob(os.path.join(d, "*")) if os.path.isfile(p)]
+
+
+def called(wf, tmp, pys):
+    """그 워크플로가 부르는 .py — 워크플로와, 거기서 부르는 .sh 에 파일 이름이 나오는 것."""
+    text = open(wf, encoding="utf-8").read()
+    for sh in glob.glob(os.path.join(tmp, "**", "*.sh"), recursive=True):
+        if os.path.basename(sh) in text:
+            text += open(sh, encoding="utf-8", errors="ignore").read()
+    return [p for p in pys if re.search(r"(?<![\w-])" + re.escape(os.path.basename(p)), text)]
 
 
 def check_sparse(local):
     bad = []
-    for wf, items in sparse_jobs():
+    for wf, items, cone in sparse_jobs():
         tmp = tempfile.mkdtemp(prefix="sparse_")
         try:
             got = []
-            for it in items:
+            for it in items + (cone_parents(items) if cone else []):
                 for src in glob.glob(it.lstrip("/"), recursive=True) or []:
                     dst = os.path.join(tmp, src)
                     if os.path.isdir(src):
@@ -127,7 +155,7 @@ def check_sparse(local):
                         os.makedirs(os.path.dirname(dst), exist_ok=True)
                         shutil.copy2(src, dst)
                     got.append(src)
-            pys = [p for p in py_files(tmp)]
+            pys = called(wf, tmp, py_files(tmp)) if cone else py_files(tmp)
             for p in pys:
                 msg = run_one(os.path.relpath(p, tmp), tmp, local)
                 if msg:
