@@ -35,7 +35,7 @@ window.NFHold = function (K, X, NC, R, S) {
   }
   function stock(m, t) {   // {bars, ma200, earn, dv} — 파일이 없는 종목(ETF 등)은 종목 페이지의 봉차트 자료, 200일선은 일봉에서 계산
     return once('F' + m + t, function () {
-      return file(m, encodeURIComponent(t) + '.json').then(function (d) { return { bars: NC.unpack(d), ma: d.ma200, earn: d.earn && d.earn.date, dv: d.dv || [], news: d.news || [] }; }).catch(function () {
+      return file(m, encodeURIComponent(t) + '.json').then(function (d) { return { bars: NC.unpack(d), ma: d.ma200, earn: d.earn && d.earn.date, dv: d.dv || [], news: d.news || [], bad: d.bad }; }).catch(function () {
         var r = L[m] && L[m].by[t]; if (!r || !r.u || K.pages) return {};
         return fetch(r.u).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) { return { bars: NC.fromPage(h), dv: [] }; });
       }).then(function (o) {

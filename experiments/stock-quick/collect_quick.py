@@ -538,6 +538,33 @@ def main():
         print(f"[quick] {e}")
     except Exception as e:  # noqa: BLE001
         print(f"::warning::[quick] 한국 화면 실패: {e!r}")
+    try:   # 최근 7일 하락 뉴스 = 종목 파일 `bad` 칸 — MY 보유 종목의 `하락 요인` 줄이 읽는다. 전날 파일을 옮긴 종목도 오늘 것으로 바꾼다
+        import down_news as DN
+        now, bad = datetime.datetime.now(datetime.timezone.utc), {}
+        if us_syms:   # 정식 종목 = 미국 모은 기사, 나머지 = 간단 종목 뉴스
+            q_news, q_sum = FU.load_news(a.qnews)
+            r_sum = {k: v.get("lines") or [] for k, v in FU._load(os.path.join(a.radar, "news_summaries.json"), {}).items()} if a.radar else {}
+            r_news = next((x for x in (FU._load(p, {}) for p in a.news if os.path.basename(p) == "radar.json") if x), {})
+            ko = FU.RP.R.rr.SOURCE_KO
+            q_bad, r_bad = DN.us(q_news, q_sum, now, ko), DN.us(r_news, r_sum, now, ko)
+            bad.update({s: (r_bad if ref["us"][s].get("full") else q_bad).get(s) for s in us_syms})
+        if kr_syms:
+            import render_kr
+            code = {s: s.split(".")[0] for s in kr_syms}
+            k_bad = DN.kr(render_kr, code.values(), now)
+            bad.update({s: k_bad.get(c) for s, c in code.items()})
+        for m in metas:
+            f = files.get(m["sym"])
+            if f is None or (not bad.get(m["sym"]) and "bad" not in f):
+                continue
+            f.pop("bad", None)
+            if bad.get(m["sym"]):
+                f["bad"] = bad[m["sym"]]
+            json.dump(f, open(os.path.join(out, m["dir"], m["file"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print(f"[quick] 하락 뉴스 {sum(1 for x in bad.values() if x)}종목")
+    except Exception as e:  # noqa: BLE001 — 덤, 가격 파일 · 화면은 나간다
+        print(f"::warning::[quick] 하락 뉴스 건너뜀: {e!r}")
+    lap("하락 뉴스")
     if bag is not None:
         os.makedirs(a.records, exist_ok=True)
         QR.save(a.records, bag["rows"], bag["done"])
