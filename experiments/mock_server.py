@@ -125,7 +125,7 @@ ARCHIVE_SEED = [
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
     ("왜 이런 움직임일까? 기록에서만 만든 여섯 장 — 미국 증시 · 반도체 업종 · 엔비디아 · 한국 증시 · 한국 반도체 업종 · 삼성전자 (단계 줄 · 다음 일정 · 같은 일 한 줄)", "목업 확인(사용자) → 날마다 AI 잇기를 운영할지 결정", ["cause-records/mock_cause_us_r.html", "cause-records/mock_cause_smh_r.html", "cause-records/mock_cause_nvda_r.html", "cause-records/mock_cause_kr_r.html", "cause-records/mock_cause_krsemi_r.html", "cause-records/mock_cause_samsung_r.html"]),
-    ("Newfact 가상 투자자 소개 — 글 맨 아래 버튼 둘 (투자자 자산 보기 · 모의투자 순위 보기)", "목업 — 확인 대기", ["comments/mock_investors-live.html"]),
+    ("Newfact 가상 투자자 소개 — 글 맨 아래 버튼 둘 (투자자 자산 보기 · 모의투자 순위 보기)", "발행 끝 (12-28 실제 화면 확인)", ["comments/mock_investors-live.html"]),
     ("홈 `모의투자 순위` 카드 — 한국 홈 · 미국 홈 (주요 인물 발언 아래 · 상위 3명 · 제목 오른쪽 전체 순위 ›)", "발행 끝 (12-28 두 홈 확인)", ["my-stocks/mock_home_rank_kr.html", "my-stocks/mock_home_rank_us.html"]),
     ("리포트 칼럼 새 방식 시험 — 삼성전자 · SK하이닉스 편 ↔ 12-18 반도체 편 (같은 때 재료로 다시 씀)", "글 확인 대기 → 이 방식으로 바꿀지 결정 (기획 = 비공개 시장-전망-리포트-기획.md 16-0)", ["future-diary/mock_column_trial_new.html", "future-diary/mock_column_trial_now.html"]),
     ("왜 이런 움직임일까? 최종 목업 — 미국 종목이 실적으로 움직인 날만 (자빌 12월 16일 상승 · 레너 12월 17일 하락)", "목업 확인(사용자) → 저장소 변수 CAUSE_CARD=true 로 켬", ["cause-records/mock_cause_day_JBL.html", "cause-records/mock_cause_day_LEN.html"]),

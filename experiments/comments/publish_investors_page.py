@@ -5,7 +5,7 @@
     python experiments/comments/publish_investors_page.py --publish   # Blogger 에 올리기
     (--data FILE = 다른 personas.json 으로 만들기 — 목업 · 본문 확인용, 발행에는 못 씀)
 
-글 · 모양 = personas.json + mock_personas.py(확정 목업) 그대로. 목업과 다른 것 = 성적 자리 대신 가상의 인물 안내와 모의투자 화면(INVEST_OPEN) · 그 투자법 글로 가는 단추 · 그림 주소 · 그림은 보일 때만 받기.
+글 · 모양 = personas.json + mock_personas.py(확정 목업) 그대로. 성적 자리 대신 글 맨 아래 버튼 둘(투자자 자산 보기 · 모의투자 순위 보기, INVEST_OPEN). 목업과 다른 것 = 그림 주소 · 그림은 보일 때만 받기.
 올리기 전 검사(preflight): 인물 글 판 · 단추가 가리키는 모의투자 페이지 · 그림이 모두 올라가 있는지. 하나라도 어긋나면 올리지 않는다.
 """
 import argparse
@@ -13,6 +13,7 @@ import concurrent.futures as cf
 import json
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,11 +32,8 @@ IMG = "https://img.newfact.app/"
 INVEST = f"/p/{INV.KEY}.html"
 INVEST_OPEN = True   # 모의투자 페이지(/p/invest.html)가 열려 있는 동안 True — False 면 단추를 빼고 뒤로 가기는 홈으로
 BACK = INVEST if INVEST_OPEN else "/"
-NOTE = ('<div class="pc-h">모의투자</div><p class="pc-story" style="margin:8px 0 0;">{tip}</p>')
 TALK = ('<div class="pc-h">댓글</div><p class="pc-story" style="margin:8px 0 0;">이 이름으로 올라오는 댓글은 Newfact가 모은 자료를 바탕으로 AI가 씁니다. 매매를 권하지 않으며, 판단은 읽는 분의 몫입니다.</p>')   # 댓글을 쓰는 10명(characters.json)에게만
-GO = ('<a href="{url}" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:14px 0 0;border:1px solid #CBD5E1;border-radius:8px;'
-      'font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;">{text}</a>')
-# 글 맨 아래 버튼 둘(왼쪽 자산 · 오른쪽 순위) — `모의투자` 자리를 통째로 대신한다(12-28 사용자). 확정 전 = 목업에만, 확정하면 아래 NOTE · GO 와 함께 정리
+# 글 맨 아래 버튼 둘(왼쪽 자산 · 오른쪽 순위) — `모의투자` 자리를 통째로 대신한다(12-28 사용자).
 MOCK_INVEST = "../../my-stocks/output/" + INV.MOCK
 TWO_CSS = ("<style>.pc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 0;}.pc-two a{white-space:nowrap;}"
            "@media(max-width:359px){.pc-two a{font-size:14px !important;padding-left:4px !important;padding-right:4px !important;}}</style>")
@@ -50,25 +48,20 @@ def body(doc, mock=False):
     MP.RC.IMG_BASE = None if mock else IMG + "study/"
     h = MP.body(doc, intro=True)
     ids = {MP.esc(p["name"]): p["id"] for p in doc["people"]}
-    talk = {c["id"] for c in json.load(open(os.path.join(HERE, "characters.json"), encoding="utf-8")).get("chars", doc["people"])}   # 3판부터 사람 목록이 없음 = 30명 모두 댓글을 씀
-    tip = INV.MP.WHO_TIP.split(" : ", 1)[1]
+    # 댓글 쓰는 사람 = 커밋된 characters.json(고치는 중인 파일이 아니라 지금 도는 판). 3판부터 사람 목록이 없음 = 30명 모두
+    talk = {c["id"] for c in json.loads(subprocess.check_output(["git", "show", "HEAD:./characters.json"], cwd=HERE)).get("chars", doc["people"])}
 
-    def person(m):   # 성적 자리(목업 표시) → 모의투자 그 사람 화면
-        if mock:
-            two = f'<div class="pc-two">{TWO.format(url=MOCK_INVEST, id=ids[m.group(1)])}</div>'
-            return re.sub(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>', lambda _: (TALK if ids[m.group(1)] in talk else "") + two, m.group(0), flags=re.S)
-        s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>',
-                       lambda _: NOTE.format(tip=tip) + (GO.format(url=f"{INVEST}?n={ids[m.group(1)]}", text="모의투자 자산 · 거래 보기") if INVEST_OPEN else "")
-                       + GO.format(url=f"{INV.WAYS}#{ids[m.group(1)]}", text="모의투자 투자법 보기")
-                       + (TALK if ids[m.group(1)] in talk else ""), m.group(0), flags=re.S)
+    def person(m):   # 성적 자리(목업 표시) → 댓글 안내 + 그 사람 자산 · 순위 버튼
+        i = ids[m.group(1)]
+        two = f'<div class="pc-two">{TWO.format(url=MOCK_INVEST if mock else INVEST, id=i)}</div>' if INVEST_OPEN else ""
+        s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>', lambda _: (TALK if i in talk else "") + two, m.group(0), flags=re.S)
         if n != 1:
             sys.exit(f"[가상 투자자] {m.group(1)} 성적 자리를 못 찾음")
         return s
     h, n = re.subn(r'<section class="pc-one" data-pc="([^"]+)">.*?</section>', person, h, flags=re.S)
     if n != len(ids):
         sys.exit(f"[가상 투자자] 자기소개 {n}명 — {len(ids)}명이어야 함")
-    if mock:
-        h = TWO_CSS + h
+    h = TWO_CSS + h
     if not mock:
         h = h.replace('src="personas/', f'src="{IMG}board/personas/').replace('src="avatars/', f'src="{IMG}board/avatars/')
     h = h.replace("<img ", '<img loading="lazy" ')   # 숨은 사람의 그림은 열 때 받는다
