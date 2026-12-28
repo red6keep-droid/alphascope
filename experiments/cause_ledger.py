@@ -630,11 +630,14 @@ def kr_disclosures(key, d0, d1, root=None):
 KR_FLOW = {"flows/daily/foreign_kospi": "코스피", "flows/daily/foreign_kosdaq": "코스닥"}
 KR_PRICE = {"flows/more_d/usdkrw": ("kr/usdkrw", "fx", "원/달러 환율"), "flows/more_d/ktb3": ("kr/ktb3", "rate", "국고채 3년 금리"), "flows/more_d/ktb10": ("kr/ktb10", "rate", "국고채 10년 금리")}   # 날마다 나오는 시세 → (값 이름, SECTOR_RULE 갈래, 이름)
 
+BIG_FX, FX_DAYS = 1.5, 60   # 원/달러 환율은 바뀐 폭이 앞 60거래일 하루 평균 변화의 1.5배 이상인 날만 싣는다 — 몇 원짜리 흔한 변화는 요인이 아니다
+
 
 def kr_values(key, d0, d1, root=None):
     """한국 시장의 그날 값 기록 — 외국인 순매수(코스피 · 코스닥)의 부호가 바뀐 날 · 기준금리가 바뀐 날. 날마다의 값 목록을 통째로 적는 기록이라 가장 늦게 적은 줄 하나를 읽는다.
     방향 = 외국인이 순매수로 돌면 ▲ · 순매도로 돌면 ▼(시안 — 지도의 순유입 규칙 C⑩-2 를 빌림). 기준금리는 예상 대비 기록이 없어 방향 없음.
-    원/달러 환율 · 국고채 3년 · 10년 금리 = 앞 거래일과 값이 달라진 날마다. 시장은 방향 없음, 업종은 SECTOR_RULE 에 있는 것만 방향을 붙여 낸다. 환율은 매매기준율이라 그날 아침에 나온 값(앞날 거래의 평균)이다."""
+    원/달러 환율 · 국고채 3년 · 10년 금리 = 앞 거래일과 값이 달라진 날마다. 시장은 방향 없음, 업종은 SECTOR_RULE 에 있는 것만 방향을 붙여 낸다. 환율은 매매기준율이라 그날 아침에 나온 값(앞날 거래의 평균)이다.
+    환율은 평소보다 크게 바뀐 날만(BIG_FX · 견주는 평균은 그날 앞 날들만으로) — 평소 변화는 usual 칸."""
     whole = target(key) == target("kr")
     if not whole and not any(key in x for x in SECTOR_RULE.values()):
         return []
@@ -648,12 +651,19 @@ def kr_values(key, d0, d1, root=None):
         if rid in KR_PRICE:
             rec, group, name = KR_PRICE[rid]
             up = SECTOR_RULE[group].get(key)
-            vs = [x for x in vs if x["day"] >= mc.add_sessions("kr", d0, -3) and mc.session("kr", x["day"])] if whole or up else []
-            for a, b in zip(vs, vs[1:]):
+            vs = [x for x in vs if x["day"] >= mc.add_sessions("kr", d0, -3 - (FX_DAYS if group == "fx" else 0)) and mc.session("kr", x["day"])] if whole or up else []
+            for i, (a, b) in enumerate(zip(vs, vs[1:])):
                 if d0 <= b["day"] <= d1 and a["v"] != b["v"]:
+                    more = {}
+                    if group == "fx":
+                        past = [abs(y["v"] - x["v"]) for x, y in zip(vs[max(0, i - FX_DAYS):i], vs[max(0, i - FX_DAYS) + 1:i + 1])]
+                        usual = sum(past) / len(past) if past else 0
+                        if abs(b["v"] - a["v"]) < BIG_FX * usual:
+                            continue
+                        more = {"usual": round(usual, 1)}
                     dr = None if not up else up if b["v"] > a["v"] else ("▼" if up == "▲" else "▲")
                     out.append({"kind": "증시 데이터", "sym": key, "at": b["day"], "day": b["day"], "text": f'{name} {a["v"]} → {b["v"]}', "dir": dr, "how": "값 변화" if dr else VALUE_WHY["B2-4"],
-                                "id": f'{rid}/{b["day"]}', "line": "B2-4", "rec": rec, "now": b["v"], "prev": a["v"]})
+                                "id": f'{rid}/{b["day"]}', "line": "B2-4", "rec": rec, "now": b["v"], "prev": a["v"], **more})
             continue
         for a, b in zip(vs, vs[1:]):
             if not (d0 <= b["day"] <= d1) or mc.session("kr", b["day"]) is None:

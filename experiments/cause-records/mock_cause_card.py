@@ -563,7 +563,7 @@ def value_rows(r):
     unit = "계약" if rec.startswith("cftc/") else "%" if rec.startswith("flow/") else "주" if rec == "short" else "억원" if rec == "kr/foreign" else "달러" if rec == "eps" and LG.market_of(r["sym"]) == "us" else UNIT.get(rec, "")
     num = (lambda v: f"{v:.3f}") if rec.startswith("kr/ktb") else (lambda v: f"{v:,.4f}".rstrip("0").rstrip(".")) if rec == "eps" else (lambda v: _num(int(v) if isinstance(v, float) and v.is_integer() else v))
     day = lambda x: f" ({int(x[5:7])}.{x[8:10]})" if x else ""   # noqa: E731
-    return [(f"이전{day(r.get('prev_asof'))}", num(r["prev"]) + unit), (f"이번{day(r.get('asof'))}", num(r["now"]) + unit)]
+    return [(f"이전{day(r.get('prev_asof'))}", num(r["prev"]) + unit), (f"이번{day(r.get('asof'))}", num(r["now"]) + unit)] + ([("바뀐 폭", f"{r['now'] - r['prev']:+.1f}{unit}"), ("평소 하루 변화", f"{r['usual']}{unit}")] if r.get("usual") else [])
 
 
 def said_of(r):
