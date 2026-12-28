@@ -13,7 +13,6 @@ import concurrent.futures as cf
 import json
 import os
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,13 +31,15 @@ IMG = "https://img.newfact.app/"
 INVEST = f"/p/{INV.KEY}.html"
 INVEST_OPEN = True   # 모의투자 페이지(/p/invest.html)가 열려 있는 동안 True — False 면 단추를 빼고 뒤로 가기는 홈으로
 BACK = INVEST if INVEST_OPEN else "/"
-TALK = ('<div class="pc-h">댓글</div><p class="pc-story" style="margin:8px 0 0;">이 이름으로 올라오는 댓글은 Newfact가 모은 자료를 바탕으로 AI가 씁니다. 매매를 권하지 않으며, 판단은 읽는 분의 몫입니다.</p>')   # 댓글을 쓰는 10명(characters.json)에게만
 # 글 맨 아래 버튼 둘(왼쪽 자산 · 오른쪽 순위) — `모의투자` 자리를 통째로 대신한다(12-28 사용자).
 MOCK_INVEST = "../../my-stocks/output/" + INV.MOCK
 TWO_CSS = ("<style>.pc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 0;}.pc-two a{white-space:nowrap;}"
            "@media(max-width:359px){.pc-two a{font-size:14px !important;padding-left:4px !important;padding-right:4px !important;}}</style>")
-TWO = "".join(f'<a href="{{url}}{q}" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:11px 8px;font-size:16px;line-height:24px;text-decoration:none;">{t}</a>'
-              for q, t in (("?n={id}", "투자자 자산 보기"), ("", "모의투자 순위 보기")))
+ICO = '<svg viewBox="0 0 {b} {b}" width="18" height="18" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:6px;">{p}</svg>'
+PIE = ICO.format(b=16, w=1.4, p=dk.ICON_GLYPHS["pie"])   # 자산 = 원그래프(공용 아이콘)
+CROWN = ICO.format(b=24, w=2.1, p='<path d="M3.8 6l3.4 11h9.6l3.4-11-4.8 4.5L12 4.5l-3.4 6z"/><path d="M7.2 20.5h9.6"/>')   # 순위 = 전체 메뉴 `모의투자 순위` 와 같은 그림
+TWO = "".join(f'<a href="{{url}}{q}" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;padding:11px 8px;font-size:16px;line-height:24px;text-decoration:none;">{ico}{t}</a>'
+              for q, ico, t in (("?n={id}", PIE, "투자자 자산 보기"), ("", CROWN, "모의투자 순위 보기")))
 # 제목 왼쪽 화살표 = 한 사람 화면에서는 목록으로, 목록에서는 모의투자 순위(열기 전 = 홈)로 (밖에서 바로 들어왔을 때)
 BACK_JS = """<script>(function(){var m=document.querySelector('[data-title-back]');function f(){m.setAttribute('data-title-back',document.querySelector('.pc-one.is-on')?'%s':'%s');}
 window.addEventListener('hashchange',f);f();})();</script>"""
@@ -48,13 +49,10 @@ def body(doc, mock=False):
     MP.RC.IMG_BASE = None if mock else IMG + "study/"
     h = MP.body(doc, intro=True)
     ids = {MP.esc(p["name"]): p["id"] for p in doc["people"]}
-    # 댓글 쓰는 사람 = 커밋된 characters.json(고치는 중인 파일이 아니라 지금 도는 판). 3판부터 사람 목록이 없음 = 30명 모두
-    talk = {c["id"] for c in json.loads(subprocess.check_output(["git", "show", "HEAD:./characters.json"], cwd=HERE)).get("chars", doc["people"])}
-
-    def person(m):   # 성적 자리(목업 표시) → 댓글 안내 + 그 사람 자산 · 순위 버튼
+    def person(m):   # 성적 자리(목업 표시) → 그 사람 자산 · 순위 버튼
         i = ids[m.group(1)]
         two = f'<div class="pc-two">{TWO.format(url=MOCK_INVEST if mock else INVEST, id=i)}</div>' if INVEST_OPEN else ""
-        s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>', lambda _: (TALK if i in talk else "") + two, m.group(0), flags=re.S)
+        s, n = re.subn(r'<div class="pc-h">모의투자 성적</div><div class="pc-slot">.*?</div>', lambda _: two, m.group(0), flags=re.S)
         if n != 1:
             sys.exit(f"[가상 투자자] {m.group(1)} 성적 자리를 못 찾음")
         return s
