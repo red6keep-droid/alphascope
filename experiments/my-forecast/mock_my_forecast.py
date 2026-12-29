@@ -126,7 +126,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf{font-family:var(--report-font);}
 .post-body .mf ul.mf-list{list-style:none;margin:0;padding:0;}
 .mf-row[data-href]{cursor:pointer;}
-.mf-row{display:block;margin:0 0 32px;padding:0;color:inherit;text-decoration:none;}   /* 외곽선 없음(12-30 사용자) — 전망끼리는 여백으로 가른다 */
+.mf-row{display:block;margin:0 0 32px;padding:0;color:inherit;text-decoration:none;}   /* 외곽선은 차트 영역(.mf-chart)에만(12-30 사용자) — 전망끼리는 여백으로 가른다 */
 .mf-list{padding-top:16px !important;}
 .mf-row[hidden]{display:none;}
 .mf-who{display:flex;align-items:center;gap:7px;min-height:24px;font-size:14px;line-height:20px;color:#333;}
@@ -156,10 +156,10 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-chart [data-candle] canvas~:nth-child(2),.mf-chart [data-candle] canvas~:nth-child(3),.mf-chart [data-candle] canvas~:nth-child(5){display:none !important;}
 .mf-chart [data-candle]{min-height:0 !important;}
 /* 12-02 줄 아래 — 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요 */
-.mf-chart{position:relative;margin:14px 0 0;width:0;min-width:100%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
+.mf-chart{position:relative;box-sizing:border-box;margin:14px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;width:0;min-width:100%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
 .mfc-plot{width:100%;height:164px;}
 .mfc-plot svg{max-width:none;}
-.mfc-p{position:absolute;right:0;top:0;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
+.mfc-p{position:absolute;right:12px;top:10px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
 .mfc-p[hidden]{display:none;}
 .mf-t{flex-wrap:nowrap !important;}
 .mf-t b{flex:0 1 auto;min-width:0;}.mf-t b img{flex:none;}.mf-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.mf-px,.mf-pc{flex:none;}   /* 긴 이름은 줄임표 — 가격 · 등락 · 펼치기 버튼은 그대로 */
