@@ -28,6 +28,7 @@ from cause_card import NAME, SIDES, card_answer, factor, factor_groups, kst, row
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 import market_calendar as MC  # noqa: E402
+import price_source as PS  # noqa: E402
 import state_git  # noqa: E402
 
 sys.path.insert(0, os.path.join(EXP, "nvda-report"))
@@ -427,10 +428,16 @@ def record_rows(rs, key, name, en, ko, names, th=None):
 
 def record_days(key, sym, d0, d1, name, en, down=False):
     """기록에서만 만드는 카드의 날 목록(최신 먼저) — key = 장부의 대상 열쇠(us · 업종 코드 · 종목), sym = 등락을 읽는 야후 기호."""
+    import pandas as pd
     import yfinance as yf
     mk = LG.market_of(key)
     px = yf.download(sym, start=MC.add_sessions(mk, d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
-    ret = (px.pct_change() * 100).round(2)
+    d, first = MC.on_or_before(mk, d1), px.index[0].strftime("%Y-%m-%d")
+    while d > first:   # 야후 일봉에 빠진 장날은 예비 출처 종가로 — 비워 두면 그날과 다음 날 등락이 틀어진다
+        if (pd.Timestamp(d) not in px.index or pd.isna(px.loc[pd.Timestamp(d)])) and (v := PS.close_on(sym, d)):
+            px.loc[pd.Timestamp(d)] = v
+        d = MC.prev_session(mk, d)
+    ret = (px.sort_index().pct_change() * 100).round(2)
     us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))[mk]
     names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", "kr": "코스피", **{k: LG.target(k)["names"][0] for k in LG.sector_of(key)[:1]}, key: name}
     ko = headlines_ko((dt.date.fromisoformat(d0) - dt.timedelta(days=2)).isoformat())
