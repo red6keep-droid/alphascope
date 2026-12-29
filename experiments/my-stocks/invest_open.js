@@ -121,7 +121,7 @@
       var T = HD.order().filter(function (m) { return wait ? me.pending(m) : H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
       if (!T.some(function (t) { return t[0] === IT; })) IT = wait && T.length === 2 ? 'cash' : T[0][0];
       HD.home();
-      box(0).innerHTML = HD.grand(CARD) + (me && !wait ? me.pending() + K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (wait ? K.orderBtn : '');
+      box(0).innerHTML = HD.grand(CARD) + (me && !wait ? me.pending() : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>';
       pane();
       box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : wait && me.pending() ? '' : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
     }
