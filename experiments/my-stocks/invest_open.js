@@ -10,7 +10,7 @@
   var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
 
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
-  var IV = window.NFInvest(K, X), MINE = IV.load(), FAV = window.NFFav(window.NF_FAV_K);   // FAV = 관심 투자자(invest_fav.js) — 한 사람 화면 제목 줄의 별
+  var IV = window.NFInvest(K, X), MINE = IV.load(), FAV = window.NFFav(window.NF_FAV_K);   // FAV = 관심 투자자(invest_fav.js) — 한 사람 화면 제목 줄의 별 · 내 모의투자 알림의 예정 주문 줄
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
@@ -99,7 +99,7 @@
         return w.trades.length ? card('낸 수수료 · 세금', K.paidTip, rs) : '';
       } });
     HD.use(H); HD.setFx(w.fx);
-    var AL = window.NFHoldAlert(K, X, HD, { H: function () { return H; }, seen: 'as-alert-seen-iv-' });
+    var AL = window.NFHoldAlert(K, X, HD, { H: function () { return H; }, seen: 'as-alert-seen-iv-', fav: me ? FAV : null });
     function cashTab() {
       var r = function (k, v, sub) { return '<span style="' + K.row + '%S%"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + k + '</span>' + (sub ? '<span style="display:block;' + K.small + '">' + sub + '</span>' : '') + '</span><span style="font-size:16px;line-height:24px;">' + v + '</span></span>'; };
       return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join('') + (me ? (n.usd ? K.fxBtns : K.fxKrw) : '')) + (HOLD ? puts() : '');
@@ -129,7 +129,7 @@
       pane();
       box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : wait && me.pending() ? '' : K.none.trade); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none.profit);
     }
-    /* 성적표 = MY `투자 분석`과 같은 카드(my_report.js) — 분할 앞 기록은 봉 자료에 맞춰 수량 · 가격을 고치고, 환율은 매수 · 매도한 날 것 */
+    /* 투자분석 탭 = MY `투자분석`과 같은 카드(my_report.js) — 분할 앞 기록은 봉 자료에 맞춰 수량 · 가격을 고치고, 환율은 매수 · 매도한 날 것 */
     var FD = Object.keys(top.fx || {}).sort(), fxDay = function (d) { var v = 0; FD.forEach(function (x) { if (x <= d || !v) v = top.fx[x].us; }); return v || w.fx; };
     var RB = { h: H.h, log: H.log.map(function (l) { var k = l.sk || 1, o = {}; Object.keys(l).forEach(function (z) { o[z] = l[z]; }); o.q *= k; o.p /= k; o.pa /= k; if (l.m === 'us') o.fx = fxDay(l.d); return o; }) };
     var RN = { K: K, price: function (x) { return (info[x.m + x.t] || {}).p || 0; }, H: function () { return RB; }, F: HD.F, B: HD.B, fxAt: fxDay, name: HD.name, line: HD.line, krw: HD.krw, order: HD.order, dayMove: HD.dayMove, toEnd: HD.toEnd, ud: X.ud, r1: X.r1, pctS: X.pctS, wonH: wonH,
@@ -148,6 +148,7 @@
     var ms = me ? ['us', 'kr'] : HD.mkts(), quiet = function (p) { return p.catch(function () {}); };   // 종목 주소 · 추세 · 등락 · 차트는 뒤에 — 못 받아도 성적은 그대로 보인다
     Promise.all(ms.map(HD.list).map(quiet)).then(function () { return Promise.all(HD.allStocks().map(function (x) { return HD.stock(x.m, x.t); }).concat(ms.map(HD.bench)).map(quiet)); }).then(draw);
     if (me && H.h.length) AL.load().then(function () { draw(); }).catch(function () {});   // 사흘 앞 주요 일정 — 못 받으면 그 줄만 없다
+    if (me && H.h.length) { FAV.hold = K; FAV.prime().then(function () { draw(); }); }   // 관심 투자자의 매수예정 · 매도예정 — MY 보유 종목과 같은 줄 · 같은 팝업
     return HD;
   }
 

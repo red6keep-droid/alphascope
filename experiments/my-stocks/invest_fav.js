@@ -1,4 +1,4 @@
-/* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록과 거래 내역(최근 30일 — 체결된 매수 · 매도 + 체결을 기다리는 매수예정 · 매도예정)을 보고, 그 사람의 그날 거래와 예정 주문을 MY 보유 종목의 종목 줄 위에 글 줄로 본다.
+/* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록과 거래 내역(최근 30일 — 체결된 매수 · 매도 + 체결을 기다리는 매수예정 · 매도예정)을 보고, 그 사람의 그날 거래와 예정 주문을 MY 보유 종목 · 내 모의투자의 종목 줄 위에 글 줄로 본다.
    쓰는 곳 = 모의투자 페이지(한 사람 화면 제목 줄의 별) · 가상 투자자 소개 페이지(한 사람 화면 제목 줄 = 얼굴 + 이름 + 별) · MY(`관심투자자` 탭 = 아래 탭 `관심 투자자 목록` · `거래 내역` · 보유 종목 위 그날 거래 글 줄 · 거래 이유 팝업).
    C = fav_kit.py 가 넣는 값(window.NF_FAV_K). 이 파일만으로 돈다(page_kit.js 없이 — 소개 페이지에는 없다).
    저장 = 이 브라우저 as-inv-fav {v, l: [{id, on 알림, at 담은 날}]} — 서버로 보내는 것 없음. 별 = 종목 제목 옆 관심 종목 별과 같은 그림 · 같은 모양(테마 .as-star · .as-toast).
@@ -63,7 +63,7 @@ window.NFFav = function (C) {
   function why(t) {
     return String(t || '').split(' · ').filter(function (p) { return p.indexOf('순위 합') !== 0 && p.indexOf('후보 ') !== 0; }).map(function (p) {
       var m = /^(.*?) (-?[\d,.]+)$/.exec(p), u = m && C.unit.filter(function (x) { return m[1].slice(-x[0].length) === x[0]; })[0];
-      return (u ? m[1] + ' ' + m[2].replace(/\.0$/, '') + u[1] : p).replace(m ? /-/g : /$^/, C.minus);
+      var s = u ? m[1] + ' ' + m[2].replace(/\.0$/, '') + u[1] : p; return m ? s.replace(/-/g, C.minus) : s;   // 이유가 비면 빈 글 그대로
     }).join(' · ');
   }
   /* 팝업 글 — 거래 사실 → 그날 규칙이 본 값 → 고른 순서 → 투자법의 기준(매수 = 종목 고르기 · 매수 시점 · 한 종목 비중, 매도 = 매도 기준 · 손절 기준) → 가격 그래프 자리 → 그 사람 화면으로 */

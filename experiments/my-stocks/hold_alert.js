@@ -1,5 +1,5 @@
 /* 보유 종목의 알림 · 종 한 벌 — window.NFHoldAlert(K, X, HD, S). MY(my_page.js)와 모의투자(invest_open.js)가 같이 쓴다.
-     HD = hold_kit.js · S = { H 지금 기록, seen 본 것을 적는 저장 이름 앞부분, news 뉴스 화면이 받아 둔 것(MY), fav 관심 투자자(MY) }
+     HD = hold_kit.js · S = { H 지금 기록, seen 본 것을 적는 저장 이름 앞부분, news 뉴스 화면이 받아 둔 것(MY), fav 관심 투자자(MY · 내 모의투자) }
      K 에서 쓰는 것 = pill plus box bell popFix note sched(목업) */
 window.NFHoldAlert = function (K, X, HD, S) {
   'use strict';

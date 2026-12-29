@@ -2,7 +2,7 @@
 
     tag(invest, my, face, local="", full=True, fix=None)  →  <script>window.NF_FAV_K=…</script><script>invest_fav.js</script>
       invest · my = 모의투자 · MY 페이지 주소, face = 얼굴 그림 폴더 주소, local = 목업에서만 공개 파일 폴더.
-      full=False = 별만 쓰는 페이지(모의투자 · 가상 투자자 소개) — 이름 · 얼굴 · 주소 · 거래 이유 단위만 넣는다. fix = 빈 화면 그림 주소를 실제 주소로 바꾸는 함수(MY 발행).
+      full=False = 별만 쓰는 페이지(가상 투자자 소개) — 이름 · 얼굴 · 주소 · 거래 이유 단위만 넣는다. fix = 빈 화면 그림 주소를 실제 주소로 바꾸는 함수(MY 발행).
 """
 import json
 import os

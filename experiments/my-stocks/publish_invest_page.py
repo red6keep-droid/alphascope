@@ -40,7 +40,7 @@ MOCK_EMPTY = [("mock_invest-live-empty.html", []), ("mock_invest-live-wait.html"
 IMG = MYP.IMG + "board/"
 # 빈 탭 = (그림 mi_empty_이름, 제목, 회색 설명) — 버튼 없음, 내 모의투자 · 가상 투자자 화면이 같은 글 (12-29 확정). flow = 자산 탭 안의 자산 그래프
 NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), ("profit", "아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
-        ("report", "아직 성적표가 없습니다", "거래가 쌓이면 여기에 정리됩니다"), ("flow", "아직 자산 그래프가 없습니다", "첫 거래 다음 날부터 그려집니다")]
+        ("report", "아직 투자 분석이 없습니다", "거래가 쌓이면 여기에 정리됩니다"), ("flow", "아직 자산 그래프가 없습니다", "첫 거래 다음 날부터 그려집니다")]
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 # 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
 WHO_SAY = [MP.WHO_TIP, "· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다."]
@@ -50,8 +50,8 @@ BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습�
 PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
             "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
 DIV_TIP = "· 받은 배당 : 고른 기간에 받은 배당입니다. 한국 주식은 세금 15.4%, 미국 주식은 15%를 떼고 받습니다."
-# 성적표 = MY 투자 분석의 글을 모의투자 말로 — MY 는 `적은 날`부터, 모의투자는 매수한 날부터 센다. 차례대로 바꾼다
-REP_WORDS = [["투자 분석", "성적표"], ["추가 매수를 3번 이상 적으면", "매수를 3번 이상 하면"], ["매도를 3번 이상 적으면", "매도를 3번 이상 하면"],
+# 투자분석 탭 = MY 투자분석의 글을 모의투자 말로 — MY 는 `적은 날`부터, 모의투자는 매수한 날부터 센다. 차례대로 바꾼다
+REP_WORDS = [["추가 매수를 3번 이상 적으면", "매수를 3번 이상 하면"], ["매도를 3번 이상 적으면", "매도를 3번 이상 하면"],
              ["추가 매수 · 매도를 적으면", "매수 · 매도를 하면"], ["추가 매수를 적으면", "매수를 하면"], ["매도를 적으면", "매도를 하면"], ["적은 다음 거래일부터", "매수한 다음 거래일부터"],
              ["처음 적은 종목은 적은 날 종가부터, 추가 매수는 매수 가격부터 셉니다.", "매수 가격부터 셉니다."], ["보유 기간은 이 페이지에 적은 날부터", "보유 기간은 처음 매수한 날부터"], [" 이 페이지에 적기 전의 날도 들어갑니다.", ""],
              ["적은 날 환율 평균", "매수한 날 환율 평균"], ["적은 매수 · 매도를", "매수 · 매도를"], ["적은 뒤 지수가", "첫 매수 뒤 지수가"], ["적은 뒤 ", "매수한 뒤 "]]
@@ -111,10 +111,10 @@ def kit(mock, two=None):
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
     # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 탭 줄 위로 간다
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
-             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "투자자"), (4, "투자법"))))
+             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "투자분석"), (3, "투자자"), (4, "투자법"))))
     my, _ = MYP.kit(mock)
     k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk", "blank", "pill", "plus", "box", "bell", "popFix", "sched")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
-         **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(성적표 = MY 투자 분석)가 쓰는 것
+         **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(투자분석, MY 와 같은 것)가 쓰는 것
          "whoSay": WHO_SAY, "rankSay": RANK_SAY, "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
@@ -124,7 +124,7 @@ def kit(mock, two=None):
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
          "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n), under=n == "flow") for n, t, s in NONE}}
-    k["none"]["repWait"] = MP.empty_tab("아직 성적표가 없습니다", "매수 3번 · 매도 3번이 쌓이면 한꺼번에 열립니다<br>지금 매수 %B%번 · 매도 %S%번", MP.MI_IMG.format("mi_empty_report"))   # 3 = invest_open.js REP_MIN
+    k["none"]["repWait"] = MP.empty_tab("아직 투자 분석이 없습니다", "매수 3번 · 매도 3번이 쌓이면 한꺼번에 열립니다<br>지금 매수 %B%번 · 매도 %S%번", MP.MI_IMG.format("mi_empty_report"))   # 3 = invest_open.js REP_MIN
     if not mock:
         k["none"] = {n: h.replace("../../mock-invest/output/img/", MYP.IMG + "my/") for n, h in k["none"].items()}
     return k
@@ -205,7 +205,7 @@ def me_kit(mock, here):
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     on_sw = lambda on: MP.set_card([MP.set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", on).replace("data-set-sw", "data-iv-off")])   # 문구 = 확정 목업(MP.mi_settings)  # noqa: E731
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
-    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "설정")))
+    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "투자분석"), (3, "설정")))
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start,
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
@@ -229,7 +229,7 @@ def body(mock=False, two=None):
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     css += MI.BAR_CSS + f"<style>{MYP.POP_CSS.replace("#nf-my", "#nf-inv")}{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
-    run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], full=False) + f"<script>\n{js['invest_open.js']}\n</script>"
+    run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], fix=None if mock else lambda h: MYP.assets(h, False)) + f"<script>\n{js['invest_open.js']}\n</script>"
     return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
 
