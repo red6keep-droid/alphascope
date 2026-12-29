@@ -1,6 +1,17 @@
 {
- "generated": "2026-12-27T10:11:49Z",
+ "generated": "2026-12-29T00:09:58Z",
  "columns": [
+  {
+   "q": "최대 실적에 대출 금리까지 상승했는데, 은행주는 왜 하락했을까?",
+   "bold": "은행",
+   "url": "https://www.newfact.app/2026/12/korean-bank-stocks-drop-despite-rate.html",
+   "date": "2026-12-29",
+   "img": {
+    "kr": "https://img.newfact.app/study/col_bank.webp",
+    "us": "https://img.newfact.app/study/col_bank.webp"
+   },
+   "size": 64
+  },
   {
    "q": "KOSPI가 44% 하락하는 동안, 화장품과 라면은 왜 상승했을까?",
    "bold": "화장품과 라면",
@@ -31,16 +42,6 @@
     "us": "https://img.newfact.app/study/column_quantum_coin.webp"
    },
    "size": 88
-  },
-  {
-   "q": "올 연말 산타 랠리, 정말 올까?",
-   "bold": "산타 랠리",
-   "url": "https://www.newfact.app/2026/12/santa-rally-2026.html",
-   "date": "2026-12-05",
-   "img": {
-    "kr": "https://img.newfact.app/study/column_santa_hat.webp",
-    "us": "https://img.newfact.app/study/column_santa_hat.webp"
-   }
   }
  ]
 }
