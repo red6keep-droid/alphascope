@@ -55,7 +55,7 @@ def side_groups(rows, first_top=False):
         rs = sorted((r for r in rows if r[0] == k), key=lambda r: r[1])
         out += H.pop_group_head(name, k, first=not out).replace(H.POP_SEP, SEP)
         out += "".join(H.art_gap(item(when, t, ext), i) for i, (_, when, t, ext) in enumerate(rs)) if rs else (
-            f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 요인 없음</span>')
+            f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.NAME};line-height:{dk.LH_CARD};color:{dk.SUB};">찾은 팩트 없음</span>')
     return out
 
 
@@ -482,8 +482,8 @@ def pop_tabs(rs):
 
 
 def more_pop(key, d, k, rs, title, theme):
-    """접어 둔 요인 줄 — `상승 요인 n건 모두 보기` 버튼(카드 안 접기 버튼과 같은 꼴 · 오른쪽 화살표), 누르면 팝업에 그 쪽 요인 전부.
-    팝업 제목 = 방향 아이콘 + 그 쪽 색 글씨(`상승 요인` · `하락 요인`), 날짜는 닫기 버튼 앞 작은 글씨 — 제목 꼴 · 날짜는 POP_JS 가 얹는다(테마 팝업은 제목을 글자로만 받는다)."""
+    """접어 둔 요인 줄 — `상승팩트 n건 모두 보기` 버튼(카드 안 접기 버튼과 같은 꼴 · 오른쪽 화살표), 누르면 팝업에 그 쪽 요인 전부.
+    팝업 제목 = 방향 아이콘 + 그 쪽 색 글씨(`상승팩트` · `하락팩트`), 날짜는 닫기 버튼 앞 작은 글씨 — 제목 꼴 · 날짜는 POP_JS 가 얹는다(테마 팝업은 제목을 글자로만 받는다)."""
     pid = dk.news_pop_id("cause", f'{key}-{d["day"]}-{k}')
     chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);">{H.CHEV14}</span>'
     head = f'<span style="display:inline-flex;align-items:center;gap:6px;color:{dk.UP if k == "up" else dk.DOWN};">{H.pop_icon(k)}{dk.esc(title)}</span>'
@@ -496,18 +496,18 @@ def more_pop(key, d, k, rs, title, theme):
 
 
 def side_tabs(up, down, n_up, n_down):
-    """상승 요인 · 하락 요인을 나란한 두 탭으로 — 콘텐츠 탭 꼴(높이 44 · 글자 15 · 테두리 1.5), 고른 탭 = 그 쪽 색 굵은 글자 + 그 쪽 색 외곽선. 처음엔 상승 요인. 누르기 = POP_JS."""
+    """상승팩트 · 하락팩트를 나란한 두 탭으로 — 콘텐츠 탭 꼴(높이 44 · 글자 15 · 테두리 1.5), 고른 탭 = 그 쪽 색 굵은 글자 + 그 쪽 색 외곽선. 처음엔 상승팩트. 누르기 = POP_JS."""
     def btn(k, name, n, i):
         col, on = dk.UP if k == "up" else dk.DOWN, i == 0
         return (f'<button type="button" data-cause-side="{k}" data-col="{col}" aria-pressed="{"true" if on else "false"}" style="flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 8px;box-sizing:border-box;'
                 f'background:#fff;border:1.5px solid {col if on else "#E2E8F0"};border-radius:{"8px 0 0 8px" if i == 0 else "0 8px 8px 0"};font:inherit;font-size:15px;line-height:22px;font-weight:{700 if on else 400};color:{col if on else "#333"};cursor:pointer;white-space:nowrap;">'
                 f'{H.pop_icon(k)}{name} {n}</button>')
-    return (f'<div data-cause-sides="1"><div style="display:flex;margin:12px 0;">{btn("up", "상승 요인", n_up, 0)}{btn("down", "하락 요인", n_down, 1)}</div>'
+    return (f'<div data-cause-sides="1"><div style="display:flex;margin:12px 0;">{btn("up", SIDES[0][1], n_up, 0)}{btn("down", SIDES[1][1], n_down, 1)}</div>'
             f'<div data-side="up">{up}</div><div data-side="down" hidden>{down}</div></div>')
 
 
 def none_row():
-    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', "")
+    return row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 팩트 없음</span>', "")
 
 
 def factor_go(r, line):
@@ -597,8 +597,7 @@ def explain_pop(d, k, r):
         steps = head("이어진 과정") + "".join(pair(name, day or "아직") for name, day, _ in ext["steps"])
         out = out + steps if said else steps + out
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
-    mark = "" if r[0] == "flat" else f'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-weight:700;color:{dk.UP if r[0] == "up" else dk.DOWN};">{H.pop_icon(r[0])}{dict(SIDES)[r[0]]}</span>'
-    return f'<span style="display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{mark}<span>{when.replace("-", ".")} {tags}</span></span>' + out
+    return f'<span style="display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};"><span>{when.replace("-", ".")} {tags}</span></span>' + out
 
 
 def explain_bodies(key, days):
@@ -682,7 +681,7 @@ def day_row(key, d, line):
     head = (f'<span style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:{CD.FLAT_FS}px;line-height:{CD.FLAT_LH}px;color:#111;">'
             f'<span style="white-space:nowrap;">{dk.esc(d["label"])} {chg(d["ret"])}</span>'
             f'{chev}</span>')
-    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락 요인" hidden>{day_tabs(d["rows"]) if d.get("fold") else side_groups(d["rows"])}</div>'
+    body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(d["label"])} 상승 · 하락팩트" hidden>{day_tabs(d["rows"]) if d.get("fold") else side_groups(d["rows"])}</div>'
     return f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding:{CD.FLAT_PAD}px 0;border-top:1px solid {line};">{head}{lines}{body}</div>'
 
 

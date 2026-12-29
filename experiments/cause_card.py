@@ -24,7 +24,7 @@ import state_git  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 NAME = "왜 이런 움직임일까?"
-SIDES = (("up", "상승 요인"), ("down", "하락 요인"))
+SIDES = (("up", "상승팩트"), ("down", "하락팩트"))
 GRID = '<div data-cards="1" data-grid="cards" style="margin:0 0 8px;">'
 BOOK = "state/cause-records:records/cause/us/{ym}.jsonl"
 EPS = re.compile(r"주당순이익 (-?[\d.]+) · 예상 (-?[\d.]+)")
@@ -86,7 +86,7 @@ def factor_groups(d, line):
         col = dk.UP if k == "up" else dk.DOWN
         out += (f'<span style="display:flex;align-items:center;gap:6px;padding:{CD.FLAT_PAD}px 0;margin-top:{CD.ROW_GROUP_GAP if out else 0}px;'
                 f'font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:{col};">{H.pop_icon(k)}{name}</span>')
-        out += "".join(factor(r, line) for r in rs) or row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 요인 없음</span>', line)
+        out += "".join(factor(r, line) for r in rs) or row(f'<span style="display:block;font-size:{dk.STATE_SENT_FS};line-height:{dk.LH_EMPH};color:{dk.SUB};">찾은 팩트 없음</span>', line)
     return out
 
 
