@@ -456,6 +456,13 @@ jobs:
           curl -sS -f "https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/themes.json" || true
           [ -f deploy-home/search/us.json ] && curl -sS -f "https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/search/us.json" || true
 
+      # 원인 카드의 지난 거래일 파일(cause/) — 이번에 바뀐 것만 배달망 사본을 지운다. 실패해도 게시에는 영향 없음
+      - name: Purge cause files
+        if: env.DO_PUBLISH == 'true' && hashFiles('deploy-home/cause/**/*.json') != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        run: bash .github/scripts/cause_purge.sh push
+
       # ── 게시 뒤로 옮긴 일 — 독자 화면이 모두 나간 다음. 본 실행만(갱신 실행은 하지 않음)
       # 소송 일정 — 추적 사건 법원 문서(CourtListener, 사건 사이 13초). 결과 court.json 은 상태에 저장 → 다음 실행 화면
       - name: Court schedule (after publish)

@@ -65,12 +65,15 @@
   }, true);
 
   /* 지난 거래일 한 주 — 날마다 파일 하나({s: 스타일, h: html}, cause_market.day_file)를 받아 날짜 차례로 채운다. 못 받은 날은 빼고, 다 못 받으면 한 줄로 알린다 */
-  function fill(w, src) {
+  /* ver = `발행 시각-내용 지문`(cause_market.file_ver). 주소에 붙여 다시 발행된 파일을 새로 받는다. 발행 뒤 두 시간은 배달망에 옛 사본이 남아 있을 수 있어 브라우저에 담아 두지 않는다 */
+  function fill(w, src, ver) {
     var days = (w.getAttribute('data-days') || '').split(',').filter(Boolean);
     if (!days.length) return;
     w.removeAttribute('data-days');
+    var t = ver.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*$/, '$1-$2-$3T$4:$5:00+09:00');
+    var opt = { cache: Date.now() - Date.parse(t) < 72e5 ? 'no-store' : 'default' };
     Promise.all(days.map(function (d) {
-      return fetch(BASE + src + d + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      return fetch(BASE + src + d + '.json' + (ver ? '?v=' + ver : ''), opt).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     })).then(function (got) {
       var ok = got.filter(Boolean), box = document.createElement('div');
       box.innerHTML = ok.map(function (j) { return j.h.replace(/¤(\d+)¤/g, function (_, i) { return 'style="' + j.s[i] + '"'; }); }).join('');
@@ -92,7 +95,7 @@
     b.setAttribute('data-cause-past', n);
     list(box.querySelectorAll('[data-past]')).forEach(function (w) {
       w.hidden = +w.getAttribute('data-past') > n;
-      if (!w.hidden) fill(w, box.getAttribute('data-cause-src') || '');
+      if (!w.hidden) fill(w, box.getAttribute('data-cause-src') || '', box.getAttribute('data-cause-ver') || '');
     });
     b.querySelector('[data-past-label]').textContent = n >= max ? '접기' : '지난 ' + (n + 1) + '주일 전 거래일 보기';
     b.querySelector('[data-past-chev]').style.transform = n >= max ? 'rotate(180deg)' : '';

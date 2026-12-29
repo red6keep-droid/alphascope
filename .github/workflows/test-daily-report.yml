@@ -272,6 +272,13 @@ jobs:
         # 11-10: 푸시 1초 뒤 퍼지 → jsDelivr 가 11-07 카드를 다시 붙잡아 홈 카드가 옛 글로 연결됨. 내용 확인까지
         run: bash .github/scripts/jsd_purge.sh cards/report.json deploy-cards/cards/report.json
 
+      # 원인 카드의 지난 거래일 파일(cause/) — 이번에 바뀐 것만 배달망 사본을 지운다. 실패해도 게시에는 영향 없음
+      - name: Purge cause files
+        if: hashFiles('deploy-cards/cause/**/*.json') != '' && (steps.cards_deploy.outcome == 'success' || steps.cards_deploy_retry.outcome == 'success')
+        continue-on-error: true
+        timeout-minutes: 5
+        run: bash .github/scripts/cause_purge.sh push
+
       - name: Notify card deploy failure
         if: steps.cards_deploy_retry.outcome == 'failure'
         run: |

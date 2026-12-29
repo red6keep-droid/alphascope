@@ -14,6 +14,7 @@ Blogger pages API. 인증은 데일리 publish_blogger 와 같다(BLOGGER_* 환�
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 
@@ -48,6 +49,7 @@ def _save_hashes(h):
 
 
 def _digest(title, content):
+    content = re.sub(r'(data-cause-ver=")\d{12}-', r"\1", content)   # 원인 카드의 발행 시각은 빼고 — 시각만 다르면 다시 쓰지 않는다
     return hashlib.sha1((title + "\n" + content).encode("utf-8")).hexdigest()
 
 

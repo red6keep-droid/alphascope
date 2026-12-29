@@ -60,6 +60,13 @@ jobs:
           CDN=$(curl -sSf "https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/news-posts.json" | sha256sum | cut -d' ' -f1) || true
           if [ "$RAW" != "$CDN" ]; then echo "jsDelivr 옛 사본 — 다시 지움"; curl -sS -o /dev/null "https://purge.jsdelivr.net/gh/red6keep-droid/alphascope@gh-pages/news-posts.json"; else echo "jsDelivr 사본 = 원본"; fi
 
+      # 원인 카드의 지난 거래일 파일(cause/)도 같은 까닭 — 최근 바뀐 파일만 비교, 다르면 다시 지운다
+      - name: Cause cache check
+        if: steps.check.outputs.pending == '0'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: bash .github/scripts/cause_purge.sh check
+
       # Timeline 견해 줄 자료(opinion_pair.py) — 상태 저장소의 증권사 리포트 요지(broker-reports claims, 이번 달 · 지난달) · 방송 의견 · 텔레그램 목표가 + 확인용 글(kr-state).
       # 받기만(쓰기 없음). 못 받으면 견해 줄 없이 발행 · 고쳐 쓰기는 그대로
       - name: Opinions (alphascope-state, read only)

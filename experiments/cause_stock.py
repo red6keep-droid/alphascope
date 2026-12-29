@@ -98,7 +98,7 @@ def cause_of_stock(key, days):
         if rs:
             body += side_pop(key, days[0], k, title, rs)
     if ds[1:]:
-        body = f'<span data-qmore-end="1" style="display:block;">{body}{M.past_fold(key, ds[1:], line, theme, f"{key}/")}</span>'
+        body = f'<span data-qmore-end="1" style="display:block;">{body}{M.past_fold(key, ds[1:], line, theme, f"{key}/", M.file_ver(files))}</span>'
     return CD.end_fix(CD.question_card(M.NAME, ans, theme, col, [(body, "html")])).replace('<div style="', '<div data-cause-card="1" style="', 1) + why, files
 
 

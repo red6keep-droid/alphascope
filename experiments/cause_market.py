@@ -10,6 +10,7 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import os
@@ -534,14 +535,20 @@ WEEK_N = 5   # 지난 기간 버튼이 한 번에 여는 거래일 수
 PAST_H = 40   # 지난 기간 버튼 높이
 
 
-def past_fold(key, past, line, theme, src=""):
+def file_ver(files):
+    """지난 거래일 파일 주소에 붙일 글 `발행 시각(한국 시간)-내용 지문` — 다시 발행하면 독자 브라우저가 파일을 새로 받는다. 게시 비교(publish_pages._digest)는 시각만 빼고 보므로 내용이 같으면 다시 쓰지 않는다."""
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+    return f'{now:%Y%m%d%H%M}-{hashlib.sha1("".join(files[d] for d in sorted(files)).encode("utf-8")).hexdigest()[:8]}'
+
+
+def past_fold(key, past, line, theme, src="", ver=""):
     """지난 거래일 — 버튼 하나가 누를 때마다 한 주(WEEK_N 거래일)씩 더 연다: `지난 1주일 전 거래일 보기` → `지난 2주일 전 거래일 보기` → `접기`. 앞 아이콘 = 공용 시계(타임라인과 같은 그림). 누르기 = cause_card.js.
-    src = 날마다의 파일(day_file)이 있는 자리(`us/`) — 주면 줄을 싣지 않고 날짜만 적어 두며, 누를 때 cause_card.js 가 불러와 채운다. 없으면 줄을 그대로 싣는다."""
+    src = 날마다의 파일(day_file)이 있는 자리(`us/`) — 주면 줄을 싣지 않고 날짜만 적어 두며, 누를 때 cause_card.js 가 불러와 채운다. 없으면 줄을 그대로 싣는다. ver = 파일 주소에 붙일 글(file_ver)."""
     weeks = [past[i:i + WEEK_N] for i in range(0, len(past), WEEK_N)]
     days_of = lambda w: f' data-days="{",".join(d["day"] for d in w)}"' if src else ""   # noqa: E731
     out = "".join(f'<div data-past="{i}"{days_of(w)} hidden><div style="margin-top:{CD.ROW_GROUP_GAP}px;padding:{CD.FLAT_PAD}px 0;font-size:{dk.EMPH_Q};line-height:{dk.LH_EMPH_Q};font-weight:700;color:#111;">지난 {i}주일</div>'
                   + ("" if src else "".join(day_row(key, d, line) for d in w)) + "</div>" for i, w in enumerate(weeks, 1))
-    at = f' data-cause-src="{dk.esc(src)}"' if src else ""
+    at = f' data-cause-src="{dk.esc(src)}" data-cause-ver="{dk.esc(ver)}"' if src else ""
     icon = f'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-right:2px;">{dk.ICON_GLYPHS["clock"]}</svg>'
     style = dk.emph_more_style(theme).replace(f"height:{dk.FOLD_BOX}px", f"height:{PAST_H}px")
     return (f'<div data-cause-weeks="{len(weeks)}"{at}>{out}<div style="padding-top:{CD.MORE_GAP_TOP}px;"><button type="button" data-cause-past="0" style="{style}font-family:inherit;margin:0;padding:0;cursor:pointer;">'
@@ -575,7 +582,7 @@ def day_row(key, d, line):
     return f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding:{CD.FLAT_PAD}px 0;border-top:1px solid {line};">{head}{lines}{body}</div>'
 
 
-def market_card(key, days, src=""):
+def market_card(key, days, src="", ver=""):
     """날 목록(record_days) → 카드 html. src 를 주면 지난 거래일은 파일에서(past_fold), 없으면 안에 다 싣는다. 설명 팝업 글은 카드 뒤에."""
     t, past = days[0], days[1:]
     ans, theme, col = card_answer(t)
@@ -583,7 +590,7 @@ def market_card(key, days, src=""):
     why = explain_bodies(key, days[:1] if src else days)   # 줄을 그리기 앞에 — 팝업 번호를 줄에 단다
     body = factor_fold(key, t, line, theme)
     if past:
-        body = f'<span data-qmore-end="1" style="display:block;">{body}{past_fold(key, past, line, theme, src)}</span>'
+        body = f'<span data-qmore-end="1" style="display:block;">{body}{past_fold(key, past, line, theme, src, ver)}</span>'
     return CD.end_fix(CD.question_card(NAME, ans, theme, col, [(body, "html")])).replace('<div style="', '<div data-cause-card="1" style="', 1) + why
 
 
@@ -650,7 +657,7 @@ def build(market, day):
     if not days or days[0]["day"] != day or not any(r[0] in ("up", "down") for r in days[0]["rows"]):
         return None, {}
     files = {d["day"]: day_file(market, d) for d in days}   # 그날 것도 — 다음 리포트의 지난 거래일이 된다
-    return market_card(market, days, src=f"{market}/"), files
+    return market_card(market, days, src=f"{market}/", ver=file_ver(files)), files
 
 
 def write_files(out, name, files):
