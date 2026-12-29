@@ -673,6 +673,20 @@ await T("가려도 · 받아 가도 수 파일은 그대로", "0,0,0,1", async (
 await T("누른 사람 탈퇴 = 수는 남고 누름 줄은 지움", "0,0,0,1/0", async () => { await call("DELETE", "/v1/me", { uid: "fp3" }); await nick("fp3", "누름이셋"); return `${await cnt(p1.id)}/${Object.keys((await seen("fp3", p1.id)).reacts).length}`; });
 await T("글쓴이 탈퇴 = 수 파일도 지움 · 더 못 누름", "404/404", async () => { await call("DELETE", "/v1/me", { uid: "fp1" }); return `${(await file(`v1/fc/r/${p1.pid}.json`)).status}/${st(await press("fp2", p1.id, { v: "up" }))}`; });
 
+// ── 탈퇴하면 판정 장부에서도 바로 지움(12-30) ─────────
+group = "전망 탈퇴";
+const bk = async (p, v) => (v === undefined ? (await raw("GET", `/v1/admin/forecast/book?p=${p}`)).json() : raw("PUT", `/v1/admin/forecast/book?p=${p}`, JSON.stringify(v)));
+for (const u of ["fq1", "fq2"]) await nick(u, "나감" + u.slice(2));
+tick();
+const g1 = (await fc("fq1", { code: "MSFT" })).body.item, g2 = (await fc("fq2", { code: "MSFT" })).body.item;
+const fill = async () => { await bk("book.json", { v: 1, since: 5, open: [{ id: g1.id, pid: g1.pid }, { id: g2.id, pid: g2.pid }], who: { [g1.pid]: { lv: 1 }, [g2.pid]: { lv: 2 } } });
+  await bk("done/2026-11.json", [{ id: "a", pid: g1.pid }, { id: "b", pid: g2.pid }]); await bk("done/2026-10.json", [{ id: "c", pid: g2.pid }]); await putFile("v1/fc/mark.json", { v: 1, lv: { [g1.pid]: 1, [g2.pid]: 2 }, big: { us: ["MSFT"] } }); };
+const left = async () => { const b = await bk("book.json"), m = (await file("v1/fc/mark.json")).body; return [b.open.length, Object.keys(b.who).length, b.since, (await bk("done/2026-11.json")).length, (await bk("done/2026-10.json")).length, Object.keys(m.lv).length, m.big.us.length].join(); };
+await fill();
+await T("탈퇴 = 장부 · 달마다 결과 · 라벨에서 그 회원만 빠짐", "2,2,5,2,1,2,1 → 1,1,5,1,1,1,1", async () => { const a = await left(); await call("DELETE", "/v1/me", { uid: "fq1" }); return `${a} → ${await left()}`; });
+await T("판정 실행이 옛 장부로 덮어도 하루 한 번 정리가 다시 지움", "1,1,5,1,1,1,1", async () => { await fill(); await call("POST", "/v1/admin/forecast/sweep", { admin: true, body: {} }); return left(); });
+await T("정리는 운영 키로만", 403, async () => st(await call("POST", "/v1/admin/forecast/sweep", { uid: "fq2", body: {} })));
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

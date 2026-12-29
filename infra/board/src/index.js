@@ -677,12 +677,13 @@ function fcView(r, u) {
   return v;
 }
 // 파일 하나를 읽어 고쳐 다시 올린다 — 그사이 다른 등록이 먼저 올렸으면(etag 가 다름) 다시 읽어 3번까지. make 가 undefined 를 주면 그대로 둔다
-async function fcEdit(env, path, make) {
+async function fcEdit(env, path, make, book) {   // book = 비공개 장부 버킷의 파일
+  const box = book ? env.FCB : env.FILES, httpMetadata = book ? { contentType: "application/json; charset=utf-8" } : FILE_HEAD;
   for (let i = 0; i < 3; i++) {
-    const o = await env.FILES.get(path);
+    const o = await box.get(path);
     const data = await make(o ? await o.json() : null);
     if (data === undefined) return true;
-    if (await env.FILES.put(path, JSON.stringify(data), { httpMetadata: FILE_HEAD, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) })) return true;
+    if (await box.put(path, JSON.stringify(data), { httpMetadata, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) })) return true;
   }
   console.error("fc file", path);
   return false;
@@ -788,6 +789,19 @@ async function fcLeave(env, uid, now) {
   ]);
   await env.DB.prepare("DELETE FROM reports WHERE item >= ?1 || '-' AND item < ?1 || '.'").bind(r.pid).run();   // 그 회원의 전망이 받은 신고
   await env.FILES.delete([fcMember(r.pid), fcCount(r.pid)]);
+  await fcSweep(env).catch((e) => console.error("fc sweep", e && e.stack || e));   // 못 지우면 날마다 하는 정리가 다시
+}
+// 탈퇴한 번호(fc_gone)의 줄을 판정 장부(진행 중 · 달마다 결과) · 라벨 단계 파일 · 남은 누름에서 지운다 — 탈퇴할 때 바로 + 하루 한 번 다시.
+// 번호는 판정 실행이 받아 간 뒤 지운다(fcGoneAck) — 그 실행이 옛 장부로 덮어도 다음 정리가 또 지운다
+async function fcSweep(env) {
+  const pids = (await env.FC.prepare("SELECT pid FROM fc_gone").all()).results.map((x) => x.pid);
+  if (!pids.length) return { gone: 0 };
+  const out = new Set(pids), rest = (o) => Object.fromEntries(Object.entries(o || {}).filter(([p]) => !out.has(p))), has = (o) => pids.some((p) => o && p in o), mine = (x) => out.has(x.pid);
+  await fcEdit(env, "book.json", (f) => (f && ((f.open || []).some(mine) || has(f.who)) ? { ...f, open: (f.open || []).filter((x) => !mine(x)), who: rest(f.who) } : undefined), true);
+  for (const o of (await env.FCB.list({ prefix: "done/", limit: 1000 })).objects) await fcEdit(env, o.key, (f) => (f && f.some(mine) ? f.filter((x) => !mine(x)) : undefined), true);
+  await fcEdit(env, "v1/fc/mark.json", (f) => (f && has(f.lv) ? { ...f, lv: rest(f.lv) } : undefined));
+  await env.FC.prepare("DELETE FROM fc_reacts WHERE pid IN (SELECT value FROM json_each(?))").bind(JSON.stringify(pids)).run();
+  return { gone: pids.length };
 }
 async function fcDrain(env, max) {
   const rows = (await env.FC.prepare("SELECT k, pid FROM fc_stale LIMIT ?").bind(max).all()).results;
@@ -1179,6 +1193,7 @@ async function admin(env, req, path, now) {
   // 전망(12-29): 가상 투자자 글 올리기(as = char-01 ~ 30 · 하루 수 · 20초 없음) · 가리기 · 탈퇴한 번호 지움 알림
   if (path === "/v1/admin/forecast") return fcCreate(env, await charOf(env, b.as), now, b, true);
   if (path === "/v1/admin/forecast/hide") return fcHide(env, now, b.id, b.hide !== false);
+  if (path === "/v1/admin/forecast/sweep") return fcSweep(env);
   if (path === "/v1/admin/forecast/gone") return fcGoneAck(env, b);
   if (path === "/v1/admin/forecast/replay") return fcReplay(env, now, b);
   // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
@@ -1320,6 +1335,7 @@ async function route(req, env) {
 export default {
   async scheduled(event, env, ctx) {   // wrangler.toml [triggers] — 한국 0시 10분, 전체 회원 세기 · 토론방 모음 파일 전부 다시(NEW 표시 · 빠진 것 맞춤)
     ctx.waitUntil(moveSweep(env, Date.now()).catch((e) => console.error("sweep", e && e.stack || e)));   // 옮기기 사본 10일 지난 것 지우기
+    ctx.waitUntil(fcSweep(env).then(() => fcDrain(env, FC_DRAIN)).catch((e) => console.error("fc sweep", e && e.stack || e)));   // 탈퇴한 회원의 전망 기록 남은 것 지우기
     ctx.waitUntil(countMembers(env, Date.now()).then(() => flushFeeds(env, true)));
   },
   async fetch(req, env, ctx) {
