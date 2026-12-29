@@ -31,6 +31,7 @@ QUICK_INLINE = ("import shutil, subprocess, sys, tempfile, os; src = 'experiment
 
 # (묶음 이름, 명령) — 명령은 저장소 맨 위에서 돈다
 JOBS = [
+    ("전체 메뉴", ["experiments/home-split/mock_menu_tidy.py"]),
     ("오늘의 Newfact 날짜별 페이지", ["experiments/news-posts/mock_kr_facts_page.py"]),
     ("오늘의 Newfact 미국 날짜별 페이지", ["experiments/news-posts/mock_us_facts_page.py"]),   # 팝업 다섯 줄 = --state 없으면 홈 news.json 줄 · 사실 한 줄   # 발행 = publish_kr_facts_page.py(같은 build) · --past 없으면 `어제 n건` 만 빠짐
     ("전장 일지 인트로 모션", ["experiments/war-map/mock_diary_motion.py"]),   # 하락 · 상승 · 보합 세 편, 한마디 얼굴 루프 원본(cells/src/idle_*_src.gif)은 로컬에만 — 없으면 커밋된 output/img/idle_*.webp

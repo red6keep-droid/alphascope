@@ -125,7 +125,6 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
-    ("전체 메뉴 정리 (네 묶음 접기 — 시장 · 뉴스 · MY · 모의투자 · 공부 · 토론, 열 때마다 시장만 펼침)", "확정(12-29) · 테마 원본 적용 끝 → 테마 붙여넣기(사용자) 뒤 블로그 확인", ["home-split/mock_menu_tidy.html"]),
     ("금융주 `회사는 돈을 더 벌고 있나?` 카드 — 매출 대신 분기 순이익 막대 (KB금융 · 신한지주 · 하나금융지주 · 삼성생명 · 삼성화재 · 카카오뱅크, 실적 탭 첫 카드)", "확정(12-29) · 발행 코드 main → 다음 15:50 실행 뒤 블로그 확인", ["kr-stocks/mock_fin_profit_105560.html"], "확정"),
     ("MY 일정 알림 D-3 · 알림 화면 (전체 메뉴에 알림 · 설정 아이콘 · 보유 종목 위 시장 일정 · 종목 줄 실적 발표)", "발행 끝(12-28) · 남은 것 = 테마 붙여넣기(전체 메뉴의 알림 · 설정 아이콘) · 매수예정 · 매도예정 공개 여부", ["my-stocks/mock_my-alert.html"]),
     ("공유 썸네일 — 공용 그림 16장 · 글마다 다른 카드 30장(칼럼 · 이슈 · 증시 전망) · 개별 화면 84장(투자자 · 투자법 · 강좌)", "확정(12-28) · 그림과 글 발행 끝 → 테마 붙여넣기(사용자) 뒤 개별 투자자 · 투자법 공유 확인", ["share-cards/mock_share_cards.html"]),
@@ -196,6 +195,7 @@ LIVE = [
     ("뉴스 글 자료 사진 (제목 아래 사진 · 규칙대로 자동 고르기) — 11-29 확정", ["news-posts/mock_news_photo_all.html", "news-posts/mock_news_photo_post*"]),   # 발행기 publish_news.py 에 붙임 d92483bc
     ("시장 상태판 (미국 · 한국 증시 리포트 오늘 탭 끝 `큰 흐름` — 고점에서 얼마나 내려왔나)", ["market-state/mock_state_detail.html"]),   # 11-29 확정 — A 만(선별표 = 비공개 거시-흐름-지도 0-7) · 발행 설계 승인
     ("홈 (미국 · 한국)", ["home-split/mock_menu_home_kr.html", "home-split/mock_menu_home_us.html", "home-split/mock_menu_item_kr.html"]),   # 11-27 새 헤더 · 전체 메뉴 · 푸터 확정 — 홈 둘 + 상세 페이지 푸터(삼성전자). 옛 mock_home_* 은 이 화면들의 재료(여정 테스트도 씀)
+    ("전체 메뉴 (네 묶음 접기)", ["home-split/mock_menu_tidy.html"]),
     ("증시 시황 글", ["market-commentary/mock_story.html", "market-commentary/mock_story_us.html"]),
     ("문장 속 종목 이름 링크", ["stock-links/mock_stock_links.html"]),   # 모든 종목 이름 → 상세 페이지 (검은 굵게 · 연한 회색 점선), 1 ~ 4단계 · 테마 반영
     ("종목 모아보기", ["stock-lists/mock_stock-lists-live-kr.html", "stock-lists/mock_stock-lists-live-us.html"]),
