@@ -3,6 +3,7 @@
     python experiments/my-stocks/mock_empty_screens.py
       → output/mock_empty-screens.html   탭 셋: 모의투자 세 탭(버튼 없는 꼴 · 지금) · 빈 화면 모음 · 공통 규칙
       → output/mock_invest-empty.html    발행 코드 그대로인 독자 모의투자에 버튼 없는 빈 탭만 넣은 화면(시작하기를 누르면 빈 탭이 보임, 저장 칸은 따로)
+      → output/mock_invest-empty-flow.html   주문하고 체결 전인 화면(mock_invest-live-wait.html — 브랜치 invest-empty 의 publish_invest_page.py 가 만든 것)에 자산 그래프 빈 칸만 바꿔 넣음. 그 파일이 없으면 건너뜀
 """
 import os
 import re
@@ -18,15 +19,19 @@ import mock_comments as mc  # noqa: E402
 import mock_stock_lists as SL  # noqa: E402
 
 OUT, LIVE, ALL = PI.OUT, "mock_invest-empty.html", "mock_empty-screens.html"
+WAIT, FLOW = "mock_invest-live-wait.html", "mock_invest-empty-flow.html"
 MI_IMG, MY_IMG, STK = MP.MI_IMG, MP.MY_IMG, MP.STK
 FULL = "min-height:calc(100svh - 280px);"
+HAS_FLOW = os.path.exists(os.path.join(HERE, "..", "mock-invest", "output", "img", "mi_empty_flow.webp"))   # 자산 그래프 그림도 같음
 HAS_REP = os.path.exists(os.path.join(HERE, "..", "mock-invest", "output", "img", "mi_empty_report.webp"))   # 사용자 그림이 오면 저절로 바뀜
-PIC = {"trade": (MI_IMG.format("mi_empty_trade"), 108), "profit": (MI_IMG.format("mi_empty_profit"), 108),
+PIC = {"flow": (MI_IMG.format("mi_empty_flow"), 108) if HAS_FLOW else (STK.format("up_wait"), 130), "trade": (MI_IMG.format("mi_empty_trade"), 108), "profit": (MI_IMG.format("mi_empty_profit"), 108),
        "report": (MI_IMG.format("mi_empty_report"), 108) if HAS_REP else (STK.format("pair_study"), 140),
        "alert": (MI_IMG.format("mi_empty_alert"), 108), "watch": (MY_IMG.format("my_empty_watch"), 108)}
 TWO = {"trade": ("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"),
        "profit": ("아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
        "report": ("아직 성적표가 없습니다", "거래가 쌓이면 여기에 정리됩니다")}
+FLOW2 = ("아직 자산 그래프가 없습니다", "첫 거래 다음 날부터 그려집니다")
+FLOW_NOTE = "" if HAS_FLOW else "그림은 임시(스티커 `기다림`). 그래프 그림을 받으면 바뀝니다."
 REP_NOTE = "" if HAS_REP else "그림은 임시(강좌의 `둘이 공부`). 성적표 그림을 받으면 바뀝니다."
 
 
@@ -37,6 +42,25 @@ def full(lines, pic):
             f'<div style="font-size:18px;line-height:27px;color:#111;">{lines[0]}</div>'
             f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{lines[1]}</div>'
             f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:{h}px;width:auto;max-width:100%;border-radius:0;"></div>')
+
+
+def under(lines, pic):
+    """규칙 1번 꼴을 카드 아래 하위 탭에 — 위에 카드가 있어 화면 가운데 대신 위아래 44. 문단(p) 안에도 들어가게 span 만 쓴다."""
+    src, h = PIC[pic]
+    return (f'<span style="display:block;padding:44px 0;text-align:center;word-break:keep-all;"><span style="display:block;font-size:18px;line-height:27px;color:#111;">{lines[0]}</span>'
+            f'<span style="display:block;margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{lines[1]}</span>'
+            f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:{h}px;width:auto;border-radius:0;"></span>')
+
+
+def flow():
+    f = os.path.join(OUT, WAIT)
+    if not os.path.exists(f):
+        return print("[빈 화면] 건너뜀 —", WAIT, "없음")
+    s = open(f, encoding="utf-8").read().replace(WAIT, FLOW)
+    s = swap(s, "'첫 거래 다음 날부터 그래프가 그려집니다.'", "'" + under(FLOW2, "flow") + "'")
+    s = swap(s, "<title>모의투자 — 목업</title>", "<title>모의투자 · 자산 그래프 빈 화면 (주문하고 체결 전) — 목업</title>")
+    open(os.path.join(OUT, FLOW), "w", encoding="utf-8", newline="\n").write(s)
+    print("[빈 화면]", os.path.join(OUT, FLOW))
 
 
 def line(t, pad=24):
@@ -104,6 +128,9 @@ def tab_invest():
     three = lambda f, notes=("", "", ""): grid(*(phone(KO[k], f(k), "모의투자", INV, KO[k], n) for k, n in zip(KO, notes)))  # noqa: E731
     return (sub("버튼 없는 꼴", f'제목 한 줄 · 회색 설명 한 줄 · 그림. 가상 투자자 화면에도 같은 글을 씁니다. <a href="{LIVE}">실제 화면에서 눌러 보기 ›</a>')
             + three(lambda k: full(TWO[k], k), ("영수증을 든 상승이와 기록철 세 권을 쌓는 하락이 = 기록이 셋으로 나뉘어 쌓임", "새싹에 물을 주는 상승이와 달력을 든 하락이 = 아직 자라는 중", REP_NOTE or "빈 성적표를 든 상승이와 도장을 든 하락이 = 거래가 쌓이면 채워짐"))
+            + sub("자산 탭 안의 자산 그래프", f'주문하고 첫 거래 전에 자산을 눌렀을 때. 회색 한 줄 대신 다른 탭과 같은 꼴. <a href="{FLOW}">실제 화면에서 눌러 보기 ›</a>')
+            + grid(phone("바꾼 꼴", under(FLOW2, "flow"), "모의투자", ("미국", "한국", "자산", "현금"), "자산", FLOW_NOTE, h=60),
+                   phone("앞의 꼴", line("첫 거래 다음 날부터 그래프가 그려집니다."), "모의투자", ("미국", "한국", "자산", "현금"), "자산", h=60))
             + sub("지금 발행된 화면", "세 탭이 모두 같은 카드입니다.") + three(lambda k: now))
 
 
@@ -152,7 +179,7 @@ def tab_rule():
                    + phone("4. 불러오지 못했다", retry, note="빈 화면과 다른 꼴 · 캐릭터 없음 · 다시 불러오기", h=100) + "</div>")
             + sub("글") + li("첫 줄은 지금 없는 것, 둘째 줄은 무엇을 하면 채워지는지 씁니다.", "모두 `~습니다` 로 씁니다.", "제목은 18 보통 굵기 검정, 설명은 15 회색. 0원 · 0% · 빈 표는 보이지 않습니다.")
             + sub("그림") + li("글에 나온 일을 하는 상승이와 하락이. 같은 그림을 두 탭에 쓰지 않습니다.", "흰 바탕 · 원래 비율 그대로 · 캐릭터 키가 화면마다 같아 보이게(그림 높이 108).", "설명 아래 27.")
-            + sub("버튼") + li("탭 전체가 빈 화면에는 버튼을 두지 않습니다.", "예외는 그 자리에서 검색하거나 로그인해야만 채울 수 있는 화면(MY 관심종목 · 관심투자자 · 내가 쓴 글)뿐입니다.", "매수 | 매도 스위치와 기간 버튼은 첫 거래 뒤부터 보입니다.")
+            + sub("버튼") + li("탭 전체가 빈 화면에는 버튼을 두지 않습니다.", "카드 아래 하위 탭(모의투자 자산 그래프)도 같은 꼴이고, 화면 가운데 대신 위아래 44 를 띄웁니다.", "예외는 그 자리에서 검색하거나 로그인해야만 채울 수 있는 화면(MY 관심종목 · 관심투자자 · 내가 쓴 글)뿐입니다.", "매수 | 매도 스위치와 기간 버튼은 첫 거래 뒤부터 보입니다.")
             + sub("규칙으로 맞추면", "지금 어긋난 화면을 1번 꼴로 바꾼 모습.")
             + grid(phone("종목 모아보기 · 관심", full(("담은 종목이 없습니다", "종목 페이지 제목 옆 ★ 를 누르면 여기에 모입니다"), "watch"), "종목 모아보기", ("시가총액", "업종", "관심"), "관심"),
                    phone("MY · 투자분석", full(("아직 투자 분석이 없습니다", "보유 종목을 사고팔면 여기에 정리됩니다"), "report"), "MY", MY, "투자분석", "성적표와 같은 내용이라 같은 그림." + (" " + REP_NOTE if REP_NOTE else "")),
@@ -165,6 +192,7 @@ CSS = ("<style>.es-grid{display:grid;grid-template-columns:repeat(auto-fill,minm
 
 def main():
     live()
+    flow()
     old = old_tabs()
     body = (mc.CSS + CSS + '<span data-lead="1" hidden></span>' + dk.section("모의투자 세 탭", tab_invest(), tab="모의투자", one_line=True)
             + dk.section("빈 화면 모음", tab_all(old), tab="모음", one_line=True) + dk.section("공통 규칙", tab_rule(), tab="공통 규칙", one_line=True))
