@@ -1,4 +1,4 @@
-/* 보유 종목 화면 한 벌 — window.NFHold(K, X, NC, R, S). 맨 위 카드 · 비중 막대 · 종목 줄(가격 | 차트) · 자산 흐름 · 거래(매수 | 매도) · 수익을 그리고 누르기도 받는다.
+/* 보유 종목 화면 한 벌 — window.NFHold(K, X, NC, R, S). 맨 위 카드 · 비중 막대 · 종목 줄(가격 | 차트) · 자산 흐름 · 거래(매수 | 매도) · 손익을 그리고 누르기도 받는다.
    쓰는 곳 = MY(my_page.js, 이 브라우저에 적은 보유 종목) · 모의투자 한 사람 화면(invest_open.js, 공개 기록). 두 화면의 형식이 같도록 그리는 코드는 여기 하나다.
    K 디자인 값 · X = NFKit(K) · NC = 봉차트(candle_chart.js) · R = 화면이 들어가는 자리(id 있음).
    자료 = use({h 보유, log 기록, cash, fx}) — 꼴은 my_page.js 맨 위 설명과 같다. log 에 fe 수수료 · tx 세금이 적혀 있으면 요율로 세지 않고 그 값을 쓴다.
@@ -238,7 +238,7 @@ window.NFHold = function (K, X, NC, R, S) {
     return top + '<div data-flow>' + g + '</div><div style="display:flex;align-items:center;gap:4px;position:relative;padding:8px 6px 4px;font-size:14px;line-height:20px;color:' + NOTE + ';">' + tip(span + '· 점을 누르면 그날 날짜와 값이 나옵니다.\n· ' + (S.flowFrom || '보유 종목을 처음 적은 날') + '(' + md(FL.c === 'all' ? f.days[0] : firstDay()) + ')부터 매일 종가로 계산합니다.' + (FL.c === 'all' ? ' ' + (S.flowAllTip || '전체 = 미국 종목을 환율로 원화로 바꿔 더한 값입니다.') : '\n· 비교 대상 : 같은 날부터 ' + mk + '가 움직인 비율입니다.')) + (FL.c === 'all' && S.flowAllName || { all: '', us: '미국 종목의 ', kr: '한국 종목의 ' }[FL.c] + '매수 금액 대비 수익률(%)') + '</div>';
   }
 
-  /* ───────── 거래 · 수익 ───────── */
+  /* ───────── 거래 · 손익 ───────── */
   var RP = { k: '전체', from: '', to: '' }, TR = 'buy';
   function rline(i, d, k, nm, amt, sub, memo, fees) {
     var s = function (t) { return '<span style="font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + t + '</span>'; };
@@ -269,26 +269,26 @@ window.NFHold = function (K, X, NC, R, S) {
     return o.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
   }
   function back(n) { var t = new Date(today() + 'T00:00:00Z'); t.setUTCMonth(t.getUTCMonth() - n); return t.toISOString().slice(0, 10); }
-  function shead(t, tp, body) { return '<details data-acc="1" style="margin:0 0 8px;border-bottom:1px solid #E2E8F0;"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 6px;">' + tip(tp) + '<span style="font-weight:700;color:#111;font-size:16px;line-height:24px;">' + t + '</span><span style="margin-left:auto;">' + K.fold + '</span></summary>' + body + '</details>'; }
-  function paidCard(t, tp, rs) { return shead(t, tp, cards(rs.map(function (r, i) { return '<span style="' + K.row + (i < rs.length - 1 ? 'padding-bottom:4px;' : '') + (i ? 'padding-top:4px;' : '') + '"><span style="display:flex;align-items:center;gap:7px;font-size:15px;line-height:22px;color:#111;"><span aria-hidden="true" style="width:3px;height:3px;border-radius:50%;background:#111;"></span>' + r[0] + '</span><span style="font-size:16px;line-height:24px;">' + wonH(r[1], 16) + '</span></span>'; }).join(''))); }
-  function profitTab() {
+  function shead(t, tp, body, open) { return '<details data-acc="1"' + (open ? ' open' : '') + ' style="margin:0 0 8px;"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;position:relative;margin:24px 0 8px;padding:0 6px;">' + tip(tp) + '<span style="font-weight:700;color:#111;font-size:16px;line-height:24px;">' + t + '</span><span style="margin-left:auto;">' + K.fold + '</span></summary>' + body + '</details>'; }
+  function paidCard(t, tp, rs, open) { return shead(t, tp, cards(rs.map(function (r, i) { return '<span style="' + K.row + (i < rs.length - 1 ? 'padding-bottom:4px;' : '') + (i ? 'padding-top:4px;' : '') + '"><span style="display:flex;align-items:center;gap:7px;font-size:15px;line-height:22px;color:#111;"><span aria-hidden="true" style="width:3px;height:3px;border-radius:50%;background:#111;"></span>' + r[0] + '</span><span style="font-size:16px;line-height:24px;">' + wonH(r[1], 16) + '</span></span>'; }).join('')), open); }
+  function profitTab() {   // 매도 · 배당 기록이 하나도 없으면 수수료 · 세금을 펼쳐 빈 화면과 한 화면에, 있으면 접어서 목록 뒤에
     if (RP.k !== '직접 입력') { RP.to = today(); RP.from = RP.k === '1개월' ? back(1) : RP.k === '3개월' ? back(3) : firstDay(); }
     var f = RP.from || '0000', t = RP.to || '9999', all = sells(), P = all.filter(function (s) { return s.x.d >= f && s.x.d <= t; }).reverse(), sum = P.reduce(function (a, s) { return a + s.g; }, 0), c = K.card[sum > 0 ? 'positive' : sum < 0 ? 'negative' : 'neutral'], cal = K.icon.cal;
     var box = function (k, l) { return '<span style="position:relative;display:block;flex:1 1 0;min-width:0;"><span style="position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;color:' + NOTE + ';pointer-events:none;z-index:1;">' + cal + '</span><input type="date" data-rd="' + k + '" aria-label="' + l + '" value="' + RP[k] + '" style="height:41px;box-sizing:border-box;padding:0 8px 0 30px;border:1px solid #6B7280;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;display:block;width:100%;min-width:0;-webkit-appearance:none;appearance:none;"></span>'; };
-    var DV = S.divs || divs, dv = DV(f, t), h = !all.length && !DV('0000', '9999').length ? '' : '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">' + sw('data-rp', ['전체', '1개월', '3개월', '직접 입력'].map(function (x) { return [x, x]; }), RP.k, '기간') + (RP.k === '직접 입력' ? '' : '<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + cal + '<span>' + dshow(f) + ' ~ ' + dshow(t) + '</span></span>') + '</div>' +
+    var DV = S.divs || divs, dv = DV(f, t), none = !all.length && !DV('0000', '9999').length, h = none ? '' : '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">' + sw('data-rp', ['전체', '1개월', '3개월', '직접 입력'].map(function (x) { return [x, x]; }), RP.k, '기간') + (RP.k === '직접 입력' ? '' : '<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + cal + '<span>' + dshow(f) + ' ~ ' + dshow(t) + '</span></span>') + '</div>' +
       (RP.k === '직접 입력' ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;">' + box('from', '시작 날짜') + '<span style="color:' + NOTE + ';">~</span>' + box('to', '끝 날짜') + '</div>' : '');
     if (!P.length) h += dv.length ? '' : K.blank[h ? 'period' : 'profit'];   // 한 번도 매도 · 배당이 없으면 기간 고르는 줄도 두지 않는다
-    else h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:' + c[0] + ';border:1px solid ' + c[1] + ';border-radius:10px;padding:12px 14px;margin:0 0 8px;"><span style="font-size:16px;line-height:24px;color:#111;">총 수익 금액</span><span style="font-size:16px;line-height:24px;">' + ud(sum, '<b>' + n0(sum) + '</b>' + wonU(16), 16, true) + '</span></div>' +
-      cards(P.map(function (s, i) { var x = s.x; return '<span style="' + K.row + (i ? K.sep : '') + '">' + left(x, dshow(x.d) + ' · ' + qty(x.q) + '주 · 평균 ' + money(x.m, x.pa)) + '<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;"><b style="font-size:15px;line-height:22px;">' + ud(r1(s.pct), Math.abs(s.pct).toFixed(1) + '%', 15) + '</b><span style="font-size:16px;line-height:24px;">' + ud(s.g, wonH(s.g, 16), 16, true) + '</span></span></span>'; }).join(''));
+    else h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:' + c[0] + ';border:1px solid ' + c[1] + ';border-radius:10px;padding:12px 14px;margin:0 0 8px;"><span style="font-size:16px;line-height:24px;color:#111;">총 손익 금액</span><span style="font-size:16px;line-height:24px;">' + ud(sum, '<b>' + n0(sum) + '</b>' + wonU(16), 16, true) + '</span></div>' +
+      rlist(P.map(function (s, i) { var x = s.x; return '<span style="' + K.row + (i ? K.sep : '') + '">' + left(x, dshow(x.d) + ' · ' + qty(x.q) + '주 · 평균 ' + money(x.m, x.pa)) + '<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;"><b style="font-size:15px;line-height:22px;">' + ud(r1(s.pct), Math.abs(s.pct).toFixed(1) + '%', 15) + '</b><span style="font-size:16px;line-height:24px;">' + ud(s.g, wonH(s.g, 16), 16, true) + '</span></span></span>'; }), '손익');
     if (dv.length) h += shead('받은 배당', S.divTip || '· 받은 배당 : 고른 기간의 미국 주식 배당입니다. 미국에서 세금 15%를 떼고 받습니다.\n· 날짜 : 배당을 받을 사람이 정해지는 날(배당락일)입니다. 계좌에는 그 뒤에 들어옵니다.\n· 한국 주식 배당은 아직 넣지 않았습니다.',
-      cards(dv.map(function (v, i) { var a = v.q * v.v; return rline(i, v.d, '배당', name(v.x), '<span style="font-size:14px;">' + qty(v.q) + '주 × ' + (v.x.m === 'us' ? '$' + (+v.v.toFixed(4)) + ' − 세금 15%' : n0(v.v) + '원 − 세금 15.4%') + '</span>', '', '', ['받은 금액 <span style="font-size:16px;color:#111;">' + money(v.x.m, v.net == null ? a * .85 : v.net) + '</span>']); }).join('')));
-    if (S.paid) return h + S.paid(paidCard);
+      cards(dv.map(function (v, i) { var a = v.q * v.v; return rline(i, v.d, '배당', name(v.x), '<span style="font-size:14px;">' + qty(v.q) + '주 × ' + (v.x.m === 'us' ? '$' + (+v.v.toFixed(4)) + ' − 세금 15%' : n0(v.v) + '원 − 세금 15.4%') + '</span>', '', '', ['받은 금액 <span style="font-size:16px;color:#111;">' + money(v.x.m, v.net == null ? a * .85 : v.net) + '</span>']); }).join('')), !P.length);
+    var put = function (c) { return h + (c && none ? '<div data-blank-foot style="display:flow-root;">' + c + '</div>' : c); };
+    if (S.paid) return put(S.paid(paidCard, none));
     var y = today().slice(0, 4), ys = all.filter(function (s) { return s.x.d.slice(0, 4) === y; }), fee = 0, tax = 0, ug = 0;
     ys.forEach(function (s) { fee += krw(s.x.m, s.fee, s.fx); tax += s.tax; if (s.x.m === 'us') ug += s.g; });
     H.log.forEach(function (x) { if (x.k === 'buy' && x.d.slice(0, 4) === y) fee += krw(x.m, x.p * x.q * K.fee[x.m], x.fx || fxAt(x.d)); });
-    if (fee || tax) h += paidCard('올해 낸 수수료 · 세금', K.feeTip + '\n· 증권거래세 : 한국 주식 매도 금액의 ' + (K.tax * 100).toFixed(2) + '%\n· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해 5월 신고\n· 적은 매수 · 매도 기록만 셉니다.',
-      [['매매 수수료', fee], ['증권거래세', tax], ['미국 주식 양도세 (예상)', Math.max(0, ug - 25e5) * .22]]);
-    return h;
+    return put(!fee && !tax ? '' : paidCard('올해 낸 수수료 · 세금', K.feeTip + '\n· 증권거래세 : 한국 주식 매도 금액의 ' + (K.tax * 100).toFixed(2) + '%\n· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해 5월 신고\n· 적은 매수 · 매도 기록만 셉니다.',
+      [['매매 수수료', fee], ['증권거래세', tax], ['미국 주식 양도세 (예상)', Math.max(0, ug - 25e5) * .22]], none));
   }
 
   /* ───────── 누르기 ───────── */
@@ -313,7 +313,7 @@ window.NFHold = function (K, X, NC, R, S) {
   ['pointerup', 'pointercancel'].forEach(function (k) { D.addEventListener(k, function () { DR = null; }); });
   var RW = W.innerWidth; W.addEventListener('resize', function () { if (W.innerWidth === RW) return; RW = W.innerWidth; S.redraw(); });
 
-  /* c = us · kr 종목 줄 | flow 자산 | trade 거래 | profit 수익 */
+  /* c = us · kr 종목 줄 | flow 자산 | trade 거래 | profit 손익 */
   function view(c) { return c === 'us' || c === 'kr' ? viewBox(c) : c === 'flow' ? flowTab() : c === 'trade' ? tradeTab() : profitTab(); }
   function after(p) { $$('[data-hc-box]', p).forEach(grid); toEnd(p); if (W.__msswFit) W.__msswFit(); if ($('[data-flow]', p) && W.nfGraphMotion) W.nfGraphMotion(p); }   // 넣은 뒤 — 차트 · 넘겨 보기 자리
   return { closeDay: closeDay, use: function (h) { return (H = h); }, setFx: function (v) { FX = v; }, fx: function () { return FX; }, L: L, F: F, B: B, list: list, stock: stock, bench: bench, fxLoad: fxLoad, lastFx: lastFx, fxAt: fxAt, posAt: posAt, firstDay: firstDay,

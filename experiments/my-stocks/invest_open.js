@@ -94,9 +94,9 @@
       flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? X.retry('종가를 불러오지 못했습니다') : K.blank.flow.replace('%N%', ''),
       divTip: K.divTip, alerts: AL_ON(function (x) { return AL.shown(x); }), bell: AL_ON(function (m) { return AL.bell(m); }), bellOn: AL_ON(function (m) { return AL.open(m); }), top: AL_ON(function (m) { return AL.open(m) ? AL.top(m) : ''; }),
       divs: function (f, t) { return w.events.filter(function (e) { return e.kind === '배당' && e.day >= f && e.day <= t; }).map(function (e) { return { x: { m: e.mkt || (/^\d/.test(e.code) ? 'kr' : 'us'), t: e.code }, d: e.day, q: e.qty, v: e.per, net: e.net }; }).reverse(); },
-      paid: function (card) {
+      paid: function (card, open) {
         var y = top.last.slice(0, 4), rs = [['매매 수수료', w.cost.fee], ['환전 비용', w.cost.fx], ['증권거래세', w.cost.tax], ['미국 주식 양도세 (예상)', Math.max(0, (w.tax.gain[y] || 0) - 25e5) * .22]].concat(w.cost.interest ? [['빌린 금액의 이자', w.cost.interest]] : []);
-        return w.trades.length ? card('낸 수수료 · 세금', K.paidTip, rs) : '';
+        return w.trades.length ? card('낸 수수료 · 세금', K.paidTip, rs, open) : '';
       } });
     HD.use(H); HD.setFx(w.fx);
     var AL = window.NFHoldAlert(K, X, HD, { H: function () { return H; }, seen: 'as-alert-seen-iv-', fav: me ? FAV : null });

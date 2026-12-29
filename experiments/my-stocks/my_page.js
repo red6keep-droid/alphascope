@@ -123,7 +123,7 @@
     var b = $('#my-hold'); if (!b) return; HD.home();
     if (!H.h.length && !H.log.length) { if (!$('[data-my-hero]', b)) b.innerHTML = K.hero; return; }
     if (mkts().some(function (m) { return !L[m]; })) { b.innerHTML = fail ? X.retry('종가를 불러오지 못했습니다') : WAIT; return; }
-    var T = order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['trade', '거래'], ['profit', '수익']]);
+    var T = order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['trade', '거래'], ['profit', '손익']]);
     if (!T.some(function (t) { return t[0] === CT; })) CT = T[0][0];
     b.innerHTML = HD.grand() + X.tabs('data-ct', T, CT, true) + '<div data-cp></div>' + (H.h.length ? '' : '<div style="text-align:right;padding:6px;">' + ADD + '</div>');
     pane();

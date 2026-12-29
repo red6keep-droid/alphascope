@@ -39,13 +39,13 @@ MOCK_EMPTY = [("mock_invest-live-empty.html", []), ("mock_invest-live-wait.html"
               ("mock_invest-live-held.html", [["buy", "us", "NVDA", 473, 90000, "2026-12-22"], ["buy", "kr", "005930", 386, 90000000]])]   # 여섯째 칸 = 주문한 날(지난 날 → 체결된 상태)
 IMG = MYP.IMG + "board/"
 # 빈 탭 = (그림 mi_empty_이름, 제목, 회색 설명) — 버튼 없음, 내 모의투자 · 가상 투자자 화면이 같은 글 (12-29 확정).
-NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), ("profit", "아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
+NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), ("profit", "아직 손익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
         ("report", "아직 투자 분석이 없습니다", "거래가 쌓이면 여기에 정리됩니다")]
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 # 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
 WHO_SAY = [MP.WHO_TIP, "· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다."]
 RANK_SAY = f'<div style="padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">가상의 인물이 가상의 금액으로 매매한 성적입니다.</div>'
-BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `수익`에 따로 적습니다.\n"
+BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `손익`에 따로 적습니다.\n"
              "· 미국 종목 : 금액은 환율로 원화로 바꾸고, 수익률은 달러 그대로 계산합니다.")
 PAID_TIP = ("· 매매 수수료 : 매수 · 매도 금액의 한국 0.015% · 미국 0.25%\n· 환전 비용 : 바꾼 금액의 1%\n· 증권거래세 : 한국 주식 매도 금액의 0.20%\n"
             "· 미국 주식 양도세 : 한 해 동안 매도로 난 이익 · 손실을 원화로 더해 250만원을 뺀 뒤 22%(양도소득세 20% + 지방소득세 2%), 다음 해에 냅니다.")
@@ -111,7 +111,7 @@ def kit(mock, two=None):
     pane = lambda i: f'<div data-inv="{i}"></div>'  # noqa: E731
     # data-lead = 테마 탭이 첫 탭으로 옮기는 머리의 시작(my_page.js 와 같음) — 없으면 성적 파일이 탭보다 먼저 올 때 카드가 탭 줄 위로 간다
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
-             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "투자분석"), (3, "투자자"), (4, "투자법"))))
+             + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "손익"), ("r", "투자분석"), (3, "투자자"), (4, "투자법"))))
     my, _ = MYP.kit(mock)
     k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk", "blank", "pill", "plus", "box", "bell", "popFix", "sched")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
          **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(투자분석, MY 와 같은 것)가 쓰는 것
@@ -205,7 +205,7 @@ def me_kit(mock, here):
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     on_sw = lambda on: MP.set_card([MP.set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", on).replace("data-set-sw", "data-iv-off")])   # 문구 = 확정 목업(MP.mi_settings)  # noqa: E731
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
-    tabs = "".join(dk.section(n, "<div data-inv-fav></div>" if i == "f" else f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("f", "관심투자자"), ("r", "투자분석"), (3, "설정")))   # 관심투자자 = MY 와 같은 탭(invest_fav.js list), 담아 둔 사람도 같다
+    tabs = "".join(dk.section(n, "<div data-inv-fav></div>" if i == "f" else f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "손익"), ("f", "관심투자자"), ("r", "투자분석"), (3, "설정")))   # 관심투자자 = MY 와 같은 탭(invest_fav.js list), 담아 둔 사람도 같다
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start,
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),

@@ -67,8 +67,8 @@ def sub(t, d=""):
             + (f'<div style="font-size:15px;line-height:23px;color:{dk.NOTE};margin-top:2px;word-break:keep-all;">{d}</div>' if d else "") + "</div>")
 
 
-INV, MY = ("자산", "거래", "수익", "성적표", "설정"), ("보유종목", "투자분석", "관심종목", "내가 쓴 글")
-KO = {"trade": "거래", "profit": "수익", "report": "성적표"}
+INV, MY = ("자산", "거래", "손익", "성적표", "설정"), ("보유종목", "투자분석", "관심종목", "내가 쓴 글")
+KO = {"trade": "거래", "profit": "손익", "report": "성적표"}
 
 
 def tab_invest():

@@ -54,13 +54,14 @@ window.NFKit = function (K) {
   X.flag = function (k) {   /* 이 브라우저에 켜 둔 표시인가 */ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
   X.tip = function (t) {   /* ? 안내 */ return K.tip.split('%T%').join(X.esc(t)); };
   X.small = function (t, st) {   /* 작은 회색 안내 줄 */ return '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';margin:0 0 6px;padding-left:6px;word-break:keep-all;' + (st || '') + '">' + t + '</p>'; };
-  /* 빈 화면([data-blank]) = 화면 한가운데 — 위에 놓인 탭 줄 · 카드 높이가 화면마다 달라 자리를 재서 맞춘다. 위 카드가 화면 가운데를 넘게 차지하면 카드와 하단 메뉴 사이의 가운데, 그 자리도 모자라면 위아래 44 */
+  /* 빈 화면([data-blank]) = 화면 한가운데 — 위에 놓인 탭 줄 · 카드 높이가 화면마다 달라 자리를 재서 맞춘다. 위 카드가 화면 가운데를 넘게 차지하면 카드와 하단 메뉴 사이의 가운데, 그 자리도 모자라면 위아래 44. 바로 뒤에 [data-blank-foot] 칸이 있으면 그 칸까지 한 화면에 들어오게 그만큼 줄인다 */
   function midBlank() {
     var D = document, H = window.innerHeight, bar = D.querySelector('.as-tabbar'), nav = bar && getComputedStyle(bar).position === 'fixed' ? bar.offsetHeight : 0;
     [].forEach.call(D.querySelectorAll('[data-blank]'), function (b) {
       if (!b.offsetParent || !b.firstElementChild) return;   // 닫힌 탭 = 열릴 때 다시 잰다
       var top = b.getBoundingClientRect().top + window.pageYOffset, n = b.lastElementChild.getBoundingClientRect().bottom - b.firstElementChild.getBoundingClientRect().top;
-      var h = H - 2 * top; if (h < n + 40) h = H - nav - top; if (h < n + 40) h = n + 88;
+      var ft = b.nextElementSibling, foot = ft && ft.hasAttribute('data-blank-foot') ? ft.offsetHeight : 0;
+      var h = foot ? 0 : H - 2 * top; if (h < n + 40) h = H - nav - top - foot; if (h < n + 40) h = n + 88;
       h = Math.round(h) + 'px'; if (b.style.minHeight !== h) b.style.minHeight = h;
     });
   }

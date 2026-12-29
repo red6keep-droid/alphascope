@@ -4,8 +4,8 @@
    셈: 매수 한 건 = 한 묶음(lot). 매도하면 그때 남은 묶음이 모두 같은 비율로 준다(평균 매수가 방식과 같은 결과). 처음 적은 종목은 산 날을 모르므로 수익률 비교는 적은 날 종가부터. */
 (function () {
   'use strict';
-  var N, K, TAB = '수익', MK = {}, OPEN = {}, ROOT = null;
-  var TABS = ['수익', '매수', '매도', '거래 방식'], SAY = { '수익': 'bars', '매수': 'clip', '매도': 'scope', '거래 방식': 'finger' }, NM = { all: '전체', us: '미국', kr: '한국' };
+  var N, K, TAB = '손익', MK = {}, OPEN = {}, ROOT = null;
+  var TABS = ['손익', '매수', '매도', '거래 방식'], SAY = { '손익': 'bars', '매수': 'clip', '매도': 'scope', '거래 방식': 'finger' }, NM = { all: '전체', us: '미국', kr: '한국' };
   var NOTE = '#6B7280', C2 = '#94A3B8', TEAL, AF = 60;
   var esc = window.NFKit({}).esc;
   function b(t) { return '<b>' + t + '</b>'; }
@@ -90,7 +90,7 @@
   function pick(a, m) { return m === 'all' ? a : a.filter(function (x) { return x.m === m; }); }
 
   /* ───────── 카드 — f(D) → {a 답, t 방향, s 한마디, g [[칸 이름, function (나라) → HTML]]} 또는 null ───────── */
-  var CARDS = { '수익': [
+  var CARDS = { '손익': [
     ['지수에 넣었다면 어땠나?', function (D) {
       var r = {}; ['us', 'kr'].forEach(function (m) { var a = pick(D.lots, m).filter(function (l) { var bs = bars_(l); return l.d < N.today() && bs.length && bs[bs.length - 1][0] > l.d; }).map(lotR).filter(Boolean), s = sum(a, function (x) { return x[0]; }); if (s) r[m] = [(sum(a, function (x) { return x[1]; }) / s - 1) * 100, (sum(a, function (x) { return x[2]; }) / s - 1) * 100, a.length]; });
       var ms = N.order().filter(function (m) { return r[m]; }); if (!ms.length) return null;
@@ -101,8 +101,8 @@
     }],
     ['수익은 몇 종목에서 나왔나?', function (D) {
       var G = gains(D); if (!G.length) return null; var plus = G.filter(function (x) { return x[1] > 0; }).length, tot = sum(G, function (x) { return x[1]; }), top = G[G.length - 1];
-      return { a: '수익 종목 ' + plus + '개', t: '', s: top[1] > 0 && G.length > 1 ? '수익금이 가장 큰 종목은 ' + b(esc(N.name(top[0]))) + '(' + swon(top[1]) + ')이에요. 그 종목을 빼면 수익금은 ' + b(swon(tot - top[1])) + '이에요.' : G.length + '종목의 수익금을 모두 더하면 ' + b(swon(tot)) + '이에요.', ms: both(G.map(function (x) { return x[0]; })),
-        g: [function (m, sw) { var a = G.filter(function (x) { return m === 'all' || x[0].m === m; }); return g(bars('종목마다 수익금 (단위 : 만원)', sw, a.map(function (x) { return [lab(N.name(x[0])), [Math.round(x[1] / 1e4)]]; }), function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US'); }, true)); }] };
+      return { a: '수익 종목 ' + plus + '개', t: '', s: top[1] > 0 && G.length > 1 ? '수익금이 가장 큰 종목은 ' + b(esc(N.name(top[0]))) + '(' + swon(top[1]) + ')이에요. 그 종목을 빼면 손익은 ' + b(swon(tot - top[1])) + '이에요.' : G.length + '종목의 손익을 모두 더하면 ' + b(swon(tot)) + '이에요.', ms: both(G.map(function (x) { return x[0]; })),
+        g: [function (m, sw) { var a = G.filter(function (x) { return m === 'all' || x[0].m === m; }); return g(bars('종목마다 손익 금액 (단위 : 만원)', sw, a.map(function (x) { return [lab(N.name(x[0])), [Math.round(x[1] / 1e4)]]; }), function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US'); }, true)); }] };
     }],
     ['수익 난 거래와 손실 난 거래,¶횟수와 크기는?', function (D) {
       var S = D.sells; if (!S.length) return null; var w = S.filter(function (x) { return x.r > 0; }), l = S.filter(function (x) { return x.r <= 0; });
@@ -112,7 +112,7 @@
     }],
     ['미국과 한국, 어느 쪽에서¶더 벌었나?', function (D) {
       var G = gains(D), u = G.filter(function (x) { return x[0].m === 'us'; }), k = G.filter(function (x) { return x[0].m === 'kr'; }); if (!u.length || !k.length) return null; var a = sum(u, V1), c = sum(k, V1);
-      return { a: a > c ? '미국 종목' : c > a ? '한국 종목' : '비슷함', t: '', s: '수익금은 미국 종목 ' + b(swon(a)) + ', 한국 종목 ' + b(swon(c)) + '이에요.', g: [function () { return g(bars('수익금 (단위 : 만원)', '', [['미국 종목\n(' + u.length + '종목)', [Math.round(a / 1e4)]], ['한국 종목\n(' + k.length + '종목)', [Math.round(c / 1e4)]]], function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US'); }, true)); }] };
+      return { a: a > c ? '미국 종목' : c > a ? '한국 종목' : '비슷함', t: '', s: '손익은 미국 종목 ' + b(swon(a)) + ', 한국 종목 ' + b(swon(c)) + '이에요.', g: [function () { return g(bars('손익 금액 (단위 : 만원)', '', [['미국 종목\n(' + u.length + '종목)', [Math.round(a / 1e4)]], ['한국 종목\n(' + k.length + '종목)', [Math.round(c / 1e4)]]], function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US'); }, true)); }] };
     }],
     ['미국 종목 수익 중¶환율의 수익은 얼마인가?', function (D) {
       var a = pick(D.lots, 'us').filter(function (l) { return l.fx > 0 && l.d < N.today() && now(l); }), inn = 0, usd = 0, kw = 0, base = 0, fx = N.fxAt('9999'); if (!a.length || !fx) return null;
@@ -191,7 +191,7 @@
       return K.q[o.t || 'flat'].replace('%T%', say_(c[0]).replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
     }).join('');
     ROOT.innerHTML = say_('<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
-      (body || K.blank.rep.replace('%T%', '아직 ' + TAB + ' 분석이 없습니다').replace('%S%', low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 나옵니다' : '매도를 3번 이상 적으면 나옵니다') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다', '매수': '추가 매수를 적으면 나옵니다', '매도': '매도를 적으면 나옵니다', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다' }[TAB])));
+      (body || K.blank.rep.replace('%T%', '아직 ' + TAB + ' 분석이 없습니다').replace('%S%', low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 나옵니다' : '매도를 3번 이상 적으면 나옵니다') + ' (지금 ' + cnt[TAB] + '번)' : { '손익': '적은 다음 거래일부터 나옵니다', '매수': '추가 매수를 적으면 나옵니다', '매도': '매도를 적으면 나옵니다', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다' }[TAB])));
     N.toEnd(ROOT);
   }
   document.addEventListener('click', function (e) {
