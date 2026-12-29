@@ -1,11 +1,11 @@
 /* 관심 투자자 — window.NFFav(C). Newfact 가상 투자자를 관심 투자자로 담아 두면 MY 에서 목록과 거래 내역(최근 30일 — 체결된 매수 · 매도 + 체결을 기다리는 매수예정 · 매도예정)을 보고, 그 사람의 그날 거래와 예정 주문을 MY 보유 종목 · 내 모의투자의 종목 줄 위에 글 줄로 본다.
    쓰는 곳 = 모의투자 페이지(한 사람 화면 제목 줄의 별) · 가상 투자자 소개 페이지(한 사람 화면 제목 줄 = 얼굴 + 이름 + 별) · MY · 내 모의투자(`관심투자자` 탭 = 아래 탭 `관심 투자자 목록` · `거래 내역` · 보유 종목 위 그날 거래 글 줄 · 거래 이유 팝업).
-   C = fav_kit.py 가 넣는 값(window.NF_FAV_K). 이 파일만으로 돈다(page_kit.js 없이 — 소개 페이지에는 없다).
+   C = fav_kit.py 가 넣는 값(window.NF_FAV_K). 별 · 제목 줄은 이 파일만으로 돈다(소개 페이지에는 page_kit.js 가 없다). 거래 줄 · 팝업의 라벨은 page_kit.js 의 rtag.
    저장 = 이 브라우저 as-inv-fav {v, l: [{id, on 알림, at 담은 날}]} — 서버로 보내는 것 없음. 별 = 종목 제목 옆 관심 종목 별과 같은 그림 · 같은 모양(테마 .as-star · .as-toast).
    자료 = 공개 파일 bots.json(마지막 정산일) · bots/<id>.json 의 체결된 거래(why = 규칙이 그날 본 값) + 투자법 여덟 칸(C.spec). 팝업 = 테마의 뉴스 팝업([data-news-pop]), 그래프 = 봉차트(NFCandle)에 체결 가격 선. */
 window.NFFav = function (C) {
   'use strict';
-  var D = document, KEY = 'as-inv-fav', DAYS = 30, HN = 10, PN = {}, TAB = 'list', BY = 'day', DAY = {}, NC = window.NFCandle, HOLD = null, DRAW = null, LAST = '', WS = {}, BASES = null;
+  var D = document, KEY = 'as-inv-fav', DAYS = 30, HN = 10, PN = {}, TAB = 'list', BY = 'day', DAY = {}, NC = window.NFCandle, HOLD = null, KIT = null, DRAW = null, LAST = '', WS = {}, BASES = null;
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@', STAR = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function n0(v) { return Math.round(v).toLocaleString('en-US'); }
@@ -122,7 +122,7 @@ window.NFFav = function (C) {
     var box = D.getElementById('nf-fav-pops'); if (!box) { box = D.createElement('div'); box.id = 'nf-fav-pops'; box.hidden = true; D.body.appendChild(box); }
     its.forEach(function (t) { if (box.querySelector('[data-news-pop-body="' + t.k + '"]')) return; var d = D.createElement('div'); d.setAttribute('data-news-pop-body', t.k); d.setAttribute('data-news-pop-title', (t.x.n || t.x.code) + ' ' + t.x.kind); d.hidden = true; d.innerHTML = popBody(t.id, t.x); box.appendChild(d); });
   }
-  function kind(x) { return C.pill[x.kind.indexOf('매수') === 0 ? 'positive' : 'negative'].replace('%T%', esc(x.kind)); }   // 라벨 — 매수예정 · 매도예정 · 매수 · 매도
+  function kind(x) { return (KIT || (KIT = window.NFKit(C))).rtag(esc(x.kind), true); }   // 라벨 — 매수예정 · 매도예정 · 매수 · 매도
 
   /* ───────── 글 줄 — 날짜 · 사람 · 매수/매도 · 종목 · 수량. 누르면 거래 이유 팝업 ───────── */
   function line(t, solo) {   // solo = 투자자별 묶음 안(이름은 묶음 제목에 있어 뺀다).   // 왼쪽 끝 = 라벨 + 날짜 · 사람, 오른쪽 끝 = 종목 · 수량. 줄 사이 선 없음

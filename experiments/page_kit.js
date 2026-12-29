@@ -76,7 +76,7 @@ window.NFKit = function (K) {
     var o = document.createElement('button'); o.type = 'button'; o.className = 'pr-back'; o.textContent = t;
     o.style.cssText = 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;'; return o;
   };
-  X.rtag = function (k) {   /* 거래 꼬리표 */ var c = { '매수': K.up, '매도': K.down }[k] || NOTE; return '<span style="display:inline-block;flex:none;white-space:nowrap;margin-right:6px;padding:0 6px;border:1px solid ' + c + ';border-radius:4px;color:' + c + ';font-size:13px;line-height:20px;font-weight:700;">' + k + '</span>'; };
+  X.rtag = function (k, bare) {   /* 거래 꼬리표(테두리 라벨) — 매수 · 매수예정 빨강, 매도 · 매도예정 파랑, 그 밖 회색. bare = 오른쪽 여백 없음 */ var c = k.indexOf('매수') >= 0 ? K.up : k.indexOf('매도') >= 0 ? K.down : NOTE; return '<span style="display:inline-block;flex:none;white-space:nowrap;' + (bare ? '' : 'margin-right:6px;') + 'padding:0 6px;border:1px solid ' + c + ';border-radius:4px;color:' + c + ';font-size:13px;line-height:20px;font-weight:700;">' + k + '</span>'; };
   /* 선 그래프 셈 — 세로축 눈금 · 글자 폭 · 축 숫자 */
   X.ticks = function (lo, hi) {   /* 세로축 눈금 */
     if (hi <= lo) { lo -= 1; hi += 1; } var raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), st = [1, 2, 2.5, 5, 10].map(function (x) { return x * mag; }).filter(function (x) { return raw <= x * 1.0000001; })[0], o = [];
