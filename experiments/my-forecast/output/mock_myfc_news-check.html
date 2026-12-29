@@ -2050,14 +2050,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-trules .cv-tbody a{color:#7C3AED;text-decoration:none;}   /* 캐릭터 · 문장 묶음 5 위로(11-29) */
 .cv-tdlg.cv-toast{flex-wrap:wrap;}
 .cv-tdlg .tt{flex:1 1 0;min-width:0;}   /* 문장은 캐릭터 옆에 남고 길면 줄바꿈 */
-.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:16px;}
+.cv-tdlg .cv-tbtns{flex:0 0 100%;margin-top:36px;}
 .cv-tdlg.tdv-one{padding-left:20px;padding-right:20px;}.cv-tdlg.tdv-one .tt{white-space:nowrap;}   /* 시안 배치 1 — 좌우 20 으로 390 에서 한 줄 */
 .cv-tdlg.tdv-mid{justify-content:center;padding-left:40px;padding-right:40px;}.cv-tdlg.tdv-mid .tc,.cv-tdlg.tdv-mid .tc:has(img){width:80px;margin:0 8px 0 -9px;}   /* 묶음 가운데는 몸 기준 — 그림 칸 빈 곳 · 상승이 왼쪽 당김 없앰, 그림 속 투명 9 만큼 당김(up_tablet 80, 몸 ~ 글자 17) */
 .cv-tdlg.tdv-mid .tt{flex:0 0 auto;width:max-content;text-align:left;}   /* 두 줄을 직접 나눠 글자 덩어리 폭 = 긴 줄 → 캐릭터 + 문장 묶음이 카드 정가운데(11-29) */   /* 시안 배치 2 — 캐릭터 · 문장 묶음을 가운데 */
 .cv-tdlg.tbA .cv-tyes,.cv-tdlg.tbB .cv-tyes{padding:11px 14px 11px 15px;border-width:1px;}   /* 1px 꼴 · 왼쪽 +1(`기` 오른쪽 빈 곳 맞춤) */
 .cv-tdlg.tdv-mid.tdv-rdel .tc,.cv-tdlg.tdv-mid.tdv-rdel .tc:has(img){margin-right:16px;}   /* 답글 지우기 창 = 캐릭터 ~ 글 8 → 16(11-29 사용자 +8) */
 .cv-tdlg.tbB .cv-tno{background:#F3F4F6;border-color:#F3F4F6;}   /* 버튼 줄 = 캐릭터 · 문장 아래 창 전체 폭(작은 폰 360 에서 넘침 막기) */
-.cv-tbtns{display:flex;gap:8px;margin:12px 0 0;}
+.cv-tbtns{display:flex;gap:8px;margin:32px 0 0;}
 .cv-tbtns button{flex:1;margin:0;padding:11px 14px;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;cursor:pointer;white-space:nowrap;}   /* 버튼 높이 46 — 누르기 쉽게(11-29) */
 .cv-tbtns .cv-tno{border:1px solid #E2E8F0;color:#6B7280;font-weight:400;}   /* 아니요 = 약하게 */
 .cv-tbtns .cv-tyes{padding:10px 13px 10px 14px;border:2px solid #111;color:#111;font-weight:700;}   /* 왼쪽 +1 = `기` 오른쪽 빈 곳 1px 맞춤(11-29 실측 좌 24.3 · 우 25.3) */   /* 실행 = 진하게(2px · 굵게) */
@@ -2145,12 +2145,12 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-write .cv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:14px;line-height:20px;color:#7A7A7A;}
 .cv-write .cv-send{margin:0;padding:8px 24px;background:#fff;border:1px solid #111;color:#111;border-radius:8px;font:inherit;font-size:16px;line-height:24px;font-weight:700;cursor:pointer;}
 .cv-write .cv-send[disabled]{opacity:.4;cursor:default;}
-.cv-err{margin:8px 0 0;font-size:14px;line-height:20px;color:#B91C1C;}
+.cv-err{margin:8px 0 0;font-size:14px;line-height:20px;color:#d93025;}
 .cv-err[hidden],.cv-nick[hidden],[data-wform][hidden]{display:none;}
 .cv-nick-p{margin:0 0 12px;font-size:16px;line-height:26px;color:#333;}
 .cv-nick-row{display:flex;gap:6px;}
 .cv-write .cv-nick-row input{margin:0;font-weight:400;}
-.cv-nick-msg{margin:8px 0 0;font-size:14px;line-height:20px;color:#B91C1C;}
+.cv-nick-msg{margin:8px 0 0;font-size:14px;line-height:20px;color:#d93025;}
 .cv-nick-msg[hidden]{display:none;}
 /* 스티커(우리 캐릭터) · 종목 카드 — 글 · 답글 안 */
 .comments .cv-stk{display:block;width:96px;height:96px;margin:8px 0 0;object-fit:contain;}
@@ -2213,7 +2213,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-full .cv-terr{margin:0 0 6px;}
 .cv-stk-menu{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,.12);}
 .cv-stk-menu button{margin:0;padding:4px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;}
-.cv-stk-menu button.is-del{color:#B91C1C;}
+.cv-stk-menu button.is-del{color:#d93025;}
 .cv-edbox{position:relative;}
 .cv-stk-row img.is-sel{outline:2px solid #111;outline-offset:2px;border-radius:8px;}
 .cv-tool{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:14px;line-height:20px;font-weight:700;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -2258,7 +2258,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-hint{margin:6px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-hint.cv-hint-i{display:flex;align-items:flex-start;gap:4px;margin:6px 0 0 13px;font-size:13px;line-height:19px;color:#6B7280;word-break:keep-all;}   /* 프로필 설정 안내 = 입력 글자 세로선 13 · 느낌표 · 13/19(dk.excl_note 꼴, 11-29) */
 .cv-hint-i .ic{flex:none;display:flex;align-items:center;height:19px;}
-.cv-hint.cv-hint-i.is-bad{color:#B91C1C;}
+.cv-hint.cv-hint-i.is-bad{color:#d93025;}
 .cv-hint-i .tx{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 단어 중간 줄바꿈 막기 */
 .cv-hint-end{margin:20px 0 0;padding:14px 0 0;border-top:1px solid #E2E8F0;}.cv-hint-end .cv-hint-i{margin-top:0;}
 .cv-lv-link{display:block;margin:28px 0 0 13px;padding:0;border:0;background:none;font:inherit;font-size:13px;line-height:19px;color:#9CA3AF;text-decoration:underline;cursor:pointer;}   /* 프로필 설정 맨 아래 `회원 탈퇴` — 작은 회색 글자 링크(11-30 밤) */
@@ -2282,7 +2282,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cv-ag-need{flex:none;font-size:14px;line-height:20px;color:#6B7280;}
 .cv-agdoc-body{margin:0;padding:0;}   /* 약관 보기 창(12-02) — 고정 페이지 본문(.post-body)을 그대로 넣음, 테마 본문 여백만 뺌 */
 .cv-lv-out.cv-agdoc-ok{width:100%;}   /* 약관 보기 창 맨 아래 `동의하기` = 본문 폭 그대로(12-02) */
-.cv-hint.is-bad{color:#B91C1C;}
+.cv-hint.is-bad{color:#d93025;}
 .cv-big-av{display:block;width:72px;height:72px;margin:8px auto 0;border-radius:50%;overflow:hidden;}
 .cv-big-av img{display:block;width:100%;height:100%;}
 /* 프로필 그림 고르기 — 스티커 칸과 같은 밑줄 탭(동물 · 일반) · 4 × 3 · 원 48 · 고른 그림 = 검은 테두리 2 */
@@ -2321,7 +2321,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .comments .cv-pop.cv-pop-mine[hidden]{display:none;}
 .comments .cv-pop-mine .cm-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:12px 16px;background:none;border:0;border-radius:0;font:inherit;font-size:16px;line-height:24px;font-weight:400;color:#111;text-align:left;cursor:pointer;}
 .comments .cv-pop-mine .cm-btn + .cm-btn{border-top:1px solid #E2E8F0;}
-.comments .cv-pop-mine .cm-btn.is-del{color:#B91C1C;}
+.comments .cv-pop-mine .cm-btn.is-del{color:#d93025;}   /* 되돌릴 수 없는 줄 = 상승색(dk.UP · 가이드라인 10절 되돌릴 수 없는 실행) */
 .comments .cv-pop-mine .cm-btn svg{flex:none;width:18px;height:18px;}   /* 앞 아이콘 = 연필 · 휴지통, 글자색 그대로(11-29 사용자) */
 .cv-redit textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;font:inherit;font-size:16px;line-height:24px;color:#333;resize:vertical;}
 .cv-redit .cm-foot-btns{display:flex;justify-content:flex-end;gap:8px;margin:8px 0 0;}
@@ -2472,7 +2472,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfc-p{position:absolute;right:0;top:0;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
 .mfc-p[hidden]{display:none;}
 .mf-t{flex-wrap:nowrap !important;}
-.mf-t b{flex:none;}
+.mf-t b{flex:0 1 auto;min-width:0;}.mf-t b img{flex:none;}.mf-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.mf-px,.mf-pc{flex:none;}   /* 긴 이름은 줄임표 — 가격 · 등락 · 펼치기 버튼은 그대로 */
 .mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:400;color:#111;}
 .mf-px.mf-up{color:#D93025;}.mf-px.mf-dn{color:#1A73E8;}   /* 가격 = 등락과 같은 색 */
 .mf-d{margin-left:6px;font-family:var(--num);font-size:13px;line-height:20px;color:#6B7280;}
@@ -2524,7 +2524,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
-.mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
+.mf-ttl{margin:12px 0 0;font-size:17px;line-height:26px;font-weight:700;color:#111;}
+.mf-ttl + .mf-why{margin-top:4px;}
+.mf-why.is-full{white-space:pre-line;display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
 .mf-fab{position:fixed;right:16px;bottom:84px;z-index:900;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px;border:1px solid #111;border-radius:24px;background:#fff;color:#111 !important;box-shadow:0 2px 10px rgba(0,0,0,.16);font-size:16px;font-weight:700;text-decoration:none;}
 .mf-fab svg{width:18px;height:18px;}
 /* 시안 상자 — 목업에서 고르는 자리(블로그엔 없음) */
@@ -2534,10 +2536,6 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-tagname{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:4px;background:#111;color:#fff;font-size:12px;line-height:18px;font-weight:700;}
 .mf-tagname.is-sub{background:#64748B;}
 .mf-alt-one{margin:0 0 14px;}
-.mf-bar{display:flex;margin:0;padding:0;background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;}
-.mf-bar span{flex:1 1 0;min-width:0;padding:8px 0 7px;text-align:center;font-size:12px;line-height:17px;color:#6B7280;white-space:nowrap;}
-.mf-bar span.is-on{background:#F1F5F9;color:#111;font-weight:700;}
-.mf-bar i{display:block;width:16px;height:16px;margin:0 auto 3px;border:1.6px solid currentColor;border-radius:4px;}
 .mf-alt small{display:block;margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 /* 같은 대상의 다른 전망 */
 .mf-sec{margin:26px 0 0;}
@@ -2548,16 +2546,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-mini:first-of-type{border-top:0;}
 .mf-mini .mf-t{margin:6px 0 0;}
 .mf-mini .mf-t b{font-size:16px;line-height:24px;}
-.mf-cols{display:flex;gap:8px;}
-.mf-cols > div{flex:1 1 0;min-width:0;padding:0 10px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
-.mf-cols .mf-side{margin:10px 0 2px;}
-.mf-cols .mf-who{font-size:13px;}
-.mf-cols .mf-why{-webkit-line-clamp:2;font-size:14px;line-height:21px;}
+.mf-box + .mf-box{margin-top:8px;}
 .mf-box{padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
-.mf-stabs{display:flex;gap:6px;margin:0 0 8px;}
-.mf-stab{flex:1;margin:0;padding:8px 0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
-.mf-stab[aria-selected="true"]{border-color:#111;color:#111;font-weight:700;}
-.mf-stab small{font-family:var(--num);font-size:13px;font-weight:400;color:#6B7280;margin-left:3px;}
 /* 적기 */
 .mf-w-lab{margin:22px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:#111;}
 .mf-w-lab:first-child{margin-top:4px;}
@@ -2742,15 +2732,6 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mfx-y-lgd .c i{display:inline-block;width:9px;height:9px;border-radius:2px;}   /* 범례 색 네모 = dk.legend_bar 칩(9 · 모서리 2 · 사이 5) */
 .mfx-y-lgd .u{flex:none;margin-left:auto;white-space:nowrap;}
 .mfx-y-src{margin:0 !important;font-size:12px;line-height:17px;color:#9CA3AF;}
-.mfx-gosw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border:2px dashed #CBD5E1;border-radius:10px;font-size:13px;line-height:19px;color:#6B7280;}
-.mfx-gosw button{margin:0;padding:3px 10px;border:1px solid #CBD5E1;border-radius:14px;background:#fff;font:inherit;font-size:13px;line-height:19px;color:#333;cursor:pointer;}
-.mfx-gosw button[aria-pressed="true"]{border-color:#111;color:#111;font-weight:700;}
-.mfx-pop2{z-index:1001;background:rgba(15,23,42,.18);}
-.mfx-pop2 .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
-.mfx-pop2 .cv-win-body{padding:12px 16px 16px;}
-.mfx-more-t{margin:0 0 10px !important;font-size:16px;line-height:24px;font-weight:700;color:#111;}
-.mfx-pop2 .mfx-y-host{max-height:56vh;overflow-y:auto;}
-.mfx-pop2 .cv-btns{margin-top:14px;}
 .post-body .mfx-go::after,.post-body .mfx-go::before{content:none !important;display:none !important;}   /* 테마가 새 탭 링크에 붙이는 작은 ↗ 끔 */
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
 /* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */

@@ -2,13 +2,15 @@
 
     python experiments/my-forecast/mock_my_forecast.py   → output/mock_myfc_*.html (목업 서버 `my-forecast` 묶음)
 
-화면 넷 — 모두 같은 따로 페이지 하나 안의 화면:
-  mock_myfc_list.html    모아 보기 — 종류 탭(지수 · 업종 · 개별 종목) · 전망 줄 · 상태 · 과거 기록 10번 중 n번 · 맞힌 전망 라벨 · 근거 첫 줄 · `전망 적기` 버튼
-                         + 맨 아래 시안 상자 둘: 맞힌 전망 라벨 문구 · 메뉴용 짧은 이름
-  mock_myfc_open.html    전망을 연 화면 — 그 전망 + `같은 대상의 다른 전망` 영역 모양 시안 셋(위아래 묶음 · 두 칸 나란히 · 탭)
-  (옛 적기 화면 mock_myfc_write.html 은 12-02 삭제 — 전망 글쓰기 과정 = mock_write_alts.py)
-  # 옛 적기 — 종류 → 대상(지수 = 목록 · 업종 = 목록에서 고르기 또는 이름 입력 · 종목 = 한글 이름으로 찾기) → 방향 · 폭 · 기간 → 과거 기록 10번 중 n번 → 근거 → 등록
-  mock_myfc_mine.html    내 기록 — n건 중 m건 맞음 + 내 전망 줄
+화면 — 모두 같은 따로 페이지 하나 안의 화면(12-29 시안 정리 끝, 1차 = 성적표만 빼고 전부):
+  mock_myfc_list.html         모아 보기 — 종류 탭 · 기다리는 중 / 결과 나옴 · 전망 줄(접어 둠) · 맞힌 줄 = 결과 상자(win_box) · `전망 적기` 버튼
+  mock_myfc_open.html         전망을 연 화면 — 그 전망 + 같은 대상의 다른 전망(상승 쪽 · 하락 쪽 위아래) + 댓글
+  mock_myfc_open-char.html    가상 투자자의 전망을 연 화면 — 세 문단 글(12-29 확정 형식), 다른 전망이 없으면 그 영역도 없음
+  mock_myfc_mine.html         내 기록 / mock_myfc_report.html 성적표(2차)
+  mock_myfc_grade.html        라벨 설명 / mock_myfc_grade-empty.html 전망이 없는 회원 · 로그인 안 한 방문자
+  mock_myfc_join · leave      가입 동의 · 회원 탈퇴
+  전망 적기 = mock_write_alts.py(대화 화면 mock_myfc_write-d.html)
+가상 투자자 다섯 명의 글 · 종가 = char_samples.json(12-28 견본 6판 그대로).
 
 과거 기록 `10번 중 n번` = 실제 일봉 최근 10년 · 기간 안에 종가가 한 번이라도 그 폭에 닿은 비율(기획 27 · 41번).
   지수 · 종목 = data/store/character/bars_*.pkl, 나스닥 · KODEX 반도체 · XLK = 야후 11년(11-30 계산, rates.json).
@@ -72,44 +74,50 @@ MONTH = {20: 1, 40: 2, 60: 3}   # 화면 = 1 · 2 · 3개월 후까지, 과거 �
 UNTIL = {20: "12.30", 40: "1.30", 60: "2.28"}   # 오늘(11.30) 적으면 판정하는 날
 # 전망 = (누가, 대상, 상승?, 폭, 기간, 언제까지, 상태, 근거)  상태: run 진행 중 · hit 맞음 · miss 틀림
 FC = [
-    ("실적이", "SK하이닉스", True, 5, 20, "12.30", "run", "이익 예상이 한 달 새 4% 올랐어요. 증권사들이 다음 분기 숫자를 연달아 올려 잡고 있다는 뜻이에요. "
+    ("실적부터보기", "SK하이닉스", True, 5, 20, "12.30", "run", "이익 예상이 한 달 새 4% 올랐어요. 증권사들이 다음 분기 숫자를 연달아 올려 잡고 있다는 뜻이에요. "
      "지난 분기 영업이익은 1년 전보다 632% 늘었고, 메모리 값도 몇 달째 오르는 중이에요. 업계 회사들의 벌이가 함께 나아지고 있어서 하이닉스 혼자 좋은 게 아니라는 점도 마음에 들어요. "
      "밤사이 미국에서 함께 움직이는 종목들이 올랐고, 최근 며칠 주가 흐름도 상승 쪽이에요. 다만 1년 동안 이미 많이 오른 종목이라 숨 고르기가 나올 수는 있어요. "
      "12월 4일 고용, 9일 금리, 10일 물가 발표가 이어지는데, 이 일정들이 큰 탈 없이 지나가면 실적 기대가 다시 주가를 끌어올릴 거라고 봐요. "
      "실적 발표 전까지 이 숫자가 그대로인지, 한 달 동안 매주 확인해 볼게요."),
-    ("엇박이", "SK하이닉스", False, 5, 20, "12.30", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
+    ("반대로생각", "SK하이닉스", False, 5, 20, "12.30", "run", "다들 상승 쪽을 볼 때, 외국인 돈은 5일째 빠졌어요. 반대쪽 지표가 맞을 수도 있지 않을까요?"),
     ("반도체곰", "SK하이닉스", True, 10, 40, "1.30", "run", "메모리 값이 두 달째 오르고 있고 다음 실적 발표까지 이 흐름이 이어질 것 같습니다."),
-    ("이음이", "SK하이닉스", True, 5, 20, "12.30", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
+    ("밤샘미국장", "SK하이닉스", True, 5, 20, "12.30", "run", "밤새 미국 반도체 지수가 3% 올랐는데, 한국 반도체는 아직 덜 움직였더라고요."),
     ("신중한배당수집가", "SK하이닉스", False, 5, 40, "1.30", "run", "올해 너무 많이 올랐습니다. 연말에 차익 실현이 나올 때가 많았어요."),
     (ME, "삼성전자", True, 5, 20, "12.30", "run", "반도체 업종에 돈이 계속 들어오고 있어서 삼성전자도 따라갈 것 같아요."),
     ("반도체곰", "S&P 500", False, 5, 20, "11.26", "hit", "금리 발표 앞두고 기술주 쏠림이 너무 커 보였습니다. 한 번은 크게 흔들릴 거라고 봤어요."),
     ("느긋한개미", "엔비디아", True, 15, 60, "11.27", "hit", "데이터센터 매출이 계속 늘고 있어서 석 달 안에 15% 는 넘을 거라고 봤습니다."),
-    ("물결이", "테슬라", False, 10, 20, "11.25", "miss", "가격은 내렸는데 거래량은 평소의 절반! 따라 내릴 힘이 없을 수도 있어요."),
-    ("기록이", "코스피", True, 3, 20, "12.30", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
-    ("돈길이", "한국 반도체 업종", True, 5, 20, "12.30", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
+    ("거래량관찰", "테슬라", False, 10, 20, "11.25", "miss", "가격은 내렸는데 거래량은 평소의 절반! 따라 내릴 힘이 없을 수도 있어요."),
+    ("숫자메모장", "코스피", True, 3, 20, "12.30", "run", "지난 10년 오늘 같은 날이 12번 있었고, 그중 8번은 20일 안에 3% 넘게 올랐습니다."),
+    ("이티에프모으기", "한국 반도체 업종", True, 5, 20, "12.30", "run", "반도체 ETF 에… 실제 돈이 5일째 들어왔네요. 급할 건 없어요, 내일도 셀 거니까요."),
     ("분할매수러", "미국 기술 업종", False, 3, 20, "11.20", "miss", "빅테크 실적이 기대에 못 미칠 거라고 봤는데 틀렸네요."),
-    ("소식이", "나스닥", True, 5, 40, "1.30", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
+    ("뉴스읽는저녁", "나스닥", True, 5, 40, "1.30", "run", "관세 이슈가 확정 단계로 넘어갔다고 해요. 불확실성이 줄어든 쪽이에요."),
     (ME, "엔비디아", True, 7, 20, "11.24", "hit", "실적 발표가 좋으면 7% 는 금방 닿을 것 같아요."),
     (ME, "코스닥", False, 5, 20, "11.18", "miss", "2차전지 쪽이 약해서 코스닥도 빠질 줄 알았어요."),
     (ME, "애플", True, 5, 20, "11.21", "hit", "새 아이폰 판매가 생각보다 좋다는 기사가 많아서요."),
     (ME, "네패스", True, 10, 20, "11.19", "hit", "반도체 후공정 쪽에 새 주문 소식이 있어서 크게 움직일 것 같았어요."),
     ("차트탐험가", "태웅", True, 10, 20, "12.30", "run", "풍력 쪽 수주 소식이 이어지고 있어서 한 달 안에 10% 는 오를 것 같아요."),
 ]
+# 가상 투자자의 전망(12-29 확정 형식) — 하루 치 견본 다섯 건. 과거 기록 n · 종가 · 등락도 그날 값
+INV = {x["name"]: x for x in json.load(open(os.path.join(HERE, "char_samples.json"), encoding="utf-8"))}
+for _x in INV.values():
+    if _x["target"] not in {t[0] for t in TARGETS}:
+        TARGETS.append((_x["target"], "stk", _x["sym"].split(".")[0], ""))
+    RATES.setdefault(_x["target"], {})[f'{"u" if _x["up"] else "d"}{_x["pct"]}_{_x["days"]}'] = _x["n"]
+    FC.append((_x["name"], _x["target"], _x["up"], _x["pct"], _x["days"], _x["until"], "run", _x["text"]))
 KIND_OF = {t[0]: t[1] for t in TARGETS}
 
 
 def written(f):
     """쓴 날(목업) — 판정하는 날(`12.30`)에서 기간(1 · 2 · 3개월)만큼 앞의 같은 날."""
+    if f[0] in INV:
+        return INV[f[0]]["wrote"]
     mo, d = map(int, f[5].split("."))
     mo -= MONTH[f[4]]
     while mo < 1:
         mo += 12
     return f"{mo}.{d}"
 
-# 맞힌 전망 라벨 — 문구 시안(첫째 = 추천, 목업 줄에 쓰는 것)
-RARE = ["드문 일을 맞힘", "과거 기록에 드물던 결과", "어려운 전망을 맞힘"]
-COMMON = ["과거 기록과 비슷한 결과", "흔히 있던 결과", "평소대로의 결과"]
-MENU_NAMES = [("시나리오", "짧고 `증시 전망`과 안 겹침"), ("내 전망", "짧지만 `증시 전망` 옆에서 헷갈릴 수 있음"), ("전망 적기", "하는 일이 바로 보임 · 모아 보기도 있는데 적기만 보임")]
+RARE = "드문 일을 맞힘"   # 10번 중 2번 이하였던 일을 맞힘 (12-29 확정)
 
 STAR = ('<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="flex:none;vertical-align:-1px;margin-right:3px;">'
         '<path d="M8 1.5l1.9 4.1 4.4.5-3.3 3 .9 4.4L8 11.3l-3.9 2.2.9-4.4-3.3-3 4.4-.5z" fill="#F4B942" stroke="#C9870F" stroke-width=".8" stroke-linejoin="round"/></svg>')
@@ -153,7 +161,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mfc-p{position:absolute;right:0;top:0;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
 .mfc-p[hidden]{display:none;}
 .mf-t{flex-wrap:nowrap !important;}
-.mf-t b{flex:none;}
+.mf-t b{flex:0 1 auto;min-width:0;}.mf-t b img{flex:none;}.mf-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.mf-px,.mf-pc{flex:none;}   /* 긴 이름은 줄임표 — 가격 · 등락 · 펼치기 버튼은 그대로 */
 .mf-px{font-family:var(--num);font-size:15px;line-height:22px;font-weight:400;color:#111;}
 .mf-px.mf-up{color:#D93025;}.mf-px.mf-dn{color:#1A73E8;}   /* 가격 = 등락과 같은 색 */
 .mf-d{margin-left:6px;font-family:var(--num);font-size:13px;line-height:20px;color:#6B7280;}
@@ -205,7 +213,9 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-fsrow + .mf-chart{margin-top:8px;}
 .mf-lab{margin:8px 0 0;}
 .mf-why{margin:8px 0 0;font-size:15px;line-height:23px;color:#6B7280;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
-.mf-why.is-full{display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
+.mf-ttl{margin:12px 0 0;font-size:17px;line-height:26px;font-weight:700;color:#111;}
+.mf-ttl + .mf-why{margin-top:4px;}
+.mf-why.is-full{white-space:pre-line;display:block;-webkit-line-clamp:unset;color:#333;font-size:16px;line-height:26px;}
 .mf-fab{position:fixed;right:16px;bottom:84px;z-index:900;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px;border:1px solid #111;border-radius:24px;background:#fff;color:#111 !important;box-shadow:0 2px 10px rgba(0,0,0,.16);font-size:16px;font-weight:700;text-decoration:none;}
 .mf-fab svg{width:18px;height:18px;}
 /* 시안 상자 — 목업에서 고르는 자리(블로그엔 없음) */
@@ -215,10 +225,6 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-tagname{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:4px;background:#111;color:#fff;font-size:12px;line-height:18px;font-weight:700;}
 .mf-tagname.is-sub{background:#64748B;}
 .mf-alt-one{margin:0 0 14px;}
-.mf-bar{display:flex;margin:0;padding:0;background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;}
-.mf-bar span{flex:1 1 0;min-width:0;padding:8px 0 7px;text-align:center;font-size:12px;line-height:17px;color:#6B7280;white-space:nowrap;}
-.mf-bar span.is-on{background:#F1F5F9;color:#111;font-weight:700;}
-.mf-bar i{display:block;width:16px;height:16px;margin:0 auto 3px;border:1.6px solid currentColor;border-radius:4px;}
 .mf-alt small{display:block;margin:4px 0 0;font-size:13px;line-height:19px;color:#6B7280;}
 /* 같은 대상의 다른 전망 */
 .mf-sec{margin:26px 0 0;}
@@ -229,16 +235,8 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-mini:first-of-type{border-top:0;}
 .mf-mini .mf-t{margin:6px 0 0;}
 .mf-mini .mf-t b{font-size:16px;line-height:24px;}
-.mf-cols{display:flex;gap:8px;}
-.mf-cols > div{flex:1 1 0;min-width:0;padding:0 10px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
-.mf-cols .mf-side{margin:10px 0 2px;}
-.mf-cols .mf-who{font-size:13px;}
-.mf-cols .mf-why{-webkit-line-clamp:2;font-size:14px;line-height:21px;}
+.mf-box + .mf-box{margin-top:8px;}
 .mf-box{padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;}
-.mf-stabs{display:flex;gap:6px;margin:0 0 8px;}
-.mf-stab{flex:1;margin:0;padding:8px 0;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;line-height:22px;color:#6B7280;cursor:pointer;}
-.mf-stab[aria-selected="true"]{border-color:#111;color:#111;font-weight:700;}
-.mf-stab small{font-family:var(--num);font-size:13px;font-weight:400;color:#6B7280;margin-left:3px;}
 /* 적기 */
 .mf-w-lab{margin:22px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:#111;}
 .mf-w-lab:first-child{margin-top:4px;}
@@ -373,9 +371,9 @@ def grade_icon(g, w=18):
 
 
 def who(name):
-    av = mc.ava_of(name)
+    av = INV[name]["ava"] if name in INV else mc.ava_of(name)
     img = f'<span class="cm-avatar"><img src="{AV}{av}.webp" alt="" width="24" height="24"></span>'
-    if name in mc.CHAR:
+    if name in mc.CHAR or name in INV:
         crown = mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"')
         return f'{img}<a class="mf-nm" href="{CHAR_PAGE}#{name}">{esc(name)}{crown}</a>'
     href = "mock_myfc_mine.html"   # 별명을 누르면 그 사람 기록(목업 = 내 기록 화면 하나)
@@ -406,27 +404,6 @@ def past_tip(f, n):
     return t + ("\n" + SMALL_LINE + "." if tgt in SMALL else "")
 
 
-def small_mark(tgt, style):
-    """작은 종목 표시 시안 — 0 = 과거 기록 아래 회색 한 줄(추천) · 1 = 상태 옆 회색 라벨 · 2 = 전망 줄엔 없음(적기 화면에만)."""
-    if tgt not in SMALL or style == 2:
-        return ""
-    if style == 1:
-        return dk.pill("점수 제외", "neutral", bare=True)
-    return f'<div class="mf-small">{SMALL_LINE}</div>'
-
-
-def label(n, st, rare=0, common=0):
-    """맞힌 전망만 — 10번 중 2번 이하 = 드문 일 라벨. `흔한 일`(7번 이상) 라벨은 12-01 폭 선택지 규칙(6번 이하만)으로 생기지 않는다 — 옛 기록용으로만 둠."""
-    if st != "hit":
-        return ""
-    if n <= 2:
-        return (f'<div class="mf-lab"><span style="display:inline-flex;align-items:center;padding:3px 7px 2px;border:1px solid #FDBA74;border-radius:4px;'
-                f'background:#FFF7ED;color:#C2410C;font-size:14px;line-height:1.2;font-weight:700;">{STAR}{esc(RARE[rare])}</span></div>')
-    if n >= 7:
-        return f'<div class="mf-lab">{dk.pill(COMMON[common], "neutral", bare=True)}</div>'
-    return ""
-
-
 def title_line(f, fold=False):
     """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `12.30까지 (1개월)`.
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
@@ -434,38 +411,30 @@ def title_line(f, fold=False):
     exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold else "")
-    return (f'<div class="mf-t"><b>{lg}{esc(tgt)}</b>{price_tag(tgt)}{tog}</div>'
+    return (f'<div class="mf-t"><b>{lg}<span class="mf-tn">{esc(tgt)}</span></b>{price_tag(tgt, INV.get(f[0]))}{tog}</div>'
             f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
             f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
 
 
-def win_box(f, n, rare=0):
-    """시안 ⑤ A안 — 맞힌 줄 아래 결과 상자: 왼쪽 `맞힘`(드문 일이면 ★ 드문 일을 맞힘) + 과거 기록 한 줄, 오른쪽 점수 크게."""
+def win_box(f, n):
+    """맞힌 전망 결과 상자(12-29 확정) — 맞힌 줄 아래 결과 상자: 왼쪽 `맞힘`(드문 일이면 ★ 드문 일을 맞힘) + 과거 기록 한 줄, 오른쪽 점수 크게."""
     tgt = f[1]
     big = n <= 2
-    head = f'{STAR}{esc(RARE[rare])}' if big else "맞음"
+    head = f'{STAR}{esc(RARE)}' if big else "맞음"
     sub = f"과거 기록 10번 중 {n}번{'만' if big else ''} 있던 일"
     pt = "" if tgt in SMALL else f'<b class="mf-win-pt">+{10 - n}<span>점</span></b>'
     return (f'<div class="mf-win{" is-rare" if big else ""}"><span><b class="mf-win-h">{head}</b><span class="mf-win-s">{sub}</span></span>{pt}</div>')
 
 
-def row(f, i, tag="li", full=False, rare=0, common=0, link=True, small=0, hit=0):
+def row(f, link=True):
+    """전망 줄. link = 목록(접어 둠, 누르면 연 화면) / False = 연 화면 맨 위(전부 펼침). 맞힌 전망은 점수 · 맞음을 결과 상자 하나로."""
     name, tgt, up, pct, days, until, st, why = f
     n = n10(tgt, up, pct, days)
-    if hit and st == "hit":
-        h = row(f, i, tag, full, rare, common, link, small)
-        if hit == 1:   # A안: 이름 줄 점수 · 라벨을 빼고 결과 상자 하나로
-            h = h.replace(pts(n, st, tgt), "", 1).replace(label(n, st, rare, common), "", 1).replace(status(st), "", 1)   # 맞음 표시도 상자로
-            return h.replace('<div class="mf-body"', win_box(f, n, rare) + '<div class="mf-body"', 1) if '<div class="mf-body"' in h else h
-        return h.replace('class="mf-pt"', 'class="mf-pt is-big"', 1).replace('class="mf-lab"', 'class="mf-lab is-big"', 1)   # B안: 그 자리에서 크게
-    href = ' data-href="mock_myfc_open.html"' if link else ""
-    return (f'<{tag} class="mf-row{" is-fold" if link else ""}"{href} data-kind="{KIND_OF[tgt]}">'
-            f'<div class="mf-who">{who(name)}{conf_line(f) if link or full else ""}<span class="mf-st">{pts(n, st, tgt)}{small_mark(tgt, small) if small == 1 else ""}{status(st)}{f'<span class="mf-d">{written(f)}</span>' if link or full else ""}</span></div>'
-            + title_line(f, fold=link)
-            + ("" if link or full else f'<div class="mf-past">과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</div>')
-            + label(n, st, rare, common)
-            + (body_parts(f, full) if link or full else f'<div class="mf-why">{esc(why)}</div>')
-            + f'</{tag}>')
+    page = "open-char" if name in INV else "open"
+    href = f' data-href="mock_myfc_{page}.html"' if link else ""
+    return (f'<li class="mf-row{" is-fold" if link else ""}"{href} data-kind="{KIND_OF[tgt]}" data-res="{"run" if st == "run" else "done"}">'
+            f'<div class="mf-who">{who(name)}{conf_line(f)}<span class="mf-st">{"" if st == "hit" else status(st)}<span class="mf-d">{written(f)}</span></span></div>'
+            + title_line(f, fold=link) + (win_box(f, n) if st == "hit" else "") + body_parts(f, not link) + '</li>')
 
 
 # 자신감 = 라벨(12-02 사용자: 점 세 개 말고 `자신해요` · `잘 모르겠어요` 같은 라벨). 재미용 — 점수 · 판정에 안 씀
@@ -476,6 +445,8 @@ CONF_OF = {0: 2, 1: 3, 2: 2, 3: 1, 4: 2, 5: 1, 6: 3, 7: 3, 8: 2, 9: 1, 10: 2, 11
 
 def conf_line(f):
     """자신감 = 빨간 라벨(positive) · 이름 줄 오른쪽(12-02 사용자)."""
+    if f[0] in INV:   # 가상 투자자 = 자신감 라벨 없음(코드 규칙이 고른 전망)
+        return ""
     c = CONF_OF[FC.index(f)]
     return f'<span class="mf-conf">{dk.pill(CONF_NAME[c], CONF_KIND[c], bare=True)}</span>'
 
@@ -487,6 +458,8 @@ def facts(tgt, up, many=False):
         out = []
         for grp in MATS.get(tgt, []):
             for it in grp["i"]:
+                if it.get("h"):   # 기사에서 고른 근거 = 2차
+                    continue
                 for l in it["l"]:
                     if l["s"] == ("up" if up else "dn"):
                         out.append(l)
@@ -496,6 +469,8 @@ def facts(tgt, up, many=False):
     out = []
     for grp in MATS.get(tgt, []):
         for it in grp["i"]:
+            if it.get("h"):   # 기사에서 고른 근거 = 2차
+                continue
             for l in it["l"]:
                 if l["s"] == ("up" if up else "dn"):
                     out.append(l)
@@ -522,6 +497,7 @@ def bars_of(tgt):
 
 
 SYMS = {"삼성전자": "005930.KS", "SK하이닉스": "000660.KS", "엔비디아": "NVDA", "테슬라": "TSLA", "애플": "AAPL", "네패스": "033640.KQ", "태웅": "044490.KQ"}
+SYMS.update({x["target"]: x["sym"] for x in INV.values() if x["sym"]})
 
 
 def thumb(src, w=330, H=164):
@@ -596,13 +572,12 @@ def chart(tgt):
             '<span class="mfc-p" hidden></span></div>')
 
 
-def price_tag(tgt):
+def price_tag(tgt, inv=None):
     """이름 옆 현재가 · 오늘 등락(마지막 종가 · 앞날 대비) — 목업 = 저장된 일봉 마지막 날."""
     b = bars_of(tgt)
     if not b or len(b) < 2:
         return ""
-    c, pc = b[-1]["close"], b[-2]["close"]
-    r = (c / pc - 1) * 100
+    c, r = (inv["close"], inv["chg"]) if inv else (b[-1]["close"], (b[-1]["close"] / b[-2]["close"] - 1) * 100)
     kr = dec_of(tgt) == 0
     px = f"{c:,.0f}원" if kr else f"${c:,.2f}"
     cls = "mf-up" if r > 0 else "mf-dn" if r < 0 else ""
@@ -655,7 +630,8 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 def body_parts(f, full=False):
     """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 좋아요 · 싫어요."""
     name, tgt, up, pct, days, until, st, why = f
-    fs = facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
+    inv = INV.get(name)
+    fs = [] if inv else facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
     li = "".join(f'<li><em class="{"is-up" if l["s"] == "up" else "is-dn"}">{"▲" if l["s"] == "up" else "▼"}</em><span>{esc(l["t"])}</span><small>{l["d"]}</small></li>' for l in fs)
     n = n10(tgt, up, pct, days)
     li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
@@ -663,6 +639,7 @@ def body_parts(f, full=False):
                f'<ul class="mf-facts">{li}</ul></details>')
     fs_btn = (f'<div class="mf-fsrow"><button type="button" class="mf-full" data-mf-full aria-label="{esc(tgt)} 그래프 전체 화면">{FS_ICON}</button></div>' if bars_of(tgt) else "")
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
+            + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
             + f'<div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
             + why_box
             + f'<div class="mf-react comments">{sides(name + tgt, up)}<span class="mf-lk">{mc.reacts(name + tgt + str(pct), True)}</span></div></div>')
@@ -746,7 +723,7 @@ def frame(title, body, name, back=None, cmts=None):
 
 
 def name_file(n):
-    return {"모아 보기": "list", "전망을 연 화면": "open", "적기": "write", "내 기록": "mine", "성적표": "report", "라벨 설명": "grade", "가입 동의": "join", "회원 탈퇴": "leave",
+    return {"모아 보기": "list", "전망을 연 화면": "open", "가상 투자자 전망을 연 화면": "open-char", "라벨 설명 (처음)": "grade-empty", "적기": "write", "내 기록": "mine", "성적표": "report", "라벨 설명": "grade", "가입 동의": "join", "회원 탈퇴": "leave",
             "적기 시안 A": "write-a", "적기 시안 B": "write-b", "적기 시안 C": "write-c", "적기 시안 D": "write-d", "첫 장면 시안": "scene1", "전망 글쓰기 과정": "write-d", "확정된 장면들": "scene1", "둘째 장면 시안": "scene2", "셋째 장면 시안": "scene3", "넷째 장면 시안": "scene4", "자료 찾기 말 시안": "words1"}[n]
 
 
@@ -760,80 +737,25 @@ show('stk','run');})();</script>"""
 
 
 def list_page():
-    order = [FC[i] for i in (0, 5, 17, 1, 7, 8, 13, 9, 6, 12, 10, 11)]   # 12-02: 줄마다 자신감 라벨 · 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요
+    order = [FC[i] for i in (18, 0, 20, 5, 21, 17, 22, 1, 7, 8, 13, 19, 9, 6, 12, 10, 11)]   # 회원과 가상 투자자를 섞어서
     tabs = "".join(f'<button class="rt-tab mf-tab" type="button" data-k="{k}">{KIND_NAME[k]}</button>' for k in ("stk", "ind", "idx"))   # 12-02: 테마 탭(빨간 밑줄) · 개별 종목 먼저
-    rows = "".join(row(f, i).replace('class="mf-row is-fold"', f'class="mf-row is-fold" data-res="{"run" if f[6] == "run" else "done"}"', 1) for i, f in enumerate(order))
-    # 12-03 확정(시안 ④ A안): 결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김
+    # 12-03 확정: 결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김
     sub = ('<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">기다리는 중</button>'
            '<button class="rt-subtab mf-res" type="button" data-r="done" aria-selected="false">결과 나옴</button></div>')
-    # 라벨 시안 — 같은 줄에 문구만 바꿔서
-    rare_f = FC[6]   # S&P 500 하락 5% · 10번 중 2번 · 맞음
-    com_f = FC[7]    # 엔비디아 상승 3% 60일 · 10번 중 9번 · 맞음
-    alt_lab = ""
-    for i in range(3):
-        alt_lab += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
-                    f'<ul class="mf-list">{row(rare_f, 0, rare=i, link=False)}</ul></div>')
-    alt_menu = ""
-    for i, (nm, why) in enumerate(MENU_NAMES):
-        slots = ["홈", "증시 리포트", "종목", "증시 전망", nm]
-        bar = "".join(f'<span{" class=is-on" if j == 4 else ""}><i></i>{esc(s)}</span>' for j, s in enumerate(slots))
-        alt_menu += (f'<div class="mf-alt-one"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
-                     f'<div class="mf-bar">{bar}</div><small>{esc(why)}</small></div>')
-    # 12-03 시안 ⑤ 맞힌 줄을 더 재밌게 — 접힌 줄 그대로, 드문 일(S&P 500 하락 · 10번 중 2번) · 보통 맞음(애플) 두 줄
-    win_ex = [FC[6], FC[15]]
-    win_names = [("A안", " (추천)", 1, "종목 줄 아래 결과 상자 — 점수를 크게, 드문 일이면 주황 상자 · ★ 라벨. 이름 줄의 작은 점수 · `맞음` · 라벨은 상자로 옮김"),
-                 ("B안", "", 2, "자리는 그대로 — 이름 줄 점수 · 드문 일 라벨만 크게"),
-                 ("지금", "", 0, "이름 줄 오른쪽 작은 점수 + 작은 라벨")]
-    alt_win = "".join(f'<div class="mf-alt-one"><span class="mf-tagname{"" if j == 0 else " is-sub"}">{nm}{rec}</span>'
-                      f'<small style="margin:0 0 8px;">{esc(why)}</small><ul class="mf-list">' + "".join(row(f, 0, hit=h) for f in win_ex) + '</ul></div>'
-                      for j, (nm, rec, h, why) in enumerate(win_names))
-    body = (f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{rows}</ul>'
+    body = (f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{"".join(row(f) for f in order)}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
-            '<div class="mf-alt"><h3>시안 ⑤ 맞힌 줄을 더 재밌게</h3><p>`결과 나옴` 탭의 맞힌 줄(접힌 모양). 위는 드문 일을 맞힌 줄, 아래는 보통 맞힌 줄.</p>'
-            f'{alt_win}</div>'
-            '<div class="mf-alt"><h3>시안 ① 맞힌 전망 라벨 문구</h3><p>위 줄은 A안. 드문 일 = 과거 기록 10번 중 2번 이하를 맞힘 · 그 밖은 `맞음`만. (흔한 일 라벨은 없어졌습니다 — 10번 중 7번 이상인 폭은 고를 수 없습니다.)</p>'
-            f'{alt_lab}</div>'
-            '<div class="mf-alt"><h3>시안 ② 메뉴용 짧은 이름</h3><p>하단 메뉴 한 칸 폭에 넣어 본 모습 — 자리(하단 메뉴 · 전체 메뉴)는 정하지 않았고 칸 폭만 견줌.</p>'
-            f'{alt_menu}</div>'
             + TAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
 
-STAB_JS = """<script>(function(){
-document.querySelectorAll('[data-stabs]').forEach(function(box){
-var bs=box.querySelectorAll('.mf-stab');
-bs.forEach(function(b){b.addEventListener('click',function(){
-bs.forEach(function(x){x.setAttribute('aria-selected',x===b);});
-box.querySelectorAll('[data-spane]').forEach(function(p){p.hidden=p.dataset.spane!==b.dataset.s;});});});});})();</script>"""
-
-
-def open_page():
-    me = FC[0]
-    others = [f for f in FC if f[1] == me[1] and f is not me]
-    ups = [f for f in others if f[2]]
-    dns = [f for f in others if not f[2]]
-    upc, dnc = len(ups), len(dns)
-    head_up = f'<div class="mf-side mf-up">상승 쪽<small>{upc}건</small></div>'
-    head_dn = f'<div class="mf-side mf-dn">하락 쪽<small>{dnc}건</small></div>'
-    a = (f'<div class="mf-box">{head_up}{"".join(mini(f) for f in ups)}</div>'
-         f'<div class="mf-box" style="margin-top:8px;">{head_dn}{"".join(mini(f) for f in dns)}</div>')
-    b = (f'<div class="mf-cols"><div>{head_up}{"".join(mini(f) for f in ups)}</div>'
-         f'<div>{head_dn}{"".join(mini(f) for f in dns)}</div></div>')
-    c = (f'<div data-stabs><div class="mf-stabs"><button class="mf-stab" type="button" data-s="up" aria-selected="true">상승 쪽<small>{upc}건</small></button>'
-         f'<button class="mf-stab" type="button" data-s="dn" aria-selected="false">하락 쪽<small>{dnc}건</small></button></div>'
-         f'<div class="mf-box" data-spane="up">{"".join(mini(f) for f in ups)}</div>'
-         f'<div class="mf-box" data-spane="dn" hidden>{"".join(mini(f) for f in dns)}</div></div>')
-    alts = ""
-    for i, (h, why) in enumerate([(a, "상승 쪽 · 하락 쪽을 위아래로 — 휴대폰 폭에서 근거 한 줄이 넉넉"),
-                                  (b, "두 칸 나란히 — 한눈에 맞서 보이지만 칸이 좁아 근거가 두 줄에서 잘림"),
-                                  (c, "탭으로 한쪽씩 — 짧지만 다른 쪽을 누르기 전엔 안 보임")]):
-        alts += (f'<div class="mf-alt-one" style="margin-top:14px;"><span class="mf-tagname{"" if i == 0 else " is-sub"}">{"ABC"[i]}안{" (추천)" if i == 0 else ""}</span>'
-                 f'<small style="margin:0 0 8px;">{esc(why)}</small>{h}</div>')
-    body = (f'<ul class="mf-list">{row(me, 0, full=True, link=False)}</ul>'
-            f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>'
-            f'<div class="mf-alt" style="margin-top:0;"><h3>시안 ③ `같은 대상의 다른 전망` 영역 모양</h3><p>같은 대상에 올라온 다른 전망 네 건을 세 모양으로. 건수는 제목 옆에 작게만.</p>{alts}</div></div>'
-            + STAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)
-    frame("내가 생각한 전망 시나리오", body, "전망을 연 화면", back="mock_myfc_list.html", cmts=FC_CMTS)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
+def open_page(me, name, cmts=None):
+    """전망을 연 화면 — 같은 대상의 다른 전망 = 상승 쪽 · 하락 쪽을 위아래로(12-29 확정). 한쪽만 있으면 그쪽만, 하나도 없으면 영역 없음."""
+    others = [f for f in FC if f[1] == me[1] and f is not me and f[6] == "run"]
+    boxes = "".join(f'<div class="mf-box"><div class="mf-side {cls}">{nm}<small>{len(fs)}건</small></div>{"".join(mini(f) for f in fs)}</div>'
+                    for nm, cls, fs in (("상승 쪽", "mf-up", [f for f in others if f[2]]), ("하락 쪽", "mf-dn", [f for f in others if not f[2]])) if fs)
+    sec = f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>{boxes}</div>' if boxes else ""
+    body = f'<ul class="mf-list">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS
+    frame("내가 생각한 전망 시나리오", body, name, back="mock_myfc_list.html", cmts=cmts)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
 
 
 def write_page():
@@ -948,7 +870,7 @@ def _more_old():
 
 
 def mine_tabs(on):
-    """내 시나리오 기록 탭 둘 — 기록(목록) · 성적표(통계). 테마 탭(빨간 밑줄), 목업은 파일 둘을 오간다."""
+    """내 시나리오 기록 탭 둘 — 기록(목록) · 성적표(통계). 2차에서 성적표를 열 때 내 기록 화면에도 붙인다(12-29: 1차는 탭 없음). 테마 탭(빨간 밑줄), 목업은 파일 둘을 오간다."""
     return ('<div class="rt-tabs" role="tablist" style="margin-top:14px;">'
             + "".join(f'<a class="rt-tab" role="tab" aria-selected="{"true" if n == on else "false"}" href="mock_myfc_{f}.html" style="text-decoration:none;">{n}</a>'
                       for n, f in (("기록", "mine"), ("성적표", "report"))) + '</div>')
@@ -1181,7 +1103,6 @@ document.querySelectorAll('.mf-pn').forEach(function(b){b.addEventListener('clic
 document.querySelectorAll('.mf-pa').forEach(function(b){b.addEventListener('click',function(){go(P+(+b.dataset.pgStep));});});go(1);
 document.querySelectorAll('.mf-gr[data-href]').forEach(function(g){g.addEventListener('click',function(){location.href=g.dataset.href;});});})();</script>"""
     body = (f'<div class="mf-me"><img src="{AV}{mc.ME_AVA}.webp" alt=""><b>{esc(ME)}</b>{gr}</div>'
-            + mine_tabs("기록")
             + f'<div style="margin:16px 0 0;">{card}</div><div class="mf-rec-top"></div>' + lst + pager + js)
     frame("내 시나리오 기록", body, "내 기록", back="mock_myfc_list.html")
 
@@ -1275,7 +1196,7 @@ def my_score():
     return sum(10 - n10(f[1], f[2], f[3], f[4]) for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL)
 
 
-def grade_page():
+def grade_page(empty=False):
     mine = [f for f in FC if f[0] == ME and f[6] == "hit" and f[1] not in SMALL]
     score = sum(10 - n10(f[1], f[2], f[3], f[4]) for f in mine)
     g = GRADE_OF[ME]
@@ -1301,12 +1222,10 @@ def grade_page():
     bubble = cheer_bubble(f"{GRADES[g + 1]}까지 {V(f'{nxt - score}점')} 남았습니다.", f"{GRADES[g + 1]} 데뷔가 코앞입니다!")
     # 11-30 사용자: `내 현재 상태는? 작가 지망생` 줄 지움 → 말풍선(카드 밖) + 막대만 든 카드(흰 바탕 · 연한 테두리 · 좌우 29). 6점 = 막대 위 점 · 말풍선
     me_card = bubble + f'<div style="margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">{gauge}</div>'
-    # 전망을 한 번도 안 올린 회원 = 막대 카드 없이 하락이(작가 지망생 그림의 주인공) 말풍선만 — 목업에선 시안 상자로 같이 보임
+    # 전망을 한 번도 안 올린 회원 = 막대 카드 없이 하락이(작가 지망생 그림의 주인공) 말풍선만 — grade-empty 화면
     # 11-30 사용자: 건방져 보이지 않게 부드럽게 권유 · 로그인 안 한 방문자에게도 보임. 그림 = 엄지 든 하락이(강좌 c_down_thumb 사본). 누르면 회원 = 적기 · 방문자 = 로그인 → 가입 동의
     no_fc = cheer_bubble("아직 올린 시나리오가 없습니다.", "가볍게 한 편 써 보세요. 처음엔 안 맞는 게 당연합니다.", img="grade/down_thumb.webp", alt="하락이")
     no_fc = f'<a href="mock_myfc_join.html" style="display:block;color:inherit;text-decoration:none;">{no_fc}</a>'
-    me_alt = ('<div class="mf-alt" style="margin:16px 0 0;"><h3>전망을 한 번도 올리지 않은 회원 · 로그인 안 한 방문자일 때</h3>'
-              '<p>위 말풍선 · 막대 카드 대신 이것만 보입니다. 누르면 회원은 전망 적기로, 방문자는 로그인 → 가입 동의 화면으로.</p>' + no_fc + '</div>')
     # 점수 = 기본 1점 + 더 받는 점수(9 − n) = 10 − n (3-6절) — 10번 중 9번 있던 사실은 기본 1점만, 한 번 드물어질 때마다 1점씩 더
     ex1 = mid_card([("과거에 꽤 있었던 사실을 맞히면", V("4점"), "지난 10년 10번 중 6번 · 기본 1점 + 3점"),
                     ("과거 드물었던 사실을 맞히면", V("8점"), "지난 10년 10번 중 2번 · 기본 1점 + 7점")], short=True)   # 값이 짧아 이름 칸 75%(가이드라인 7-4)
@@ -1318,7 +1237,7 @@ def grade_page():
             'style="display:block;width:100%;height:auto;border-radius:0;"></figure>')
     body = (hero + f'<p data-seo-lead="1" style="{dk.SEO_LEAD}margin-bottom:{dk.LEAD_CARD_GAP}px;padding-left:{dk.ALIGN_PX}px;">'
             '상상으로 쓴 이야기가 실제로 맞아 가면 사실의 기록, 다큐가 됩니다. 더 많이 맞히면 많은 사람이 찾는 영화가 됩니다. 그래서 라벨 이름이 작가에서 다큐 감독, 흥행 감독으로 올라갑니다.</p>'
-            + me_card + me_alt
+            + (no_fc if empty else me_card)
             + icon_title("target", "점수 받는 법")
             + body_p("전망이 맞으면 기본 1점을 받습니다. 여기에 과거 기록에서 드물었던 사실일수록 점수를 더 받습니다. 전망할 수 있는 가장 흔한 사실(지난 10년 10번 중 6번)을 맞히면 4점, 그보다 한 번 드물 때마다 1점씩 더 받습니다.") + ex1
             + icon_title("trend", "전문 다큐 감독이 빨리 되는 방법")
@@ -1326,7 +1245,7 @@ def grade_page():
                      "아무렇게나 적어도 어느 정도는 맞기 마련인데, 그보다 얼마나 더 맞혔는지를 봅니다.")
             + icon_title("bars", "라벨 단계") + ladder
             + dk.excl_note("틀려도 점수는 깎이지 않고, 한번 오른 라벨은 내려가지 않습니다.", margin=f"14px 0 0 {dk.ALIGN_PX + 6}px"))
-    frame("라벨 설명", body, "라벨 설명", back="mock_myfc_mine.html")
+    frame("라벨 설명", body, "라벨 설명 (처음)" if empty else "라벨 설명", back="mock_myfc_mine.html")
 
 
 JOIN_CSS = """<style>
@@ -1392,9 +1311,11 @@ btn.addEventListener('click',function(){location.href='mock_myfc_list.html';});}
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
-    open_page()
+    open_page(FC[0], "전망을 연 화면", FC_CMTS)
+    open_page(next(f for f in FC if f[0] == "가위손원장"), "가상 투자자 전망을 연 화면")
     report_page()
     mine_page()   # 옛 적기 화면(write_page → mock_myfc_write.html)은 12-02 사용자 삭제 — 전망 글쓰기 과정(mock_write_alts.py D)만
     grade_page()
+    grade_page(empty=True)
     join_page()
     leave_page()

@@ -90,15 +90,6 @@ CSS = """<style>
 .mfx-y-lgd .c i{display:inline-block;width:9px;height:9px;border-radius:2px;}   /* 범례 색 네모 = dk.legend_bar 칩(9 · 모서리 2 · 사이 5) */
 .mfx-y-lgd .u{flex:none;margin-left:auto;white-space:nowrap;}
 .mfx-y-src{margin:0 !important;font-size:12px;line-height:17px;color:#9CA3AF;}
-.mfx-gosw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border:2px dashed #CBD5E1;border-radius:10px;font-size:13px;line-height:19px;color:#6B7280;}
-.mfx-gosw button{margin:0;padding:3px 10px;border:1px solid #CBD5E1;border-radius:14px;background:#fff;font:inherit;font-size:13px;line-height:19px;color:#333;cursor:pointer;}
-.mfx-gosw button[aria-pressed="true"]{border-color:#111;color:#111;font-weight:700;}
-.mfx-pop2{z-index:1001;background:rgba(15,23,42,.18);}
-.mfx-pop2 .rt-pop-box{border:3px solid #111;border-radius:24px;box-shadow:none;overflow:hidden;}
-.mfx-pop2 .cv-win-body{padding:12px 16px 16px;}
-.mfx-more-t{margin:0 0 10px !important;font-size:16px;line-height:24px;font-weight:700;color:#111;}
-.mfx-pop2 .mfx-y-host{max-height:56vh;overflow-y:auto;}
-.mfx-pop2 .cv-btns{margin-top:14px;}
 .post-body .mfx-go::after,.post-body .mfx-go::before{content:none !important;display:none !important;}   /* 테마가 새 탭 링크에 붙이는 작은 ↗ 끔 */
 .mfx-c-n,.mfx-c-t,.mfx-c-s,.mfx-atts li span{word-break:keep-all !important;overflow-wrap:normal !important;}   /* 테마 값이 덮어 낱말 가운데서 끊기던 것 */
 /* 분류 탭 = 홈 테마 종목 묶음 탭 그대로(테마 #watch-tabs .seg): 하나로 이은 박스 · 사이 세로선 · 바깥 귀퉁이만 7 · 고름 = 굵은 검정 + 1px 검은 외곽선 · 넘치면 가로로 넘김 */
@@ -219,7 +210,7 @@ var ROOT=document.querySelector('.mfx');
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function info(n){for(var i=0;i<D.t.length;i++)if(D.t[i][0]===n)return D.t[i];}
 function josa(w,a,b){var l=w.charAt(w.length-1);if(l>='0'&&l<='9')return '013678'.indexOf(l)>=0?a:b;var c=w.charCodeAt(w.length-1);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
-var SIDE={},FS='',GO='fold',MORE='';   /* GO = 근거 자세히 시안(fold 펼침 · sheet 팝업 위 팝업), MORE = 펼친 카드 */
+var SIDE={},FS='',MORE='';   /* MORE = 펼친 카드(근거 자세히 = 카드 아래 펼침, 12-29) */
 /* 근거 풀이 — D.why[사실 문장]: line(선 그래프 + 가장 높았던 날 · 지금 · 흔한 범위 선) · bars(가로 막대 + 기준 선) · text(숫자 줄만) */
 var NS='http://www.w3.org/2000/svg';function sv(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
 function num(v){return v.toLocaleString('en-US',{minimumFractionDigits:v%1?1:0,maximumFractionDigits:2});}
@@ -235,10 +226,6 @@ function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el
  if(w.kind==='steps'){if(w.st)box.appendChild(el('p','mfx-y-ttl',w.st));var ol=el('ol','mfx-y-steps');w.steps.forEach(function(x){var li=el('li',x[2]?'is-on '+(w.side||'dn'):'');li.appendChild(el('b','',x[0]));li.appendChild(el('span','',x[1]));if(x[2])li.appendChild(el('em','','지금'));ol.appendChild(li);});box.appendChild(ol);}
  var dl=el('dl','mfx-y-rows');(w.rows||[]).forEach(function(r){var d=el('div');d.appendChild(el('dt','',r[0]));d.appendChild(el('dd','',r[1]));dl.appendChild(d);});box.appendChild(dl);
  if(w.note)box.appendChild(mk(w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
-function detail(key,t,after){var P2=document.querySelector('[data-win="more"]');P2.querySelector('.mfx-more-t').textContent=key;var yh=P2.querySelector('.mfx-y-host');yh.innerHTML='';yh.appendChild(whyUI(t));
- var b=P2.querySelector('[data-pick]');b.textContent=S.ch.indexOf(key)>=0?'고른 이유에서 빼기':'이 이유 고르기';
- b.onclick=function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}P2.hidden=true;after();};
- P2.querySelectorAll('[data-win-close]').forEach(function(x){x.onclick=function(){P2.hidden=true;};});P2.onclick=function(e){if(e.target===P2)P2.hidden=true;};P2.hidden=false;}
 function side(k){if(SIDE[k])return SIDE[k];var m=D.m[S.t]||[],r='';m.forEach(function(c){c.i.forEach(function(it){it.l.forEach(function(x){if((it.h?it.n:x.t)===k)r=x.s;});});});return r;}
 function rate(){if(!S.t||!S.dir)return null;return D.r[S.t][(S.dir==='up'?'u':'d')+S.pct+'_'+S.days];}
 function ready(){return !!(S.t&&S.dir&&(S.ch.length||S.txt.trim()));}
@@ -271,7 +258,6 @@ function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)retur
  if(CAT>=m.length)CAT=0;
  /* 12-02 사용자: 분류 = 서브탭(테마 .rt-sub · .rt-subtab 그대로, 넘치면 가로로 넘김) · 고름 표시 = 동그라미 없이 체크 선(안 고름 연한 회색 → 고르면 쪽 색) · ▲▼ 자리에 글자가 들어오지 않게 내어 쓰기
     · 방향 없는 사실(일정 · 이슈 · 큰 흐름)은 고른 쪽의 생각 문장(vu · vd)을 굵게, 사실은 그 위 작은 줄 · 줄이 많으면 목록만 창 안에서 스크롤(탭 · 선택 버튼은 그대로) */
- var sw=el('div','mfx-gosw');sw.appendChild(el('span','','시안 · 근거 자세히'));[['fold','펼침'],['sheet','팝업 위 팝업']].forEach(function(x){var b=el('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',GO===x[0]);b.addEventListener('click',function(){GO=x[0];MORE='';cardsUI(host,onchange);});sw.appendChild(b);});host.appendChild(sw);
  var tabs=el('div','mfx-segs');tabs.setAttribute('role','tablist');m.forEach(function(c,ci){var b=el('button','seg',c.c);b.setAttribute('role','tab');b.type='button';b.setAttribute('aria-selected',ci===CAT);b.addEventListener('click',function(){CAT=ci;cardsUI(host,onchange);});tabs.appendChild(b);});host.appendChild(tabs);
  var box=el('div','mfx-cards');
  m[CAT].rows.forEach(function(r){var it=r[0],x=r[1],v=x.s?'':(FS==='up'?x.vu:x.vd),key=v||(it.h?it.n:x.t),on=S.ch.indexOf(key)>=0,c=el('button','mfx-c is-'+FS);c.type='button';c.setAttribute('aria-pressed',on);
@@ -283,10 +269,10 @@ function cardsUI(host,onchange){host.innerHTML='';var all=D.m[S.t];if(!all)retur
   if(x.s)c.appendChild(el('span','mfx-c-s','('+x.d+') 데이터 기준'));
   /* 오른쪽 버튼 = 이 줄을 낸 우리 데이터 화면. 12-03 사용자: 다른 화면(새 탭)으로 빠져나가지 않음 → 펼침(카드 아래) · 팝업 위 팝업(창 위에 한 겹, `뒤로` · `이 이유 고르기`) */
   var redraw=function(){var y=box.scrollTop;cardsUI(host,onchange);host.querySelector('.mfx-cards').scrollTop=y;};
-  var src=x.t;if(src){var go=el('span','mfx-go'+(GO==='fold'?' is-fold':''));go.setAttribute('role','button');go.tabIndex=0;go.setAttribute('aria-label','근거 자세히');if(GO==='fold')go.setAttribute('aria-expanded',MORE===key);
-   go.addEventListener('click',function(e){e.stopPropagation();if(GO==='fold'){MORE=MORE===key?'':key;redraw();}else detail(key,src,function(){redraw();onchange();});});c.appendChild(go);c.classList.add('has-go');}
+  var src=x.t;if(src){var go=el('span','mfx-go is-fold');go.setAttribute('role','button');go.tabIndex=0;go.setAttribute('aria-label','근거 자세히');go.setAttribute('aria-expanded',MORE===key);
+   go.addEventListener('click',function(e){e.stopPropagation();MORE=MORE===key?'':key;redraw();});c.appendChild(go);c.classList.add('has-go');}
   c.addEventListener('click',function(){var k=S.ch.indexOf(key);if(k>=0){S.ch.splice(k,1);delete SIDE[key];}else{S.ch.push(key);SIDE[key]=FS;}redraw();onchange();});box.appendChild(c);
-  if(src&&GO==='fold'&&MORE===key){c.classList.add('is-open');var mo=el('div','mfx-more');mo.appendChild(whyUI(x.t));box.appendChild(mo);}});
+  if(src&&MORE===key){c.classList.add('is-open');var mo=el('div','mfx-more');mo.appendChild(whyUI(x.t));box.appendChild(mo);}});
  host.appendChild(box);return true;}
 function srcOf(it,x){var ti=info(S.t)||[],mk=/^(S&P|나스닥|미국)/.test(S.t)||ti[1]==='stk'&&/^[A-Z]/.test((ti[2]||''))?'us':'kr';
  if(/업계/.test(x.t))return D.src[S.t]||D.src[mk+'_ind']||'';if(/^\d+월 \d+일/.test(x.t)||/일정/.test(it.n))return D.src[mk+'_cal']||'';return D.src[mk]||'';}
@@ -609,11 +595,20 @@ def why_news(w):
     return h.replace("white-space:nowrap;font-size:14px;line-height:20px;color:#6B7280;", "white-space:nowrap;font-size:12px;line-height:20px;color:#6B7280;")   # 가로축 날짜 = S&P 500 그래프와 같은 12px
 
 
+def no_news(mats):
+    """1차(12-29) — 기사에서 근거 고르기는 2차라 기사 줄(h)을 뺀다. 빈 분류는 없앤다."""
+    out = {}
+    for t, cs in mats.items():
+        cs = [{**c, "i": [i for i in c["i"] if not i.get("h")]} for c in cs]
+        out[t] = [c for c in cs if c["i"]]
+    return out
+
+
 def page(mode, title, name):
     quick = ["코스피", "S&P 500", "삼성전자", "SK하이닉스", "엔비디아"]
     g = M.GRADE_OF.get(M.ME, 0)   # 내 라벨 단계 → 그 단계 그림(라벨 설명 화면 cast_n) · 이름
     logo = {n: M.dk.name_logo(sym, n, 28) for n, sym in SYMS.items()}
-    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": M.MATS, "q": quick,
+    data = {"t": [[n, k, alt, how] for n, k, alt, how in M.TARGETS], "r": {n: WIDE.get(n) or M.RATES[M.RATE_KEY.get(n, n)] for n, *_ in M.TARGETS}, "m": no_news(M.MATS), "q": quick,
             "who": {"q": {"img": "grade/mid_question.webp", "name": "분석이"}, "a": {"img": my_face(g), "name": M.GRADES[g]}},
             "ind": [{"m": x["m"], "name": x["name"].replace(" 업종", ""), "full": x["full"]} for x in M.IND],
             "src": {"kr": "src/kr_report.html", "kr_cal": "src/kr_report.html", "us": "src/daily.html", "us_cal": "src/daily.html", "kr_ind": "src/000660.html", "SK하이닉스": "src/000660.html", "삼성전자": "src/005930.html"}, "ch": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "me": {"img": f"grade/cast_{g + 1}.webp", "label": M.GRADES[g]}, "logo": logo,
@@ -626,8 +621,6 @@ def page(mode, title, name):
             w["html"] = why_news(w)
             del w["days"]
     pop = M.mc.win("mats", "근거 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop") if mode in ("a", "d") else ""
-    if pop:   # 12-03 시안 — 팝업 위 팝업(근거 자세히)
-        pop += M.mc.win("more", "근거 자세히", '<p class="mfx-more-t"></p><div class="mfx-y-host"></div><div class="cv-btns"><button type="button" class="cv-no" data-win-close>뒤로</button><button type="button" class="cv-yes" data-pick>이 이유 고르기</button></div>', cls="mfx-pop2")
     body = CSS + '<div class="mf-w mfx"></div>' + pop + JS.replace("__DATA__", json.dumps(data, ensure_ascii=False)).replace("__MODE__", mode)
     M.frame(title, body, name, back="mock_myfc_list.html")
 
@@ -704,7 +697,7 @@ def types_page():
         body += '</div></section>'
     body += "</div>"
     a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
-    c, d = JS.index("var NS="), JS.index("function detail(")
+    c, d = JS.index("var NS="), JS.index("function side(")
     js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
           "document.querySelectorAll('.mfx-ty [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"
           "g.addEventListener('click',function(){var o=h.hidden;h.hidden=!o;c.classList.toggle('is-open',o);g.setAttribute('aria-expanded',o);});});})();</script>")
@@ -762,7 +755,7 @@ def news_check_page():
         body += "</ul></section>"
     body += "</div>"
     a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
-    c0, d = JS.index("var NS="), JS.index("function detail(")
+    c0, d = JS.index("var NS="), JS.index("function side(")
     js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c0:d] +
           "document.querySelectorAll('.mfx-ty [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"
           "g.addEventListener('click',function(){var o=h.hidden;h.hidden=!o;c.classList.toggle('is-open',o);g.setAttribute('aria-expanded',o);});});})();</script>")
