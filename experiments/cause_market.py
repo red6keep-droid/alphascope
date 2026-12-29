@@ -448,25 +448,27 @@ def said_of(r):
     return said or [(t, "") for t in dict.fromkeys(t for x in info for q in x.get("parts") or [] if q.get("more") for t in (q["text"], q["more"])) if t != r[2]]
 
 
-STEP_ARROW = ('<span aria-hidden="true" style="display:flex;justify-content:center;margin:5px 0;color:#94A3B8;"><svg viewBox="0 0 16 20" width="16" height="20" fill="none" stroke="currentColor" stroke-width="2" '
-              'stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v15M2.5 11.5L8 17l5.5-5.5"/></svg></span>')
+STEP_ROW_N = 3   # 가로로 놓는 단계 수 — 넷부터는 폰에서 칸이 좁아 세로로
+STEP_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="{}"/></svg>'
 
 
 def step_cards(steps, head):
-    """설명 팝업의 단계 — 단계마다 카드 한 장, 사이는 아래 화살표. 지난 단계 = 회색 면 · 이번 단계 = 흰 면에 진한 테두리 · 아직 안 온 단계 = 점선 테두리에 `다음 일정`(날짜 있음) · `다음 절차`(날짜 없음)."""
-    ahead = [s for s in steps if s[2] == 2 or not s[1]]
-    solo = len(ahead) == len(steps)   # 지난 단계 없이 앞으로의 일정만 있으면 소제목이 그 이름
+    """설명 팝업의 단계 — 단계마다 카드 한 장(날짜 위 · 이름 아래), 사이는 화살표. 셋까지 가로(→), 넷부터 세로(↓).
+    지난 단계 = 회색 면 · 이번 단계 = 흰 면에 진한 테두리 · 아직 안 온 단계 = 점선 테두리에 `다음 일정`(날짜 있음) · `다음 절차`(날짜 없음)."""
+    nxt = lambda s: s[2] == 2 or not s[1]   # noqa: E731
     word = lambda s: "다음 일정" if s[1] else "다음 절차"   # noqa: E731
+    solo, wide = all(nxt(s) for s in steps), len(steps) <= STEP_ROW_N   # solo = 지난 단계 없이 앞으로의 일정만 — 소제목이 그 이름
     cards = []
     for s in steps:
-        name, day, on = s
-        nxt = s in ahead
-        box = "background:#fff;border:1px dashed #94A3B8;" if nxt else "background:#fff;border:1px solid #475569;" if on == 1 else "background:#F8FAFC;border:1px solid #E2E8F0;"
-        tag = f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{word(s)}</span>' if nxt and not solo and s is ahead[0] else ""
-        cards.append(f'<span data-cause-step style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-radius:10px;{box}">'
-                     f'<span style="min-width:0;font-size:{dk.BODY};line-height:{dk.POP_LH}px;color:{"#111" if on == 1 and not nxt else "#333"};{"font-weight:700;" if on == 1 and not nxt else ""}">{tag}{dk.esc(name)}</span>'
-                     + (f'<span style="flex:none;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{dk.esc(day)}</span>' if day else "") + "</span>")
-    return head(word(steps[0]) if solo else "이어진 과정") + f'<span style="display:block;margin:14px 0 {dk.POP_ITEM_GAP}px;">{STEP_ARROW.join(cards)}</span>'
+        on = s[2] == 1 and not nxt(s)
+        box = "background:#fff;border:1px dashed #94A3B8;" if nxt(s) else "background:#fff;border:1px solid #475569;" if on else "background:#F8FAFC;border:1px solid #E2E8F0;"
+        when = f"{word(s)} {s[1]}".strip() if nxt(s) and not solo else s[1]
+        name = " ".join(f'<span style="white-space:nowrap;">{dk.esc(w)}</span>' for w in s[0].split())   # 좁은 칸에서 낱말 가운데 줄바꿈 없음
+        cards.append(f'<span data-cause-step style="display:block;{"flex:1 1 0;" if wide else ""}min-width:0;box-sizing:border-box;padding:10px 6px;border-radius:10px;text-align:center;{box}">'
+                     + (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{dk.esc(when)}</span>' if when else "")
+                     + f'<span style="display:block;margin-top:4px;font-size:17px;line-height:24px;color:{"#111;font-weight:700" if on else "#333"};">{name}</span></span>')
+    arrow = f'<span aria-hidden="true" style="flex:none;display:flex;align-items:center;justify-content:center;{"" if wide else "margin:5px 0;"}color:#94A3B8;">{STEP_SVG.format("M2 8h12M9 3l5 5-5 5" if wide else "M8 2v12M3 9l5 5 5-5")}</span>'
+    return head(word(steps[0]) if solo else "이어진 과정") + f'<span style="display:{"flex;align-items:stretch;gap:4px" if wide else "block"};margin:14px 0 {dk.POP_ITEM_GAP}px;">{arrow.join(cards)}</span>'
 
 
 def explain_pop(d, k, r):
