@@ -611,6 +611,27 @@ await T("받아 간 뒤 들어온 전망 = 덮여도 다시 실림", "false/1/tr
   const a = (await call("POST", "/v1/admin/forecast/replay", { admin: true, body: { since: t0 } })).body.again;
   return `${gone}/${a}/${(await file(T_NEW)).body.items.filter((x) => x.id === id).length === 1}`; });
 
+// 신고 — 댓글과 같은 표 · 규칙(o1 ~ o3 = 가입 7일 지나고 글 있는 회원)
+group = "전망 신고";
+const frep = (uid, id) => call("POST", "/v1/forecast/report", { uid, body: { id } });
+const adm = async (what) => (await call("GET", `/v1/admin/${what}`, { admin: true })).body.items;
+clock += DAY;
+let q1;
+await T("전망 신고 = 받음 · 1명은 안 가림", "200/false", async () => { q1 = (await fc("fa2", { code: "INTC", text: "신고 받을 이야기" })).body.item; const r = await frep("o1", q1.id); return `${r.status}/${r.body.hidden}`; });
+await T("한 사람 두 번 · 내 전망 · 없는 전망 · 로그인 없이", "409/400/404/401", async () => `${st(await frep("o1", q1.id))}/${st(await frep("fa2", q1.id))}/${st(await frep("o1", "aaaaaaaaaaaa-zzzzzzzz"))}/${st(await call("POST", "/v1/forecast/report", { body: { id: q1.id } }))}`);
+await T("갓 가입한 회원 = 셈에 안 넣고 확인할 신고에", "false/new/forecast/미국 INTC 5% 이상 상승 · 20거래일 전망/전망둘이", async () => { await nick("fnew", "갓가입"); const r = await frep("fnew", q1.id); const x = (await adm("reports")).find((i) => i.item === q1.id); return `${r.body.hidden}/${x.verdict}/${x.kind}/${x.where_label}/${x.nick}`; });
+await T("문제없음 = 목록에서 빠짐", "1/0", async () => { const r = await call("POST", "/v1/admin/dismiss", { admin: true, body: { item: q1.id } }); return `${r.body.seen}/${(await adm("reports")).filter((i) => i.item === q1.id).length}`; });
+await T("자격 있는 셋째 = 이야기만 가림 · 방향은 남음", "false/true/true/undefined/up", async () => { const a = await frep("o2", q1.id), b = await frep("o3", q1.id); const it = (await file("v1/fc/t/us/INTC.json")).body.items[0]; return `${a.body.hidden}/${b.body.hidden}/${it.hidden}/${it.text}/${it.way}`; });
+await T("가려진 글 목록 = 신고 수 · 이야기", "3/신고 받을 이야기", async () => { const x = (await adm("hidden")).find((i) => i.id === q1.id); return `${x.reports}/${x.text}`; });
+const falseN = async (uid) => (await call("GET", `/v1/admin/user?uid=${uid}`, { admin: true })).body.user.false_n;
+await T("되살리기 = 이야기 돌아옴 · 신고자 허위 신고 1회(두 번 되살려도 한 번)", "신고 받을 이야기/1", async () => { const n = await falseN("o3"); for (let i = 0; i < 2; i++) await call("POST", "/v1/admin/restore", { admin: true, body: { item: q1.id } }); return `${(await file("v1/fc/t/us/INTC.json")).body.items[0].text}/${await falseN("o3") - n}`; });
+await T("되살린 전망 = 보호(운영자 신고 말고는 셈에 안 넣음)", "false/guarded", async () => { await nick("o9", "신고구번"); const r = await frep("o9", q1.id); return `${r.body.hidden}/${(await adm("reports")).find((i) => i.item === q1.id).verdict}`; });
+for (const u of ["fz1", "fz2"]) { await nick(u, "전망신고" + u.slice(2)); tick(); await fc(u, { code: "KO" }); }
+await T("전망만 쓴 회원도 신고 자격", "false/0", async () => { clock += 8 * DAY; const x = (await cf({ code: "CSCO" })).body.item; const r = await frep("fa2", x.id); return `${r.body.hidden}/${(await adm("reports")).filter((i) => i.item === x.id).length}`; });
+await T("가상 투자자 전망도 셋이면 가림 · 제목도 빠짐", "true/undefined", async () => { const x = (await cf({ code: "ORCL" })).body.item; let r; for (const u of ["fa2", "fz1", "fz2"]) r = await frep(u, x.id); return `${r.body.hidden}/${(await file("v1/fc/t/us/ORCL.json")).body.items[0].title}`; });
+await T("허위 신고 3회인 회원 = 전망 신고도 셈에서 뺌", "3/false3", async () => { const x = (await cf({ code: "PEP" })).body.item; await frep("o1", x.id); return `${await falseN("o1")}/${(await adm("reports")).find((i) => i.item === x.id).verdict}`; });
+await T("탈퇴 = 받은 신고도 목록에서 사라짐", 0, async () => { await call("DELETE", "/v1/me", { uid: "fa2" }); return [...await adm("reports"), ...await adm("hidden")].filter((i) => (i.item || i.id) === q1.id).length; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

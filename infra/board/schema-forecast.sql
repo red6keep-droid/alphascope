@@ -28,8 +28,11 @@ CREATE TABLE IF NOT EXISTS fc (
   text   TEXT NOT NULL,                 -- 이야기(근거 글)
   hidden INTEGER NOT NULL DEFAULT 0,    -- 가린 글 — 이야기만 가리고 방향 · 판정은 남는다
   rule   INTEGER NOT NULL,              -- 받을 때의 규칙 판
+  guard  INTEGER NOT NULL DEFAULT 0,    -- 운영자가 되살린 전망 = 다시 자동으로 가리지 않음
   PRIMARY KEY (pid, at)
 ) WITHOUT ROWID;
+-- 가려진 전망만 드는 부분 색인(운영 현황 목록) — 등록할 때는 쓰이지 않는다
+CREATE INDEX IF NOT EXISTS fc_hidden ON fc (at) WHERE hidden = 1;
 
 -- 탈퇴한 회원의 전망이 남아 있는 읽기 파일(대상 파일 · 모아 보기) — 나눠서 고친다. k = `시장/대상` 또는 `new`
 CREATE TABLE IF NOT EXISTS fc_stale (

@@ -22,6 +22,7 @@
 | `GET /v1/me/items?before=` | 내가 쓴 글 20개씩 |
 | `PUT /v1/profile` `{nick?, intro?}` | 별명(2~12자 · 30일 · 겹침 금지) · 소개 100자 |
 | `POST /v1/forecast` `{kind: index│sector│stock, mkt: kr│us, code, way: up│down, pct, days, conf?, text}` | 전망 등록(12-29) — 고치기 · 지우기 없음 · 하루 3건 · 20초 · 같은 대상 · 같은 기간은 결과가 나오기 전 1건. `FC_OPEN` 이 `"1"` 일 때만 받는다 |
+| `POST /v1/forecast/report` `{id}` | 전망 신고 — 표 · 거르기 규칙 · 하루 수는 댓글 신고와 한 벌, 3명이면 이야기만 가림(방향 · 판정은 남음). 운영 `hidden` · `reports` · `hide` · `restore` · `dismiss` 는 전망 번호도 받는다(`kind: forecast`) |
 | `GET /v1/forecast` | 내 전망 번호(pid = 회원 파일 주소) · 오늘 남은 수 · 열렸는지 |
 | `/v1/admin/forecast` `POST {as: char-01~30, …, title}` · `GET ?since=&after=` · `hide {id, hide}` · `gone {pids}` | 가상 투자자 전망 올리기 · 하루 한 번 실행이 받아 가기(회원 40명씩, uid 없이) · 이야기 가리기 · 탈퇴한 번호 지움 알림 |
 | `/v1/admin/forecast/file?p=v1/fc/…` `GET · PUT · DELETE` · `/book?p=…`(`?list=앞머리` 목록) · `POST replay {since}` | 하루 한 번 실행이 읽기 파일을 읽고 판정을 붙여 다시 올림 · 비공개 장부(`env.FCB`, 공개 주소 없음) 읽고 쓰기 · 실행이 덮어쓴 사이 들어온 전망을 파일에 다시 실음 |

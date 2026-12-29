@@ -532,7 +532,7 @@ async function memoPost(req, url, env, session) {
 const BOARD_API = "https://api.newfact.app";
 const BLOG = "https://www.newfact.app";
 const BOARD_TAB = "/#tab-%EB%8C%93%EA%B8%80";   // #tab-댓글
-const BOARD_ID = /^[a-z0-9]{8,24}$/;
+const BOARD_ID = /^[a-z0-9]{8,24}(-[a-z0-9]{8,9})?$/;   // 댓글 번호 또는 전망 번호(회원 번호-받은 시각)
 const BOARD_DAY = /^(market-kr|market-us|kr-report)-(\d{4})-(\d{2})-(\d{2})$/;   // = board.js DAY_RE
 
 async function boardCall(env, method, path, body) {
@@ -564,7 +564,7 @@ function boardForm(act, fields, label, style, ask) {
 function boardCard(t, x, note, buttons) {
   const thread = x.kind === "reply" && x.parent ? x.parent : x.item || x.id;
   const link = `${BLOG}/p/comment.html?k=${encodeURIComponent(x.key || "")}&c=${encodeURIComponent(thread)}`;
-  const where = `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(x))} 댓글 보기</a>`;
+  const where = x.kind === "forecast" ? esc(boardPlace(x)) : `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(x))} 댓글 보기</a>`;
   const title = x.kind !== "reply" && x.title ? `<div style="${t.title}">${esc(x.title)}</div>` : "";
   const kind = x.kind === "reply" ? `<span style="color:#6B7280;">답글${x.post_title ? ` (「${esc(String(x.post_title).slice(0, 30))}」)` : ""} · </span>` : "";
   return t.open + `<div style="${t.small}"><b style="color:#111;">${esc(x.nick || "회원")}</b> · ${boardStamp(x.created)} · ${where}</div>`
@@ -610,7 +610,7 @@ async function fillBoard(dash, env) {
       + `<select name="level" aria-label="쓴 사람 제재" style="${t.sel}" onchange="if(this.value&amp;&amp;confirm('이 글을 쓴 회원에게 '+this.options[this.selectedIndex].text+' — 할까요?'))this.form.submit();else this.value='';">${opts}</select></form>`;
   };
   const hiddenHtml = H.length ? H.map((x) => boardCard(t, x, `신고 ${x.reports}명 · ${x.reports >= 3 ? "저절로 가림" : "운영자가 가림"}${personNote(x)}`,
-    boardForm("restore", { item: x.id }, "되살리기", t.dark) + boardForm("remove", { item: x.id }, "지우기", t.line, "이 글을 지울까요? `삭제된 글입니다` 로 바뀝니다.") + banSel(x) + t.tip)).join("")
+    boardForm("restore", { item: x.id }, "되살리기", t.dark) + (x.kind === "forecast" ? "" : boardForm("remove", { item: x.id }, "지우기", t.line, "이 글을 지울까요? `삭제된 글입니다` 로 바뀝니다.")) + banSel(x) + t.tip)).join("")
     : `<p style="${t.small}">가려진 글이 없습니다.</p>`;
   const reportHtml = R.length ? R.map((x) => boardCard(t, x, `셈에 넣지 않은 신고 — ${Object.entries(x.why).map(([w, n]) => `${esc(w)} ${n}명`).join(" · ")}`,
     boardForm("hide", { item: x.item }, "가리기", t.dark) + boardForm("dismiss", { item: x.item }, "문제없음", t.line))).join("")

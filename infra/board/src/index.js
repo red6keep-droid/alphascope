@@ -407,13 +407,13 @@ async function react(env, uid, now, b) {
 // 허위 신고 거르기(기획 3-6절 · 11-27 장치 넷 확정 · 11-30 넣음): 신고는 늘 받고 늘 `신고를 받았습니다`.
 // 서버는 3명 자동 가림 셈에 넣을지만 가른다 — 안 넣은 신고는 운영자 `확인할 신고`(/v1/admin/reports)에만. 판정은 신고 줄 verdict 에 남긴다.
 //   ok = 셈에 넣음 · guarded = 운영자가 되살린 글 · false3 = 허위 신고 3회 · new = 가입 7일 안 · no-post = 쓴 글 · 답글 없음 · daily = 그날 6번째부터
-async function reportVerdict(env, uid, now, item) {
+async function reportVerdict(env, uid, now, item, wrote) {
   if (uid === env.OWNER_UID) return "ok";
   const u = await userRow(env, uid);
   if (item.guard) return "guarded";
   if ((u.false_n || 0) >= FALSE_MAX) return "false3";
   if (!(u.joined <= now - REPORT_AGE)) return "new";
-  if (!(await env.DB.prepare("SELECT 1 FROM items WHERE uid = ? AND deleted = 0 LIMIT 1").bind(uid).first())) return "no-post";
+  if (!wrote && !(await env.DB.prepare("SELECT 1 FROM items WHERE uid = ? AND deleted = 0 LIMIT 1").bind(uid).first())) return "no-post";
   if (u.pn > REPORT_DAILY) return "daily";
   return "ok";
 }
@@ -422,6 +422,16 @@ async function report(env, uid, now, b) {
   if (!item || item.deleted) fail(404, "gone", "없는 글입니다.");
   const why = b.why == null ? "etc" : (REASONS.includes(b.why) ? b.why : fail(400, "why", "신고 이유가 틀렸습니다."));   // 11-28 시안 C = 이유 고르기 없음
   if (item.uid === uid) fail(400, "self", "내 글은 신고할 수 없습니다.");
+  let hidden = !!item.hidden;
+  if (await takeReport(env, uid, now, item, why) && !hidden) {   // 3명째 = 그 자리에서 바로 가린다(봇을 기다리지 않음)
+    await env.DB.prepare("UPDATE items SET hidden = 1 WHERE id = ?").bind(item.id).run();
+    await refresh(env, await postOf(env, item));
+    hidden = true;
+  }
+  return { item: item.id, reported: true, hidden };
+}
+// 신고 한 줄 받기(댓글 · 전망 공용) — 자격 확인 · 하루 수 · 판정을 남기고, 셈에 든 신고가 3명째면 true. item = {id, guard} · wrote = 댓글 말고 다른 글(전망)을 쓴 회원
+async function takeReport(env, uid, now, item, why, wrote) {
   if (uid !== env.OWNER_UID) { const pu = await userRow(env, uid); needAgree(env, uid, pu); notStopped(pu, now); }   // 정지된 계정은 신고도 못 함(11-30 사용자 — 정지 뒤 남의 글 가리기 막기)
   if (await env.DB.prepare("SELECT 1 FROM reports WHERE item = ? AND uid = ?").bind(item.id, uid).first()) fail(409, "same", "이미 신고했습니다.");
   const d = kstDay(now);
@@ -429,19 +439,13 @@ async function report(env, uid, now, b) {
     env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now),
     env.DB.prepare("UPDATE users SET pn = CASE WHEN pday = ?1 THEN pn + 1 ELSE 1 END, pday = ?1 WHERE uid = ?2").bind(d, uid),
   ]);
-  const verdict = await reportVerdict(env, uid, now, item);
+  const verdict = await reportVerdict(env, uid, now, item, wrote);
   const counted = verdict === "ok" ? 1 : 0;
   const r = await env.DB.prepare("INSERT INTO reports (item, uid, why, created, counted, verdict) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
     .bind(item.id, uid, why, now, counted, verdict).run();
   if (!r.meta.changes) fail(409, "same", "이미 신고했습니다.");
   const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE item = ? AND counted = 1").bind(item.id).first()).n;
-  let hidden = !!item.hidden;
-  if (counted && n >= REPORT_HIDE && !item.hidden && !item.guard) {   // 3명째 = 그 자리에서 바로 가린다(봇을 기다리지 않음)
-    await env.DB.prepare("UPDATE items SET hidden = 1 WHERE id = ?").bind(item.id).run();
-    await refresh(env, await postOf(env, item));
-    hidden = true;
-  }
-  return { item: item.id, reported: true, hidden };
+  return !!counted && n >= REPORT_HIDE;
 }
 
 // 수정(11-29): 내 글 · 답글만. 고치기 전 판은 post_edits 에 남긴다(운영자만 봄) —
@@ -754,6 +758,7 @@ async function fcLeave(env, uid, now) {
     env.FC.prepare("DELETE FROM fc WHERE pid = ?").bind(r.pid),
     env.FC.prepare("DELETE FROM fc_users WHERE pid = ?").bind(r.pid),
   ]);
+  await env.DB.prepare("DELETE FROM reports WHERE item >= ?1 || '-' AND item < ?1 || '.'").bind(r.pid).run();   // 그 회원의 전망이 받은 신고
   await env.FILES.delete(fcMember(r.pid));
 }
 async function fcDrain(env, max) {
@@ -781,15 +786,53 @@ async function fcDump(env, since, after) {
   const U = new Map(who.results.map((x) => [x.uid, x])), P = new Map(us.map((x) => [x.pid, U.get(x.uid)]));
   return { rows: fs.results.map((r) => ({ ...fcView({ ...r, hidden: 0 }, P.get(r.pid)), hidden: r.hidden ? true : undefined })), next: us.length === FC_PAGE ? us[us.length - 1].pid : null, gone };
 }
-// 가리기 · 되살리기(운영 키) {id, hide} — 이야기만 가린다. 방향 · 폭 · 기간과 판정은 남는다
-async function fcHide(env, now, b) {
-  const m = FC_ID_RE.exec(typeof b.id === "string" ? b.id : "");
-  const r = m && await env.FC.prepare("UPDATE fc SET hidden = ?3 WHERE pid = ?1 AND at = ?2 RETURNING *").bind(m[1], parseInt(m[2], 36), b.hide === false ? 0 : 1).first();
+// 전망 번호들 → 줄(쓴 회원 uid 를 붙여서 — 서버 안 · 운영자만)
+async function fcRows(env, ids) {
+  const k = [...new Set(ids)].map((id) => FC_ID_RE.exec(typeof id === "string" ? id : "")).filter(Boolean).map((m) => [m[1], parseInt(m[2], 36)]);
+  if (!k.length) return [];
+  return (await env.FC.prepare(`SELECT f.*, m.uid FROM json_each(?1) j JOIN fc f ON f.pid = json_extract(j.value, '$[0]') AND f.at = json_extract(j.value, '$[1]')
+    JOIN fc_users m ON m.pid = f.pid`).bind(JSON.stringify(k)).all()).results;
+}
+// 가리기 · 되살리기(운영자 · 신고 3명째) — 이야기만 가린다. 방향 · 폭 · 기간과 판정은 남는다.
+// 되살리기는 댓글과 같다: 그 전망은 보호(guard — 다시 자동으로 가리지 않음) + 셈에 든 신고자마다 허위 신고 1회(처음 되살릴 때만)
+async function fcHide(env, now, id, hide) {
+  const [old] = await fcRows(env, [id]);
+  if (!old) fail(404, "gone", "없는 전망입니다.");
+  const r = await env.FC.prepare("UPDATE fc SET hidden = ?3, guard = CASE WHEN ?3 = 0 THEN 1 ELSE guard END WHERE pid = ?1 AND at = ?2 RETURNING *").bind(old.pid, old.at, hide ? 1 : 0).first();
   if (!r) fail(404, "gone", "없는 전망입니다.");
-  const who = await env.FC.prepare("SELECT uid FROM fc_users WHERE pid = ?").bind(r.pid).first();
-  const item = fcView(r, who && await userRow(env, who.uid));
+  if (!hide && !old.guard) await env.DB.prepare("UPDATE users SET false_n = false_n + 1 WHERE uid IN (SELECT uid FROM reports WHERE item = ? AND counted = 1)").bind(id).run();
+  const item = fcView(r, await userRow(env, old.uid));
   await fcSwap(env, item, now);
   return { item };
+}
+// 회원 신고 {id} — 표(reports) · 거르기 규칙 · 하루 5번은 댓글 신고와 한 벌. 전망만 쓴 회원도 `쓴 글 1개` 자격이 된다
+async function fcReport(env, uid, now, b) {
+  const [r] = await fcRows(env, [b.id]);
+  if (!r) fail(404, "gone", "없는 전망입니다.");
+  if (r.uid === uid) fail(400, "self", "내 전망은 신고할 수 없습니다.");
+  const wrote = !!(await env.FC.prepare("SELECT 1 FROM fc_users WHERE uid = ?").bind(uid).first());
+  let hidden = !!r.hidden;
+  if (await takeReport(env, uid, now, { id: b.id, guard: r.guard }, "etc", wrote) && !hidden) { await fcHide(env, now, b.id, true); hidden = true; }
+  return { id: b.id, reported: true, hidden };
+}
+// 운영 현황 `가려진 글` · `확인할 신고`에 댓글과 나란히 실을 줄(kind = forecast). 확인할 신고는 신고 줄마다 하나
+async function fcForAdmin(env, rows, reps) {
+  if (!rows.length) return [];
+  const us = new Map((await env.DB.prepare("SELECT uid, nick, banned, ban_until, warns FROM users WHERE uid IN (SELECT value FROM json_each(?))").bind(JSON.stringify([...new Set(rows.map((r) => r.uid))])).all()).results.map((u) => [u.uid, u]));
+  const by = new Map(rows.map((r) => [fcId(r.pid, r.at), { ...us.get(r.uid), uid: r.uid, id: fcId(r.pid, r.at), key: "", kind: "forecast", parent: null, title: r.title, text: r.text, created: r.at, hidden: r.hidden,
+    where_label: `${r.mkt === "kr" ? "한국" : "미국"} ${r.code} ${r.pct}% 이상 ${r.way === "up" ? "상승" : "하락"} · ${r.days}거래일 전망` }]));
+  return reps.filter((x) => by.has(x.item)).map((x) => ({ ...by.get(x.item), ...x }));
+}
+async function fcHiddenList(env) {
+  const rows = (await env.FC.prepare("SELECT f.*, m.uid FROM fc f JOIN fc_users m ON m.pid = f.pid WHERE f.hidden = 1 ORDER BY f.at DESC LIMIT 200").all()).results;
+  if (!rows.length) return [];
+  const ids = rows.map((r) => fcId(r.pid, r.at));
+  const n = new Map((await env.DB.prepare("SELECT item, COUNT(*) AS n FROM reports WHERE counted = 1 AND item IN (SELECT value FROM json_each(?)) GROUP BY item").bind(JSON.stringify(ids)).all()).results.map((x) => [x.item, x.n]));
+  return fcForAdmin(env, rows, ids.map((item) => ({ item, reports: n.get(item) || 0 })));
+}
+async function fcReportList(env) {
+  const reps = (await env.DB.prepare("SELECT item, uid AS reporter, verdict, created AS reported FROM reports WHERE counted = 0 AND seen = 0 AND instr(item, '-') > 0 ORDER BY created DESC LIMIT 200").all()).results;
+  return fcForAdmin(env, (await fcRows(env, reps.map((x) => x.item))).filter((r) => !r.hidden), reps);
 }
 // 하루 한 번 실행이 파일을 읽고 쓰는 길(운영 키) — 내용은 풀어 보지 않고 그대로 옮긴다.
 //   file = 공개 읽기 파일(v1/fc/ 아래만 · 캐시를 거치지 않은 지금 것) · book = 그 실행의 장부(비공개 버킷 env.FCB — 진행 중인 전망 · 달마다 결과. git 에 두지 않아 탈퇴하면 지울 수 있다)
@@ -1002,7 +1045,7 @@ async function admin(env, req, path, now) {
        FROM items i LEFT JOIN users u ON u.uid = i.uid LEFT JOIN items p ON p.id = i.parent
        WHERE i.hidden = 1 AND i.deleted = 0 ORDER BY i.created DESC LIMIT 200`
     ).all()).results;
-    return { items: rows };
+    return { items: [...rows, ...await fcHiddenList(env)].sort((a, b) => b.created - a.created) };
   }
   // 회원(운영 현황 `회원` 탭, 11-30) — 요약 숫자 + 조치가 필요한 회원. 캐릭터 · 운영자 · 별명 없는 옛 줄(탈퇴 · 옮긴 글)은 셈에서 뺀다.
   // 열 때마다 회원 표 전체를 훑지 않는다: 전체 회원 = 하루 한 번 세어 둔 값(stats) · 오늘 가입 = 가입일 색인 · 조치 목록 = 부분 색인 둘
@@ -1059,7 +1102,7 @@ async function admin(env, req, path, now) {
   const b = await body(req);
   // 전망(12-29): 가상 투자자 글 올리기(as = char-01 ~ 30 · 하루 수 · 20초 없음) · 가리기 · 탈퇴한 번호 지움 알림
   if (path === "/v1/admin/forecast") return fcCreate(env, await charOf(env, b.as), now, b, true);
-  if (path === "/v1/admin/forecast/hide") return fcHide(env, now, b);
+  if (path === "/v1/admin/forecast/hide") return fcHide(env, now, b.id, b.hide !== false);
   if (path === "/v1/admin/forecast/gone") return fcGoneAck(env, b);
   if (path === "/v1/admin/forecast/replay") return fcReplay(env, now, b);
   // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
@@ -1068,6 +1111,7 @@ async function admin(env, req, path, now) {
   if (path === "/v1/admin/char") return setChar(env, now, b);
   if (path === "/v1/admin/remove") return removeItem(env, env.OWNER_UID, b, true);
   if (path === "/v1/admin/restore" || path === "/v1/admin/hide") {
+    if (FC_ID_RE.test(b.item)) { const hide = path === "/v1/admin/hide"; await fcHide(env, now, b.item, hide); return { item: b.item, hidden: hide }; }   // 전망 번호면 전망
     const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first() || fail(404, "gone", "없는 글입니다.");
     const h = path === "/v1/admin/hide" ? 1 : 0;
     // 되살리기(3-6절 ③ · ④) = 그 글은 보호(guard — 다시 자동으로 가리지 않음, 신고는 확인 목록만) +
@@ -1086,11 +1130,11 @@ async function admin(env, req, path, now) {
        FROM reports r JOIN items i ON i.id = r.item LEFT JOIN users u ON u.uid = i.uid LEFT JOIN items p ON p.id = i.parent
        WHERE r.counted = 0 AND r.seen = 0 AND i.deleted = 0 AND i.hidden = 0 ORDER BY r.created DESC LIMIT 200`
     ).all()).results;
-    return { items: rows };
+    return { items: [...rows, ...await fcReportList(env)].sort((a, b) => b.reported - a.reported) };
   }
   // 문제없음 = 그 글의 셈에 넣지 않은 신고를 확인함으로(목록에서 빠짐, 신고 기록은 그대로). 그 뒤 새 신고는 다시 목록에
   if (path === "/v1/admin/dismiss") {
-    const id = idOk(b.item);
+    const id = FC_ID_RE.test(b.item) ? b.item : idOk(b.item);
     const r = await env.DB.prepare("UPDATE reports SET seen = 1 WHERE item = ? AND counted = 0 AND seen = 0").bind(id).run();
     return { item: id, seen: r.meta.changes };
   }
@@ -1184,6 +1228,7 @@ async function route(req, env) {
   if (req.method === "POST" && path === "/v1/post") return json(await createPost(env, uid, now, await body(req)), 201);
   if (req.method === "POST" && path === "/v1/reply") return json(await createReply(env, uid, now, await body(req)), 201);
   if (req.method === "POST" && path === "/v1/react") return json(await react(env, uid, now, await body(req)));
+  if (req.method === "POST" && path === "/v1/forecast/report") return json(await fcReport(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/report") return json(await report(env, uid, now, await body(req)));
   if (req.method === "DELETE" && path === "/v1/item") return json(await removeItem(env, uid, await body(req), false));
   if (req.method === "PUT" && path === "/v1/item") return json(await editItem(env, uid, now, await body(req)));
