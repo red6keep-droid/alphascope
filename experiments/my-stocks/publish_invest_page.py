@@ -35,7 +35,8 @@ MOCK, MOCK_PUB = "mock_invest-live.html", "invest-pub"
 MOCK_MY = MYP.MOCK   # 목업에서 `관심 투자자 보기` 가 가는 MY 목업
 MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "char-25"], ["미국 종목", "char-19"]]}   # 목업에만 있는 예시 — 지금은 두 시장의 투자법이 다른 사람이 없다
 # 목업에만 — 시작 직후 두 상태(주문 전 · 주문하고 체결 전)로 바로 열리는 화면. 주문 = [매수 · 환전, 시장, 종목, 수량, 묶어 둔 금액]
-MOCK_EMPTY = [("mock_invest-live-empty.html", []), ("mock_invest-live-wait.html", [["buy", "us", "NVDA", 100, 21000], ["buy", "kr", "005930", 300, 35000000]])]
+MOCK_EMPTY = [("mock_invest-live-empty.html", []), ("mock_invest-live-wait.html", [["buy", "us", "NVDA", 100, 21000], ["buy", "kr", "005930", 300, 35000000]]),
+              ("mock_invest-live-held.html", [["buy", "us", "NVDA", 473, 90000, "2026-12-22"], ["buy", "kr", "005930", 386, 90000000]])]   # 여섯째 칸 = 주문한 날(지난 날 → 체결된 상태)
 IMG = MYP.IMG + "board/"
 # 빈 탭 = (그림 mi_empty_이름, 제목, 회색 설명) — 버튼 없음, 내 모의투자 · 가상 투자자 화면이 같은 글 (12-29 확정). flow = 자산 탭 안의 자산 그래프
 NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), ("profit", "아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
@@ -190,7 +191,7 @@ def seed_js(name, orders):
     """목업 하나 = 지갑 하나 — 저장 자리를 파일마다 따로 두고(다른 목업의 지갑을 건드리지 않음) 열 때마다 그 상태로 시작한다."""
     return ("<script>(function(){var P=Storage.prototype,g=P.getItem,s=P.setItem,k=function(x){return x==='as-invest'?'as-invest:" + name + "':x;};P.getItem=function(x){return g.call(this,k(x));};P.setItem=function(x,v){return s.call(this,k(x),v);};"
             "if(!/[?&]v=me/.test(location.search))history.replaceState(null,'',location.pathname+'?v=me'+location.hash);"
-            "window.NF_SEED=function(E){var d=E.tag('kr'),w=E.newWallet('me',d);" + json.dumps(orders) + ".forEach(function(o,i){w.orders.push({side:o[0],mkt:o[1],code:o[2],qty:o[3],lk:o[4],day:E.tag(o[1]),why:'',memo:'',no:i+1,at:Date.now()});w.seq=i+1;});"
+            "window.NF_SEED=function(E){var d=E.tag('kr'),w=E.newWallet('me',d);" + json.dumps(orders) + ".forEach(function(o,i){w.orders.push({side:o[0],mkt:o[1],code:o[2],qty:o[3],lk:o[4],day:o[5]||E.tag(o[1]),why:'',memo:'',no:i+1,at:o[5]?Date.parse(o[5]+'T10:00:00+09:00'):Date.now()});w.seq=i+1;if(o[5]&&o[5]<w.start)w.start=o[5];});"
             "localStorage.setItem('as-invest',JSON.stringify({v:1,run:1,w:w,rec:[],eq:[],re:{},past:[]}));};})();</script>")
 
 

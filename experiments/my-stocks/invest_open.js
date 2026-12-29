@@ -109,7 +109,7 @@
         return '<span style="' + K.row + (i ? K.sep : '') + '"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + esc(x[1]) + '</span><span style="display:block;' + K.small + '">' + x[0].replace(/-/g, '.') + '</span></span><span style="font-size:16px;line-height:24px;">' + wonH(x[2], 16) + '</span></span>';
       }).join(''));
     }
-    var CARD = { total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan };
+    var CARD = { total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan, spent: HOLD ? 0 : w.cost.fee + w.cost.fx + w.cost.tax + (w.cost.interest || 0), taxed: w.cost.tax > 0 };
     function draw() {
       report();
       if (me) { box(3).innerHTML = me.setting(); }

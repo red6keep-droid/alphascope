@@ -82,14 +82,17 @@ window.NFHold = function (K, X, NC, R, S) {
     var cash = o ? o.cash : H.cash ? H.cash.k + H.cash.d * FX : 0, all = o ? o.total : val + cash;
     if (!P.length && !o && !(cash > 0)) return '';
     function cell(n, amt, rate) { return '<span style="white-space:nowrap;font-size:14px;color:' + NOTE + ';padding-left:3px;">' + n + '</span><span></span><span style="white-space:nowrap;text-align:right;">' + (rate || '') + '</span><span style="white-space:nowrap;text-align:right;">' + amt + '</span>'; }
-    function gl(n, g, base) { return cell(n, ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / base * 100).toFixed(1) + '%', 15)); }
+    function gl(n, v, g, base) {   // 시장 줄 = 지금 가치, 그 아래 작은 글씨로 손익 — 손익만 두면 산 금액이 0원인 것처럼 읽힌다
+      return cell(n, '<span style="color:#111;">' + wonH(v, 15) + '</span>') + '<span style="grid-column:1/-1;text-align:right;white-space:nowrap;font-size:13px;line-height:20px;color:' + NOTE + ';">손익 ' + ud(g, Math.abs(g / base * 100).toFixed(1) + '%', 13) + ' · ' + ud(g, wonH(g, 13), 13, true) + '</span>';
+    }
     var rule = '<span aria-hidden="true" style="grid-column:1/-1;height:1px;background:' + c[1] + ';margin:8px 0;"></span>';
     function main(n, amt, rate) { return cell('<b style="font-size:15px;font-weight:700;color:#111;">' + n + '</b>', '<b style="font-weight:700;color:#111;">' + amt + '</b>', rate && '<b style="font-weight:700;color:#111;">' + rate + '</b>'); }   // 큰 갈래 줄 = 진한 글씨
     function part(n, v) { return main(n, wonH(v, 15), '<span style="font-size:14px;font-weight:400;color:' + NOTE + ';">비중 ' + +(val + cash > 0 ? v / (val + cash) * 100 : 0).toFixed(1) + '%</span>'); }
     var h = (P.length ? main('평가 손익', ud(g, wonH(g, 15), 15, true), ud(g, Math.abs(g / cost * 100).toFixed(1) + '%', 15)) + cell('매수 금액', '<span style="font-size:14px;color:' + NOTE + ';">' + wonH(cost, 14) + '</span>') : '');
+    if (o && o.spent > 0) h += cell('낸 수수료 · 환전 비용' + (o.taxed ? ' · 세금' : ''), '<span style="font-size:14px;color:' + NOTE + ';">' + wonH(o.spent, 14) + '</span>');   // 처음 10억원에서 비용으로 나간 돈 (모의투자만)
     var first = true;
-    order().forEach(function (m) { if (!T[m][2]) return; h += (first ? rule : '') + gl((m === 'us' ? '미국 ' : '한국 ') + T[m][2] + '종목', T[m][1] - T[m][0], T[m][0]); first = false; });
-    h += (P.length ? rule : '') + part('현금', cash);   // 현금 = 맨 아래
+    order().forEach(function (m) { if (!T[m][2]) return; h += (first ? rule : '') + gl((m === 'us' ? '미국 ' : '한국 ') + T[m][2] + '종목', T[m][1], T[m][1] - T[m][0], T[m][0]); first = false; });
+    h += (h ? rule : '') + part('현금', cash);   // 현금 = 맨 아래
     if (o && o.loan) h += cell('빌린 금액', wonH(o.loan, 15));
     var top = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">총 자산</span><span style="display:inline-flex;align-items:center;white-space:nowrap;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (g > 0 || fresh ? UP : g < 0 ? DN : '#111') + ';">' + wonH(all, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
     var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'column-gap:5px;margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
