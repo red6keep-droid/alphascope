@@ -5,7 +5,7 @@ window.NFHoldAlert = function (K, X, HD, S) {
   'use strict';
   var NOTE = '#6B7280', esc = X.esc, md = X.md, money = X.money, today = X.today, row = HD.row, order = HD.order;
   function pill(k, t) { return K.pill[k].replace('%T%', esc(t)); }
-  function popBody(i, id) { return i.pb ? '<div data-news-pop-body="' + id + '" data-news-pop-title="' + esc(i.pt) + '" hidden>' + (K.popFix || []).reduce(function (h, f) { return h.split(f[0]).join(f[1]); }, i.pb) + '</div>' : ''; }   // 뉴스 팝업 글 — 뉴스 화면 · 하락 요인 줄이 같이 씀
+  function popBody(i, id) { return i.pb ? '<div data-news-pop-body="' + id + '" data-news-pop-title="' + esc(i.pt) + '" hidden>' + (K.popFix || []).reduce(function (h, f) { return h.split(f[0]).join(f[1]); }, i.pb) + '</div>' : ''; }   // 뉴스 팝업 글 — 뉴스 화면 · 하락팩트 줄이 같이 씀
   function schedule() { var G = 'red6keep-droid/alphascope'; return K.sched ? Promise.resolve(K.sched) : X.getJ(['https://raw.githubusercontent.com/' + G + '/gh-pages/schedule.json', 'https://cdn.jsdelivr.net/gh/' + G + '@gh-pages/schedule.json']); }
   function dday(d) { return Math.round((Date.parse(d) - Date.parse(today())) / 864e5); }
   function earn(x) { var e = (HD.F[x.m + x.t] || {}).earn; return e && dday(e) >= 0 ? e : ''; }
@@ -17,8 +17,8 @@ window.NFHoldAlert = function (K, X, HD, S) {
     function lv(k, kind, nm, v) { o.push([k + v, '<span style="display:block;">' + pill(kind, nm) + '<span style="display:block;margin-top:4px;' + T + '">종가 ' + money(x.m, r.p) + ' · 적어 둔 ' + nm.slice(0, 3) + ' ' + money(x.m, v) + '</span></span>']); }
     if (r && x.s > 0 && r.p < x.s) lv('s', 'negative', '손절가 아래', x.s);
     if (r && x.g > 0 && r.p > x.g) lv('g', 'positive', '목표가 위', x.g);
-    /* 상승 · 하락 요인 = 종목 파일의 `good` · `bad`(최근 7일 그 방향 뉴스 건수 + 많아야 5건, stock-quick/down_news.py). 파일에 없거나 7일 넘게 묵었으면 그날 뉴스 화면에서 받아 둔 것 */
-    [['good', 'positive', '상승 요인', 'p'], ['bad', 'negative', '하락 요인', 'n']].forEach(function (g) {
+    /* 상승팩트 · 하락팩트(목업 · 홈과 같은 말) = 종목 파일의 `good` · `bad`(최근 7일 그 방향 뉴스 건수 + 많아야 5건, stock-quick/down_news.py). 파일에 없거나 7일 넘게 묵었으면 그날 뉴스 화면에서 받아 둔 것 */
+    [['good', 'positive', '상승팩트', 'p'], ['bad', 'negative', '하락팩트', 'n']].forEach(function (g) {
       var f = (HD.F[x.m + x.t] || {})[g[0]];
       if (f && !(Date.parse(today()) - Date.parse(f.d) < 7 * 864e5)) f = null;
       var its = f ? f.i.map(function (i) { return { t: i.t, tm: i.tm, w: i.w, pt: i.t, pb: i.p }; }) : n ? n.items.filter(function (i) { return i.k === g[1]; }) : [];

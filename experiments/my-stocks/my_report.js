@@ -191,7 +191,7 @@
       return K.q[o.t || 'flat'].replace('%T%', say_(c[0]).replace(/,?¶/g, '\n').split('\n').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + w + '</span>'; }).join(' '); }).join('<br>')).replace('%A%', esc(o.a)).replace('%G%', K.qi[c[0]]).replace('<details', '<details data-rq="' + esc(id) + '"').replace('%L%', function () { return li; }).replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
     }).join('');
     ROOT.innerHTML = say_('<div class="seg-row sl-joined" role="tablist" aria-label="투자 분석" style="margin:16px 0 12px;">' + TABS.map(function (t) { return '<button class="seg" type="button" role="tab" data-rt="' + t + '" aria-selected="' + (t === TAB) + '">' + t + '</button>'; }).join('') + '</div>' +   // 목업(mock_invest_report)과 같은 이어 붙은 탭
-      (body || '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';text-align:center;padding:24px 6px;word-break:keep-all;">' + (low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 매수 분석이 나옵니다.' : '매도를 3번 이상 적으면 매도 분석이 나옵니다.') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다.', '매수': '추가 매수를 적으면 나옵니다.', '매도': '매도를 적으면 나옵니다.', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다.' }[TAB]) + '</p>'));
+      (body || K.blank.rep.replace('%T%', '아직 ' + TAB + ' 분석이 없습니다').replace('%S%', low ? (TAB === '매수' ? '추가 매수를 3번 이상 적으면 나옵니다' : '매도를 3번 이상 적으면 나옵니다') + ' (지금 ' + cnt[TAB] + '번)' : { '수익': '적은 다음 거래일부터 나옵니다', '매수': '추가 매수를 적으면 나옵니다', '매도': '매도를 적으면 나옵니다', '거래 방식': '추가 매수 · 매도를 적으면 나옵니다' }[TAB])));
     N.toEnd(ROOT);
   }
   document.addEventListener('click', function (e) {

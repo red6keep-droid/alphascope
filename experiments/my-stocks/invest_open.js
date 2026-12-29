@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var D = document, ME = /[?&]v=me\b/.test(location.search), R = D.getElementById('nf-inv'), K = window.NF_INV_K; if (!R || !K) return;
+  var REP_MIN = 3;
   var LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' };
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
   var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
@@ -111,7 +112,7 @@
         return '<span style="' + K.row + (i ? K.sep : '') + '"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + esc(x[1]) + '</span><span style="display:block;' + K.small + '">' + x[0].replace(/-/g, '.') + '</span></span><span style="font-size:16px;line-height:24px;">' + wonH(x[2], 16) + '</span></span>';
       }).join(''));
     }
-    var CARD = { total: n.equity, cash: n.krw + n.usd * w.fx, loan: n.loan, spent: HOLD ? 0 : w.cost.fee + w.cost.fx + w.cost.tax + (w.cost.interest || 0), taxed: w.cost.tax > 0 };
+    var CARD = { total: n.equity, base: HOLD ? w.put : w.seed, cash: n.krw + n.usd * w.fx, loan: n.loan, spent: HOLD ? 0 : w.cost.fee + w.cost.fx + w.cost.tax + (w.cost.interest || 0), taxed: w.cost.tax > 0 };
     function draw() {
       report();
       if (me) { box(3).innerHTML = me.setting(); }
@@ -133,7 +134,10 @@
     var RB = { h: H.h, log: H.log.map(function (l) { var k = l.sk || 1, o = {}; Object.keys(l).forEach(function (z) { o[z] = l[z]; }); o.q *= k; o.p /= k; o.pa /= k; if (l.m === 'us') o.fx = fxDay(l.d); return o; }) };
     var RN = { K: K, price: function (x) { return (info[x.m + x.t] || {}).p || 0; }, H: function () { return RB; }, F: HD.F, B: HD.B, fxAt: fxDay, name: HD.name, line: HD.line, krw: HD.krw, order: HD.order, dayMove: HD.dayMove, toEnd: HD.toEnd, ud: X.ud, r1: X.r1, pctS: X.pctS, wonH: wonH,
       today: function () { return me ? X.today() : top.last; }, sector: function (x) { var l = HD.L[x.m] || { by: {}, etf: {} }, r = l.by[x.t]; return (r && r.s) || (l.etf[x.t] ? 'ETF' : '기타'); }, words: K.repWords.concat(me ? [] : K.repWordsWho) };
-    function report() { var b = box('r'); b.innerHTML = (w.trades.length ? '<div data-inv-rep></div>' : K.none.report); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
+    function report() {   // 내 모의투자 = 매수 · 매도가 REP_MIN 번씩 쌓이면 네 탭이 한꺼번에 열린다. 가상 투자자는 거래가 있으면 연다
+      var b = box('r'), cn = function (k) { return w.trades.filter(function (x) { return (x.kind === '매수') === k; }).length; }, on = me ? cn(true) >= REP_MIN && cn(false) >= REP_MIN : w.trades.length;
+      b.innerHTML = on ? '<div data-inv-rep></div>' : me ? K.none.repWait.replace('%B%', cn(true)).replace('%S%', cn(false)) : K.none.report; if (on) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN);
+    }
     if (me) me.use(HD, draw);
     R.addEventListener('click', function (e) {
       if (e.target.closest('[data-hbell]')) { AL.toggle(IT); pane(); return; }
