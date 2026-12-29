@@ -35,3 +35,8 @@ database_id = "db7e96cb-5d53-472c-8641-5d0db0b62a88"   # 2026-12-29 만듦(APAC)
 [[r2_buckets]]
 binding = "FILES"
 bucket_name = "newfact-board"
+
+# 전망 판정 실행의 장부(2026-12-29) — 공개 주소를 잇지 않는 버킷. 운영 키로만 읽고 쓴다(/v1/admin/forecast/book)
+[[r2_buckets]]
+binding = "FCB"
+bucket_name = "newfact-forecast"

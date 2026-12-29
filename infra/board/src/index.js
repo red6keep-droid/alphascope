@@ -791,6 +791,35 @@ async function fcHide(env, now, b) {
   await fcSwap(env, item, now);
   return { item };
 }
+// 하루 한 번 실행이 파일을 읽고 쓰는 길(운영 키) — 내용은 풀어 보지 않고 그대로 옮긴다.
+//   file = 공개 읽기 파일(v1/fc/ 아래만 · 캐시를 거치지 않은 지금 것) · book = 그 실행의 장부(비공개 버킷 env.FCB — 진행 중인 전망 · 달마다 결과. git 에 두지 않아 탈퇴하면 지울 수 있다)
+const FC_PATH_RE = /^v1\/fc\/[A-Za-z0-9_.\/-]{1,120}\.json$/, FC_BOOK_RE = /^[a-z0-9\/-]{1,60}\.json$/, FC_FILE_MAX = 2e7;
+async function fcFile(env, req, url, book) {
+  const p = url.searchParams.get("p") || "", box = book ? env.FCB : env.FILES;
+  if (book && req.method === "GET" && url.searchParams.has("list")) return { keys: (await box.list({ prefix: url.searchParams.get("list") || "", limit: 1000 })).objects.map((o) => o.key) };
+  if (!(book ? FC_BOOK_RE : FC_PATH_RE).test(p) || p.includes("..")) fail(400, "path", "쓸 수 없는 파일 이름입니다.");
+  if (req.method === "GET") {
+    const o = await box.get(p);
+    return o ? new Response(o.body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) : fail(404, "none", "없는 파일입니다.");
+  }
+  if (req.method === "DELETE") { await box.delete(p); return { gone: true }; }
+  const buf = await req.arrayBuffer();
+  if (!buf.byteLength || buf.byteLength > FC_FILE_MAX) fail(413, "big", "비었거나 너무 큽니다.");
+  await box.put(p, buf, book ? { httpMetadata: { contentType: "application/json; charset=utf-8" } } : { httpMetadata: FILE_HEAD });
+  return { put: p, bytes: buf.byteLength };
+}
+// 그 실행이 파일을 다시 올린 뒤 부른다 {since} — 받아 간 뒤에 들어온 전망을 파일에 다시 싣는다(올리는 사이에 등록된 줄이 덮여 빠지지 않게). 같은 줄은 한 번만 실린다
+async function fcReplay(env, now, b) {
+  const since = Number(b.since) || 0;
+  if (!since) fail(400, "since", "since 가 없습니다.");
+  const us = (await env.FC.prepare("SELECT pid, uid FROM fc_users WHERE last > ? LIMIT 200").bind(since).all()).results;
+  let n = 0;
+  for (const x of us.slice(0, 12)) {   // 한 번에 하는 일 수 안에서 — 넘치면 left 로 알리고 다음 실행이 원본으로 다시 만든다
+    const u = await userRow(env, x.uid);
+    for (const r of (await env.FC.prepare("SELECT * FROM fc WHERE pid = ? AND at > ? ORDER BY at").bind(x.pid, since).all()).results.slice(0, 3)) { await fcAdd(env, fcView(r, u), now); n++; }
+  }
+  return { again: n, left: Math.max(0, us.length - 12) };
+}
 // 그 실행이 탈퇴한 번호의 기록 · 파일을 지운 뒤 알린다 {pids}
 async function fcGoneAck(env, b) {
   const pids = (Array.isArray(b.pids) ? b.pids : []).filter((p) => typeof p === "string").slice(0, 90);
@@ -1025,12 +1054,14 @@ async function admin(env, req, path, now) {
     };
   }
   if (path === "/v1/admin/invest") return req.method === "GET" ? investDump(env, url.searchParams.get("after") || "") : investStore(env, now, await body(req, 2e7));
+  if (path === "/v1/admin/forecast/file" || path === "/v1/admin/forecast/book") return fcFile(env, req, url, path.endsWith("book"));
   if (req.method === "GET" && path === "/v1/admin/forecast") return fcDump(env, Number(url.searchParams.get("since")) || 0, url.searchParams.get("after") || "");
   const b = await body(req);
   // 전망(12-29): 가상 투자자 글 올리기(as = char-01 ~ 30 · 하루 수 · 20초 없음) · 가리기 · 탈퇴한 번호 지움 알림
   if (path === "/v1/admin/forecast") return fcCreate(env, await charOf(env, b.as), now, b, true);
   if (path === "/v1/admin/forecast/hide") return fcHide(env, now, b);
   if (path === "/v1/admin/forecast/gone") return fcGoneAck(env, b);
+  if (path === "/v1/admin/forecast/replay") return fcReplay(env, now, b);
   // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
   if (path === "/v1/admin/post") return createPost(env, await charOf(env, b.as), now, b, 0);
   if (path === "/v1/admin/reply") return b.as ? createReply(env, await charOf(env, b.as), now, b, 0) : createReply(env, env.OWNER_UID, now, b);
@@ -1121,7 +1152,8 @@ async function route(req, env) {
   }
   if (path.startsWith("/v1/admin/")) {
     if (!isAdmin(req, env)) fail(403, "admin", "운영 키가 없습니다.");
-    return json(await admin(env, req, path, now));
+    const out = await admin(env, req, path, now);
+    return out instanceof Response ? out : json(out);
   }
   if (path === "/v1/health") return json({ ok: true });
 

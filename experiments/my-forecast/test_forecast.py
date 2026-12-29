@@ -98,6 +98,31 @@ def test_target_open():
     assert R.target_open("us", "AAPL", DAY, R.cal.add_sessions("us", DAY, 20))
 
 
+class Hist:
+    """10년 일봉 흉내 — 하루 걸러 2% 오르내리는 종가 600일(DAY 까지)."""
+
+    def get(self, sym):
+        ix = pd.bdate_range(end=DAY, periods=600)
+        return pd.DataFrame({"close": [100 * (1.02 if k % 2 else 1.0) for k in range(600)], "volume": 1.0}, index=ix)
+
+
+def test_member_forecast():
+    import readers_fc as M
+    at = lambda s: int(dt.datetime.fromisoformat(s).replace(tzinfo=dt.timezone.utc).timestamp() * 1000)  # noqa: E731
+    assert M.base_day("us", at("2026-11-30T20:00:00")) == DAY                       # 장중에 적음 = 그날 종가부터
+    assert M.base_day("us", at("2026-11-30T21:30:00")) == "2026-12-01"              # 장이 끝난 뒤 = 다음 장 종가부터
+    assert M.base_day("kr", at("2026-11-28T03:00:00")) == DAY                       # 토요일 = 월요일 종가부터
+    row = lambda **k: {"id": "a-1", "pid": "a", "kind": "stock", "mkt": "us", "code": "AAA", "way": "up", "pct": 5, "days": 20, "at": at("2026-11-30T20:00:00"), "rule": 1, **k}  # noqa: E731
+    rows = [row(), row(id="b-1", pid="b", way="down"), row(id="c-1", pid="c", at=at("2026-12-03T20:00:00")), row(id="d-1", pid="d", kind="sector", code="g-bio"), row(id="e-1", pid="e", mkt="kr")]
+    based, ended, wait = M.settle(rows, Board([100, 103, 106], "2026-12-02"), Hist())
+    assert [r["id"] for r in based] == ["a-1", "b-1"] and rows[0]["day"] == DAY and rows[0]["n"] == 0 and rows[0]["close"] == 100, based
+    assert [(r["id"], r["res"]["state"], r["res"]["pts"]) for r in ended] == [("a-1", "hit", 11)] and ended[0]["res"]["rare"], ended
+    assert wait == {"업종 묶음": 1} and "day" not in rows[2] and "day" not in rows[4], wait      # 아직 안 온 날 · 다른 시장은 그대로
+    f = M.patch({"pid": "a", "open": [{"id": "a-1", "pid": "a", "text": "글"}, {"id": "a-2", "pid": "a"}], "done": []}, {r["id"]: M.note(r) for r in based + ended})
+    assert [x["id"] for x in f["open"]] == ["a-2"] and f["done"][0]["res"]["state"] == "hit" and f["done"][0]["base"]["close"] == 100 and f["done"][0]["text"] == "글", f
+    assert M.patch({"items": [{"id": "z", "pid": "z"}]}, {"a-1": {"n": 1}}) is None                    # 바뀐 것이 없으면 다시 올리지 않는다
+    assert M.patch({"items": [{"id": "z", "pid": "z"}, {"id": "y", "pid": "y"}]}, {}, {"z"})["items"] == [{"id": "y", "pid": "y"}]
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

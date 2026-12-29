@@ -203,10 +203,10 @@ class History:
         return d if len(d) >= 500 else None
 
 
-def reach(a):
-    """날마다 그 뒤 DAYS 거래일 종가의 (가장 높은 %, 가장 낮은 %) — 뒤가 다 찬 날만."""
+def reach(a, days=DAYS):
+    """날마다 그 뒤 days 거래일 종가의 (가장 높은 %, 가장 낮은 %) — 뒤가 다 찬 날만."""
     v = np.asarray(a, float)
-    w = np.lib.stride_tricks.sliding_window_view(v[1:], DAYS)[:len(v) - DAYS]
+    w = np.lib.stride_tricks.sliding_window_view(v[1:], days)[:len(v) - days]
     return w.max(1) / v[:len(w)] - 1, w.min(1) / v[:len(w)] - 1
 
 
@@ -419,9 +419,9 @@ def materials(rule, card, board, code, way, long_px=None):
 
 # ---------------------------------------------------------------- 판정
 
-def verdict_of(f, board):
-    """진행 중인 전망 하나 → 판정 줄 또는 None(아직)."""
-    line = closes(board, f["code"])
+def verdict_of(f, board, line=None):
+    """진행 중인 전망 하나 → 판정 줄 또는 None(아직). line = [(날짜, 종가)] 를 주면 그 줄로(회원 전망 — 간단 종목 파일에 없는 대상)."""
+    line = line or closes(board, f["code"])
     by = dict(line)
     out = {"kind": "판정", "no": f["no"], "day": board.day, "mkt": f["mkt"], "code": f["code"], "rule_v": f["rule_v"]}
     if f["day"] in by:
@@ -433,7 +433,7 @@ def verdict_of(f, board):
             far = max(far, v)
             if v >= f["pct"] - 1e-6:
                 return {**out, "result": "맞음", "hit_day": d, "close": p, "far": round(v, 2), "pts": 11 - f["n10"]}
-        if line[-1][0] >= f["until"]:
+        if line and line[-1][0] >= f["until"]:
             return {**out, "result": "틀림", "far": round(far, 2), "pts": 0}
     if cal.add_sessions(f["mkt"], f["until"], LATE) <= board.day:
         return {**out, "result": "판정 못 함", "why": "종가가 없음"}

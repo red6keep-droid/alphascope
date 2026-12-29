@@ -597,6 +597,20 @@ await T("탈퇴한 번호 = 받아 가는 목록에 · 전망 줄은 없음", "t
 await T("지웠다고 알리면 번호도 지움", "1/0", async () => { const r = await call("POST", "/v1/admin/forecast/gone", { admin: true, body: { pids: [f1.pid] } }); return `${r.body.cleared}/${(await fcDump()).gone.length}`; });
 await T("다시 가입하면 새 번호", "201/true", async () => { await nick("fa1", "전망하나"); const r = await fc("fa1"); return `${r.status}/${r.body.item.pid !== f1.pid}`; });
 
+// 하루 한 번 실행이 쓰는 길
+const raw = (m, path, body) => fetch(BASE + path, { method: m, headers: { Authorization: `Bearer ${ADMIN}`, "X-Test-Now": String(tick()) }, body });
+await T("파일 길 = 운영 키 없이 막힘", 403, async () => st(await call("GET", "/v1/admin/forecast/file?p=v1/fc/new.json", { uid: "fa2" })));
+await T("공개 파일 읽기 · 다시 올리기", "200/true/9", async () => { const a = await raw("GET", "/v1/admin/forecast/file?p=v1/fc/new.json"); const j = await a.json(); j.items[0].n = 9; await raw("PUT", "/v1/admin/forecast/file?p=v1/fc/new.json", JSON.stringify(j)); const f = await file(T_NEW); return `${a.status}/${j.items.length > 0}/${f.body.items[0].n}`; });
+await T("전망 밖의 파일은 못 건드림", "400/400", async () => `${(await raw("PUT", "/v1/admin/forecast/file?p=v1/invest/rank.json", "{}")).status}/${(await raw("PUT", "/v1/admin/forecast/file?p=v1/fc/../feed/all.json", "{}")).status}`);
+await T("장부 = 쓰기 · 읽기 · 목록 · 공개 주소엔 없음", "200/7/done/2026-12.json/404", async () => { await raw("PUT", "/v1/admin/forecast/book?p=book.json", JSON.stringify({ since: 7 })); await raw("PUT", "/v1/admin/forecast/book?p=done/2026-12.json", "[]"); const b = await (await raw("GET", "/v1/admin/forecast/book?p=book.json")).json(); const l = await (await raw("GET", "/v1/admin/forecast/book?list=done/")).json(); return `200/${b.since}/${l.keys}/${(await file("book.json")).status}`; });
+await T("없는 장부 = 404", 404, async () => (await raw("GET", "/v1/admin/forecast/book?p=none.json")).status);
+await T("받아 간 뒤 들어온 전망 = 덮여도 다시 실림", "false/1/true", async () => {
+  const t0 = clock; const r = await fc("fa2", { code: "AMD" }); const id = r.body.item.id;
+  const f = (await file(T_NEW)).body; await raw("PUT", "/v1/admin/forecast/file?p=v1/fc/new.json", JSON.stringify({ ...f, items: f.items.filter((x) => x.id !== id) }));
+  const gone = (await file(T_NEW)).body.items.some((x) => x.id === id);
+  const a = (await call("POST", "/v1/admin/forecast/replay", { admin: true, body: { since: t0 } })).body.again;
+  return `${gone}/${a}/${(await file(T_NEW)).body.items.filter((x) => x.id === id).length === 1}`; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }
