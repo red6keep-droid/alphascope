@@ -1,0 +1,95 @@
+"""전망 고르기 · 판정 시험 (만든 종가로 — 새 수집 0). python experiments/my-forecast/test_forecast.py"""
+import datetime as dt
+import json
+import os
+import sys
+import tempfile
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import forecast_run as R  # noqa: E402
+
+DAY = "2026-11-30"
+
+
+class Board:
+    """종가 줄만 있는 시장."""
+
+    def __init__(self, px, day, m="us"):
+        ds = [DAY]
+        while len(ds) < len(px):
+            ds.append(R.cal.add_sessions(m, ds[-1], 1))
+        d0 = dt.date.fromisoformat(DAY)
+        self.m, self.day, self.etf, self.bench = m, day, {}, {}
+        self.f = {"d0": DAY, "dd": [(dt.date.fromisoformat(d) - d0).days for d in ds], "px": px}
+
+    def file(self, code):
+        return self.f
+
+
+def fc(way=R.UP, pct=5, n10=4):
+    return {"no": "x", "mkt": "us", "code": "AAA", "dir": way, "pct": pct, "n10": n10, "day": DAY, "until": R.cal.add_sessions("us", DAY, 20), "rule_v": 1}
+
+
+def test_judge():
+    until = fc()["until"]
+    v = R.verdict_of(fc(), Board([100, 103, 105, 90], "2026-12-03"))
+    assert v["result"] == "맞음" and v["pts"] == 7 and v["hit_day"] == "2026-12-02", v
+    assert R.verdict_of(fc(), Board([100, 104.9], "2026-12-01")) is None                      # 아직 닿지 않음
+    v = R.verdict_of(fc(R.DN), Board([100, 96, 95], "2026-12-02"))
+    assert v["result"] == "맞음", v
+    v = R.verdict_of(fc(), Board([100] + [104] * 20, until))
+    assert v["result"] == "틀림" and v["far"] == 4.0, v
+    v = R.verdict_of(fc(), Board([100] + [104] * 20 + [120], R.cal.add_sessions("us", until, 1)))
+    assert v["result"] == "틀림", v                                                       # 기간이 지난 뒤에 닿은 것은 세지 않음
+    assert R.verdict_of(fc(), Board([100, 101], until)) is None                                # 종가가 늦음 — 기다림
+    assert R.verdict_of(fc(), Board([100, 101], R.cal.add_sessions("us", until, 5)))["result"] == "판정 못 함"
+    v = R.verdict_of(fc(), Board([50, 51, 52.5], "2026-12-02"))
+    assert v["result"] == "맞음", v                                                       # 분할로 앞 날 종가까지 고쳐진 줄 — 비율로만 견줌
+
+
+def test_signals():
+    card, b = {"kind": "list"}, Board([1], DAY)
+    was = {"now": ["A", "B"], "bad": ["X"], "held": ["X", "Y"]}
+    got = R.fresh_signals({}, card, b, was, {"now": ["B", "C"], "bad": ["X", "Y", "Z"], "held": ["X", "Y", "Z"]})
+    assert got == [("C", R.UP), ("Y", R.DN)], got       # X = 어제도 걸림 · Z = 어제는 가진 종목이 아님
+    assert R.fresh_signals({}, card, b, None, was) == []
+    assert R.fresh_signals({}, {"kind": "trend"}, b, {"now": True}, {"now": False}) == [("^GSPC", R.DN)]
+    assert R.fresh_signals({}, {"kind": "trend"}, b, {"now": True}, {"now": True}) == []
+    assert R.fresh_signals({}, {"kind": "best"}, b, {"now": "kr"}, {"now": "us"}) == [("^GSPC", R.UP)]
+    assert R.fresh_signals({}, {"kind": "best"}, b, {"now": "us"}, {"now": "kr"}) == []   # 한국이 앞선 것은 한국 실행이 낸다
+
+
+def test_record():
+    rng = np.random.default_rng(1)
+    ix = pd.bdate_range("2014-01-01", periods=3000)
+    d = pd.DataFrame({"close": 100 * np.exp(np.cumsum(rng.normal(0, .015, 3000))), "volume": 1.0}, index=ix)
+    r = R.past_record({"rec": "ma_up"}, d, None, R.UP, 5, None)
+    a = d["close"].iloc[-2540:]
+    up = (a.reset_index(drop=True).rolling(20).max().shift(-20) / a.reset_index(drop=True) - 1).dropna()
+    assert r["days"] == 2520 and abs((up >= r["pct"] / 100).mean() * 100 - r["base"]) < .06, r      # 다른 방법으로 세도 같은 비율
+    assert f"{r['n']}번 있었고" in r["sent"] and f"{r['base']:.1f}%" in r["sent"] and r["n10"] <= 6
+    assert ("불리합니다" in r["sent"]) == (r["hit"] / r["n"] * 100 < r["base"])
+    r = R.past_record({"no_rec": "실적 값이라"}, d, None, R.DN, 5, None)
+    assert "실적 값이라 지난 때를" in r["sent"] and "5% 이상 하락" in r["sent"], r["sent"]
+
+
+def test_cards():
+    book = json.load(open(os.path.join(HERE, "forecast_cards.json"), encoding="utf-8"))
+    rules = {r["id"]: r for r in json.load(open(os.path.join(R.EXP, "mock-invest", "rules_members.json"), encoding="utf-8"))["rules"]}
+    assert set(book["rules"]) == set(rules) and len(rules) == 30
+    for k, c in book["rules"].items():
+        assert c["kind"] == "check" or (c.get("rec") or c.get("no_rec")), k
+        can = any(x["kind"] == "fails" or x["kind"] == "where" and not x["name"].startswith("rsi") for x in rules[k].get("exit") or [])
+        assert c["kind"] != "list" or can == ("down" in c), k      # 매도 조건이 있는 사람만 하락 카드
+        assert c["kind"] != "check" or c["nth"] <= 15, k             # 거래일이 가장 적은 달에도 있는 날
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("통과", name)

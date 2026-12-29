@@ -5,6 +5,7 @@ name: Mock Invest (모의투자 정산 · 비공개)
 # 재료 = 공개 브랜치 quick-kr · quick-us 의 종목 파일 · 비공개 quick-records 의 한국 배당결정 공시 기록 · 재무와 이익 전망 등 저장값(fetch_facts.sh)(읽기만). 원/달러 = 우리 kr.json. AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
 # 같은 30명의 보유 종목 지갑도 함께(hold_run.py — 시작 금액 · 투자법이 다르고 입금이 있음).
 # 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial30/(모의투자) · hold30/(보유 종목) — 덧붙이기, 이력 남김(force 없음).
+# 이어서 같은 재료로 30명의 전망을 고르고 판정한다(my-forecast/forecast_run.py → forecast30/, 비공개 · AI 0). 바깥 요청 = 그날 뽑힌 대상과 지수의 10년 일봉만(야후, 한 시장에 많아야 몇 개).
 # 시장마다 재료 날짜가 이미 정산한 날이면 재료를 받지 않고 끝난다. 시장을 시각으로 가리지 않는다 — 두 시장 다 보고 새 날짜만 정산.
 
 on:
@@ -24,6 +25,7 @@ env:
   PYTHONUNBUFFERED: '1'
   STATE: /tmp/bots/trial30
   HOLD: /tmp/bots/hold30
+  FCST: /tmp/bots/forecast30
   RULES: experiments/mock-invest/rules_members.json
 
 jobs:
@@ -90,6 +92,17 @@ jobs:
             python experiments/mock-invest/hold_run.py --data /tmp/qd --state "$HOLD" --market "$m" --divs "/tmp/qrec/$D" --facts /tmp/facts || { echo "::error::보유 종목 지갑 $m 정산 실패"; echo 1 > /tmp/hold-bad; }
           done
 
+      - name: Forecast (30명 전망 고르기 · 판정, 비공개)
+        if: steps.day.outputs.markets != ''
+        timeout-minutes: 5
+        continue-on-error: true   # 전망이 실패해도 정산 기록은 저장한다 — 맨 끝 단계가 빨간 표시
+        run: |
+          pip install -q "yfinance>=1.3.0,<2"
+          for m in ${{ steps.day.outputs.markets }}; do
+            python experiments/my-forecast/forecast_run.py --data /tmp/qd --facts /tmp/facts --bots "$STATE" --state "$FCST" --market "$m" \
+              || { echo "::error::전망 $m 실패"; echo 1 > /tmp/fcst-bad; }
+          done
+
       - name: Save state (bots-state, 이력 남김)
         if: steps.day.outputs.markets != ''
         run: |
@@ -97,9 +110,12 @@ jobs:
           git config user.name "alphascope-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          git commit -q -m "bots trial30 hold30 ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git commit -q -m "bots trial30 hold30 forecast30 ${{ steps.day.outputs.markets }} $(TZ=Asia/Seoul date '+%F %H:%M')"
           git push -q origin HEAD:bots-state
-          echo "올림: bots-state · $(du -sh trial30 hold30 | tr '\n' ' ')"
+          echo "올림: bots-state · $(du -sh trial30 hold30 forecast30 2>/dev/null | tr '\n' ' ')"
       - name: 보유 종목 지갑이 실패했으면 빨간 표시(모의투자 기록은 위에서 저장됨)
         if: steps.day.outputs.markets != ''
         run: "[ ! -e /tmp/hold-bad ]"
+      - name: 전망이 실패했으면 빨간 표시(정산 기록은 위에서 저장됨)
+        if: steps.day.outputs.markets != ''
+        run: "[ ! -e /tmp/fcst-bad ]"
