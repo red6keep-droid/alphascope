@@ -1,8 +1,8 @@
 """빈 화면 모음 · 공통 규칙 목업 — 지금 있는 빈 화면을 실제 부품 그대로 모으고, 한 규칙으로 맞춘 꼴을 나란히 본다. 발행 코드는 건드리지 않는다.
 
     python experiments/my-stocks/mock_empty_screens.py
-      → output/mock_empty-screens.html   탭 셋: 모의투자 세 탭(A안 · B안 · 지금) · 빈 화면 모음 · 공통 규칙
-      → output/mock_invest-empty.html    발행 코드 그대로인 독자 모의투자에 A안만 넣은 화면(시작하기를 누르면 빈 탭이 보임, 저장 칸은 따로)
+      → output/mock_empty-screens.html   탭 셋: 모의투자 세 탭(버튼 없는 꼴 · 지금) · 빈 화면 모음 · 공통 규칙
+      → output/mock_invest-empty.html    발행 코드 그대로인 독자 모의투자에 버튼 없는 빈 탭만 넣은 화면(시작하기를 누르면 빈 탭이 보임, 저장 칸은 따로)
 """
 import os
 import re
@@ -18,24 +18,25 @@ import mock_comments as mc  # noqa: E402
 import mock_stock_lists as SL  # noqa: E402
 
 OUT, LIVE, ALL = PI.OUT, "mock_invest-empty.html", "mock_empty-screens.html"
-MAG = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
 MI_IMG, MY_IMG, STK = MP.MI_IMG, MP.MY_IMG, MP.STK
 FULL = "min-height:calc(100svh - 280px);"
-FIND = MP.orange_btn("종목 찾아보기", MAG, 'data-iv-open="1" tabindex="0"')
-PIC = {"trade": (MI_IMG.format("mi_empty_trade"), 112), "profit": (MI_IMG.format("mi_empty_profit"), 112), "report": (STK.format("pair_study"), 150),
-       "news": (MI_IMG.format("mi_empty_news"), 112), "alert": (MI_IMG.format("mi_empty_alert"), 112),
-       "watch": (MY_IMG.format("my_empty_watch"), 112), "posts": (MY_IMG.format("my_empty_posts"), 112)}   # 높이 = 캐릭터 키가 서로 같아 보이는 값(그림마다 둘레 빈 곳이 다름)
-TWO = {"trade": ("아직 거래가 없네요.", "첫 종목을 골라 보세요!"), "profit": ("아직 수익 기록이 없네요.", "종목을 사고팔면 쌓여요!"),
-       "report": ("아직 성적표가 없네요.", "거래가 쌓이면 만들어져요!")}
-WHO2 = "첫 거래를 하면 여기에 쌓여요!"   # 남의 화면 = 읽는 사람이 채울 수 없어 버튼 없음
+HAS_REP = os.path.exists(os.path.join(HERE, "..", "mock-invest", "output", "img", "mi_empty_report.webp"))   # 사용자 그림이 오면 저절로 바뀜
+PIC = {"trade": (MI_IMG.format("mi_empty_trade"), 108), "profit": (MI_IMG.format("mi_empty_profit"), 108),
+       "report": (MI_IMG.format("mi_empty_report"), 108) if HAS_REP else (STK.format("pair_study"), 140),
+       "alert": (MI_IMG.format("mi_empty_alert"), 108), "watch": (MY_IMG.format("my_empty_watch"), 108)}
+TWO = {"trade": ("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"),
+       "profit": ("아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
+       "report": ("아직 성적표가 없습니다", "거래가 쌓이면 여기에 정리됩니다")}
+REP_NOTE = "" if HAS_REP else "그림은 임시(강좌의 `둘이 공부`). 성적표 그림을 받으면 바뀝니다."
 
 
-def full(lines, pic, btn=""):
-    """규칙 1번 꼴 — 탭 전체가 빔: 화면 가운데 · 제목 두 줄 18/27 · 그림(제목 아래 12) · 버튼 하나(그림 아래 14)."""
+def full(lines, pic):
+    """규칙 1번 꼴(12-29 사용자: 버튼 없는 스타일) — 화면 가운데 · 제목 18/27 · 회색 설명 15/23 · 27 띄우고 그림."""
     src, h = PIC[pic]
-    return (f'<div style="display:flex;flex-direction:column;justify-content:center;{FULL}text-align:center;word-break:keep-all;">'
-            f'<div style="font-size:18px;line-height:27px;color:#111;">{lines[0]}<br>{lines[1]}</div>'
-            f'<img src="{src}" alt="" style="display:block;margin:12px auto 0;height:{h}px;width:auto;max-width:100%;border-radius:0;">{btn}</div>')
+    return (f'<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;{FULL}text-align:center;word-break:keep-all;">'
+            f'<div style="font-size:18px;line-height:27px;color:#111;">{lines[0]}</div>'
+            f'<div style="margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{lines[1]}</div>'
+            f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:{h}px;width:auto;max-width:100%;border-radius:0;"></div>')
 
 
 def line(t, pad=24):
@@ -48,21 +49,20 @@ def swap(s, a, b, n=1):
     return s.replace(a, b)
 
 
-# ─────────────── ① 실제 화면에 A안 ───────────────
+# ─────────────── ① 실제 화면에 버튼 없는 빈 탭 ───────────────
 def live():
     import json
     PI.MOCK = LIVE
     s = PI.body(True)
-    me = {k: full(v, k, FIND) for k, v in TWO.items()}
-    who = {k: full((v[0], WHO2), k) for k, v in TWO.items()}
-    pick = "(me ? NF_EMPTY.me : NF_EMPTY.who)."
+    tabs = {k: full(v, k) for k, v in TWO.items()}   # 버튼이 없어 내 화면 · 가상 투자자 화면이 같은 글
+    pick = "NF_EMPTY."
     s = swap(s, "HD.view('trade') : pd ? '' : K.none", "HD.view('trade') : pd ? '' : " + pick + "trade")
     s = swap(s, "HD.view('trade') : K.none", "HD.view('trade') : " + pick + "trade")
     s = swap(s, "HD.view('profit') : K.none", "HD.view('profit') : " + pick + "profit", 2)
     s = swap(s, "'<div data-inv-rep></div>' : K.none", "'<div data-inv-rep></div>' : " + pick + "report")
     s = swap(s, "KEY = 'as-invest'", "KEY = 'as-invest-empty'")   # 다른 모의투자 목업에서 하던 지갑을 건드리지 않게
-    first = "<script>if(!/[?&](v|n)=/.test(location.search))history.replaceState(null,'',location.pathname+'?v=me'+location.hash);window.NF_EMPTY=" + json.dumps({"me": me, "who": who}, ensure_ascii=False).replace("</", "<\\/") + ";</script>"
-    path, _ = MYP.live_mock(first + PI.mock_board() + s, os.path.join(OUT, LIVE), "모의투자 · 처음 시작한 화면 (빈 탭 A안)")
+    first = "<script>if(!/[?&](v|n)=/.test(location.search))history.replaceState(null,'',location.pathname+'?v=me'+location.hash);window.NF_EMPTY=" + json.dumps(tabs, ensure_ascii=False).replace("</", "<\\/") + ";</script>"
+    path, _ = MYP.live_mock(first + PI.mock_board() + s, os.path.join(OUT, LIVE), "모의투자 · 처음 시작한 화면 (버튼 없는 빈 탭)")
     print("[빈 화면]", path)
 
 
@@ -99,16 +99,12 @@ INV, MY = ("자산", "거래", "수익", "성적표", "설정"), ("보유종목"
 KO = {"trade": "거래", "profit": "수익", "report": "성적표"}
 
 
-def tab_invest(old):
+def tab_invest():
     now = MS.empty_card("아직 거래가 없습니다", "")
     three = lambda f, notes=("", "", ""): grid(*(phone(KO[k], f(k), "모의투자", INV, KO[k], n) for k, n in zip(KO, notes)))  # noqa: E731
-    return (sub("A안 (추천)", f'MY 의 관심종목 · 내가 쓴 글과 같은 꼴. <a href="{LIVE}">실제 화면에서 눌러 보기 ›</a>')
-            + three(lambda k: full(TWO[k], k, FIND), ("", "", "그림은 임시(강좌의 `둘이 공부`). 성적표 그림이 아직 없습니다."))
-            + sub("B안", "12-18 빈 지갑 목업에서 정한 꼴. 제목 한 줄 + 회색 설명, 버튼 없음.")
-            + three(lambda k: old[k], ("", "수익 탭에는 매도한 종목 · 배당 · 수수료가 나와서 `첫 체결 다음 날부터` 는 지금 화면과 맞지 않습니다.", "그림이 없어 댓글용 하락이가 나옵니다."))
-            + sub("지금 발행된 화면", "세 탭이 모두 같은 카드. 12-18 에 정한 화면이 발행 코드에 들어가지 않았습니다.") + three(lambda k: now)
-            + sub("가상 투자자 화면 (A안)", "아직 거래하지 않은 가상 투자자를 열었을 때. 독자가 채울 수 없는 화면이라 버튼이 없습니다.")
-            + grid(phone("거래", full((TWO["trade"][0], WHO2), "trade"), "가상 투자자", ("자산", "거래", "수익", "성적표", "투자자"), "거래")))
+    return (sub("버튼 없는 꼴", f'제목 한 줄 · 회색 설명 한 줄 · 그림. 가상 투자자 화면에도 같은 글을 씁니다. <a href="{LIVE}">실제 화면에서 눌러 보기 ›</a>')
+            + three(lambda k: full(TWO[k], k), ("영수증을 든 상승이와 기록철 세 권을 쌓는 하락이 = 기록이 셋으로 나뉘어 쌓임", "새싹에 물을 주는 상승이와 달력을 든 하락이 = 아직 자라는 중", REP_NOTE))
+            + sub("지금 발행된 화면", "세 탭이 모두 같은 카드입니다.") + three(lambda k: now))
 
 
 def tab_all(old):
@@ -123,12 +119,12 @@ def tab_all(old):
     ob = lambda t: MP.orange_btn(t, "").replace("<a ", "<span ").replace("</a>", "</span>")  # noqa: E731
     return (
         sub("1. 탭 전체가 빈 화면")
-        + grid(phone("MY · 관심종목", k["noWatch"], "MY", MY, "관심종목", "규칙의 바탕이 된 꼴. 그림만 조금 커집니다(높이 89 → 112).", ok=True),
-               phone("MY · 내가 쓴 글 (로그인 전)", k["noPosts"], "MY", MY, "내가 쓴 글", "규칙의 바탕이 된 꼴. 그림만 조금 커집니다(높이 89 → 112).", ok=True),
+        + grid(phone("MY · 관심종목", k["noWatch"], "MY", MY, "관심종목", "이 자리에서 검색해야 담을 수 있어 버튼을 둡니다.", ok=True),
+               phone("MY · 내가 쓴 글 (로그인 전)", k["noPosts"], "MY", MY, "내가 쓴 글", "로그인해야 볼 수 있어 로그인 버튼을 둡니다.", ok=True),
                phone("MY · 투자분석", k["noReport"], "MY", MY, "투자분석", "전용 그림이 없어 신문 그림을 임시로 쓰고, 비율이 달라 위아래로 눌려 보입니다.", ok=False),
                phone("MY · 관심 투자자", fav, "MY", ("보유종목", "관심종목", "관심투자자"), "관심투자자", "투자분석과 같은 그림 문제.", ok=False),
                phone("모의투자 · 자산", first, "모의투자", INV, "자산", "아래에 현금 카드가 이어져 가운데 맞춤은 하지 않습니다. 제목과 그림 사이가 다른 화면보다 15 넓습니다.", ok=False),
-               phone("모의투자 · 거래 (12-18 목업)", old["trade"], "모의투자", INV, "거래", "수익 · 성적표 · 뉴스 · 알림 · 세금도 같은 꼴. 제목 한 줄 + 회색 설명이라 MY 와 다릅니다.", ok=False),
+               phone("모의투자 · 거래 (12-18 목업)", old["trade"], "모의투자", INV, "거래", "규칙의 바탕이 된 꼴. 수익 · 성적표 · 뉴스 · 알림 · 세금도 같습니다.", ok=True),
                phone("종목 모아보기 · 관심", lst, "종목 모아보기", ("시가총액", "업종", "관심"), "관심", "그림이 없고 글자가 모두 회색입니다.", h=200, ok=False))
         + sub("2. 화면 안 한 칸이 빈 카드")
         + grid(phone("글 아래 댓글 0", com, h=80, ok=True), phone("내 댓글 0", com2, note="제목이 `~습니다` 로 끝납니다.", h=80, ok=False),
@@ -146,21 +142,21 @@ def tab_all(old):
 def tab_rule():
     card = MS.empty_card
     li = lambda *xs: '<ul style="margin:0 0 14px;padding:0;">' + "".join(dk.dot_li(x, margin="0 0 8px") for x in xs) + "</ul>"  # noqa: E731
-    retry = (f'<div style="text-align:center;padding:24px 0;"><div style="font-size:16px;line-height:24px;color:#111;">지금은 불러오지 못했어요.</div>'
+    retry = (f'<div style="text-align:center;padding:24px 0;"><div style="font-size:16px;line-height:24px;color:#111;">지금은 불러오지 못했습니다</div>'
              f'<span role="button" style="{MS.WHITE_BTN}display:inline-flex;margin:12px 0 0;padding-left:18px;padding-right:18px;">다시 불러오기</span></div>')
     return (sub("먼저 어디가 비었는지로 고른다")
-            + grid(phone("1. 탭 전체가 비었다", full(TWO["trade"], "trade", FIND), "모의투자", INV, "거래", "화면 가운데 · 제목 두 줄 · 그림 · 버튼 하나"),
+            + grid(phone("1. 탭 전체가 비었다", full(TWO["trade"], "trade"), "모의투자", INV, "거래", "화면 가운데 · 제목 한 줄 · 회색 설명 한 줄 · 그림 · 버튼 없음"),
                    '<div class="es-item" style="display:flex;flex-direction:column;gap:22px;">'
-                   + phone("2. 화면 안 한 칸이 비었다", card("보유 종목 뉴스가 없어요", "최근 7일 기준이에요"), note="작은 카드 · 캐릭터 56 · 두 줄", h=80)
+                   + phone("2. 화면 안 한 칸이 비었다", card("보유 종목 뉴스가 없습니다", "최근 7일 기준입니다"), note="작은 카드 · 캐릭터 56 · 두 줄", h=80)
                    + phone("3. 목록 안 한 부분이 비었다", line("이 기간에 판 종목이 없습니다."), note="회색 한 줄 · 그림과 버튼 없음", h=60)
                    + phone("4. 불러오지 못했다", retry, note="빈 화면과 다른 꼴 · 캐릭터 없음 · 다시 불러오기", h=100) + "</div>")
-            + sub("글") + li("첫 줄은 지금 없는 것, 둘째 줄은 무엇을 하면 채워지는지 씁니다.", "큰 화면과 카드는 `~네요 · ~어요 · ~세요`, 회색 한 줄은 `~습니다` 로 씁니다.", "제목은 18 보통 굵기 검정. 0원 · 0% · 빈 표는 보이지 않습니다.")
-            + sub("그림") + li("탭마다 그 탭의 물건을 든 상승이와 하락이. 같은 그림을 두 탭에 쓰지 않습니다.", "흰 바탕 · 원래 비율 그대로 · 캐릭터 키가 화면마다 같아 보이게(그림 높이 112).", "제목 아래 12, 버튼 위 14.")
-            + sub("버튼") + li("읽는 사람이 직접 채울 수 있을 때만 주황 버튼 하나. 로그인이 먼저면 흰 Google 버튼.", "뉴스 · 알림처럼 기다려야 하는 탭과 다른 사람의 화면에는 버튼을 두지 않습니다.", "매수 | 매도 스위치와 기간 버튼은 첫 거래 뒤부터 보입니다.")
+            + sub("글") + li("첫 줄은 지금 없는 것, 둘째 줄은 무엇을 하면 채워지는지 씁니다.", "모두 `~습니다` 로 씁니다.", "제목은 18 보통 굵기 검정, 설명은 15 회색. 0원 · 0% · 빈 표는 보이지 않습니다.")
+            + sub("그림") + li("글에 나온 일을 하는 상승이와 하락이. 같은 그림을 두 탭에 쓰지 않습니다.", "흰 바탕 · 원래 비율 그대로 · 캐릭터 키가 화면마다 같아 보이게(그림 높이 108).", "설명 아래 27.")
+            + sub("버튼") + li("탭 전체가 빈 화면에는 버튼을 두지 않습니다.", "예외는 그 자리에서 검색하거나 로그인해야만 채울 수 있는 화면(MY 관심종목 · 관심투자자 · 내가 쓴 글)뿐입니다.", "매수 | 매도 스위치와 기간 버튼은 첫 거래 뒤부터 보입니다.")
             + sub("규칙으로 맞추면", "지금 어긋난 화면을 1번 꼴로 바꾼 모습.")
-            + grid(phone("종목 모아보기 · 관심", full(("아직 담은 종목이 없네요.", "눈여겨보는 종목을 담아 보세요!"), "watch", MP.orange_btn("종목 검색해서 담기", MAG)), "종목 모아보기", ("시가총액", "업종", "관심"), "관심"),
-                   phone("MY · 투자분석", full(("아직 투자 분석이 없네요.", "보유 종목을 사고팔면 쌓여요!"), "report", MP.orange_btn("보유 종목 추가", FK.PLUS)), "MY", MY, "투자분석", "성적표와 같은 화면이라 같은 그림. 그림은 임시."),
-                   phone("알림 (버튼 없는 예)", full(("아직 알림이 없네요.", "주문이 체결되면 알려 드려요!"), "alert"), "알림")))
+            + grid(phone("종목 모아보기 · 관심", full(("담은 종목이 없습니다", "종목 페이지 제목 옆 ★ 를 누르면 여기에 모입니다"), "watch"), "종목 모아보기", ("시가총액", "업종", "관심"), "관심"),
+                   phone("MY · 투자분석", full(("아직 투자 분석이 없습니다", "보유 종목을 사고팔면 여기에 정리됩니다"), "report"), "MY", MY, "투자분석", "성적표와 같은 내용이라 같은 그림." + (" " + REP_NOTE if REP_NOTE else "")),
+                   phone("알림", full(("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다"), "alert"), "알림")))
 
 
 CSS = ("<style>.es-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 18px;align-items:start;}.es-item{min-width:0;}"
@@ -170,7 +166,7 @@ CSS = ("<style>.es-grid{display:grid;grid-template-columns:repeat(auto-fill,minm
 def main():
     live()
     old = old_tabs()
-    body = (mc.CSS + CSS + '<span data-lead="1" hidden></span>' + dk.section("모의투자 세 탭", tab_invest(old), tab="모의투자", one_line=True)
+    body = (mc.CSS + CSS + '<span data-lead="1" hidden></span>' + dk.section("모의투자 세 탭", tab_invest(), tab="모의투자", one_line=True)
             + dk.section("빈 화면 모음", tab_all(old), tab="모음", one_line=True) + dk.section("공통 규칙", tab_rule(), tab="공통 규칙", one_line=True))
     body = re.sub(r"`([^`<]+)`", r"‘\1’", body)
     print("[빈 화면]", dk.write_mock(dk.WRAP_OPEN + body + dk.WRAP_CLOSE, os.path.join(OUT, ALL), "빈 화면 모음 · 공통 규칙"))
