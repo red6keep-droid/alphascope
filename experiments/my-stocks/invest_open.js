@@ -81,6 +81,7 @@
     var info = {}, IT = '', n = w.now, days = w.equity.map(function (e) { return e[0]; }), box = function (i) { return R.querySelector('[data-inv="' + i + '"]'); }, H = book(w);
     w.trades.forEach(function (x) { info[x.mkt + x.code] = { n: x.n, lg: x.lg }; });
     w.pos.forEach(function (x) { info[x.m + x.t] = { n: x.n, lg: x.lg, p: x.last, day: x.day }; });
+    function AL_ON(f) { return me ? f : null; }   // 알림 · 종 = 내 모의투자만(가상 투자자 화면에는 없음)
     var HD = window.NFHold(K, X, window.NFCandle, R, {
       gk: 'as-inv-grand', redraw: function () { draw(); }, until: top.day, per: days.length < 63 ? '일별' : '월별',
       row: function (x, r, f) {   // 종가 = 이 기록이 평가한 값 그대로, 오늘 등락 = 같은 날의 종목 목록 값(MY 와 같은 값), 없으면 같은 날 봉
@@ -90,13 +91,14 @@
       basis: function (fx) { return X.tip((me ? '' : K.whoSay[HOLD ? 1 : 0] + '\n') + K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
       flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? X.retry('종가를 불러오지 못했습니다') : K.none.flow,
-      noBuy: '매수 기록이 없습니다.', noSell: '매도 기록이 없습니다.', divTip: K.divTip,
+      divTip: K.divTip, alerts: AL_ON(function (x) { return AL.shown(x); }), bell: AL_ON(function (m) { return AL.bell(m); }), bellOn: AL_ON(function (m) { return AL.open(m); }), top: AL_ON(function (m) { return AL.open(m) ? AL.top(m) : ''; }),
       divs: function (f, t) { return w.events.filter(function (e) { return e.kind === '배당' && e.day >= f && e.day <= t; }).map(function (e) { return { x: { m: e.mkt || (/^\d/.test(e.code) ? 'kr' : 'us'), t: e.code }, d: e.day, q: e.qty, v: e.per, net: e.net }; }).reverse(); },
       paid: function (card) {
         var y = top.last.slice(0, 4), rs = [['매매 수수료', w.cost.fee], ['환전 비용', w.cost.fx], ['증권거래세', w.cost.tax], ['미국 주식 양도세 (예상)', Math.max(0, (w.tax.gain[y] || 0) - 25e5) * .22]].concat(w.cost.interest ? [['빌린 금액의 이자', w.cost.interest]] : []);
         return w.trades.length ? card('낸 수수료 · 세금', K.paidTip, rs) : '';
       } });
     HD.use(H); HD.setFx(w.fx);
+    var AL = window.NFHoldAlert(K, X, HD, { H: function () { return H; }, seen: 'as-alert-seen-iv-' });
     function cashTab() {
       var r = function (k, v, sub) { return '<span style="' + K.row + '%S%"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + k + '</span>' + (sub ? '<span style="display:block;' + K.small + '">' + sub + '</span>' : '') + '</span><span style="font-size:16px;line-height:24px;">' + v + '</span></span>'; };
       return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join('') + (me ? (n.usd ? K.fxBtns : K.fxKrw) : '')) + (HOLD ? puts() : '');
@@ -134,12 +136,14 @@
     function report() { var b = box('r'); b.innerHTML = (w.trades.length ? '<div data-inv-rep></div>' : K.none.report); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
     if (me) me.use(HD, draw);
     R.addEventListener('click', function (e) {
+      if (e.target.closest('[data-hbell]')) { AL.toggle(IT); pane(); return; }
       var b = e.target.closest('[data-inv-t]'); if (!b) return; IT = b.getAttribute('data-inv-t');
       [].forEach.call(R.querySelectorAll('[data-inv-t]'), function (x) { x.setAttribute('aria-selected', String(x === b)); }); pane();
     });
     draw();
     var ms = me ? ['us', 'kr'] : HD.mkts(), quiet = function (p) { return p.catch(function () {}); };   // 종목 주소 · 추세 · 등락 · 차트는 뒤에 — 못 받아도 성적은 그대로 보인다
     Promise.all(ms.map(HD.list).map(quiet)).then(function () { return Promise.all(HD.allStocks().map(function (x) { return HD.stock(x.m, x.t); }).concat(ms.map(HD.bench)).map(quiet)); }).then(draw);
+    if (me && H.h.length) AL.load().then(function () { draw(); }).catch(function () {});   // 사흘 앞 주요 일정 — 못 받으면 그 줄만 없다
     return HD;
   }
 

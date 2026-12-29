@@ -3,7 +3,7 @@
    K 디자인 값 · X = NFKit(K) · NC = 봉차트(candle_chart.js) · R = 화면이 들어가는 자리(id 있음).
    자료 = use({h 보유, log 기록, cash, fx}) — 꼴은 my_page.js 맨 위 설명과 같다. log 에 fe 수수료 · tx 세금이 적혀 있으면 요율로 세지 않고 그 값을 쓴다.
    S = 화면마다 다른 것: redraw() 다시 그리기(꼭) · basis(환율) 종목 줄 아래 안내(꼭) · gk 카드 접힘을 적는 이름(꼭)
-       · MY: alerts bell bellOn top edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid noBuy noSell */
+       · MY: alerts bell bellOn top edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid · K.blank = 빈 화면(buy sell profit period) */
 window.NFHold = function (K, X, NC, R, S) {
   'use strict';
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', H = { h: [], log: [], cash: null, fx: {} }, FX = 0;
@@ -254,7 +254,7 @@ window.NFHold = function (K, X, NC, R, S) {
     var log = H.log.slice().reverse(), KN = { 'new': '적음', buy: '매수', set: '수정' }, h;
     if (TR === 'buy') h = log.filter(function (x) { return KN[x.k]; }).map(function (x, i) { return rline(i, x.d, KN[x.k], name(x), qty(x.k === 'buy' ? x.q : x.rq) + '주 × ' + money(x.m, x.k === 'buy' ? x.p : x.ra), '', x.n, x.k === 'buy' ? ['수수료 ' + money(x.m, x.fe == null ? x.p * x.q * K.fee[x.m] : x.fe)] : []); });
     else h = sells().reverse().map(function (s, i) { var x = s.x; return rline(i, x.d, '매도', name(x), qty(x.q) + '주 × ' + money(x.m, x.p), '정산 금액 ' + money(x.m, s.got), x.n, ['수수료 ' + money(x.m, s.fee)].concat(s.tax ? ['증권거래세 ' + money(x.m, s.tax)] : [])); });
-    return sw('data-tr', [['buy', '매수'], ['sell', '매도']], TR, '거래').replace('class="mkt-tabs', 'style="margin:0 0 10px;" class="mkt-tabs') + (h.length ? rlist(h, TR === 'buy' ? '매수' : '매도') : small(TR === 'buy' ? (S.noBuy || '적은 매수 기록이 없습니다.') : (S.noSell || '적은 매도 기록이 없습니다.'), 'padding:24px 0;text-align:center;'));
+    return sw('data-tr', [['buy', '매수'], ['sell', '매도']], TR, '거래').replace('class="mkt-tabs', 'style="margin:0 0 10px;" class="mkt-tabs') + (h.length ? rlist(h, TR === 'buy' ? '매수' : '매도') : K.blank[TR]);
   }
   function divs(from, to) {
     var o = [], s0 = firstDay(), t = today();
@@ -269,12 +269,11 @@ window.NFHold = function (K, X, NC, R, S) {
     if (RP.k !== '직접 입력') { RP.to = today(); RP.from = RP.k === '1개월' ? back(1) : RP.k === '3개월' ? back(3) : firstDay(); }
     var f = RP.from || '0000', t = RP.to || '9999', all = sells(), P = all.filter(function (s) { return s.x.d >= f && s.x.d <= t; }).reverse(), sum = P.reduce(function (a, s) { return a + s.g; }, 0), c = K.card[sum > 0 ? 'positive' : sum < 0 ? 'negative' : 'neutral'], cal = K.icon.cal;
     var box = function (k, l) { return '<span style="position:relative;display:block;flex:1 1 0;min-width:0;"><span style="position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;color:' + NOTE + ';pointer-events:none;z-index:1;">' + cal + '</span><input type="date" data-rd="' + k + '" aria-label="' + l + '" value="' + RP[k] + '" style="height:41px;box-sizing:border-box;padding:0 8px 0 30px;border:1px solid #6B7280;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;display:block;width:100%;min-width:0;-webkit-appearance:none;appearance:none;"></span>'; };
-    var h = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">' + sw('data-rp', ['전체', '1개월', '3개월', '직접 입력'].map(function (x) { return [x, x]; }), RP.k, '기간') + (RP.k === '직접 입력' ? '' : '<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + cal + '<span>' + dshow(f) + ' ~ ' + dshow(t) + '</span></span>') + '</div>' +
+    var DV = S.divs || divs, dv = DV(f, t), h = !all.length && !DV('0000', '9999').length ? '' : '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">' + sw('data-rp', ['전체', '1개월', '3개월', '직접 입력'].map(function (x) { return [x, x]; }), RP.k, '기간') + (RP.k === '직접 입력' ? '' : '<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + cal + '<span>' + dshow(f) + ' ~ ' + dshow(t) + '</span></span>') + '</div>' +
       (RP.k === '직접 입력' ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;">' + box('from', '시작 날짜') + '<span style="color:' + NOTE + ';">~</span>' + box('to', '끝 날짜') + '</div>' : '');
-    if (!P.length) h += small('이 기간에 판 종목이 없습니다.', 'padding:20px 0;text-align:center;');
+    if (!P.length) h += dv.length ? '' : K.blank[h ? 'period' : 'profit'];   // 한 번도 매도 · 배당이 없으면 기간 고르는 줄도 두지 않는다
     else h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:' + c[0] + ';border:1px solid ' + c[1] + ';border-radius:10px;padding:12px 14px;margin:0 0 8px;"><span style="font-size:16px;line-height:24px;color:#111;">총 수익 금액</span><span style="font-size:16px;line-height:24px;">' + ud(sum, '<b>' + n0(sum) + '</b>' + wonU(16), 16, true) + '</span></div>' +
       cards(P.map(function (s, i) { var x = s.x; return '<span style="' + K.row + (i ? K.sep : '') + '">' + left(x, dshow(x.d) + ' · ' + qty(x.q) + '주 · 평균 ' + money(x.m, x.pa)) + '<span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;"><b style="font-size:15px;line-height:22px;">' + ud(r1(s.pct), Math.abs(s.pct).toFixed(1) + '%', 15) + '</b><span style="font-size:16px;line-height:24px;">' + ud(s.g, wonH(s.g, 16), 16, true) + '</span></span></span>'; }).join(''));
-    var dv = S.divs ? S.divs(f, t) : divs(f, t);
     if (dv.length) h += shead('받은 배당', S.divTip || '· 받은 배당 : 고른 기간의 미국 주식 배당입니다. 미국에서 세금 15%를 떼고 받습니다.\n· 날짜 : 배당을 받을 사람이 정해지는 날(배당락일)입니다. 계좌에는 그 뒤에 들어옵니다.\n· 한국 주식 배당은 아직 넣지 않았습니다.',
       cards(dv.map(function (v, i) { var a = v.q * v.v; return rline(i, v.d, '배당', name(v.x), '<span style="font-size:14px;">' + qty(v.q) + '주 × ' + (v.x.m === 'us' ? '$' + (+v.v.toFixed(4)) + ' − 세금 15%' : n0(v.v) + '원 − 세금 15.4%') + '</span>', '', '', ['받은 금액 <span style="font-size:16px;color:#111;">' + money(v.x.m, v.net == null ? a * .85 : v.net) + '</span>']); }).join('')));
     if (S.paid) return h + S.paid(paidCard);

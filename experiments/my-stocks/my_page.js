@@ -83,7 +83,7 @@
 
   /* ───────── 보유 종목 화면 한 벌 = hold_kit.js (모의투자와 함께 씀). 이 화면에만 있는 것(알림 · 편집 · 저장)을 넘긴다 ───────── */
   var ADD = K.addLink.replace('보유 종목 추가', '보유 자산 추가');   // 누르면 올라오는 창 = `보유 종목 추가 | 현금 추가` 탭
-  var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return shown(x); }, bell: function (m) { return bell(m); }, bellOn: function (m) { return favOpen(m); }, top: function (m) { return favOpen(m) ? topBox(m) : ''; }, basis: basis, addLink: ADD,
+  var HD = W.NFHold(K, X, NC, R, { gk: 'as-my-grand', redraw: function () { pane(); }, alerts: function (x) { return AL.shown(x); }, bell: function (m) { return AL.bell(m); }, bellOn: function (m) { return AL.open(m); }, top: function (m) { return AL.open(m) ? AL.top(m) : ''; }, basis: basis, addLink: ADD,
     edit: function (m) { return '<a href="' + url('trade') + '#tab-' + encodeURIComponent(m === 'us' ? '미국 종목' : '한국 종목') + '" data-my-trade style="' + K.iconBtn + 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;text-decoration:none;">거래</a><a href="' + url('edit') + '" aria-label="보유 종목 편집" title="보유 종목 편집" style="' + K.iconBtn + 'text-decoration:none;">' + K.icon.edit + '</a>'; },   // 종가 날짜 뒤 = 거래(보던 시장 탭으로) · 연필
     fxDay: function (d, v) { if (H.h.length && H.fx[d] !== v) { H.fx[d] = v; save(); } } });
   HD.use(H);
@@ -114,58 +114,9 @@
   if (FAV && !V) { FAV.hold = K; FAV.changed = function () { pane(); }; FAV.list($('#my-fav')); FAV.prime().then(function () { pane(); }); }   // 담아 둔 사람의 거래를 받은 뒤 종 · 알림 칸을 다시 그린다
 
   /* ───────── 종목 줄 · 알림 ───────── */
-  function dday(d) { return Math.round((Date.parse(d) - Date.parse(today())) / 864e5); }
-  function earn(x) { var e = (F[x.m + x.t] || {}).earn; return e && dday(e) >= 0 ? e : ''; }
-  var SOON = 3;   // 일정 알림 = 사흘 전부터 그날까지(D-3 · D-2 · D-1 · D-DAY)
-  function dn(d) { var n = dday(d); return n ? 'D-' + n : 'D-DAY'; }
-  function mdw(d) { return md(d) + ' (' + '일월화수목금토'.charAt(new Date(d + 'T00:00:00Z').getUTCDay()) + ')'; }
-  function alerts(x) {
-    var r = row(x), o = [], e = earn(x), n = newsGet(x), T = 'font-size:14px;line-height:20px;color:#333;white-space:normal;word-break:keep-all;min-width:0;', RW = 'display:flex;align-items:center;gap:8px;min-height:31px;';
-    function lv(k, kind, nm, v) { o.push([k + v, '<span style="display:block;">' + pill(kind, nm) + '<span style="display:block;margin-top:4px;' + T + '">종가 ' + money(x.m, r.p) + ' · 적어 둔 ' + nm.slice(0, 3) + ' ' + money(x.m, v) + '</span></span>']); }
-    if (r && x.s > 0 && r.p < x.s) lv('s', 'negative', '손절가 아래', x.s);
-    if (r && x.g > 0 && r.p > x.g) lv('g', 'positive', '목표가 위', x.g);
-    /* 상승 · 하락 요인 = 종목 파일의 `good` · `bad`(최근 7일 그 방향 뉴스 건수 + 많아야 5건, stock-quick/down_news.py). 파일에 없거나 7일 넘게 묵었으면 그날 뉴스 화면에서 받아 둔 것 */
-    [['good', 'positive', '상승 요인', 'p'], ['bad', 'negative', '하락 요인', 'n']].forEach(function (g) {
-      var f = (HD.F[x.m + x.t] || {})[g[0]];
-      if (f && !(Date.parse(today()) - Date.parse(f.d) < 7 * 864e5)) f = null;
-      var its = f ? f.i.map(function (i) { return { t: i.t, tm: i.tm, w: i.w, pt: i.t, pb: i.p }; }) : n ? n.items.filter(function (i) { return i.k === g[1]; }) : [];
-      var num = Math.max(its.length, f ? f.n : (n && n.wk && n.wk[g[1]]) || 0), bp = pill(g[1], g[2] + ' ' + num + '건');   // 건수 = 최근 7일 전체, 펼치면 그 가운데 주요 기사
-      if (num && !its.length) o.push([g[3] + '7', '<span style="' + RW + '">' + bp + '<span style="' + T + '">최근 7일 뉴스</span></span>']);
-      if (its.length) o.push([g[3] + its[0].tm, '<details data-acc="1"><summary style="' + RW + 'list-style:none;cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + bp + '<span style="' + T + '">최근 7일' + (num > its.length ? ' · 주요 ' + its.length + '건' : ' 뉴스') + '</span></span>' + K.plus + '</summary><span style="display:block;margin:2px 0 0;">' +
-        its.map(function (i, j) { var id = 'myal-' + g[3] + x.m + esc(x.t) + '-' + j, ln = !i.pb && i.u && !('pb' in i);   // 누르면 뉴스 화면과 같은 팝업, 팝업 글이 없는 기사만 원문 링크
-          return '<span' + (i.pb ? ' data-news-pop="' + id + '" role="button" tabindex="0" aria-haspopup="dialog"' : '') + ' style="display:block;padding:8px 0;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '"><' + (ln ? 'a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : 'span') + ' style="display:block;font-size:15px;line-height:22px;color:#111;text-decoration:none;white-space:normal;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + '<span style="display:block;margin-top:2px;font-size:13px;line-height:19px;color:' + NOTE + ';">' + esc(i.w) + '</span></span>' + popBody(i, id); }).join('') + '</span></details>']);
-    });
-    if (e && dday(e) <= SOON) o.push(['e' + e, '<span style="' + RW + '">' + pill('area', dn(e)) + '<span style="' + T + '">실적 발표 ' + mdw(e) + '</span></span>', 1]);   // 셋째 칸 1 = 종을 누르지 않아도 펼쳐 둔다
-    return o;
-  }
+  /* 알림 · 종 = hold_alert.js (모의투자와 함께 씀) */
+  var AL = W.NFHoldAlert(K, X, HD, { H: function () { return H; }, seen: 'as-alert-seen-', news: function (x) { return newsGet(x); }, fav: FAV }), dday = AL.dday, earn = AL.earn, SOON = AL.SOON, dn = AL.dn, mdw = AL.mdw, schedule = AL.schedule, popBody = AL.popBody;
 
-  /* ───────── 가격 | 차트 ───────── */
-  var BELL = {}, SCH = null;
-  /* 시장 전체 일정(FOMC · 휴장 …) — 사흘 앞까지, 그 시장 탭의 종목 줄 위 한 칸에(관심 투자자 예정 줄도 같은 카드). 일본 · 홍콩만의 일정은 알림 화면에만 있다 */
-  function events(m) {
-    var o = []; (SCH ? SCH.weeks : []).forEach(function (w) { w.days.forEach(function (d) { var n = dday(d.day); if (n < 0 || n > SOON) return; d.items.forEach(function (i) { if ((i.m || []).indexOf(m) >= 0) o.push({ d: d.day, w: i.w, t: /^\d/.test(i.t) ? i.t : '' }); }); }); });
-    return o;
-  }
-  function eventKeys(m) { return events(m).map(function (i) { return 'c' + i.d + i.w; }); }
-  function topBox(m) {
-    var h = events(m).map(function (i) {
-      return '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px;line-height:22px;color:#111;"><span style="display:flex;align-items:center;gap:8px;min-width:0;">' + pill('area', dn(i.d)) + '<span style="min-width:0;white-space:normal;word-break:keep-all!important;">' + esc(i.w) + '</span></span><span style="flex:none;color:' + NOTE + ';white-space:nowrap;">' + mdw(i.d) + (i.t ? ' ' + i.t : '') + '</span></span>';
-    }).join('') + (FAV ? FAV.alerts(favMs(m)) : '');
-    return h ? '<div data-top-alerts style="margin:0 0 10px;' + K.box + 'padding-top:6px;padding-bottom:6px;">' + h + '</div>' : '';
-  }
-  function favMs(m) { var ms = order().filter(function (o) { return H.h.some(function (x) { return x.m === o; }); }); return [m].concat(m === ms[0] ? ['kr', 'us'].filter(function (o) { return ms.indexOf(o) < 0; }) : []); }   // 관심 투자자 거래를 싣는 탭 = 그 시장 탭, 보유 종목이 없는 시장의 거래는 첫 탭에
-  function akey(m) { return H.h.filter(function (x) { return x.m === m; }).map(function (x) { return alerts(x).map(function (a) { return x.t + a[0]; }).join('+'); }).filter(Boolean).concat(eventKeys(m), FAV ? FAV.keys(favMs(m)) : []).join(','); }
-  function seenKey(m) { try { return localStorage.getItem('as-alert-seen-' + m); } catch (e) { return ''; } }
-  /* 사흘 앞 일정이 있거나 관심 투자자가 그날 거래했으면 종을 누르지 않아도 그 글 줄만 펼쳐 둔다 — 종을 눌러 끄면 닫히고, 그날 것은 다시 저절로 펼치지 않는다 */
-  function soon(m) { return eventKeys(m).length || (FAV && FAV.keys(favMs(m)).length) || H.h.some(function (x) { return x.m === m && alerts(x).some(function (a) { return a[2]; }); }); }
-  function favOpen(m) { return BELL[m] == null ? !!(soon(m) && seenKey(m) !== akey(m)) : BELL[m]; }
-  function shown(x) { var a = alerts(x); return BELL[x.m] == null && favOpen(x.m) ? a.filter(function (i) { return i[2]; }) : a; }
-  function bell(m) {
-    var k = akey(m); if (!k) return '';
-    var seen = seenKey(m);
-    var h = K.bell.replace(/__N__/g, k.split(',').length).replace('__ON__', favOpen(m));
-    return seen === k ? h.replace(/<b>.*?<\/b>/, '') : h;
-  }
   /* ───────── 보유 종목 탭 그리기 ───────── */
   var CT = '';
   function hold() {
@@ -338,7 +289,6 @@
      종목 페이지에 이미 있는 `뉴스` 구획을 읽어 보유 종목 것만 모은다. 같은 날 다시 열면 이 탭에 담아 둔 것을 쓴다(sessionStorage). */
   var NK = 'my-news3-', NS = 'all', NN = 5, DKO = { '긍정': 'positive', '부정': 'negative', '불확실': 'uncertain', '중립': 'neutral', '상승': 'positive', '하락': 'negative' };
   function newsGet(x) { try { var o = JSON.parse(sessionStorage.getItem(NK + x.m + x.t) || 'null'); return o && o.d === today() ? o : null; } catch (e) { return null; } }
-  function popBody(i, id) { return i.pb ? '<div data-news-pop-body="' + id + '" data-news-pop-title="' + esc(i.pt) + '" hidden>' + (K.popFix || []).reduce(function (h, f) { return h.split(f[0]).join(f[1]); }, i.pb) + '</div>' : ''; }   // 뉴스 팝업 글 — 뉴스 화면 · 하락 요인 줄이 같이 씀
   function newsLoad(x) {
     var o = newsGet(x), r = row(x); if (o) return Promise.resolve(o);
     var put = function (o) { o.d = today(); try { sessionStorage.setItem(NK + x.m + x.t, JSON.stringify(o)); } catch (e) {} return o; };
@@ -442,7 +392,6 @@
   function wipe() { ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-home-mkt', 'as-alert-seen-us', 'as-alert-seen-kr', GK].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { Object.keys(sessionStorage).forEach(function (k) { if (!k.indexOf(NK)) sessionStorage.removeItem(k); }); } catch (e) {} location.replace(url('')); }
 
   /* ───────── 알림 — 이번 주 주요 일정(토 · 일에는 다음 주) ───────── */
-  function schedule() { var G = 'red6keep-droid/alphascope'; return K.sched ? Promise.resolve(K.sched) : X.getJ(['https://raw.githubusercontent.com/' + G + '/gh-pages/schedule.json', 'https://cdn.jsdelivr.net/gh/' + G + '@gh-pages/schedule.json']); }
   function alertPage() {
     var b = $('#my-alert'); if (!b) return; b.innerHTML = WAIT;
     schedule().then(function (s) {
@@ -499,7 +448,7 @@
     var t = e.target, b; if (!t.closest) return;
     if (t.closest('[data-ms-add]')) { e.preventDefault(); openSheet(); return; }
     if ((b = t.closest('[data-ct]'))) { CT = b.getAttribute('data-ct'); $$('[data-ct]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); pane(); return; }
-    if ((b = t.closest('[data-hbell]'))) { BELL[CT] = !favOpen(CT); try { localStorage.setItem('as-alert-seen-' + CT, akey(CT)); } catch (x) {} pane(); return; }
+    if ((b = t.closest('[data-hbell]'))) { AL.toggle(CT); pane(); return; }
     if ((b = t.closest('[data-nf]'))) { NS = b.getAttribute('data-nf'); NN = 5; news(); return; }
     if (t.closest('[data-nmore]')) { NN += 10; news(); return; }
     if ((b = t.closest('[data-act]'))) { doAct(b.getAttribute('data-act')); return; }
@@ -529,7 +478,7 @@
   W.NFMy = { H: function () { return H; }, F: F, B: B, posAt: posAt, fxAt: fxAt, sells: sells, name: name, line: line, ud: ud, cards: cards, tip: tip, sw: sw, K: K, r1: r1, pctS: pctS, wonH: wonH, krw: krw, sector: function (x) { var r = row(x); return (r && r.s) || (r && L[x.m].etf[x.t] ? 'ETF' : '기타'); }, dayMove: dayMove, toEnd: toEnd, today: today, logo: logo, order: order };
   if (V === 'set') settings();
   if (V === 'alert') alertPage();
-  if (!V && H.h.length) schedule().then(function (s) { SCH = s; pane(); }).catch(function () {});   // 못 받으면 일정 줄만 없다
+  if (!V && H.h.length) AL.load().then(function () { pane(); }).catch(function () {});   // 못 받으면 일정 줄만 없다
   if (V === 'move') { move('start'); Promise.all(['us', 'kr'].map(list)).then(function () { move(MV); }, function () {}); }
   all();
   if (V === '') { posts(); (function w(n) { if (!watchEmpty() && n) setTimeout(function () { w(n - 1); }, 200); })(100); }

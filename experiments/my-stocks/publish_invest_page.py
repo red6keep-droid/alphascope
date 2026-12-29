@@ -113,7 +113,7 @@ def kit(mock, two=None):
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
              + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "성적표"), (3, "투자자"), (4, "투자법"))))
     my, _ = MYP.kit(mock)
-    k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
+    k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk", "blank", "pill", "plus", "box", "bell", "popFix", "sched")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
          **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(성적표 = MY 투자 분석)가 쓰는 것
          "whoSay": WHO_SAY, "rankSay": RANK_SAY, "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
@@ -221,13 +221,13 @@ def me_kit(mock, here):
 
 
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
-    css += MI.BAR_CSS + f"<style>{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
+    css += MI.BAR_CSS + f"<style>{MYP.POP_CSS.replace("#nf-my", "#nf-inv")}{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], full=False) + f"<script>\n{js['invest_open.js']}\n</script>"
     return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 

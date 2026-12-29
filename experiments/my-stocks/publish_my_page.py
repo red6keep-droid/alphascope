@@ -106,6 +106,10 @@ def mock_calendar():
         return None
 
 
+BLANK = [("buy", "trade", "아직 매수한 기록이 없습니다", "종목을 매수하면 여기에 쌓입니다"), ("sell", "trade", "아직 매도한 기록이 없습니다", "종목을 매도하면 여기에 쌓입니다"),
+         ("profit", "profit", "아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"), ("period", "profit", "이 기간에는 수익 기록이 없습니다", "기간을 넓히면 지난 기록을 볼 수 있습니다")]
+
+
 def kit(mock):
     """스크립트에 넘기는 디자인 조각."""
     here = MOCK if mock else "/p/my.html"
@@ -143,6 +147,7 @@ def kit(mock):
             f'다른 기기에서 쓰던 내용이 있나요? <a href="{here}?v=move&amp;r=1" style="{MY.WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a>', center=True, margin="30px 0 0")).replace("data-my-hero=", "data-my-hero data-x="),
         "noWatch": MY.empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", MY.orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', "data-sl-add")),
         "noPosts": MY.empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", google(), center=True),
+        "blank": {n: MY.empty_tab(t, s, MY.MI_IMG.format("mi_empty_" + i), under=True).replace("../../mock-invest/output/img/", "../../mock-invest/output/img/" if mock else IMG + "my/") for n, i, t, s in BLANK},   # 거래 · 수익 탭의 빈 칸(hold_kit.js) — 모의투자도 같은 것
         "noReport": MY.empty_tab(*MY.NO_REPORT, MY.MY_IMG.format("my_empty_report")),
         "noNews": MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), "noSched": MS.empty_card("다가오는 실적 발표가 없습니다", MY.NO_SCHED),
         "q": question_shells(), "qi": {t: dk.ICON_GLYPHS[IR.Q_ICON[t.replace("¶", " ")]] for t in Q_TITLES}, "say": say, "sayImg": "say/c_%D%_say_%K%.webp",
@@ -183,7 +188,7 @@ def css(sheet_css):
 
 def body(mock=False):
     k, sheet_css = kit(mock)
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("hold_kit.js", HERE), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("my_page.js", HERE), ("candle_chart.js", EXP), ("stock_lists.js", os.path.join(EXP, "stock-lists")))}
     data = json.dumps(k, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     fav = FK.tag(MOCK_INVEST, MOCK, MY.CM + "avatars/", MOCK_PUB) if mock else FK.tag("/p/invest.html", f"/p/{KEY}.html", IMG + "board/avatars/", fix=lambda h: assets(h, False))
     for f, t in js.items():
@@ -191,7 +196,7 @@ def body(mock=False):
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 줄 없이(내 것만 보이는 화면) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
     return (css(sheet_css) + '<span data-no-share="1" hidden></span>' + dk.WRAP_OPEN + '<div id="nf-my"></div>' + dk.WRAP_CLOSE   # 본문 글꼴 틀 — 모의투자 · 다른 페이지와 같게
-            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n{fav}<script>\n{js['my_page.js']}\n</script>\n"
+            + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['hold_alert.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n{fav}<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
 
 
