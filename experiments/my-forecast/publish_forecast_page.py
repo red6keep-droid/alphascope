@@ -121,6 +121,7 @@ def kit(mock):
          "gauge": gauges(), "card": record_card(), "label": label, "first": first,
          "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
+         "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
          "asker": "grade/mid_question.webp", "myFace": [WR.my_face(g) for g in range(8)],
          "none": {"run": empty("기다리는 전망이 아직 없습니다"), "done": empty("결과가 나온 전망이 아직 없습니다")}, "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
@@ -148,6 +149,13 @@ def body(mock=False):
 
 
 # ---------------------------------------------------------------- 목업 자료 — 예시 전망을 서버 · 판정 실행이 만드는 파일과 같은 꼴로
+
+def mock_counts(x):
+    """목업 수 — [상승이라고 생각, 하락이라고 생각, 좋아요, 싫어요]. 정하는 법은 확정 목업(M.sides · M.mc.counts)과 같다."""
+    h = sum(ord(ch) * (i + 1) for i, ch in enumerate(x["id"]))
+    same, other = 3 + h % 17, h % 6
+    return [*((same, other) if x["way"] == "up" else (other, same)), *M.mc.counts(x["id"])]
+
 
 def mock_data(dst):
     codes = {n: (m, c, "index") for m, c, n in INDEX}
@@ -201,6 +209,7 @@ def mock_data(dst):
     save("v1/fc/new.json", {"v": 1, "items": items[:100]})
     for pid in {x["pid"] for x in items}:
         me = [x for x in items if x["pid"] == pid]
+        save(f"v1/fc/r/{pid}.json", {"v": 1, "n": {x["id"]: mock_counts(x) for x in me}})
         save(f"v1/fc/m/{pid}.json", {"v": 1, "pid": pid, "nick": me[0]["nick"], "open": [x for x in me if "res" not in x], "done": [x for x in me if "res" in x]})
     for m, c in {(x["mkt"], x["code"]) for x in items}:
         save(f"v1/fc/t/{m}/{c.replace('^', '_')}.json", {"v": 1, "mkt": m, "code": c, "items": [x for x in items if (x["mkt"], x["code"]) == (m, c)]})

@@ -652,6 +652,27 @@ await T("안 고르고 등록 = 이유 칸 없음", "201/false", async () => { c
 await T("가린 전망 = 이야기만 빠지고 이유는 남음", "undefined/2", async () => { const r = (await call("POST", "/v1/admin/forecast/hide", { admin: true, body: { id: w1.id, hide: true } })).body.item; return `${r.text}/${r.why.length}`; });
 whySrv.close();
 
+// ── 전망의 생각 버튼 · 좋아요 · 싫어요(12-30) ─────────
+group = "전망 누르기";
+const press = (uid, id, o) => call("POST", "/v1/forecast/react", { uid, body: { id, ...o } });
+const seen = async (uid, ids) => (await call("GET", `/v1/forecast/react?ids=${ids}`, { uid })).body;
+const cnt = async (id) => ((await file(`v1/fc/r/${id.split("-")[0]}.json`)).body.n[id] || []).join();
+for (const u of ["fp1", "fp2", "fp3"]) await nick(u, "누름이" + u.slice(2));
+clock += DAY;
+const p1 = (await fc("fp1", { code: "TSLA" })).body.item;
+await T("상승이라고 생각 = 수 파일에 실림", "200/up/1,0,0,0/1,0,0,0", async () => { const r = await press("fp2", p1.id, { side: "up" }); return `${r.status}/${r.body.side}/${r.body.n}/${await cnt(p1.id)}`; });
+await T("반대쪽을 누르면 옮겨감", "0,1,0,0", async () => { await press("fp2", p1.id, { side: "down" }); return cnt(p1.id); });
+await T("좋아요는 생각과 따로", "down/up/0,1,1,0", async () => { const r = await press("fp2", p1.id, { v: "up" }); return `${r.body.side}/${r.body.v}/${await cnt(p1.id)}`; });
+await T("같은 것 두 번 · 안 누른 것 취소", "409/409", async () => `${st(await press("fp2", p1.id, { v: "up" }))}/${st(await press("fp3", p1.id, { v: null }))}`);
+await T("동시에 같은 것 둘 = 수는 하나만", "1", async () => { await Promise.all([press("fp3", p1.id, { v: "down" }), press("fp3", p1.id, { v: "down" })]); return (await cnt(p1.id)).split(",")[3]; });
+await T("내가 누른 것 · 내 전망 번호", "down/up/0,1,1,1/null/true/0", async () => { const a = await seen("fp2", p1.id), me = await seen("fp1", p1.id); return `${a.reacts[p1.id].side}/${a.reacts[p1.id].v}/${a.reacts[p1.id].n}/${a.pid}/${me.pid === p1.pid}/${Object.keys(me.reacts).length}`; });
+await T("내 전망 · 없는 전망 · 로그인 없이 · 틀린 값 · 둘을 한꺼번에", "400/404/401/400/400", async () => `${st(await press("fp1", p1.id, { v: "up" }))}/${st(await press("fp2", "aaaaaaaaaaaa-zzzzzzzz", { v: "up" }))}/${st(await call("POST", "/v1/forecast/react", { body: { id: p1.id, v: "up" } }))}/${st(await press("fp2", p1.id, { v: "x" }))}/${st(await press("fp2", p1.id, { v: "down", side: "up" }))}`);
+await T("둘 다 취소하면 누름 줄도 없음", "0,0,0,1/0", async () => { await press("fp2", p1.id, { side: null }); await press("fp2", p1.id, { v: null }); return `${await cnt(p1.id)}/${Object.keys((await seen("fp2", p1.id)).reacts).length}`; });
+await T("하루 30번 = 댓글과 같은 수 · 취소는 됨", "429/daily/200/0", async () => { let r; for (let i = 0; i < 40; i++) { r = await press("fp3", p1.id, { side: i % 2 ? "down" : "up" }); if (r.status !== 200) break; } const c = await press("fp3", p1.id, { side: null }); return `${r.status}/${r.body.error}/${c.status}/${(await call("GET", "/v1/me", { uid: "fp3" })).body.left.reacts}`; });
+await T("가려도 · 받아 가도 수 파일은 그대로", "0,0,0,1", async () => { await call("POST", "/v1/admin/forecast/hide", { admin: true, body: { id: p1.id, hide: true } }); await fcDump(); return cnt(p1.id); });
+await T("누른 사람 탈퇴 = 수는 남고 누름 줄은 지움", "0,0,0,1/0", async () => { await call("DELETE", "/v1/me", { uid: "fp3" }); await nick("fp3", "누름이셋"); return `${await cnt(p1.id)}/${Object.keys((await seen("fp3", p1.id)).reacts).length}`; });
+await T("글쓴이 탈퇴 = 수 파일도 지움 · 더 못 누름", "404/404", async () => { await call("DELETE", "/v1/me", { uid: "fp1" }); return `${(await file(`v1/fc/r/${p1.pid}.json`)).status}/${st(await press("fp2", p1.id, { v: "up" }))}`; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

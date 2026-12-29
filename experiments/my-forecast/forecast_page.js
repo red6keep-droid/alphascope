@@ -79,13 +79,18 @@
       + (f.n == null ? '' : '<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, name) + '</span></li>');
     return li && '<details class="mf-fold" data-acc="1"' + (open ? ' open' : '') + '><summary><span>시나리오 근거</span>' + K.fold + '</summary><ul class="mf-facts">' + li + '</ul></details>';
   }
+  function thumbs(f) {   /* 생각 버튼 둘(글쓴이와 같은 쪽 먼저) · 좋아요 · 싫어요 — 수와 내가 누른 것은 펼칠 때 채운다(counts) */
+    function side(d, w) { return '<button class="mf-side-b" type="button" data-side="' + (d ? 'up' : 'down') + '" aria-pressed="false"><i class="' + (d ? 'mf-up' : 'mf-dn') + '">' + (d ? '▲' : '▼') + '</i>' + w + ' ' + (d ? '상승' : '하락') + '이라고 생각해요<span></span></button>'; }
+    function lk(d) { return '<button class="cv-react" type="button" data-react="' + d + '" aria-label="' + (d === 'up' ? '좋아요' : '싫어요') + '">' + K.thumb[d] + '<span></span></button>'; }
+    return '<div class="mf-react comments" data-fc-react="' + esc(f.id) + '"><div class="mf-sides">' + side(up(f), '저도') + side(!up(f), '저는') + '</div><span class="mf-lk">' + lk('up') + lk('down') + '</span></div>';
+  }
   function row(f, link) {
     var i = info(f);
     return '<li class="mf-row' + (link ? ' is-fold' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
       + '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (st(f) === 'hit' ? '' : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>'
       + title(f, i, link) + win(f)
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
-      + basis(f, i.name, !link)
+      + basis(f, i.name, !link) + thumbs(f)
       + (link ? '' : '<div class="fc-report"><button type="button" data-fc-report="' + esc(f.id) + '">신고</button></div>') + '</div></li>';
   }
   function mini(f) {
@@ -124,7 +129,8 @@
   // ---------------------------------------------------------------- 누르기 · 창
   R.addEventListener('click', function (e) {
     var t = e.target, g = t.closest('[data-fc-tog]'), rp = t.closest('[data-fc-report]'), h;
-    if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) charts(li); return; }
+    if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) { charts(li); counts(li); } return; }
+    if (t.closest('.mf-react button')) { press(t.closest('.mf-react button')); return; }
     if (rp) { report(rp.getAttribute('data-fc-report')); return; }
     if (t.closest('a,button,[data-tip],.mf-chart,.mf-fold')) return;
     h = t.closest('[data-href]'); if (h) location.href = h.getAttribute('data-href');
@@ -137,6 +143,50 @@
   function member(go) { board().then(function (b) { b.need(function () { go(b); }); }).catch(function () {}); }
   function said(b, e) { b.say((e && e.status && e.message) || '잠시 뒤 다시 시도해 주세요.'); }
   function report(id) { member(function (b) { pop('report', function () { b.api('POST', '/v1/forecast/report', { id: id }).then(function () { b.say('신고를 받았습니다.', 'ok'); }, function (e) { said(b, e); }); }); }); }
+  /* 생각 버튼 · 좋아요 · 싫어요 — NUM 전망마다 [상승 · 하락이라고 생각, 좋아요, 싫어요](글쓴이마다 파일 하나, 펼칠 때 받음) · MY 내가 누른 것(로그인한 때만, 화면에 있는 전망을 한 번에 물음) */
+  var NUM = {}, MY = {}, ASK = {}, MYPID = null, LINE = Promise.resolve();
+  function paint(id) {
+    var n = NUM[id] || [], my = MY[id] || {};
+    $$('[data-fc-react="' + id + '"]', R).forEach(function (box) {
+      $$('button', box).forEach(function (b) {
+        var s = b.getAttribute('data-side'), d = s || b.getAttribute('data-react'), k = n[(s ? 0 : 2) + (d === 'up' ? 0 : 1)]; $('span', b).textContent = k == null ? '' : k;
+        if (s) b.setAttribute('aria-pressed', my.side === d); else { b.classList.toggle('is-on', my.v === d); b.setAttribute('aria-pressed', my.v === d); b.setAttribute('aria-label', (d === 'up' ? '좋아요' : '싫어요') + (k == null ? '' : ' ' + k)); }
+      });
+    });
+  }
+  function counts(root) {
+    var ids = $$('[data-fc-react]', root).map(function (b) { return b.getAttribute('data-fc-react'); });
+    ids.forEach(function (id) {
+      var p = id.split('-')[0]; paint(id);
+      Q.once('N' + p, function () { return data('r/' + p + '.json'); }).then(function (f) { if (!NUM[id]) NUM[id] = (f && f.n[id]) || [0, 0, 0, 0]; paint(id); }, function () {});   // 수를 못 받으면 수 자리만 비운다
+    });
+    X.until(function () { return W.NFAuth && W.NFBoard && W.NFBoard.api; }).then(function () { return W.NFAuth.ready ? W.NFAuth.ready() : null; }).then(function () { return W.NFAuth.user() ? asked() : null; }).catch(function () {});
+  }
+  function asked() {   /* 아직 안 물어본 전망에 내가 누른 것을 받아 온다 */
+    var ids = $$('[data-fc-react]', R).map(function (b) { return b.getAttribute('data-fc-react'); }), a = ids.filter(function (id) { return !ASK[id]; }).slice(0, 200);
+    if (a.length) {
+      var p = W.NFBoard.api('GET', '/v1/forecast/react?ids=' + a.join(',')).then(function (r) { MYPID = r.pid; a.forEach(function (id) { var m = r.reacts[id]; MY[id] = m || {}; if (m && m.n) NUM[id] = m.n; paint(id); }); });
+      a.forEach(function (id) { ASK[id] = p; }); p.catch(function () { a.forEach(function (id) { delete ASK[id]; }); });
+    }
+    return Promise.all(ids.map(function (id) { return ASK[id]; }));
+  }
+  function press(b) {
+    var id = b.closest('[data-fc-react]').getAttribute('data-fc-react'), s = b.getAttribute('data-side'), k = s ? 'side' : 'v', d = s || b.getAttribute('data-react');
+    member(function (bd) {
+      LINE = LINE.then(asked).then(function () {   // 잇달아 눌러도 한 번에 하나씩
+        if (id.split('-')[0] === MYPID) { bd.say('내 전망에는 누를 수 없습니다.', 'no'); return; }
+        var was = MY[id][k] || null, to = was === d ? null : d, my = MY[id], num = NUM[id], o = { id: id }; o[k] = to;
+        var n = num && num.slice(), at = function (x) { return (s ? 0 : 2) + (x === 'up' ? 0 : 1); };
+        if (n) { if (was) n[at(was)] = Math.max(0, n[at(was)] - 1); if (to) n[at(to)]++; NUM[id] = n; }
+        MY[id] = { side: my.side, v: my.v }; MY[id][k] = to; paint(id);
+        if (to && !s) { var sv = $('svg', b); b.style.setProperty('--cx', (sv.offsetLeft + sv.clientWidth / 2) + 'px'); b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); setTimeout(function () { b.classList.remove('is-pop'); }, 600); }
+        return bd.api('POST', '/v1/forecast/react', o).then(function (r) { if (r.n) NUM[id] = r.n; paint(id); }, function (e) {
+          MY[id] = my; NUM[id] = num; if (e && e.code === 'same') delete ASK[id];   // 다른 기기에서 이미 누름 → 다음에 누를 때 다시 물어본다
+          paint(id); said(bd, e);
+        });
+      }).catch(function (e) { said(bd, e); });
+    });
+  }
   function mine() {   /* 내 전망 번호 · 오늘 남은 수 — 로그인 전이면 null */
     return X.until(function () { return W.NFAuth && W.NFBoard && W.NFBoard.api; }).then(function () { return W.NFAuth.ready ? W.NFAuth.ready() : null; }).then(function () { return W.NFAuth.user() ? W.NFBoard.api('GET', '/v1/forecast') : null; });
   }
@@ -174,7 +224,7 @@
       return Promise.all([data(tpath(f.mkt, f.code)).catch(function () { return null; }), lists(f.kind === 'stock' ? [f.mkt] : [])]).then(function (b) {
         var xs = merge(b[0] && b[0].items, function (x) { return x.mkt === f.mkt && x.code === f.code; }).filter(function (x) { return x.id !== id && st(x) === 'run'; });
         var box = [['상승 쪽', 'mf-up', 'up'], ['하락 쪽', 'mf-dn', 'down']].map(function (s) { var g = xs.filter(function (x) { return x.way === s[2]; }); return g.length ? '<div class="mf-box"><div class="mf-side ' + s[1] + '">' + s[0] + '<small>' + g.length + '건</small></div>' + g.map(mini).join('') + '</div>' : ''; }).join('');
-        put('<ul class="mf-list">' + row(f, false) + '</ul>' + (box ? '<div class="mf-sec"><h2>' + esc(info(f).name) + '의 다른 전망</h2>' + box + '</div>' : '')); charts(R);
+        put('<ul class="mf-list">' + row(f, false) + '</ul>' + (box ? '<div class="mf-sec"><h2>' + esc(info(f).name) + '의 다른 전망</h2>' + box + '</div>' : '')); charts(R); counts(R);
       });
     }).catch(function () { put(X.retry('전망을 불러오지 못했습니다')); });
   }

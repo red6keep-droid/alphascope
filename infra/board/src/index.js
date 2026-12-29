@@ -372,6 +372,14 @@ async function createReply(env, uid, now, b, gap) {
   return { item: view(await env.DB.prepare(`${SEL} WHERE i.id = ?`).bind(id).first(), env.OWNER_UID) };
 }
 
+// 하루 30번을 하나 쓴다 — 댓글과 전망이 같이 쓰는 수
+async function takeReact(env, uid, now, what) {
+  await env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now).run();
+  const r = await env.DB.prepare(
+    "UPDATE users SET rn = CASE WHEN rday = ?1 THEN rn + 1 ELSE 1 END, rday = ?1 WHERE uid = ?2 AND banned = 0 AND ban_until <= ?4 AND (rday <> ?1 OR rn < ?3)"
+  ).bind(kstDay(now), uid, LIMIT_REACTS, now).run();
+  if (!r.meta.changes) fail(429, "daily", `${what} 하루 ${LIMIT_REACTS}번까지입니다.`);
+}
 // v = 'up' | 'down' | null(취소). 바꾸기 · 새 표는 하루 30번을 쓰고, 취소는 돌려주지 않는다(11-21 확정)
 async function react(env, uid, now, b) {
   const item = await env.DB.prepare("SELECT * FROM items WHERE id = ?").bind(idOk(b.item)).first();
@@ -384,14 +392,7 @@ async function react(env, uid, now, b) {
   const old = await env.DB.prepare("SELECT v FROM reacts WHERE item = ? AND uid = ?").bind(item.id, uid).first();
   const was = old ? old.v : null;
   if (was === v) fail(409, "same", v ? "이미 눌렀습니다." : "누른 적이 없습니다.");
-  if (v) {
-    const d = kstDay(now);
-    await env.DB.prepare("INSERT INTO users (uid, joined) VALUES (?, ?) ON CONFLICT(uid) DO NOTHING").bind(uid, now).run();
-    const r = await env.DB.prepare(
-      "UPDATE users SET rn = CASE WHEN rday = ?1 THEN rn + 1 ELSE 1 END, rday = ?1 WHERE uid = ?2 AND banned = 0 AND ban_until <= ?4 AND (rday <> ?1 OR rn < ?3)"
-    ).bind(d, uid, LIMIT_REACTS, now).run();
-    if (!r.meta.changes) fail(429, "daily", `좋아요 · 싫어요는 하루 ${LIMIT_REACTS}번까지입니다.`);
-  }
+  if (v) await takeReact(env, uid, now, "좋아요 · 싫어요는");
   const du = (v === "up" ? 1 : 0) - (was === "up" ? 1 : 0);
   const dd = (v === "down" ? 1 : 0) - (was === "down" ? 1 : 0);
   await env.DB.batch([
@@ -643,6 +644,7 @@ async function investStore(env, now, b) {
 // 전망 표의 열쇠 = 전망 번호 pid + 받은 시각(보조 색인 없음 → 등록 1건 = 2줄). uid 는 fc_users 에만 있고 파일 · 받아 가는 목록에는 pid 만 나간다.
 // 판정은 여기서 하지 않고 D1 에도 쓰지 않는다 — 하루 한 번 실행이 /v1/admin/forecast 로 받아 가 종가 · 과거 기록으로 셈하고 읽기 파일을 다시 만든다.
 // 여기서 쓰는 파일 셋은 등록 바로 뒤에 보이게 하는 사본이다(그 실행이 다시 만들면 어긋난 것이 맞춰진다):
+//   (누른 수는 넷째 파일 v1/fc/r/{pid}.json 에 따로 — 그 실행은 건드리지 않는다)
 //   v1/fc/m/{pid}.json 회원(open 기다리는 전망 · done 결과가 나온 전망) · v1/fc/t/{시장}/{대상}.json 같은 대상의 전망 · v1/fc/new.json 모아 보기 최신
 // env.FC_OPEN 이 "1" 이 아니면 회원 등록을 받지 않는다(가상 투자자 글은 운영 키로만).
 const FC_RULE = 1;                                  // 받는 규칙이 바뀌면 올린다(전망 줄마다 적힘)
@@ -660,6 +662,7 @@ const FC_WHY_BASE = (mkt) => ["https://alpha-scope.pages.dev/", `https://raw.git
 const fcId = (pid, at) => `${pid}-${at.toString(36)}`;
 const fcTarget = (mkt, code) => `v1/fc/t/${mkt}/${code.replace("^", "_")}.json`;
 const fcMember = (pid) => `v1/fc/m/${pid}.json`;
+const fcCount = (pid) => `v1/fc/r/${pid}.json`;
 const FC_FEED = "v1/fc/new.json";
 
 // 전망 한 줄(파일 · 응답). 가린 글은 이야기만 빠진다
@@ -677,7 +680,7 @@ function fcView(r, u) {
 async function fcEdit(env, path, make) {
   for (let i = 0; i < 3; i++) {
     const o = await env.FILES.get(path);
-    const data = make(o ? await o.json() : null);
+    const data = await make(o ? await o.json() : null);
     if (data === undefined) return true;
     if (await env.FILES.put(path, JSON.stringify(data), { httpMetadata: FILE_HEAD, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) })) return true;
   }
@@ -773,6 +776,7 @@ async function fcMine(env, uid, now) {
 // 탈퇴 = 전망 줄 · 회원 줄 · 회원 파일을 지운다(보관 없음). 대상 파일 · 모아 보기에 남은 줄은 fc_stale 에 적어 나눠 지우고,
 // 번호만 fc_gone 에 남겨 하루 한 번 실행이 그 번호의 기록 · 파일을 지우게 한다
 async function fcLeave(env, uid, now) {
+  await env.FC.prepare("DELETE FROM fc_reacts WHERE uid = ?").bind(uid).run();   // 누가 눌렀는지만 지운다 — 수는 댓글처럼 남는다
   const r = await env.FC.prepare("SELECT pid FROM fc_users WHERE uid = ?").bind(uid).first();
   if (!r) return;
   await env.FC.batch([
@@ -783,7 +787,7 @@ async function fcLeave(env, uid, now) {
     env.FC.prepare("DELETE FROM fc_users WHERE pid = ?").bind(r.pid),
   ]);
   await env.DB.prepare("DELETE FROM reports WHERE item >= ?1 || '-' AND item < ?1 || '.'").bind(r.pid).run();   // 그 회원의 전망이 받은 신고
-  await env.FILES.delete(fcMember(r.pid));
+  await env.FILES.delete([fcMember(r.pid), fcCount(r.pid)]);
 }
 async function fcDrain(env, max) {
   const rows = (await env.FC.prepare("SELECT k, pid FROM fc_stale LIMIT ?").bind(max).all()).results;
@@ -839,6 +843,51 @@ async function fcReport(env, uid, now, b) {
   if (await takeReport(env, uid, now, { id: b.id, guard: r.guard }, "etc", wrote) && !hidden) { await fcHide(env, now, b.id, true); hidden = true; }
   return { id: b.id, reported: true, hidden };
 }
+// 생각 버튼(side) · 좋아요 · 싫어요(v) — {id, side} 또는 {id, v}, 값은 up | down | null(취소). 하루 수 · 내 것은 못 누름은 댓글과 같다.
+// 한 사람 · 전망 하나 = 한 줄(fc_reacts), 수는 전망 줄에(su · sd = 상승 · 하락이라고 생각, lk · dk = 좋아요 · 싫어요). 화면은 글쓴이마다 하나인 수 파일을 읽는다
+const FC_IDS = 200;
+async function fcReact(env, uid, now, b) {
+  const k = b.side !== undefined ? "side" : "v", to = b[k];
+  if ((b.side !== undefined && b.v !== undefined) || !(to === null || to === "up" || to === "down")) fail(400, "v", "누른 값이 틀렸습니다.");
+  const [f] = await fcRows(env, [b.id]);
+  if (!f) fail(404, "gone", "없는 전망입니다.");
+  if (f.uid === uid) fail(400, "self", "내 전망에는 누를 수 없습니다.");
+  const u = await userRow(env, uid);
+  needAgree(env, uid, u);
+  notStopped(u, now);
+  const old = (await env.FC.prepare("SELECT side, v FROM fc_reacts WHERE uid = ? AND pid = ? AND at = ?").bind(uid, f.pid, f.at).first()) || { side: null, v: null };
+  const same = () => fail(409, "same", to ? "이미 눌렀습니다." : "누른 적이 없습니다.");
+  if (old[k] === to) same();
+  if (to) await takeReact(env, uid, now, "생각 버튼 · 좋아요 · 싫어요는");
+  const d = (x) => (to === x ? 1 : 0) - (old[k] === x ? 1 : 0), [a, z] = k === "side" ? ["su", "sd"] : ["lk", "dk"], next = { ...old, [k]: to };
+  // 수와 누름 줄을 한 묶음으로 — 동시에 두 번 들어오면 앞에서 읽은 줄과 달라져 둘 다 안 바뀐다
+  const [n] = await env.FC.batch([
+    env.FC.prepare(`UPDATE fc SET ${a} = MAX(0, ${a} + ?4), ${z} = MAX(0, ${z} + ?5) WHERE pid = ?2 AND at = ?3
+      AND (SELECT side FROM fc_reacts WHERE uid = ?1 AND pid = ?2 AND at = ?3) IS ?6 AND (SELECT v FROM fc_reacts WHERE uid = ?1 AND pid = ?2 AND at = ?3) IS ?7 RETURNING su, sd, lk, dk`)
+      .bind(uid, f.pid, f.at, d("up"), d("down"), old.side, old.v),
+    next.side || next.v
+      ? env.FC.prepare("INSERT INTO fc_reacts (uid, pid, at, side, v) SELECT ?1, ?2, ?3, ?4, ?5 WHERE changes() > 0 ON CONFLICT(uid, pid, at) DO UPDATE SET side = excluded.side, v = excluded.v").bind(uid, f.pid, f.at, next.side, next.v)
+      : env.FC.prepare("DELETE FROM fc_reacts WHERE uid = ? AND pid = ? AND at = ? AND changes() > 0").bind(uid, f.pid, f.at),
+  ]);
+  if (!n.results.length) same();
+  // 수는 파일을 읽은 뒤에 다시 꺼낸다 — 둘이 함께 눌러도 늦게 올린 쪽이 옛 수로 덮지 않는다
+  await fcEdit(env, fcCount(f.pid), async (o) => {
+    const c = await env.FC.prepare("SELECT su, sd, lk, dk FROM fc WHERE pid = ? AND at = ?").bind(f.pid, f.at).first();
+    return c ? { v: 1, n: { ...(o && o.n), [b.id]: [c.su, c.sd, c.lk, c.dk] } } : undefined;
+  });
+  const c = n.results[0];
+  return { id: b.id, side: next.side, v: next.v, n: [c.su, c.sd, c.lk, c.dk] };
+}
+// 화면에 있는 전망 중 내가 누른 것(?ids=번호,번호) + 내 전망 번호(내 것은 화면이 막는다)
+async function fcReacts(env, uid, ids) {
+  const k = ids.split(",").slice(0, FC_IDS).map((id) => FC_ID_RE.exec(id)).filter(Boolean).map((m) => [m[1], parseInt(m[2], 36)]);
+  const [me, rows] = await env.FC.batch([
+    env.FC.prepare("SELECT pid FROM fc_users WHERE uid = ?").bind(uid),
+    env.FC.prepare(`SELECT r.pid, r.at, r.side, r.v, f.su, f.sd, f.lk, f.dk FROM json_each(?2) j JOIN fc_reacts r ON r.uid = ?1 AND r.pid = json_extract(j.value, '$[0]') AND r.at = json_extract(j.value, '$[1]')
+      JOIN fc f ON f.pid = r.pid AND f.at = r.at`).bind(uid, JSON.stringify(k)),
+  ]);
+  return { pid: me.results.length ? me.results[0].pid : null, reacts: Object.fromEntries(rows.results.map((r) => [fcId(r.pid, r.at), { side: r.side, v: r.v, n: [r.su, r.sd, r.lk, r.dk] }])) };
+}
 // 운영 현황 `가려진 글` · `확인할 신고`에 댓글과 나란히 실을 줄(kind = forecast). 확인할 신고는 신고 줄마다 하나
 async function fcForAdmin(env, rows, reps) {
   if (!rows.length) return [];
@@ -890,7 +939,10 @@ async function fcReplay(env, now, b) {
 // 그 실행이 탈퇴한 번호의 기록 · 파일을 지운 뒤 알린다 {pids}
 async function fcGoneAck(env, b) {
   const pids = (Array.isArray(b.pids) ? b.pids : []).filter((p) => typeof p === "string").slice(0, 90);
-  if (pids.length) await env.FC.batch(pids.map((p) => env.FC.prepare("DELETE FROM fc_gone WHERE pid = ?").bind(p)));
+  if (pids.length) await env.FC.batch([
+    env.FC.prepare("DELETE FROM fc_reacts WHERE pid IN (SELECT value FROM json_each(?))").bind(JSON.stringify(pids)),   // 지워진 전망에 남은 누름 줄 — 표를 훑으므로 하루 한 번 여기서
+    ...pids.map((p) => env.FC.prepare("DELETE FROM fc_gone WHERE pid = ?").bind(p)),
+  ]);
   return { cleared: pids.length };
 }
 
@@ -1252,6 +1304,10 @@ async function route(req, env) {
   if (req.method === "POST" && path === "/v1/post") return json(await createPost(env, uid, now, await body(req)), 201);
   if (req.method === "POST" && path === "/v1/reply") return json(await createReply(env, uid, now, await body(req)), 201);
   if (req.method === "POST" && path === "/v1/react") return json(await react(env, uid, now, await body(req)));
+  if (path === "/v1/forecast/react") {
+    if (req.method === "GET") return json(await fcReacts(env, uid, url.searchParams.get("ids") || ""));
+    if (req.method === "POST") return json(await fcReact(env, uid, now, await body(req)));
+  }
   if (req.method === "POST" && path === "/v1/forecast/report") return json(await fcReport(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/report") return json(await report(env, uid, now, await body(req)));
   if (req.method === "DELETE" && path === "/v1/item") return json(await removeItem(env, uid, await body(req), false));

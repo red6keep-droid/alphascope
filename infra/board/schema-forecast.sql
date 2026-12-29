@@ -3,7 +3,7 @@
 -- 쓰기 줄을 줄이려고 전망 표에는 보조 색인을 두지 않는다 → 등록 1건 = fc 1줄 + fc_users 1줄.
 -- 판정(맞음 · 틀림 · 점수)은 여기에 쓰지 않는다 — 하루 한 번 실행이 받아 가 읽기 파일과 기록에만 쓴다.
 
--- 전망을 적은 회원. uid 는 이 표에만 있다 — 전망 줄 · 읽기 파일 · 받아 가는 목록에는 무작위 번호 pid 만 나간다.
+-- 전망을 적은 회원. uid 는 이 표와 누름 표(fc_reacts)에만 있다 — 전망 줄 · 읽기 파일 · 받아 가는 목록에는 무작위 번호 pid 만 나간다.
 -- uid 의 겹침 금지 색인은 회원이 처음 전망을 적을 때 한 번만 쓰인다(day · n · last 를 고칠 때는 안 쓰임).
 CREATE TABLE IF NOT EXISTS fc_users (
   pid  TEXT PRIMARY KEY,                -- 전망 번호(무작위 12자)
@@ -30,10 +30,24 @@ CREATE TABLE IF NOT EXISTS fc (
   rule   INTEGER NOT NULL,              -- 받을 때의 규칙 판
   guard  INTEGER NOT NULL DEFAULT 0,    -- 운영자가 되살린 전망 = 다시 자동으로 가리지 않음
   why    TEXT,                          -- 고른 이유 [{c 분류, s up|dn, t 문장, d 날짜}] JSON — 글은 이유 파일의 것(회원이 지은 글이 아님)
+  su     INTEGER NOT NULL DEFAULT 0,    -- 상승이라고 생각해요 수
+  sd     INTEGER NOT NULL DEFAULT 0,    -- 하락이라고 생각해요 수
+  lk     INTEGER NOT NULL DEFAULT 0,    -- 좋아요 수
+  dk     INTEGER NOT NULL DEFAULT 0,    -- 싫어요 수
   PRIMARY KEY (pid, at)
 ) WITHOUT ROWID;
 -- 가려진 전망만 드는 부분 색인(운영 현황 목록) — 등록할 때는 쓰이지 않는다
 CREATE INDEX IF NOT EXISTS fc_hidden ON fc (at) WHERE hidden = 1;
+
+-- 생각 버튼 · 좋아요 · 싫어요 — 한 사람 · 전망 하나 = 한 줄(둘 다 취소하면 지운다). 보조 색인 없음 → 한 번 누름 = 이 표 1줄 + fc 1줄.
+CREATE TABLE IF NOT EXISTS fc_reacts (
+  uid  TEXT NOT NULL,
+  pid  TEXT NOT NULL,                   -- 전망 번호 앞쪽(글쓴이)
+  at   INTEGER NOT NULL,                -- 전망 번호 뒤쪽(받은 때)
+  side TEXT,                            -- up | down (상승 · 하락이라고 생각해요)
+  v    TEXT,                            -- up | down (좋아요 · 싫어요)
+  PRIMARY KEY (uid, pid, at)
+) WITHOUT ROWID;
 
 -- 탈퇴한 회원의 전망이 남아 있는 읽기 파일(대상 파일 · 모아 보기) — 나눠서 고친다. k = `시장/대상` 또는 `new`
 CREATE TABLE IF NOT EXISTS fc_stale (

@@ -106,6 +106,17 @@
       if (m === 'POST') { st.seq++; v.rev++; v.orders.push({ id: st.seq, side: b.side, mkt: b.mkt, code: b.code, qty: b.qty, amt: b.amt, frm: b.from, lk: b.lk, at: now }); save(); return res(201, { no: st.seq, at: now, rev: v.rev }); }
       v.rev++; v.orders = v.orders.filter(function (x) { return x.id !== b.no; }); save(); return res(200, { no: b.no, at: now, rev: v.rev });
     }
+    if (path === '/v1/forecast/react') {   // 전망의 생각 버튼 · 좋아요 · 싫어요 — 가짜는 수를 모른다(화면이 직접 센다)
+      var fr = st.fcr = st.fcr || {};
+      if (m === 'GET') return res(200, { pid: mode === 'empty' || mode === 'first' || mode === 'guest' ? null : 'pidme0000000', reacts: fr });
+      if ((e = agreeNo())) return e;
+      if (mode === 'banned') return no(403, 'banned', '운영원칙 위반으로 이용이 정지된 계정입니다.');
+      var fk = b.side !== undefined ? 'side' : 'v', fo = fr[b.id] || { side: null, v: null };
+      if (fo[fk] === b[fk]) return no(409, 'same', b[fk] ? '이미 눌렀습니다.' : '누른 적이 없습니다.');
+      if (b[fk]) { if (st.left.reacts <= 0) return no(429, 'daily', '생각 버튼 · 좋아요 · 싫어요는 하루 30번까지입니다.'); st.left.reacts--; }
+      fo[fk] = b[fk]; fr[b.id] = fo; if (!fo.side && !fo.v) delete fr[b.id]; save();
+      return res(200, { id: b.id, side: fo.side, v: fo.v });
+    }
     if (path === '/v1/forecast' || path === '/v1/forecast/report') {   // 내가 생각한 전망 시나리오 — 서버(infra/board)의 답과 같은 꼴
       var fc = st.fc = st.fc || { n: 0 }, pid = mode === 'empty' || mode === 'first' || mode === 'guest' ? 'pidmenew0000' : 'pidme0000000';
       if (m === 'GET') return res(200, { open: true, pid: pid === 'pidmenew0000' && !fc.n ? null : pid, left: 3 - fc.n });
