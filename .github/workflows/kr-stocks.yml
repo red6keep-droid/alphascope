@@ -242,7 +242,7 @@ jobs:
         continue-on-error: true
         run: python experiments/kr-market-report/main.py --cached
 
-      # `왜 이런 움직임일까?` 카드(experiments/cause_market.py) — 만든 본문(증시 리포트 · 삼성전자 페이지)의 첫 질문 카드 앞에 끼운다. AI 0 · 수집 0. 저장소 변수 CAUSE_MARKET=true 일 때만.
+      # `왜 이런 움직임일까?` 카드(experiments/cause_market.py) — 만든 본문(증시 리포트 · 종목 페이지)의 첫 질문 카드 앞에 끼운다. AI 0 · 수집 0. 저장소 변수 CAUSE_MARKET=true 일 때만.
       # 기록을 못 받거나 실패하면 본문을 고치지 않고 카드 없이 게시한다. 지난 거래일 파일(cause/{시장}/날짜.json)은 아래 gh-pages 푸시에 얹는다(푸시 추가 없음)
       - name: Cause card (kr)
         if: steps.kr_render.outcome == 'success'

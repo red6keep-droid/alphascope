@@ -310,13 +310,16 @@ def record_rows(rs, key, name, en, ko, names, th=None):
     return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], "note": next((t for x in g["info"] if x["kind"] not in TALK_KINDS and (t := value_note(x))), ""), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
-def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None):
+def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None, closes=None):
     """기록에서만 만드는 카드의 날 목록(최신 먼저) — key = 장부의 대상 열쇠(us · 업종 코드 · 종목), sym = 등락을 읽는 야후 기호.
-    ko = {기사 주소: 한국어 헤드라인}(기록에 그 칸이 생기기 전 발언 줄용) · th = 며칠 잇기 답 — 둘 다 목업만 준다."""
+    ko = {기사 주소: 한국어 헤드라인}(기록에 그 칸이 생기기 전 발언 줄용) · th = 며칠 잇기 답 — 둘 다 목업만 준다. closes = {날짜: 종가}(종목 페이지를 만든 일봉) — 주면 등락을 그것으로 셈해 페이지의 등락과 같게 한다."""
     import pandas as pd
     import yfinance as yf
     mk = LG.market_of(key)
-    px = yf.download(sym, start=MC.add_sessions(mk, d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
+    if closes:
+        px = pd.Series({pd.Timestamp(d): float(v) for d, v in closes.items() if v})
+    else:
+        px = yf.download(sym, start=MC.add_sessions(mk, d0, -3), end=(dt.date.fromisoformat(d1) + dt.timedelta(days=3)).isoformat(), progress=False, auto_adjust=False)["Close"].squeeze()
     d, first = MC.on_or_before(mk, d1), px.index[0].strftime("%Y-%m-%d")
     while d > first:   # 야후 일봉에 빠진 장날은 예비 출처 종가로 — 비워 두면 그날과 다음 날 등락이 틀어진다
         if (pd.Timestamp(d) not in px.index or pd.isna(px.loc[pd.Timestamp(d)])) and (v := PS.close_on(sym, d)):

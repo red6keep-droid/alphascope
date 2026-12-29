@@ -19,8 +19,8 @@ import cause_news_fit as NF
 
 LG, CD, H, dk = M.LG, M.CD, M.H, M.dk
 STOCKS = {   # 시장 → [(야후 기호, 이름, 영문 이름, 본문 파일)]
-    "us": [("NVDA", "엔비디아", "Nvidia", "stock-radar/output/NVDA.html")],
-    "kr": [("005930.KS", "삼성전자", "", "kr-stocks/output/005930.html")],
+    "us": [("NVDA", "엔비디아", "Nvidia", "stock-radar/output/NVDA.html"), ("TSLA", "테슬라", "Tesla", "stock-radar/output/TSLA.html")],
+    "kr": [("005930.KS", "삼성전자", "", "kr-stocks/output/005930.html"), ("000660.KS", "SK하이닉스", "", "kr-stocks/output/000660.html"), ("005380.KS", "현대차", "", "kr-stocks/output/005380.html")],
 }
 SNAPSHOT = {"us": "stock-radar/data/snapshot.json", "kr": "kr-stocks/data/snapshot.json"}   # 페이지를 만든 일봉 — 마지막 봉의 날 = 카드의 거래일
 OWN_RECORDS = ("nvda-state", ("experiments/nvda-report/output/state",))   # 미국 종목 실행이 방금 쓴 기록
@@ -102,13 +102,14 @@ def cause_of_stock(key, days):
     return CD.end_fix(CD.question_card(M.NAME, ans, theme, col, [(body, "html")])).replace('<div style="', '<div data-cause-card="1" style="', 1) + why, files
 
 
-def put_page(market, sym, name, en, path, day, out):
-    """종목 한 장의 본문에 카드를 끼우고 지난 거래일 파일을 out 아래에 쓴다."""
+def put_page(market, sym, name, en, path, closes, out):
+    """종목 한 장의 본문에 카드를 끼우고 지난 거래일 파일을 out 아래에 쓴다. closes = 페이지를 만든 일봉의 {날짜: 종가} — 마지막 날이 카드의 거래일."""
+    day = max(closes)
     body = open(path, encoding="utf-8", newline="").read()
     if "data-cause-card" in body or M.GRID not in body:
         print(f"::warning::[cause_stock] {sym} 카드 자리를 못 찾았거나 이미 있음 — 그대로 둠")
         return
-    days = M.record_days(sym, sym, M.MC.add_sessions(market, day, -M.PAST_N), day, name, en)
+    days = M.record_days(sym, sym, M.MC.add_sessions(market, day, -M.PAST_N), day, name, en, closes=closes)
     if not days or days[0]["day"] != day:
         print(f"::warning::[cause_stock] {sym} {day} 거래일이 안 맞음 — 카드 없이")
         return
@@ -126,7 +127,7 @@ def put_pages(market, out):
     bars = json.load(open(os.path.join(M.EXP, SNAPSHOT[market]), encoding="utf-8"))["bars"]
     for sym, name, en, path in STOCKS[market]:
         try:
-            put_page(market, sym, name, en, os.path.join(M.EXP, path), str((bars.get(sym) or bars[sym.split(".")[0]])[-1]["day"])[:10], out)
+            put_page(market, sym, name, en, os.path.join(M.EXP, path), {str(b["day"])[:10]: b["close"] for b in bars[sym][-40:] if b.get("close")}, out)
         except Exception as e:  # noqa: BLE001 — 카드 하나 때문에 종목 페이지가 빠지지 않게
             print(f"::warning::[cause_stock] {sym} 카드 실패 — 카드 없이: {e!r}"[:300])
 
