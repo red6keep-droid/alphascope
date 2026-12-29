@@ -44,7 +44,7 @@ def item(when, text, ext):
     """재료 한 줄 — 문장 + 나온 때 + 출처 라벨(뉴스 · 방송 · 발언 · 증권사 · 공시 · 경제 지표 · 수급 · 증시 데이터), 단계가 있으면 아래 한 줄."""
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
     tail = f'<span style="display:inline-block;white-space:nowrap;font-size:{dk.TINY};color:{dk.SUB};">{when.replace("-", ".")} {tags}</span>'
-    li = H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
+    li = H._pop_li(dk.esc(text) + '\u2060<span style="display:inline-block;width:8px;"></span><wbr>' + tail + (f'<span style="display:block;margin-top:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{dk.esc(ext["note"])}</span>' if ext.get("note") else "") + (steps_line(ext["steps"]) if ext.get("steps") else ""), html=True)
     return f'<div data-news-pop="{dk.esc(ext["pid"])}" role="button" tabindex="0" style="display:flex;align-items:center;gap:8px;cursor:pointer;"><div style="flex:1;min-width:0;">{li}</div>{GO}</div>' if ext.get("pid") else li
 
 
@@ -423,7 +423,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
             g["steps"] = c["steps"]
     groups.sort(key=lambda g: (not g["own"], -(g.get("span") or 0) if th and (g.get("span") or 0) > 1 else 0, -len(g["lab"]), -g["n"], g["when"]), reverse=False)
-    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
+    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], "note": next((t for x in g["info"] if x["kind"] not in TALK_KINDS and (t := value_note(x))), ""), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
 def record_days(key, sym, d0, d1, name, en, down=False):
@@ -542,36 +542,25 @@ def day_tabs(rows):
     return out + (SEP + f'<span style="display:block;font-size:{dk.BODY};line-height:{dk.POP_LH}px;font-weight:700;color:#111;">{VAL_HEAD}</span>' + lis(vals) if vals else "")
 
 
-# 값 줄의 설명 — (무엇을 잰 값인가, 어느 쪽 요인으로 나누는 규칙). 규칙 = 재료 지도 8절(cause_ledger.VALUE_RULE · SECTOR_RULE) 그대로, 가격으로 잰 힘이 아니다.
-SPREAD = ("회사채 금리에서 국채 금리를 뺀 값입니다. 회사에 돈을 빌려줄 때 더 받는 이자입니다.", "차이가 줄면 상승 요인, 벌어지면 하락 요인으로 나눕니다.")
-SURVEY = ("그 지역 기업에 경기를 물어 만든 지수입니다. 0보다 크면 좋아졌다는 답이 더 많습니다.", "지수가 오르면 상승 요인, 내리면 하락 요인으로 나눕니다.")
-JOBLESS = "실업수당을 받겠다고 {}한 건수입니다."
-NO_SIDE = "시장 전체로는 상승 · 하락 어느 쪽인지 정해지지 않아 숫자만 싣습니다."
+# 값 줄 아래 작은 글씨 — 이름만으로 뜻을 알기 어려운 값의 풀이. 이름이나 문장이 스스로 말하는 값(순매수 · ETF 자금)은 없음.
+SPREAD = "회사에 돈을 빌려줄 때 더 받는 이자"
+SURVEY = "0보다 크면 경기가 좋아졌다고 답한 기업이 더 많음"
 VALUE_NOTE = {
-    "cftc": ("헤지펀드가 산 선물에서 판 선물을 뺀 계약 수입니다. 0보다 작으면 판 쪽이 더 많습니다.", "산 쪽으로 움직이면 상승 요인, 판 쪽으로 움직이면 하락 요인으로 나눕니다."),
-    "flow": ("최근 5거래일 동안 ETF로 들어온 금액에서 나간 금액을 뺀 값입니다. ETF 크기와 견준 비율입니다.", "들어오는 쪽으로 바뀌면 상승 요인, 나가는 쪽으로 바뀌면 하락 요인으로 나눕니다."),
-    "short": ("주식을 빌려서 판 뒤 아직 갚지 않은 수량입니다.", "늘면 하락 요인, 줄면 상승 요인으로 나눕니다."),
-    "eps": ("증권사들이 예상한 올해 주당순이익의 평균입니다.", "올라가면 상승 요인, 내려가면 하락 요인으로 나눕니다."),
-    "kr/foreign": ("외국인이 하루 동안 산 금액에서 판 금액을 뺀 값입니다.", "순매수로 바뀌면 상승 요인, 순매도로 바뀌면 하락 요인으로 나눕니다."),
-    "kr/usdkrw": ("1달러를 사는 데 드는 원화입니다. 그날 아침에 나온 매매기준율입니다.", "환율이 오르면 수출 대금을 원화로 바꾼 금액이 늘어 반도체에는 상승 요인으로 나눕니다."),
-    "kr/ktb3": ("한국 정부가 3년 동안 빌리는 돈의 금리입니다.", ""), "kr/ktb10": ("한국 정부가 10년 동안 빌리는 돈의 금리입니다.", ""),
-    "macro/us10y": ("미국 정부가 10년 동안 빌리는 돈의 금리입니다.", ""), "macro/us2y": ("미국 정부가 2년 동안 빌리는 돈의 금리입니다.", ""),
-    "macro/claims": (JOBLESS.format("새로 신청"), ""), "macro/claims_cont": (JOBLESS.format("이어서 신청"), ""),
+    "short": "주식을 빌려서 판 뒤 아직 갚지 않은 수량", "eps": "증권사들이 예상한 올해 주당순이익의 평균",
+    "kr/ktb3": "한국 정부가 3년 동안 빌리는 돈의 금리", "kr/ktb10": "한국 정부가 10년 동안 빌리는 돈의 금리",
+    "macro/us10y": "미국 정부가 10년 동안 빌리는 돈의 금리", "macro/us2y": "미국 정부가 2년 동안 빌리는 돈의 금리",
+    "macro/claims_cont": "실업수당을 이어서 신청한 건수",
     "fred/hy_spread": SPREAD, "fred/ig_spread": SPREAD, "fred/baa_10y": SPREAD,
     "fred/philly_mfg": SURVEY, "fred/ny_mfg": SURVEY, "fred/dallas_mfg": SURVEY, "fred/dallas_svc": SURVEY,
 }
 
 
-def value_rows(r):
-    """값 줄의 앞 값 → 이번 값 표 줄 [(이름, 값)] — 기록에 날짜가 있으면 함께."""
-    rec = r.get("rec") or ""
-    if "of" in r or not isinstance(r.get("now"), (int, float)) or not isinstance(r.get("prev"), (int, float)):
-        return []
-    unit = "계약" if rec.startswith("cftc/") else "%" if rec.startswith("flow/") else "주" if rec == "short" else "억원" if rec == "kr/foreign" else "달러" if rec == "eps" and LG.market_of(r["sym"]) == "us" else UNIT.get(rec, "")
-    num = (lambda v: f"{v:.3f}") if rec.startswith("kr/ktb") else (lambda v: f"{v:,.4f}".rstrip("0").rstrip(".")) if rec == "eps" else (lambda v: _num(int(v) if isinstance(v, float) and v.is_integer() else v))
-    n, gap = 1 if rec == "kr/usdkrw" else 3 if rec.startswith("kr/ktb") else 2, "%p" if unit == "%" else unit   # 바뀐 폭의 소수 자리 · 단위(금리의 차이 = %p)
-    day = lambda x: f" ({int(x[5:7])}.{x[8:10]})" if x else ""   # noqa: E731
-    return [(f"이전{day(r.get('prev_asof'))}", num(r["prev"]) + unit), (f"이번{day(r.get('asof'))}", num(r["now"]) + unit)] + ([("바뀐 폭", f"{r['now'] - r['prev']:+.{n}f}{gap}"), ("평소 하루 변화", f"{r['usual']:.{n}f}{gap}")] if r.get("usual") else [])
+def value_note(r):
+    """값 줄 아래 작은 글씨 한 줄 — 뜻 · 평소 하루 변화의 몇 배인지(평소를 셈한 값만). 붙일 것이 없으면 ""."""
+    if isinstance(r.get("now"), str):   # 판정이 바뀐 줄은 문장에 다 있다
+        return ""
+    why = "환율이 오르면 반도체 수출 대금을 원화로 바꾼 금액이 늘어남" if r.get("rec") == "kr/usdkrw" and r.get("dir") and "KR:SMH" in (r.get("sym"), r.get("from")) else ""   # 환율이 왜 그 쪽 요인인지 — 문장만으로는 모른다
+    return " · ".join(x for x in (VALUE_NOTE.get(r.get("rec") or "") or why, f"평소 하루 변화의 {abs(r['now'] - r['prev']) / r['usual']:.0f}배" if r.get("usual") else "") if x)
 
 
 def said_of(r):
@@ -582,23 +571,12 @@ def said_of(r):
 
 
 def explain_pop(d, k, r):
-    """요인 한 줄의 설명 팝업 글 — 기록에 있는 것만(AI 0): 요인 문장 → 값의 뜻 · 앞뒤 값 → 이어진 과정 → 같은 일을 다룬 기사 · 방송 줄(누르면 원문). 더 보여 줄 것이 없으면 ""."""
+    """요인 한 줄의 설명 팝업 글 — 기록에 있는 것만(AI 0): 사실 문장 → 이어진 과정 → 같은 일을 다룬 기사 · 방송 줄(누르면 원문). 카드에 없는 내용이 없으면 ""."""
     _, when, text, ext = r
-    p = lambda t, c="#333": f'<span style="display:block;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.BODY};line-height:{dk.POP_LH}px;color:{c};word-break:keep-all;">{t}</span>'   # noqa: E731
     head = lambda t: SEP + f'<span style="display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;">{t}</span>'   # noqa: E731
     pair = lambda a, b: f'<span style="display:flex;justify-content:space-between;gap:12px;margin:{dk.POP_ITEM_GAP}px 0;font-size:{dk.BODY};line-height:{dk.POP_LH}px;color:#333;"><span style="color:{dk.SUB};">{dk.esc(a)}</span><span style="text-align:right;">{dk.esc(b)}</span></span>'   # noqa: E731
     out, seen = "", {text}
     said = said_of(r)
-    for x in ext["info"]:
-        rec = x.get("rec") or ""
-        note = VALUE_NOTE.get(rec) or VALUE_NOTE.get(rec.split("/")[0])
-        rows = value_rows(x) if x["kind"] not in TALK_KINDS else []
-        if note and x["kind"] not in TALK_KINDS and not isinstance(x.get("now"), str):
-            out += head("어떤 값인가") + p(note[0]) + "".join(pair(*v) for v in rows) + p(NO_SIDE if r[0] == "flat" else note[1])
-        elif x["kind"] == "증권사" and x.get("firm") and x.get("pt") and x.get("pt_prior") and x["pt"] != x["pt_prior"]:
-            out += head("목표가") + pair("이전", f"{x['pt_prior']:,.0f}달러") + pair("이번", f"{x['pt']:,.0f}달러") + pair("바뀐 폭", f"{(x['pt'] / x['pt_prior'] - 1) * 100:+.1f}%")
-    if ext.get("steps"):
-        out += head("이어진 과정") + "".join(pair(name, day or "아직") for name, day, _ in ext["steps"])
     lis = ""
     for x in [] if said else sorted((dict(q, kind=x["kind"]) for x in ext["info"] for q in x.get("parts") or [{"at": x["at"], "text": x.get("headline_ko") or "", "url": x.get("url")}] if x["kind"] in TALK_KINDS), key=lambda q: LG._utc(q["at"])):
         t, more = x["text"], x.get("more") or ""
@@ -613,8 +591,11 @@ def explain_pop(d, k, r):
     if said:   # 사실 문장이 있는 사건 — 종목 페이지 뉴스 팝업과 같은 글(문장 + 작은 회색 출처)
         body = dk.formal(dk.news_pop_body("x", text, said))   # 문장 끝 = 합니다체(종목 페이지와 같은 공용 바꾸기)
         out = body[body.index(">") + 1:-len("</div>")] + out
-    if not out:
+    if not out:   # 카드 줄에 이미 있는 것(값 · 목표가 · 단계)뿐이면 팝업을 달지 않는다
         return ""
+    if ext.get("steps"):
+        steps = head("이어진 과정") + "".join(pair(name, day or "아직") for name, day, _ in ext["steps"])
+        out = out + steps if said else steps + out
     tags = dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in ext["src"]))
     mark = "" if r[0] == "flat" else f'<span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;font-weight:700;color:{dk.UP if r[0] == "up" else dk.DOWN};">{H.pop_icon(r[0])}{dict(SIDES)[r[0]]}</span>'
     return f'<span style="display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 12px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};">{mark}<span>{when.replace("-", ".")} {tags}</span></span>' + out

@@ -424,15 +424,16 @@ VALUE_RULE = {
 SECTOR_RULE = {"rate": {"XLRE": "▼", "XLU": "▼", "ITB": "▼", "KR:XLRE": "▼", "KR:XLU": "▼"}, "fx": {"KR:SMH": "▲", "KR:JETS": "▼", "KR:XLU": "▼"}}
 RATE_IDS = ("macro/us10y", "macro/us2y")
 RATE_HISTORY = {"macro/us10y": "us10y_fred", "macro/us2y": "us2y"}   # 미국 국채 금리의 지난 값 = 매일 리포트 그날 기록(history)의 rates 칸
-BIG_MOVE, MOVE_DAYS = 2, 60   # 환율 · 국채 금리는 바뀐 폭이 앞 60거래일 하루 평균 변화의 2배 이상인 날만 싣는다 — 날마다 있는 작은 변화는 요인이 아니다
+SPREAD_IDS = ("fred/hy_spread", "fred/ig_spread", "fred/baa_10y")
+BIG_MOVE, MOVE_DAYS, MOVE_MIN = 2, 60, 3   # 앞 변화가 MOVE_MIN 날이 안 되면 평소를 셈하지 않는다. 환율 · 국채 금리 · 회사채 금리 차이는 바뀐 폭이 앞 60거래일 하루 평균 변화의 2배 이상인 날만 싣는다 — 날마다 있는 작은 변화는 요인이 아니다
 VALUE_WHY = {"B2-1": "함께 정함(시장의 걱정 기록 없음)", "B2-4": "대상마다 반대", "B2-2": "예상 대비 기록 없음"}
 
 
 def big_move(vals, now, prev):
-    """평소보다 크게 바뀌었나 — vals = 그날 앞 날들의 값(오래된 것부터). 크면 평소 하루 변화(평균), 아니면 None. 견줄 앞 값이 없으면 None."""
+    """평소보다 크게 바뀌었나 — vals = 그날 앞 날들의 값(오래된 것부터). 크면 평소 하루 변화(평균), 아니면 None. 견줄 앞 변화가 MOVE_MIN 날이 안 되면 None."""
     vals = vals[-(MOVE_DAYS + 1):]
     past = [abs(b - a) for a, b in zip(vals, vals[1:])]
-    usual = sum(past) / len(past) if past else 0
+    usual = sum(past) / len(past) if len(past) >= MOVE_MIN else 0
     return usual if usual and abs(now - prev) >= BIG_MOVE * usual - 1e-9 else None
 
 
@@ -449,6 +450,17 @@ def us_rate_past(rid, day, root=None):
         if v is not None and h.get("as_of"):
             by[h["as_of"]] = v
     return [by[k] for k in sorted(by) if k <= day]
+
+
+def spread_past(rid, day, root=None):
+    """회사채 금리 차이의 day 앞 값들(오래된 것부터) — 그날 값 기록(2026-12-10 부터)에서."""
+    by = {}
+    for r in _rows(VALUES, (dt.date.fromisoformat(day) - dt.timedelta(days=MOVE_DAYS * 3 // 2)).isoformat(), day, root):
+        v = r.get("v") or {}
+        if r.get("id") == rid and v.get("value") is not None and v.get("date"):
+            by.setdefault(v.get("prev_date") or "", v.get("prev"))
+            by[v["date"]] = v["value"]
+    return [by[k] for k in sorted(by) if k and k < day and by[k] is not None]
 
 
 def us_rate_fill(d0, d1, have, root=None):
@@ -471,7 +483,7 @@ def us_rate_fill(d0, d1, have, root=None):
 def values(key, d0, d1, root=None):
     """미국 시장의 그날 값 기록(선물 잔고 · 가산금리 · 지역 제조업 조사 · 달 지표 · 금리) 가운데 값이 바뀐 줄 — 기록이 바뀐 것만 적으므로 줄 하나가 바뀜 하나.
     kind = 카드 라벨(수급 · 경제 지표 · 증시 데이터) · rec = 기록 이름 · now · prev = 값. 방향은 VALUE_RULE(지도 8절) — 규칙이 없는 줄은 dir None, how 에 까닭.
-    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만. 국채 금리는 평소보다 크게 바뀐 날만(big_move) — 평소 변화는 usual 칸. 10년 금리 기록이 아직 없는 날은 us_rate_fill."""
+    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만. 국채 금리 · 회사채 금리 차이는 평소보다 크게 바뀐 날만(big_move) — 평소 변화는 usual 칸. 10년 금리 기록이 아직 없는 날은 us_rate_fill."""
     sector = SECTOR_RULE["rate"].get(key)
     if target(key)["kind"] != "시장" and not sector:
         return []
@@ -491,8 +503,8 @@ def values(key, d0, d1, root=None):
         if not (d0 <= day <= d1):
             continue
         more = {}
-        if r["id"] in RATE_IDS:
-            usual = big_move(us_rate_past(r["id"], v["date"], root), now, prev)
+        if r["id"] in RATE_IDS + SPREAD_IDS:
+            usual = big_move((us_rate_past if r["id"] in RATE_IDS else spread_past)(r["id"], v["date"], root), now, prev)
             if usual is None:
                 continue
             more = {"usual": usual}
