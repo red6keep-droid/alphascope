@@ -1,7 +1,7 @@
 {
  "id": "hypo-card",
  "label": "증시 전망",
- "generated": "2026-12-29T07:19:21Z",
+ "generated": "2026-12-29T21:51:24Z",
  "list_url": "https://www.newfact.app/p/forecast-list.html",
  "open": [
   {
@@ -46,15 +46,6 @@
   "kr": 4
  },
  "closed": [
-  {
-   "title": "테슬라 급락, 반등할까 더 빠질까?",
-   "url": "https://www.newfact.app/p/forecast-2026-017.html",
-   "market": "us",
-   "day": "2026-12-18",
-   "result": "반등",
-   "happened": "테슬라 반등",
-   "note": "급락 폭의 72%(절반 넘게)를 회복해 ‘테슬라 반등’이 일어났습니다."
-  },
   {
    "title": "마이크론 급등, 조정 올까 더 오를까?",
    "url": "https://www.newfact.app/p/forecast-2026-018.html",
