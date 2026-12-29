@@ -205,7 +205,7 @@ def me_kit(mock, here):
     assert pops["fill"].count("%C%") == pops["fill"].count("%L%") == pops["fill"].count("%T%") == 1, "체결 안내 창이 어긋남"
     on_sw = lambda on: MP.set_card([MP.set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", on).replace("data-set-sw", "data-iv-off")])   # 문구 = 확정 목업(MP.mi_settings)  # noqa: E731
     fxb = lambda k, lab: f'<button type="button" data-iv-fx="{k}" style="{MS.WHITE_BTN}width:100%;font-family:inherit;margin:0 0 8px;">{lab}</button>'  # noqa: E731
-    tabs = "".join(dk.section(n, f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("r", "투자분석"), (3, "설정")))
+    tabs = "".join(dk.section(n, "<div data-inv-fav></div>" if i == "f" else f'<div data-inv="{i}"></div>', tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "수익"), ("f", "관심투자자"), ("r", "투자분석"), (3, "설정")))   # 관심투자자 = MY 와 같은 탭(invest_fav.js list), 담아 둔 사람도 같다
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start,
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),

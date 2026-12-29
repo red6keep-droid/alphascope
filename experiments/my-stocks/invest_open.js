@@ -148,7 +148,8 @@
     var ms = me ? ['us', 'kr'] : HD.mkts(), quiet = function (p) { return p.catch(function () {}); };   // 종목 주소 · 추세 · 등락 · 차트는 뒤에 — 못 받아도 성적은 그대로 보인다
     Promise.all(ms.map(HD.list).map(quiet)).then(function () { return Promise.all(HD.allStocks().map(function (x) { return HD.stock(x.m, x.t); }).concat(ms.map(HD.bench)).map(quiet)); }).then(draw);
     if (me && H.h.length) AL.load().then(function () { draw(); }).catch(function () {});   // 사흘 앞 주요 일정 — 못 받으면 그 줄만 없다
-    if (me && H.h.length) { FAV.hold = K; FAV.prime().then(function () { draw(); }); }   // 관심 투자자의 매수예정 · 매도예정 — MY 보유 종목과 같은 줄 · 같은 팝업
+    if (me) { FAV.hold = K; FAV.changed = function () { if (H.h.length) draw(); }; FAV.list(R.querySelector('[data-inv-fav]')); }   // `관심투자자` 탭 — 담기 · 알림 스위치를 바꾸면 자산 탭의 알림 줄도 다시 그린다
+    if (me && H.h.length) FAV.prime().then(function () { draw(); });   // 관심 투자자의 매수예정 · 매도예정 — MY 보유 종목과 같은 줄 · 같은 팝업
     return HD;
   }
 
