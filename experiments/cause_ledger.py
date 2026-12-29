@@ -797,9 +797,10 @@ PLAN_NAME_MORE = {"TSM": "TSMC"}   # 이름표에 없는 해외 회사
 COURT_SYM = "NVDA"   # 일정 기록의 소송 줄은 엔비디아 리포트가 쌓는 것뿐
 BILL = {   # 절차표 — 미국 법안. 단계 이름 · 그 단계가 일어났다는 말
     "is": re.compile(r"법안|통제법|규제법|보안법|수출 ?통제 ?패키지"),
-    "not": re.compile(r"함구|거부|보류|여부|촉구|검토|저지|반대|요청|전망|가능성|앞두|예정|추진|발의"),   # 일어난 것이 아니라 일어날지를 말하는 줄
+    "not": re.compile(r"함구|거부|보류|여부|촉구|검토|저지|반대|요청|전망|가능성|앞두|예정|추진|발의|예고"),   # 일어난 것이 아니라 일어날지를 말하는 줄
     "stages": (("상원 통과", re.compile(r"상원.{0,30}(?:통과|승인|가결)")), ("하원 통과", re.compile(r"하원.{0,30}(?:통과|승인|가결)")), ("의회 통과", re.compile(r"의회.{0,30}(?:통과|가결)")),
                ("대통령 서명", re.compile(r"서명")), ("시행", re.compile(r"시행|발효"))),
+    "unsigned": re.compile(r"서명.{0,6}(?:안 ?함|안 ?해|안 ?하|않|없이)"),   # 서명하지 않는다는 줄 — 같은 법안을 서명했다고 전한 줄이 있어도 서명 단계를 세지 않는다(서명 없이도 시행될 수 있음)
     "passed": re.compile(r"통과|가결"),
     "skip": {"상원", "하원", "의회", "통과", "승인", "가결", "법안", "서명", "시행", "발효", "미국", "중국", "대통령", "트럼프", "강화", "패키지", "초당적", "규제", "금지"},   # 어느 법안에나 나오는 말 — 같은 법안인지 견줄 때 세지 않는다
 }
@@ -857,7 +858,7 @@ def next_plan(r, cal, names):
 
 def bill_steps(rs, more=()):
     """미국 법안 절차 — 기간 안 글 줄(뉴스 · 방송) 가운데 법안이 통과 · 서명 · 시행됐다는 줄을 같은 법안끼리(낱말 둘 이상 겹침) 잇고, 줄마다 그날까지의 단계 [[이름, 한국 날짜, 0 · 1(그날까지 가장 늦은 단계)], …, [다음 절차, "", 0]] 를 돌려준다 → {줄 id: 단계}.
-    다음 절차 = 한 원만 통과면 다른 원 통과 · 두 원 통과면 대통령 서명 · 서명 뒤면 시행. 단계가 하나뿐이고 다음 절차도 모르면 붙이지 않는다. 기간 앞에 지난 단계는 모른다.
+    다음 절차 = 한 원만 통과면 다른 원 통과 · 두 원 통과면 대통령 서명 · 서명 뒤면 시행. 서명하지 않는다는 줄이 있는 법안은 서명 단계를 빼고 다음 절차 = 시행. 단계가 하나뿐이고 다음 절차도 모르면 붙이지 않는다. 기간 앞에 지난 단계는 모른다.
     more = 단계를 세는 데만 쓰는 다른 대상의 줄(한국 카드가 미국 법안의 뒤 단계를 놓치지 않게) — 답은 rs 의 줄에만 붙인다."""
     threads = []
     mine = {r["id"] for r in rs}
@@ -865,31 +866,34 @@ def bill_steps(rs, more=()):
         text = r["text"]
         if not BILL["is"].search(text) or BILL["not"].search(text):
             continue
-        stage = next((n for n, pat in BILL["stages"] if pat.search(text)), None)
-        if not stage and not BILL["passed"].search(text):
+        no_sign = bool(BILL["unsigned"].search(text))
+        stage = None if no_sign else next((n for n, pat in BILL["stages"] if pat.search(text)), None)
+        if not no_sign and not stage and not BILL["passed"].search(text):
             continue
         w = words(text) - BILL["skip"]
         th = next((th for th in threads if len(w & th["w"]) >= 2), None)
         if th is None:
-            threads.append(th := {"w": set(), "rows": []})
+            threads.append(th := {"w": set(), "rows": [], "unsigned": ""})
+        if no_sign:
+            th["unsigned"] = th["unsigned"] or r["at"]
         th["w"] |= w
         th["rows"].append((r, stage))
     out = {}
     for th in threads:
         first = {}
         for r, stage in th["rows"]:
-            if stage and stage not in first:
+            if stage and stage not in first and not (stage == "대통령 서명" and th["unsigned"]):
                 first[stage] = r
         if not first:
             continue
-        for r, _ in th["rows"]:
+        for r, stage in th["rows"]:
             if r["id"] not in mine:
                 continue
             seen = sorted((n for n, f in first.items() if _utc(f["at"]) <= _utc(r["at"]) or f["day"] <= r["day"]), key=lambda n: _utc(first[n]["at"]))
             if not seen:
                 continue
             both = {"상원 통과", "하원 통과"} <= set(seen)   # `의회 통과`만으로는 어느 원인지 몰라 다음 절차를 붙이지 않는다
-            nxt = "시행" if "대통령 서명" in seen else "대통령 서명" if both else "하원 통과" if "상원 통과" in seen else "상원 통과" if "하원 통과" in seen else None
+            nxt = "시행" if "대통령 서명" in seen or both and th["unsigned"] and (stage == "대통령 서명" or _utc(r["at"]) >= _utc(th["unsigned"])) else "대통령 서명" if both else "하원 통과" if "상원 통과" in seen else "상원 통과" if "하원 통과" in seen else None
             steps = [[n, _md(_when(first[n]["at"])), int(n == seen[-1])] for n in seen] + ([[nxt, "", 0]] if nxt and nxt not in seen else [])
             if len(steps) > 1:
                 out[r["id"]] = steps
