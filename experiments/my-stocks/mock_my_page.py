@@ -1687,6 +1687,23 @@ def invest_first(dots, go):
              f'<div style="height:12px;"></div></div>')
 
 
+def invest_cash(won, usd, btn):
+    """빈 지갑 `주문 가능 금액` 카드(btn = 카드 아래 환전 버튼). 목업과 발행 페이지(publish_invest_page.py)가 함께 쓴다."""
+    # 주문 가능 금액 = 줄 앞 기본형 회색 원 아이콘(₩ · $) · 이름 아래 설명 · 오른쪽 금액 (12-18 사용자)
+    cash_rows = [("won", "원화", won, ""),   # 원화 설명 줄 = 뺌(누구나 아는 말) (12-19 사용자)
+                 ("dollar", "달러", usd, "미국 주식을 매수할 때 부족한 달러만큼 원화에서 자동으로 환전됩니다")]
+    sub_line = lambda sb: (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span>' if sb else "")   # 설명이 없으면 줄 자체를 두지 않는다
+    cash = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
+                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
+                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
+                   f'{sub_line(sb)}</span></span>'
+                   f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{v}</span></span>'
+                   for i, (k, n, v, sb) in enumerate(cash_rows))
+    # 제목 = `올해 낸 수수료 · 세금은?` 과 같은 작은 제목(앞 ※ · 16 굵게)
+    # ※ 작은 제목 · 툴팁 없음 (12-18 사용자)
+    return (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}주문 가능 금액</span></div>') + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{cash}{btn}</span></div>'
+
+
 def invest_new():
     """빈 지갑 첫 화면 (12-18 사용자) — `10억원 받고 시작하기` 바로 뒤. 탭은 모의투자 페이지와 같은 9개(자산 · 거래 · 수익 · 성적표 · 뉴스 · 알림 · 세금 · 순위 · 설정).
       자산 = 모의투자 금액 카드(주황 · 금액 빨강 · 10억 · 수익 0) → 30 더 띄우고 가운데 제목(보통 굵기) → 캐릭터 그림 → 가운데 `종목 찾아보기`(돋보기) → 회색 카드(안내 세 줄) → 주문 가능 금액(원화 10억 · 달러 0).
@@ -1703,21 +1720,9 @@ def invest_new():
             "마음에 드는 종목을 골라 Newfact 의 뉴스 · 실적 · 차트를 살펴보세요.",
             "종목 페이지 맨 아래 모의투자 줄에서 수량을 넣으면 첫 매수가 돼요."]
     first = invest_first(dots, 'href="../../stock-lists/output/mock_stock-lists-live-kr.html"')
-    # 주문 가능 금액 = 줄 앞 기본형 회색 원 아이콘(₩ · $) · 이름 아래 설명 · 오른쪽 금액 (12-18 사용자)
-    cash_rows = [("won", "원화", MS.won_html(MI.START, 16), ""),   # 원화 설명 줄 = 뺌(누구나 아는 말) (12-19 사용자)
-                 ("dollar", "달러", MI.usd(0), "미국 주식을 매수할 때 부족한 달러만큼 원화에서 자동으로 환전됩니다")]
-    sub_line = lambda sb: (f'<span style="display:block;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.SUB};word-break:keep-all;">{esc(sb)}</span>' if sb else "")   # 설명이 없으면 줄 자체를 두지 않는다
-    cash = "".join(f'<span style="{dk.MULTI_ROW}{"" if i == 0 else dk.MULTI_SEP}align-items:flex-start;white-space:normal;">'
-                   f'<span style="display:flex;align-items:flex-start;gap:6px;min-width:0;"><span style="flex:none;margin-top:1px;">{dk.soft_icon(k)}</span>'
-                   f'<span style="min-width:0;"><span style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;">{esc(n)}</span>'
-                   f'{sub_line(sb)}</span></span>'
-                   f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;">{v}</span></span>'
-                   for i, (k, n, v, sb) in enumerate(cash_rows))
     # 달러 미리 사 두기 = 카드 아래 흰 버튼 → `원화 → 달러 바꾸기` 창 (12-18 사용자: 실전처럼 환전 먼저도 되게, 자동 환전은 그대로)
     kx_btn = (f'<span style="display:block;padding:0 12px 14px;"><a role="button" data-kx-open="1" style="{MS.WHITE_BTN}width:100%;">{MI.kx_label(18)}</a></span>')
-    # 제목 = `올해 낸 수수료 · 세금은?` 과 같은 작은 제목(앞 ※ · 16 굵게)
-    # ※ 작은 제목 · 툴팁 없음 (12-18 사용자)
-    cash = (f'<div style="display:flex;align-items:center;margin:24px 0 8px;padding:0 {dk.ALIGN_PX}px;">{dk.CHART_TITLE}주문 가능 금액</span></div>') + f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{cash}{kx_btn}</span></div>'
+    cash = invest_cash(MS.won_html(MI.START, 16), MI.usd(0), kx_btn)
     cash += MI.BAR_CSS + MI.kx_sheet(MI.START).replace("data-kx-sheet", f'data-kx-sheet data-stk="{STK.format("up_buy")}"', 1) + MI.KX_JS
     def empty(t, sb, img):
         """빈 탭 안내 = 카드 없이 화면 가운데 — 위 글(18/27 보통 #111 · 아래 15/23 #6B7280) → 27 띄우고 캐릭터 그림 (12-18 사용자: `아직 산 종목이 없네요` 같은 꼴).
