@@ -2023,5 +2023,284 @@
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-29T12:47:42.875952+00:00",
   "n_src": 900
+ },
+ "58d000de0c26": {
+  "lines": [
+   "의회에서 만장일치로 통과된 수출 통제 법안",
+   "도널드 트럼프 미국 대통령의 쿠바 타격 단행"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:41.347336+00:00",
+  "n_src": 900
+ },
+ "e39d2f6c83ca": {
+  "lines": [
+   "알파벳의 12월 24일과 25일 해킹 피해 발생",
+   "제미니 모델 소스코드 유출 확인"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "GOOGL"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "GOOGL"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:41.347336+00:00",
+  "n_src": 900
+ },
+ "cd910aad8b31": {
+  "lines": [
+   "마이크론 관련 새로운 메모리 가격 전망 발표"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "MU"
+    ],
+    "sector": "SMH",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:41.347336+00:00",
+  "n_src": 361
+ },
+ "dc7033dcabc9": {
+  "lines": [
+   "미 하원 에너지상업위원회, 2월 9일 AI CEO 증인 출석 발표"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-29T21:46:48.403688+00:00",
+  "n_src": 900
+ },
+ "ab17fde7e1eb": {
+  "lines": [
+   "2027년부터 연 최대 1000달러 연금 세액 매칭 제도 시행",
+   "부부 합산 최대 2000달러 매칭 지원 가능"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-29T21:46:48.403688+00:00",
+  "n_src": 900
+ },
+ "90c565280f4a": {
+  "lines": [
+   "블랙스톤, 6000억 달러 부동산 자산 관리",
+   "블랙스톤, 미국 최대 데이터센터 기관 소유주 지위"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-29T21:46:48.403688+00:00",
+  "n_src": 900
+ },
+ "779eb66ea6d5": {
+  "lines": [
+   "2026년 9월 연방 규제 예측 시장의 이벤트 계약 100만 개 이상 기록 (예상)",
+   "상품선물거래위원회 12월 기준 순수 거래자 680만 명 집계"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:49.831161+00:00",
+  "n_src": 900
+ },
+ "81c653593d11": {
+  "lines": [
+   "아마존 주가 10월 30일 저점 이후 약 14% 상승",
+   "아마존 월요일 종가 274.04달러 기록",
+   "아마존 30일 내재 변동성 29.7% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:49.831161+00:00",
+  "n_src": 900
+ },
+ "2d106459eafc": {
+  "lines": [
+   "2026년 스포츠 이벤트 계기로 예측 시장 확산"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:49.831161+00:00",
+  "n_src": 900
+ },
+ "029e4a9283a5": {
+  "lines": [
+   "연구에 따르면 기업 내부자들이 신탁을 통해 8300억 달러의 주식을 상속인에게 이전",
+   "신탁 활용으로 상속세와 증여세를 최소 1780억 달러 절감"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLF",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:53.245354+00:00",
+  "n_src": 900
+ },
+ "868ea78186af": {
+  "lines": [
+   "스타벅스의 북미 식품 사업 연간 매출 약 60억 달러 기록",
+   "스타벅스가 2027년에 피자 형태 간식과 아침 샌드위치 신제품 테스트 예정"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-29T21:46:53.245354+00:00",
+  "n_src": 900
  }
 }

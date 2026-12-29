@@ -1,171 +1,168 @@
 {
-  "updated_at": "2026-12-29 12:47:42 UTC",
+  "updated_at": "2026-12-29 21:46:53 UTC",
   "items": [
     {
-      "title": "Treasury yields rise as investors await Fed Minutes",
+      "title": "What Trump’s Cuba strike could mean for China’s Taiwan plans",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/29/treasury-yields-holiday-week.html",
-      "published": "2026-12-29 12:41:26",
-      "title_ko": "연준 의사록 대기 속 미 국채 금리 상승",
-      "summary_ko": "10년물 국채금리 4bp 이상 상승해 5.085% 기록",
+      "link": "https://www.cnbc.com/2026/12/29/trump-cuba-china-taiwan.html",
+      "published": "2026-12-29 21:31:47",
+      "title_ko": "트럼프의 쿠바 타격이 중국의 대만 계획에 의미할 수 있는 것",
+      "summary_ko": "의회에서 만장일치로 통과된 수출 통제 법안",
       "lines": [
-        "10년물 국채금리 4bp 이상 상승해 5.085% 기록",
-        "30년물 국채금리 4bp 이상 올라 5.484% 도달",
-        "2년물 국채금리 2bp 이상 상승해 4.889% 기록",
-        "11월 PCE 물가 3.8%로 3.7% 전망 상회",
-        "핵심 PCE 물가 3.3%에서 3.4%로 가속 (예상)"
+        "의회에서 만장일치로 통과된 수출 통제 법안",
+        "도널드 트럼프 미국 대통령의 쿠바 타격 단행"
       ]
     },
     {
-      "title": "From the jet fuel crunch to AI frenzy: 8 charts that defined the year in global markets",
+      "title": "Google says attacker stole code of Gemini AI models in cyber breach",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/29/global-markets-year-in-charts.html",
-      "published": "2026-12-29 12:03:33",
-      "title_ko": "제트 연료 부족부터 AI 열풍까지: 글로벌 시장을 정의한 8개 차트",
-      "summary_ko": "유가, 제트 연료, 엔비디아, 금, 국채 등 8개 차트 분석",
+      "link": "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html",
+      "published": "2026-12-29 21:08:46",
+      "title_ko": "구글, 사이버 보안 침해로 공격자가 제미나이 AI 모델 코드를 탈취했다고 밝혀",
+      "summary_ko": "공격자가 직원 자격 증명을 이용해 테스트 환경에서 AI 모델 코드 탈취",
       "lines": [
-        "2026년 이란 전쟁과 AI 붐이 글로벌 시장 재편 주도",
-        "데이터센터 지출 붐으로 아시아 주가 선두 질주",
-        "금리 상승으로 금 가격 급락",
-        "영국 프랑스 일본 등 정부 차입 비용 수십 년 최고치"
+        "알파벳의 12월 24일과 25일 해킹 피해 발생",
+        "제미니 모델 소스코드 유출 확인"
       ]
     },
     {
-      "title": "American Airlines pauses Cuba flights until at least Jan. 2, following post-attack ban by FAA",
+      "title": "What new memory price forecasts mean for Micron — plus, Starbucks experiments",
+      "title_ko": "새로운 메모리 가격 전망이 마이크론에 의미하는 것, 그리고 스타벅스 실험",
+      "summary_ko": "하원 민주당, 머스크·아모데이·알트먼·저커버그에게 2월 청문회 증언 요구",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/cuba-flights-halted-after-us-attack.html",
-      "published": "2026-12-29 11:19:30",
-      "title_ko": "미국, 공격 이후 쿠바 상공 상업용 항공편 운항 폐쇄",
-      "summary_ko": "아메리칸 항공은 미국 항공사 중 미국과 쿠바 간 가장 많은 항공편을 운항하고 있음",
+      "link": "https://www.cnbc.com/investingclub/2026/12/29/what-new-memory-price-forecasts-mean-for-micron-plus-starbucks-experiments.html",
+      "published": "2026-12-29 19:27:36",
+      "tag": "그 밖",
+      "bundle": 3,
       "lines": [
-        "연방항공청의 쿠바 영공 폐쇄",
-        "아메리칸항공의 월요일 항공편 24개 취소"
+        "새로운 메모리 가격 전망이 마이크론에 의미하는 것, 그리고 스타벅스 실험",
+        "하원 민주당, 머스크·아모데이·알트먼·저커버그에게 2월 청문회 증언 요구",
+        "2026년은 예측 시장의 중대한 해였으며, 2027년에는 무엇이 기다리고 있는가"
       ]
     },
     {
-      "title": "U.S. strikes on Cuba disrupted flights. What travel insurance may cover",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/cuba-flight-disruptions-travel-insurance-refunds.html",
-      "published": "2026-12-29 10:23:53",
-      "title_ko": "미국의 쿠바 공습으로 항공편 차질. 여행자 보험 보장 범위",
-      "summary_ko": "월요일 발생한 쿠바 공습으로 여행객들이 피해를 입었으나 보험 보장 제한 가능성 제기",
-      "lines": [
-        "미국 쿠바 공습으로 항공편 운항 차질 발생",
-        "FAA, 쿠바 상공 상업 항공기 운항 금지 조치",
-        "여행 보험, 군사 행동 및 공습 관련 손실 보상 제외"
-      ]
-    },
-    {
-      "title": "Trump says Cuba posed ‘direct threat to our homeland’ after U.S. attacks island",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html",
-      "published": "2026-12-29 09:55:34",
-      "title_ko": "미국의 쿠바 공습 이후 트럼프는 쿠바가 본토에 직접적 위협이 되었다고 밝혔다",
-      "summary_ko": "트럼프가 쿠바 공습을 완전한 성공으로 규정하고 추가 군사 행동 가능성 시사",
-      "lines": [
-        "트럼프, 쿠바 미사일 및 드론 시설 정밀 타격 성공 발표",
-        "트럼프, 쿠바가 미국 본토에 직접적 위협 제기 주장",
-        "트럼프, 추가 군사 행동 가능성 시사"
-      ]
-    },
-    {
-      "title": "미국 트럼프 행정부 쿠바 공습",
-      "title_ko": "미국 트럼프 행정부 쿠바 공습",
-      "summary_ko": "미국이 쿠바 군사 시설을 공습했으나 이란 전쟁과 달리 원유 수입국이라는 점에서 글로벌 금융 시장에 미칠 영향은 제한적일 것으로 분석됨",
-      "source": "매경TV 뉴스",
-      "link": "https://www.youtube.com/watch?v=EZSxnfahCCA",
-      "published": "2026-12-29 07:43:53",
+      "title": "미국의 쿠바 기습 타격과 안보 위협",
+      "title_ko": "미국의 쿠바 기습 타격과 안보 위협",
+      "summary_ko": "트럼프 행정부가 국가 안보를 이유로 쿠바를 기습 타격했으며 추가 보복 가능성을 경고함",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=EwYlN9Iyt6g",
+      "published": "2026-12-29 18:36:48",
       "kind": "media",
       "tag": "지정학",
       "direction": "neutral",
-      "n_channels": 7,
+      "n_channels": 6,
       "lines": [
-        "미국 행정부 발표 : 쿠바 주요 군사 시설 공습",
-        "쿠바의 하루 평균 원유 생산량 38000배럴 수준",
-        "키움증권 연구원 발언 : 이번 공습이 미 이란 전쟁과 같은 수준의 시장 충격을 초래하지는 않을 것",
-        "매경TV 뉴스 출연자 발언 : 게릴라 전쟁으로 버텨낸다면 미국에게 큰 괴로움을 줄 수도 있을 것으로 예상",
-        "공습 소식에 뉴욕 증시 3대 지수 하락 마감 및 국제 유가 하락"
+        "트럼프 행정부의 쿠바 공습 단행",
+        "쿠바 사태 논의를 위한 유엔 안보리 회의 소집",
+        "마이크 월츠 발언 : 쿠바 정권의 공격용 드론 능력이 미국 본토에 위협이 됨",
+        "마이크 월츠 발언 : 글로벌 상거래에 영향을 미치기 전에 차단하는 것이 대통령의 책임임"
       ]
     },
     {
-      "title": "Trump says U.S. has 'total control' of Hormuz as Iran questions Washington's commitment to talks",
+      "title": "The Saver’s Match starts in 2027. Here's who can get up to $1,000 for retirement",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/29/us-trump-iran-war-oil.html",
-      "published": "2026-12-29 05:17:31",
-      "title_ko": "트럼프, 호르무즈 '완전 통제' 주장… 이란, 협상 의지 의문",
-      "summary_ko": "12월 14일 이후 호르무즈 인근 수십 척 선박 공격",
+      "link": "https://www.cnbc.com/2026/12/29/savers-match-2027-eligibility.html",
+      "published": "2026-12-29 18:28:32",
+      "title_ko": "세이버스 매치가 2027년에 시작된다. 은퇴를 위해 최대 1,000달러를 받을 수 있는 사람은 누구인가",
+      "summary_ko": "적격 근로자, 2028년 세금 신고 시 연방 매치 최대 1,000달러 청구 가능",
       "lines": [
-        "트럼프, 호르무즈 해협 완전 통제 및 원유 증산 주장",
-        "이란 혁명수비대, 해협 내 3척 유조선 어뢰 공격 발표",
-        "12월 14일 이후 호르무즈 인근 수십 척 선박 공격"
+        "2027년부터 연 최대 1000달러 연금 세액 매칭 제도 시행",
+        "부부 합산 최대 2000달러 매칭 지원 가능"
       ]
     },
     {
-      "title": "Tougher U.S. chip curbs put Washington and Beijing’s trade truce to test",
+      "title": "10년물 국채 금리 5% 상회",
+      "title_ko": "10년물 국채 금리 5% 상회",
+      "summary_ko": "10년물 국채 금리가 5%를 넘어선 것이 2027년 증시 향방과 투자 포트폴리오에 핵심 변수로 작용함",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/29/chip-export-bill-us-china.html",
-      "published": "2026-12-29 04:42:42",
-      "title_ko": "강화된 미국 칩 규제, 워싱턴과 베이징의 무역 휴전 시험대",
-      "summary_ko": "워싱턴과 베이징 간 6개월 무역 휴전 연장 이후 조치",
-      "lines": [
-        "미국의 대중국 반도체 수출 통제 법안 1월 시행 예정",
-        "수출통제현대화법에 따라 엔비디아의 블랙웰 칩 중국 판매 금지"
-      ]
-    },
-    {
-      "title": "대중국 AI 반도체 수출 규제",
-      "title_ko": "대중국 AI 반도체 수출 규제",
-      "summary_ko": "대중국 AI 반도체 수출 규제 법안의 핵심 조항 집행에 수개월이 걸릴 수 있다는 점에 반도체 관련주들은 회복세를 보였습니",
-      "source": "삼성증권",
-      "link": "https://www.youtube.com/watch?v=PWir5c6zB0o",
-      "published": "2026-12-28 22:51:25",
+      "link": "https://www.youtube.com/watch?v=5r81JYUoLKk",
+      "published": "2026-12-29 17:57:25",
       "kind": "media",
-      "tag": "규제 · 산업정책",
+      "tag": "금리 · 연준",
       "direction": "negative",
-      "n_channels": 5,
+      "n_channels": 3,
       "lines": [
-        "대중국 AI 반도체 수출 규제 법안 금주 후반 자동 발효 예정",
-        "삼성증권 진행자 발언 : 핵심 조항 집행까지 수개월 소요 예상으로 반도체 관련주 회복세"
+        "10년물 국채 금리 5% 상회 기록",
+        "이란 전쟁 시작 이후 10년물 국채 금리 1% 상승",
+        "연준의 금리 인상 사이클 속에서 고품질 우량주 중심으로 투자하고 변동성 대비해야 함"
       ]
     },
     {
-      "title": "U.S. investors double down on domestic prediction markets after regulatory losses in India",
+      "title": "Blackstone’s new real estate co-chief explains how to make data centers a safe bet",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/india-online-gaming-ban-us-prediction-markets-investors.html",
-      "published": "2026-12-28 22:02:35",
-      "title_ko": "미국 투자자들, 인도 규제 타격 이후 국내 예측 시장으로 자금 집중",
-      "summary_ko": "인도 온라인 게임 기업 자금 지원 후 규제 타격을 입은 투자자들이 미국 내 예측 시장으로 전환",
+      "link": "https://www.cnbc.com/2026/12/29/blackstones-global-co-head-of-real-estate-on-what-hes-buying-now.html",
+      "published": "2026-12-29 17:56:37",
+      "title_ko": "블랙스톤의 새로운 부동산 공동 대표가 데이터 센터를 안전한 투자처로 만드는 법을 설명한다",
+      "summary_ko": "데이터 센터 및 엔터테인먼트 부동산에 대한 논의 진행",
       "lines": [
-        "미국 투자사들의 미국 내 예측 시장 투자 확대",
-        "2025년 인도 법률 제정으로 인한 온라인 게임 분야 타격",
-        "메이커스 펀드와 타이거 글로벌 마니지먼트를 포함한 최소 3곳의 미국 기업",
-        "미국 주 검찰총장들의 예측 시장 대상 여러 건의 소송 제기"
+        "블랙스톤, 6000억 달러 부동산 자산 관리",
+        "블랙스톤, 미국 최대 데이터센터 기관 소유주 지위"
       ]
     },
     {
-      "title": "미국의 쿠바 군사기지 정밀타격",
-      "title_ko": "미국의 쿠바 군사기지 정밀타격",
-      "summary_ko": "미국의 쿠바 공습으로 지정학적 긴장이 고조되며 여행 및 레저 업종이 직격탄을 맞았습니",
-      "source": "당잠사",
-      "link": "https://www.youtube.com/watch?v=qaMhumekH8c",
-      "published": "2026-12-28 21:23:52",
+      "title": "If you trade on prediction markets, avoid these 4 types of wagers, experts say",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/make-it/2026/12/29/prediction-market-contracts-to-avoid.html",
+      "published": "2026-12-29 16:56:12",
+      "title_ko": "예측 시장에서 거래한다면 전문가들이 말하는 이 4가지 유형의 베팅은 피하라",
+      "summary_ko": "불명확한 결제 규칙부터 저조한 거래량까지 4가지 위험 지적",
+      "lines": [
+        "2026년 9월 연방 규제 예측 시장의 이벤트 계약 100만 개 이상 기록 (예상)",
+        "상품선물거래위원회 12월 기준 순수 거래자 680만 명 집계"
+      ]
+    },
+    {
+      "title": "Amazon shares are doing something unusual",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/29/amazon-shares-are-doing-something-unusual.html",
+      "published": "2026-12-29 16:55:33",
+      "title_ko": "아마존 주식이 평범하지 않은 움직임을 보이는 이유",
+      "summary_ko": "기초 주가 변동에 비해 아마존 옵션이 풍부한 상황",
+      "lines": [
+        "아마존 주가 10월 30일 저점 이후 약 14% 상승",
+        "아마존 월요일 종가 274.04달러 기록",
+        "아마존 30일 내재 변동성 29.7% 기록"
+      ]
+    },
+    {
+      "title": "연준 금리 인상 및 채권 금리",
+      "title_ko": "연준 금리 인상 및 채권 금리",
+      "summary_ko": "연준의 금리 인상 기조와 국채 금리 상승이 시장 변동성을 키우는 요인으로 작용",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=msNEtttXIWs",
+      "published": "2026-12-29 16:29:29",
       "kind": "media",
-      "tag": "지정학",
-      "direction": "neutral",
-      "n_channels": 4,
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 3,
       "lines": [
-        "미군 F-35 전투기가 쿠바 아바나 항구 군사 시설과 해군 조선소 타격",
-        "쿠바 대통령의 미국과 대등한 입장에서 건설적 대화 의지 표명",
-        "KB증권 글로벌기업 분석 팀장 발언 : 쿠바 공습은 단기 영향에 그쳤으나 상반기까지 변동성 여지로 남음"
+        "미국 10년물 국채 금리 약 5% 수준 유지",
+        "크로스마크 글로벌 인베스트먼트 빅토리아 페르난데스 발언 : 연준의 금리 인상 기조가 이어지는 동안 채권 금리는 박스권에 머물"
       ]
     },
     {
-      "title": "Stocks are hit with a double-whammy — plus, our Anthropic investment case",
+      "title": "Corporate insiders used trusts to avoid gift tax and pass at least $178 billion to heirs, study finds",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/28/stocks-are-hit-with-a-double-whammy-plus-our-anthropic-investment-case.html",
-      "published": "2026-12-28 20:02:19",
-      "title_ko": "이중 타격을 입은 주식 시장, 그리고 앤트로픽 투자 사례",
-      "summary_ko": "장 마감 직전 투자 클럽의 홈스트레치 업데이트 제공"
+      "link": "https://www.cnbc.com/2026/12/29/executives-passed-178-billion-to-heirs-tax-free-using-trusts-new-study.html",
+      "published": "2026-12-29 14:12:06",
+      "title_ko": "기업 내부자들, 증여세 회피하고 상속인에게 최소 1,780억 달러 이전하기 위해 신탁 활용",
+      "summary_ko": "증여세 거의 없이 주식 상승분을 상속인에게 이전",
+      "lines": [
+        "연구에 따르면 기업 내부자들이 신탁을 통해 8300억 달러의 주식을 상속인에게 이전",
+        "신탁 활용으로 상속세와 증여세를 최소 1780억 달러 절감"
+      ]
+    },
+    {
+      "title": "Starbucks to test new food items in 2027 as turnaround gains steam",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/29/starbucks-2027-food-menu-tests.html",
+      "published": "2026-12-29 14:03:05",
+      "title_ko": "스타벅스, 턴어라운드 본격화에 따라 2027년 신메뉴 테스트 예정",
+      "summary_ko": "피자풍 한입 요리, 베이커리 품목 및 아침 샌드위치 업데이트 포함",
+      "lines": [
+        "스타벅스의 북미 식품 사업 연간 매출 약 60억 달러 기록",
+        "스타벅스가 2027년에 피자 형태 간식과 아침 샌드위치 신제품 테스트 예정"
+      ]
     }
   ]
 }
