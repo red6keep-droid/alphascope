@@ -543,13 +543,16 @@ def states(key, d0, d1, root=None):
     sym = key if tg["kind"] == "종목" else next((m for m in members(key) if m in have), None) if tg["kind"] == "업종" else None
     if not sym:
         return []
-    out, last = [], {}
+    out, last, basis = [], {}, None
     for _ in (1,):
         for r in recs:
             k = str(r.get("id", "")).split("/")[-1]
             if r.get("sym") != sym or k not in keys or str(r.get("id")).count("/") != 1:
                 continue
             label, line, layer = keys[k]
+            if k == "revenue" and k in last and r.get("label") != basis:   # 매출 → 순이익처럼 재는 값이 바뀐 날은 판정이 바뀐 것이 아니다
+                last.pop(k)
+            basis = r.get("label") if k == "revenue" else basis
             prev, last[k] = last.get(k), r.get("state")
             if tg["kind"] == "업종" and layer != "업종":
                 continue

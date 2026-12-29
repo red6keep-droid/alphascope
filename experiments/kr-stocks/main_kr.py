@@ -43,7 +43,7 @@ if __name__ == "__main__":
         try:
             import data_guard
             data_guard.guard_run(collect_kr.DATA, "한국 종목", [c[0] for c in collect_kr.U.CANDIDATES], snap, extra, nested=("analysts", "eps"),
-                                 snap_path=collect_kr.SNAP, extra_path=collect_kr_extra.EXTRA)
+                                 snap_path=collect_kr.SNAP, extra_path=collect_kr_extra.EXTRA, no_revenue=collect_kr.U.PROFIT_BASIS)
         except Exception as e:  # noqa: BLE001
             print(f"::warning::[kr] 빈 값 검사 실패 (예전처럼 계속): {e!r}")
     a = analyze_kr.run(snap, flows, hist)   # 빈 값을 메운 뒤에 (시총)

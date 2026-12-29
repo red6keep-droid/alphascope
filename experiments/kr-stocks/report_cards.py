@@ -2,6 +2,7 @@
 
 정식 · 간단 공통(AI 0):
   prelim_lines   `회사는 돈을 더 벌고 있나?` 맨 위 — 분기보고서보다 먼저 나온 잠정실적 숫자(dart_prelim). 보고서가 나오면 작은 글씨 한 줄(언제 먼저 나왔나)만.
+  profit_state · card_profit   은행 · 보험의 `회사는 돈을 더 벌고 있나?` — 매출 대신 분기 순이익을 1년 전 같은 분기와 견줌(universe_kr.PROFIT_BASIS).
   balance_card   `회사 살림은 튼튼한가?` — 재무상태표 잔액(collect_kr_fin SUMS · liab ~ recv): 부채비율 · 바로 쓸 수 있는 돈 · 빌린 돈 · 재고 · 받을 돈 · 미리 받은 돈.
 정식만(Gemini lite, dart_biz):
   segment_card   `어디서 돈을 버나?` — 같은 보고서 안의 올해 누적 · 지난해 부문 비중. 부문 이름이 해마다 바뀌는 회사가 많아(삼성전자 사업부 → 제품, NAVER · 한화오션 재편) 보고서끼리 잇지 않는다.
@@ -10,6 +11,7 @@
 """
 
 import os
+import statistics
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +20,7 @@ for p in (EXP, os.path.join(EXP, "nvda-report"), os.path.join(EXP, "stock-radar"
     if p not in sys.path:
         sys.path.insert(0, p)
 import design_kit as _dk  # noqa: E402
+import expect as EX  # noqa: E402
 import render_html as R  # noqa: E402
 
 SEG_COLORS = (_dk.CHART_SERIES[0], _dk.CHART_SERIES[1], _dk.CHART_SERIES[2], "#F9A8D4", "#CBD5E1")   # 부문 막대 — 주황 · 청록 · 연보라 · 분홍 · 회색(기타). 빨강 · 파랑(상승 · 하락)은 쓰지 않는다
@@ -82,6 +85,80 @@ def prelim_lines(p, rows):
         if x.get(k):
             out.append(("row", f"{name} (잠정)", _won(x[k]["q"]), _chg(x[k])))
     return out, ""
+
+
+# ---------------------------------------------------------------- 은행 · 보험 순이익
+
+PROFIT_QUARTERS = 6   # 그래프 분기 수 — 폰 카드 폭에 1년 전과 나란히 들어가는 만큼
+PROFIT_PEERS_MIN = 3   # 같은 분기 보고서가 나온 다른 금융주가 이만큼은 있어야 가운데 값을 적는다
+PROFIT_TIP = ("은행 · 보험사가 세금 · 이자까지 다 빼고 남긴 돈(순이익)이 1년 전 같은 3개월보다 늘었는지\n"
+              f"· 나누는 법 : 1년 전보다 {EX.REV_PCT:g}% 넘게 늘면 늘고 있음, {EX.REV_PCT:g}% 넘게 줄면 줄고 있음, 그 사이는 비슷함\n"
+              "· 순이익 : 모든 비용과 세금을 뺀 최종 이익\n"
+              "· 영업이익 : 본업에서 남긴 돈. 은행은 이자 · 수수료, 보험은 보험료 · 투자에서 번 돈에서 비용을 뺀 것\n"
+              "· 1년 전 같은 분기와 견주는 이유 : 이 금융주들은 2024년 · 2025년 모두 4분기 순이익이 3분기보다 적었다. 바로 앞 분기와 견주면 이런 계절 차이가 섞인다")
+
+
+def _year_ago(rows, r):
+    """1년 전 같은 분기 줄. 없으면 None."""
+    cq = f"{int(r['cq'][:4]) - 1}{r['cq'][4:]}"
+    return next((x for x in rows if x["cq"] == cq and x.get("ni") is not None), None)
+
+
+def _year_sum(rows, last, back=0):
+    """last 분기로 끝나는 4개 분기(back = 몇 년 전) 순이익 합. 한 분기라도 비면 None."""
+    n = int(last["cq"][:4]) * 4 + int(last["cq"][5]) - 1 - back * 4
+    by = {r["cq"]: r.get("ni") for r in rows}
+    xs = [by.get(f"{i // 4}Q{i % 4 + 1}") for i in range(n - 3, n + 1)]
+    return None if None in xs else sum(xs)
+
+
+def profit_state(rows, others):
+    """은행 · 보험 순이익 카드 값 — rows = collect_kr_fin 분기 줄, others = 다른 금융주들의 줄 목록. 견줄 1년 전 분기가 없으면 None.
+    답은 매출 카드와 같은 말 · 같은 기준(1년 전 대비 expect.REV_PCT), 흑자 · 적자가 바뀌면 바뀐 쪽."""
+    rows = [r for r in rows or [] if r.get("ni") is not None]
+    ago = _year_ago(rows, rows[-1]) if rows else None
+    if not ago:
+        return None
+    last = rows[-1]
+    yoy = _pct(last["ni"], ago["ni"])
+    diff = yoy if yoy is not None else (last["ni"] - ago["ni"])   # 1년 전 · 이번이 적자면 비율 대신 늘고 준 쪽만
+    lim = EX.REV_PCT if yoy is not None else 0
+    peers = [y for y in (next((r.get("ni_yoy") for r in o if r["cq"] == last["cq"]), None) for o in others) if y is not None]
+    return {"basis": "profit", "state": "늘고 있음" if diff >= lim and diff else "줄고 있음" if diff <= -lim and diff else "비슷함", "yoy": yoy, "last": last, "ago": ago,
+            "peers": statistics.median(peers) if len(peers) >= PROFIT_PEERS_MIN else None, "n_peers": len(peers),
+            "bars": [(r["cq"], a["ni"], r["ni"]) for r in rows for a in [_year_ago(rows, r)] if a][-PROFIT_QUARTERS:],
+            "year": _year_sum(rows, last), "year_ago": _year_sum(rows, last, 1)}
+
+
+def card_profit(c, prelim=None):
+    """profit_state 값 → (카드 줄, 툴팁). prelim = 잠정실적(dart_prelim) — 보고서에 영업이익 줄이 없는 회사(카카오뱅크)는 같은 분기 잠정실적 공시 값으로."""
+    last, ago, yoy = c["last"], c["ago"], c["yoy"]
+    q = _dk.q_axis(last["cq"]).replace("\n", " ")
+    if yoy is not None:
+        first = f"{q} 순이익은 {_won(last['ni'])}으로 1년 전{'과 비슷했다' if round(yoy) == 0 else f"보다 {abs(yoy):.0f}% {'늘었다' if yoy > 0 else '줄었다'}"}."
+    else:
+        word = lambda v: f"{_won(abs(v))} {'적자' if v < 0 else '흑자'}"   # noqa: E731
+        first = f"{q}에는 {word(last['ni'])}를 냈다. 1년 전 같은 분기는 {word(ago['ni'])}였다."
+    who = f"다른 금융주 {c['n_peers']}곳"
+    if c["peers"] is not None:
+        first += f" 같은 때 {who}은 보통 {R._sgn(c['peers'], 0)}%였다."
+    jo = max(abs(v) for _, *vs in c["bars"] for v in vs) >= 1e12
+    unit = 1e12 if jo else 1e8
+    chart = R._chart_card([(_dk.q_axis(cq), [a / unit, v / unit]) for cq, a, v in c["bars"]], [R._gray, lambda v: R._AMBER], [R._note_fg, R._note_fg],
+                          [("1년 전 같은 분기", R._GRAY_BAR), ("그 분기", R._AMBER)], fmt=lambda v: (f"{v:,.1f}" if jo else f"{v:,.0f}").replace("-", "−"))
+    lines = [(first, "plain"), (f'{_dk.CHART_TITLE_M}분기 순이익 ({"조원" if jo else "억원"})</span>{chart}', "html")]
+    op, op_yoy = last.get("opinc"), last.get("opinc_yoy")
+    x = ((prelim or {}).get("rows") or {}).get("opinc")
+    if op is None and x and prelim["period"][1] == last["end"]:
+        op, op_yoy = x.get("q"), x.get("yoy") if not x.get("turn_y") else None
+    if op is not None:
+        lines.append(("row", "영업이익", _won(op), "본업에서 남긴 돈" + (f" · 1년 전보다 {R._sgn(op_yoy, 0)}%" if op_yoy is not None else "")))
+    if c["year"] is not None:
+        chg = _pct(c["year"], c["year_ago"])
+        lines.append(("row", "최근 1년 순이익", _won(c["year"]), "4개 분기 합" + (f" · 그 전 1년보다 {R._sgn(chg, 0)}%" if chg is not None else "")))
+    if c["peers"] is not None and yoy is not None:
+        lines.append(("row", f"{who}과 차이", R._pp(yoy - c["peers"]), "같은 분기 순이익 증가율 가운데 값과 비교"))
+    return lines, _dk.with_src(PROFIT_TIP, "금융감독원 전자공시(OpenDART)")
 
 
 # ---------------------------------------------------------------- 재무상태표

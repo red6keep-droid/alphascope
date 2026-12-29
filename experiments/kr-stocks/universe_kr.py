@@ -51,6 +51,7 @@ WATCH = [(g, [c[0] for c in CANDIDATES if g in c[4]]) for g in WATCH_GROUPS]
 
 TOP_N = 10                 # 시총 TOP 10 — 유가증권시장 보통주만 (코스닥 .KQ 는 순위에서 뺀다, 기획 11-2)
 PEER_GROUP_N = 20
+PROFIT_BASIS = {c[0] for c in CANDIDATES if c[3] == "금융"}   # `회사는 돈을 더 벌고 있나?` 를 매출 대신 순이익으로 답하는 종목 — 은행 · 보험은 매출액 계정이 없고 출처마다 매출 기준이 다르다
 NEW_PAGES_PER_RUN = 10     # 블로거 새 페이지 하루 상한 (운영지침 2-2)
 SWAP_DAYS = 5
 # 수능일 — 장이 한 시간 늦게 열고 닫는다(10:00~16:30). kr-stocks.yml 의 when 잡이 16:10 예약을 건너뛰고 17:10 예약을 돌린다.

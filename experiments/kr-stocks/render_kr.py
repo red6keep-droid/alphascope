@@ -1072,7 +1072,13 @@ def build_expect(s, extra, group):
     s["analysts"] = AT.analysts(s["sym"], extra)   # 애널리스트 등급 · 목표가 — 미국과 같은 칸
     s["_beat"] = (extra.get("beat") or {}).get(s["sym"])   # 발표 때 예상 · 실제 1주당 이익 (collect_kr_extra._beat, 개선 1-14)
     # 돈을 어디에 쓰나 = OpenDART 손익 · 현금흐름 표(collect_kr_fin → extra["capex"], 2026-11-04) — 매출 카드의 이익 줄 · 이익률 그래프도 같은 표에서
-    for k, f in (("revenue", AT.card_revenue), ("eps", AT.card_eps), ("capex", lambda sym, extra, group: AT.card_capex(sym, extra))):
+    def earn(sym, extra, group):   # 은행 · 보험은 매출 대신 순이익 (U.PROFIT_BASIS)
+        if sym not in U.PROFIT_BASIS:
+            return AT.card_revenue(sym, extra, group)
+        import report_cards as RC
+        fin = extra.get("capex") or {}
+        return RC.profit_state(fin.get(sym), [fin.get(x) or [] for x in sorted(U.PROFIT_BASIS - {sym})])
+    for k, f in (("revenue", earn), ("eps", AT.card_eps), ("capex", lambda sym, extra, group: AT.card_capex(sym, extra))):
         try:
             s["expect"][k] = f(s["sym"], extra, group)
         except Exception as e:  # noqa: BLE001
@@ -1103,7 +1109,13 @@ def sec_expect(s, open_first=True):
     `시장 예상 흔들림은?`(옵션) · `하락에 거는 돈은?`(공매도)은 한국 자료가 없어 뺐다 — 개별 종목 옵션이 없고, 공매도는 Yahoo 에 없으며 한국거래소 자료는 약관 확인 전."""
     ex = s.get("expect") or {}
     out = ""
-    spec = (("회사는 돈을 더 벌고 있나?", "revenue", RP.card_revenue), (R.EPS_TITLE, "eps", R.card_eps), ("돈을 어디에 쓰나?", "capex", lambda c: RP.card_capex(c, KR_MONEY)))
+
+    def card_earn(c):
+        if c.get("basis") != "profit":
+            return RP.card_revenue(c)
+        import report_cards as RC
+        return RC.card_profit(c, PRELIM.get(s["code"]))
+    spec = (("회사는 돈을 더 벌고 있나?", "revenue", card_earn), (R.EPS_TITLE, "eps", R.card_eps), ("돈을 어디에 쓰나?", "capex", lambda c: RP.card_capex(c, KR_MONEY)))
     for i, (title, key, fn) in enumerate(spec):
         c = ex.get(key)
         if key == "capex" and not c:   # 은행 · 보험(영업현금흐름만) 도 카드는 두되, 표 자체가 없는 회사는 미국처럼 카드를 안 둔다
@@ -1367,7 +1379,7 @@ def verdict_items(s):
         "ma": SG.ma_item(tc.get("ma_rel"), s["name"]),
         "tech": SG.item("tech", sig["word"]) if sig else None,
         "pairs": SG.item("pairs", pairs_state(s)),
-        "revenue": SG.item("revenue", (ex.get("revenue") or {}).get("state")),
+        "revenue": SG.item("revenue", (ex.get("revenue") or {}).get("state"), label="회사 순이익" if s["sym"] in U.PROFIT_BASIS else None),
         "eps": SG.item("eps", (ex.get("eps") or {}).get("state")),
         "bsi": SG.item("bsi", bsi_state(s)[1], biz=bn),
         "biz_work": SG.item("biz_work", work, biz=bn, q=q[:-2]) if work and q else None,   # `메모리 값은?` → 이름 `반도체 업계 메모리 값` · 카드 `반도체 업계 메모리 값은?`

@@ -106,6 +106,8 @@ def say(r):
         t = SAY[key][d]
         if key == "tech" and st.startswith("강한"):
             t = t.replace("상승 쪽", "강한 상승 쪽").replace("하락 쪽", "강한 하락 쪽")
+        if key == "revenue" and lab == "회사 순이익":   # 한국 은행 · 보험
+            t = t.replace("매출이", "순이익이")
         return t.format(x=x)
     if key in ("regime", "shock") and st in MARKET_SAY:
         return MARKET_SAY[st].format(m=lab.split(" ")[0])
@@ -138,6 +140,8 @@ def where(r):
     if key.startswith("biz_work"):
         return "업계 사정", lab.rsplit(" 업계 ", 1)[-1]          # 세부 이름 = 지표 이름 그대로(메모리 값 · 수출 · 생산 …)
     c, n = WHERE.get(key, (None, None))
+    if key == "revenue" and lab == "회사 순이익":
+        n = "순이익"
     return c, (n or "").format(m=lab.split(" ")[0])
 
 

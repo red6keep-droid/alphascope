@@ -100,8 +100,9 @@ def run():
     fresh = ("eps",) if DC.kr_pick_day(cache.today) else ()   # 모의투자가 한국 종목을 고르는 날(금요일) = 이익 예상을 그날 값으로 (2026-12-28)
     for sym, *_ in U.CANDIDATES:
         past, nxt = DC.earn_info(cache, sym)
-        due = [k for k in KEYS if cache.due(sym, k, earn_days=past, next_earn=nxt, fresh=fresh)]
-        cache.reused += len(KEYS) - len(due)
+        keys = [k for k in KEYS if k != "revenue" or sym not in U.PROFIT_BASIS]   # 은행 · 보험은 매출을 받지 않는다 — 실적 카드가 DART 순이익을 쓴다
+        due = [k for k in keys if cache.due(sym, k, earn_days=past, next_earn=nxt, fresh=fresh)]
+        cache.reused += len(keys) - len(due)
         if due:
             n_new += 1
             t = yf.Ticker(sym)
@@ -114,7 +115,7 @@ def run():
                     v = None
                 cache.put(sym, key, v)
             time.sleep(0.5)
-        for key in KEYS:
+        for key in keys:
             v = cache.get(sym, key)
             if v is None:
                 continue

@@ -135,8 +135,9 @@ class Guard:
         return rep
 
 
-def guard_run(data_dir, label, syms, snap, extra, nested=("analysts", "eps", "short", "company"), snap_path=None, extra_path=None):
-    """종목 파이프라인 한 번 — 시총 · 실적일 · 상세 칸 메우기 + 일봉 신선도 + 기록 · 알림. 메운 값은 snapshot · extra 파일에도 다시 쓴다(--cached 그리기와 같게)."""
+def guard_run(data_dir, label, syms, snap, extra, nested=("analysts", "eps", "short", "company"), snap_path=None, extra_path=None, no_revenue=()):
+    """종목 파이프라인 한 번 — 시총 · 실적일 · 상세 칸 메우기 + 일봉 신선도 + 기록 · 알림. 메운 값은 snapshot · extra 파일에도 다시 쓴다(--cached 그리기와 같게).
+    no_revenue = 매출을 받지 않는 종목(한국 은행 · 보험) — 빈 값으로 세지도 지난 값으로 메우지도 않는다."""
     g = Guard(data_dir, label)
     if snap is not None:
         if isinstance(snap.get("caps"), dict):
@@ -152,7 +153,7 @@ def guard_run(data_dir, label, syms, snap, extra, nested=("analysts", "eps", "sh
             extra["earnings"] = g.fill("earnings", extra["earnings"], syms)
         rev = (extra.get("revenue") or {}).get("series")
         if isinstance(rev, dict):
-            extra["revenue"]["series"] = g.fill("revenue", rev, syms)
+            extra["revenue"]["series"] = g.fill("revenue", rev, [s for s in syms if s not in no_revenue])
         if any("iv" in (v or {}) for v in st.values()):   # 옵션 = 세기만 (날마다 바뀌어 메우지 않음)
             g.fill("options", {s: (st.get(s) or {}).get("iv") for s in syms}, syms)
     for path, obj in ((snap_path, snap), (extra_path, extra)):

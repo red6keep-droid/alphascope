@@ -103,12 +103,13 @@ def _row(key, state, direction, **names):
     return (fill(t["name"]), state, direction, t["tab"], _card_josa(fill(t["card"])), t["horizon"], GROUP_OF.get(key, ""))   # 마지막 = 분류 제목 (P210)
 
 
-def item(key, state, **names):
-    """판정 말 → 함께 보기 줄. 방향표에 없는 말은 중립. state 가 없거나 판단 유보면 None(묶음에서 뺀다)."""
+def item(key, state, label=None, **names):
+    """판정 말 → 함께 보기 줄. label = 표의 이름 대신 쓸 줄 이름(한국 은행 · 보험의 `회사 순이익`). 방향표에 없는 말은 중립. state 가 없거나 판단 유보면 None(묶음에서 뺀다)."""
     if not state or state == "판단 유보":
         return None
     d = TABLE[key]["direction"] or {}
-    return _row(key, state, d.get(state.lstrip("▲▼ "), FLAT), **names)   # 미국 기술지표 말은 `▼ 하락` 처럼 기호가 앞에 붙는다
+    r = _row(key, state, d.get(state.lstrip("▲▼ "), FLAT), **names)
+    return (label, *r[1:]) if label else r   # 미국 기술지표 말은 `▼ 하락` 처럼 기호가 앞에 붙는다
 
 
 def momentum_item(rank, total, name):
