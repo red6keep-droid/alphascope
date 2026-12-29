@@ -89,7 +89,7 @@
       },
       basis: function (fx) { return X.tip((me ? '' : K.whoSay[HOLD ? 1 : 0] + '\n') + K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
-      flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? '종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '첫 거래 다음 날부터 그래프가 그려집니다.',
+      flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? '종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : K.none.flow,
       noBuy: '매수 기록이 없습니다.', noSell: '매도 기록이 없습니다.', divTip: K.divTip,
       divs: function (f, t) { return w.events.filter(function (e) { return e.kind === '배당' && e.day >= f && e.day <= t; }).map(function (e) { return { x: { m: e.mkt || (/^\d/.test(e.code) ? 'kr' : 'us'), t: e.code }, d: e.day, q: e.qty, v: e.per, net: e.net }; }).reverse(); },
       paid: function (card) {
@@ -115,7 +115,7 @@
       CARD.fresh = me && !H.h.length && !w.trades.length && !me.pending();
       if (CARD.fresh) {   // 아직 주문 전 — 확정 목업(mock_my_page.invest_new)의 차례
         HD.home(); box(0).innerHTML = HD.grand(CARD) + K.first + K.firstCash.replace('%W%', wonH(n.krw, 16)).replace('%D%', money('us', n.usd)).replace('%B%', n.usd ? K.fxBtns : K.fxKrw);
-        box(1).innerHTML = box(2).innerHTML = K.none; return;
+        box(1).innerHTML = K.none.trade; box(2).innerHTML = K.none.profit; return;
       }
       var wait = me && !H.h.length;   // 보유 종목이 없는데 주문 · 거래는 있을 때 — 틀은 보유 종목이 있을 때와 같고, 미체결은 그 시장 탭(환전은 현금 탭) 안
       var T = HD.order().filter(function (m) { return wait ? me.pending(m) : H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
@@ -123,14 +123,14 @@
       HD.home();
       box(0).innerHTML = HD.grand(CARD) + (me && !wait ? me.pending() : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>';
       pane();
-      box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : wait && me.pending() ? '' : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
+      box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : wait && me.pending() ? '' : K.none.trade); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none.profit);
     }
     /* 성적표 = MY `투자 분석`과 같은 카드(my_report.js) — 분할 앞 기록은 봉 자료에 맞춰 수량 · 가격을 고치고, 환율은 매수 · 매도한 날 것 */
     var FD = Object.keys(top.fx || {}).sort(), fxDay = function (d) { var v = 0; FD.forEach(function (x) { if (x <= d || !v) v = top.fx[x].us; }); return v || w.fx; };
     var RB = { h: H.h, log: H.log.map(function (l) { var k = l.sk || 1, o = {}; Object.keys(l).forEach(function (z) { o[z] = l[z]; }); o.q *= k; o.p /= k; o.pa /= k; if (l.m === 'us') o.fx = fxDay(l.d); return o; }) };
     var RN = { K: K, price: function (x) { return (info[x.m + x.t] || {}).p || 0; }, H: function () { return RB; }, F: HD.F, B: HD.B, fxAt: fxDay, name: HD.name, line: HD.line, krw: HD.krw, order: HD.order, dayMove: HD.dayMove, toEnd: HD.toEnd, ud: X.ud, r1: X.r1, pctS: X.pctS, wonH: wonH,
       today: function () { return me ? X.today() : top.last; }, sector: function (x) { var l = HD.L[x.m] || { by: {}, etf: {} }, r = l.by[x.t]; return (r && r.s) || (l.etf[x.t] ? 'ETF' : '기타'); }, words: K.repWords.concat(me ? [] : K.repWordsWho) };
-    function report() { var b = box('r'); b.innerHTML = (w.trades.length ? '<div data-inv-rep></div>' : K.none); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
+    function report() { var b = box('r'); b.innerHTML = (w.trades.length ? '<div data-inv-rep></div>' : K.none.report); if (w.trades.length) window.nfMyReport(b.querySelector('[data-inv-rep]'), RN); }
     if (me) me.use(HD, draw);
     R.addEventListener('click', function (e) {
       var b = e.target.closest('[data-inv-t]'); if (!b) return; IT = b.getAttribute('data-inv-t');

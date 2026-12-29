@@ -112,7 +112,6 @@ def kit(mock):
     css_sheet, sheet_html = sheet()
     MY.RECV_PAGE = here + "?v=move&r=1"
     google = lambda: (f'<button type="button" data-my-login style="{MS.WHITE_BTN}width:calc(52% + 30px);margin:14px auto 0;gap:8px;font-family:inherit;">{MS.G_LOGO}<span>Google 계정으로 로그인</span></button>')   # noqa: E731
-    add = lambda: MY.orange_btn("보유 종목 추가", '<path d="M12 5v14M5 12h14"/>', 'data-ms-add="1"')   # noqa: E731
     pops = {}
     # 확인 창 — 1단계에 있는 것만 적는다(모의투자 · 전망 시나리오는 아직 없음)
     pops["wipe"] = MY.confirm_pop("wipe", "이 브라우저의 내용을<br>모두 지울까요?", "down_noear", [
@@ -144,7 +143,7 @@ def kit(mock):
             f'다른 기기에서 쓰던 내용이 있나요? <a href="{here}?v=move&amp;r=1" style="{MY.WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a>', center=True, margin="30px 0 0")).replace("data-my-hero=", "data-my-hero data-x="),
         "noWatch": MY.empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", MY.orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', "data-sl-add")),
         "noPosts": MY.empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", google(), center=True),
-        "noReport": MY.empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", add(), center=True),
+        "noReport": MY.empty_tab(*MY.NO_REPORT, MY.MY_IMG.format("my_empty_report")),
         "noNews": MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), "noSched": MS.empty_card("다가오는 실적 발표가 없습니다", ""),
         "q": question_shells(), "qi": {t: dk.ICON_GLYPHS[IR.Q_ICON[t.replace("¶", " ")]] for t in Q_TITLES}, "say": say, "sayImg": "say/c_%D%_say_%K%.webp",
         "mkBtn": IR.MK_BTN, "mkOn": f"border:1px solid {s0};box-shadow:0 0 0 1px {s0}33;color:{dk.tone_text(s0)};background:#fff;", "mkOff": gray,

@@ -575,6 +575,18 @@ def orange_btn(label, glyph, attrs="", wide=False):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
+def empty_tab(title, text, src, under=False):
+    """빈 화면 공통 꼴 (12-29 확정, 디자인-가이드라인 2절) — 버튼 없음. 제목 18/27 #111 → 회색 설명 15/23 → 27 띄우고 그림(높이 108, 원래 비율).
+      기본 = 탭 전체가 빔(화면 세로 가운데), under = 위에 카드가 있는 하위 탭(위아래 44). 문단(p) 안에도 들어가게 span 만 쓴다."""
+    box = "padding:44px 0;" if under else "display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 280px);"
+    return (f'<span style="display:block;{box}text-align:center;word-break:keep-all;"><span style="display:block;font-size:18px;line-height:27px;font-weight:400;color:#111;">{title}</span>'
+            f'<span style="display:block;margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{text}</span>'
+            f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:108px;width:auto;max-width:100%;border-radius:0;"></span>').replace("display:block;display:flex;", "display:flex;")
+
+
+NO_REPORT = ("아직 투자 분석이 없습니다", "보유 종목을 사고팔면 여기에 정리됩니다")   # MY 투자 분석 — 발행(publish_my_page)과 같은 글
+
+
 def empty_screen(head, img, btn, dots=(), extra="", center=False):
     """빈 탭 첫 화면 — 제목 두 줄 → 캐릭터 그림 → 가운데 버튼 (12-18 사용자).
       center = 모의투자 빈 탭(거래 · 수익 · 뉴스 · 알림 · 세금)처럼 화면 세로 가운데 — 아래에 아무것도 없는 탭(관심 종목 · 내가 쓴 글).
@@ -797,7 +809,7 @@ def analysis_tab(held):
     """`투자 분석` 탭 (12-19 사용자) — 보유 종목 편집의 추가 매수 · 매도 기록(이유 갈래 · 메모 포함)에서 모의투자 성적표와 같은 질문 카드 다섯을 센다.
     계산 = 브라우저(이 브라우저에 적은 기록 + 종가 파일), 서버 · AI 0. 비었으면 관심 종목 · 내가 쓴 글처럼 화면 가운데 빈 화면."""
     if not held:
-        return empty_screen("아직 투자 분석이 없네요.<br>보유 종목을 사고팔면 쌓여요!", "my_empty_report", "", center=True)
+        return empty_tab(*NO_REPORT, MY_IMG.format("my_empty_report"))
     return IR.body(hold=True, tabs=subtabs)
 
 
@@ -1737,7 +1749,7 @@ def invest_new():
     return ('<span data-lead="1" hidden></span><span data-mi-page="1" hidden></span>'
             + dk.section("자산", dk.cards(head) + first + cash, tab="자산", one_line=True)
             + dk.section("거래", empty("아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다", "trade"), tab="거래", one_line=True)
-            + dk.section("수익", empty("아직 수익 기록이 없습니다", "첫 체결 다음 날부터 쌓입니다", "profit"), tab="수익", one_line=True)
+            + dk.section("수익", empty("아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다", "profit"), tab="수익", one_line=True)
             + dk.section("성적표", empty("아직 성적표가 없습니다", "거래가 쌓이면 여기에 정리됩니다", "report"), tab="성적표", one_line=True)
             + dk.section("뉴스", empty("모의투자 종목을 다룬 뉴스가 없습니다", "종목을 사면 그 종목 뉴스가 모입니다", "news"), tab="뉴스", one_line=True)
             + dk.section("알림", empty("아직 알림이 없습니다", "체결되면 여기에 알려 드립니다", "alert"), tab="알림", one_line=True)

@@ -272,7 +272,6 @@
   }
   function gSave(o) { try { localStorage.setItem(GKEY, JSON.stringify(o)); } catch (e) {} }
   var PLUS = '<span aria-hidden="true" style="flex:none;display:inline-flex;width:22px;height:22px;border-radius:50%;background:#E5E7EB;align-items:center;justify-content:center;"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.5v9M1.5 6h9" stroke="#4B5563" stroke-width="1.6" stroke-linecap="round"/></svg></span>';
-  var LOUPE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex:none;display:block;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
   var STAR_PATH = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z';
   var CKB = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';   // 체크 = 흰 바탕 · 1px #111 · 굵은 체크(검은 바탕 X, 가이드라인 10절)
   var CK = '<span class="wg-ck">' + CKB + '</span>';
@@ -308,9 +307,9 @@
   }
   function watch(by) {
     var mine = wLoad().filter(function (x) { return x.m === m && by[x.t]; }).map(function (x) { return by[x.t]; });
-    var empty = '<div style="text-align:center;padding:32px 6px 24px;"><div style="font-size:17px;line-height:26px;font-weight:400;color:' + NOTE + ';">담은 종목이 없습니다</div>' +
-      '<div style="font-size:15px;line-height:24px;color:' + NOTE + ';margin:4px 0 0;word-break:keep-all;">종목을 검색해서 바로 담거나, 종목 페이지 제목 옆 <span style="color:#F5B400;">★</span> 를 누르면 여기에 모입니다.</div>' +
-      '<button type="button" data-sl-add style="cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:#111;width:100%;box-sizing:border-box;margin:16px 0 0;font:inherit;font-size:15px;line-height:22px;font-weight:700;">' + LOUPE + '종목 검색해서 담기</button></div>';
+    var empty = '<div style="text-align:center;padding:44px 6px;word-break:keep-all;"><div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">담은 종목이 없습니다</div>' +   // 빈 화면 공통 꼴(버튼 없음, 12-29) = my-stocks/mock_my_page.empty_tab(under). MY 관심종목은 이 첫 칸을 자기 것으로 바꾼다
+      '<div style="font-size:15px;line-height:23px;color:#6B7280;margin:4px 0 0;">종목 페이지 제목 옆 <span style="color:#F5B400;">★</span> 를 누르면 여기에 모입니다</div>' +
+      '<img src="https://img.newfact.app/my/my_empty_watch.webp" alt="" style="display:block;margin:27px auto 0;height:108px;width:auto;max-width:100%;border-radius:0;"></div>';
     var foot = '<div data-sl-foot style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 12px;">' +
       '<button type="button" data-sl-add style="display:inline-flex;align-items:center;gap:8px;padding:8px 0;border:0;background:none;font:inherit;font-size:16px;line-height:24px;font-weight:700;color:#111;cursor:pointer;">' + PLUS + '종목 추가</button>' +
       '<button type="button" data-sl-edit class="wg-ren">종목 편집</button></div>';   // 작은 실행 버튼(가이드라인 10절)
