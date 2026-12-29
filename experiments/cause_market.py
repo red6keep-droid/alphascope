@@ -388,14 +388,17 @@ def more_pop(key, d, k, rs, title, theme):
 
 
 def side_tabs(up, down, n_up, n_down):
-    """상승팩트 · 하락팩트를 나란한 두 탭으로 — 콘텐츠 탭 꼴(높이 44 · 글자 15 · 테두리 1.5), 고른 탭 = 그 쪽 색 굵은 글자 + 그 쪽 색 외곽선. 처음엔 상승팩트. 누르기 = cause_card.js."""
+    """상승팩트 · 하락팩트를 나란한 두 탭으로 — 콘텐츠 탭 꼴(높이 44 · 글자 15 · 테두리 1.5), 고른 탭 = 그 쪽 색 굵은 글자 + 그 쪽 색 외곽선. 처음엔 상승팩트, 상승이 0건이고 하락이 있으면 하락팩트. 누르기 = cause_card.js."""
+    first = "down" if n_down and not n_up else "up"
+    hide = {k: "" if k == first else " hidden" for k, _ in SIDES}
+
     def btn(k, name, n, i):
-        col, on = dk.UP if k == "up" else dk.DOWN, i == 0
+        col, on = dk.UP if k == "up" else dk.DOWN, k == first
         return (f'<button type="button" data-cause-side="{k}" data-col="{col}" aria-pressed="{"true" if on else "false"}" style="flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 8px;box-sizing:border-box;'
                 f'background:#fff;border:1.5px solid {col if on else "#E2E8F0"};border-radius:{"8px 0 0 8px" if i == 0 else "0 8px 8px 0"};font:inherit;font-size:15px;line-height:22px;font-weight:{700 if on else 400};color:{col if on else "#333"};cursor:pointer;white-space:nowrap;">'
                 f'{H.pop_icon(k)}{name} {n}</button>')
     return (f'<div data-cause-sides="1"><div style="display:flex;margin:12px 0;">{btn("up", SIDES[0][1], n_up, 0)}{btn("down", SIDES[1][1], n_down, 1)}</div>'
-            f'<div data-side="up">{up}</div><div data-side="down" hidden>{down}</div></div>')
+            f'<div data-side="up"{hide["up"]}>{up}</div><div data-side="down"{hide["down"]}>{down}</div></div>')
 
 
 def none_row():
