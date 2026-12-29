@@ -1,99 +1,52 @@
 {
-  "updated_at": "2026-12-28 21:46:58 UTC",
+  "updated_at": "2026-12-29 12:47:42 UTC",
   "items": [
     {
-      "title": "AI 반도체 수출 통제",
-      "title_ko": "AI 반도체 수출 통제",
-      "summary_ko": "AI 반도체 수출 통제 시행을 앞두고 기술주가 압박을 받음",
+      "title": "Treasury yields rise as investors await Fed Minutes",
       "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=nE9ylOT-ib4",
-      "published": "2026-12-28 21:29:01",
-      "kind": "media",
-      "tag": "규제 · 산업정책",
-      "direction": "negative",
-      "n_channels": 7,
+      "link": "https://www.cnbc.com/2026/12/29/treasury-yields-holiday-week.html",
+      "published": "2026-12-29 12:41:26",
+      "title_ko": "연준 의사록 대기 속 미 국채 금리 상승",
+      "summary_ko": "10년물 국채금리 4bp 이상 상승해 5.085% 기록",
       "lines": [
-        "AI 반도체 수출 통제가 곧 시행될 예정임",
-        "세레브라스 시스템즈 주가는 월요일 5% 하락함"
+        "10년물 국채금리 4bp 이상 상승해 5.085% 기록",
+        "30년물 국채금리 4bp 이상 올라 5.484% 도달",
+        "2년물 국채금리 2bp 이상 상승해 4.889% 기록",
+        "11월 PCE 물가 3.8%로 3.7% 전망 상회",
+        "핵심 PCE 물가 3.3%에서 3.4%로 가속 (예상)"
       ]
     },
     {
-      "title": "미국의 쿠바 드론 시설 공습",
-      "title_ko": "미국의 쿠바 드론 시설 공습",
-      "summary_ko": "미국의 쿠바 공습으로 투자 심리가 위축되며 월스트리트 주요 지수가 하락 마감함",
+      "title": "From the jet fuel crunch to AI frenzy: 8 charts that defined the year in global markets",
       "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=nE9ylOT-ib4",
-      "published": "2026-12-28 21:29:01",
-      "kind": "media",
-      "tag": "지정학",
-      "direction": "neutral",
-      "n_channels": 5,
+      "link": "https://www.cnbc.com/2026/12/29/global-markets-year-in-charts.html",
+      "published": "2026-12-29 12:03:33",
+      "title_ko": "제트 연료 부족부터 AI 열풍까지: 글로벌 시장을 정의한 8개 차트",
+      "summary_ko": "유가, 제트 연료, 엔비디아, 금, 국채 등 8개 차트 분석",
       "lines": [
-        "미국 군경이 일요일 밤 쿠바의 드론 시설을 타격함",
-        "쿠바 영공 통과 금지로 아메리칸항공과 델타항공 등이 영향 받음",
-        "워싱턴 기자 발언 : 트럼프 대통령이 미사일과 드론 프로그램 저지를 위한 선제타격으로 설명함",
-        "MSC 글로벌 미셸 카루소 카브레라 발언 : 미국의 궁극적 의도는 경제 제재나 추가 군사 행동을 통한 쿠바 정권 교체로 봄"
+        "2026년 이란 전쟁과 AI 붐이 글로벌 시장 재편 주도",
+        "데이터센터 지출 붐으로 아시아 주가 선두 질주",
+        "금리 상승으로 금 가격 급락",
+        "영국 프랑스 일본 등 정부 차입 비용 수십 년 최고치"
       ]
     },
     {
-      "title": "U.S. investors double down on domestic prediction markets after regulatory losses in India",
+      "title": "American Airlines pauses Cuba flights until at least Jan. 2, following post-attack ban by FAA",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/india-online-gaming-ban-us-prediction-markets-investors.html",
-      "published": "2026-12-28 21:20:46",
-      "title_ko": "미국 투자자들, 인도 규제 타격 이후 국내 예측 시장으로 자금 집중",
-      "summary_ko": "인도 온라인 게임 기업 자금 지원 후 규제 타격을 입은 투자자들이 미국 내 예측 시장으로 전환",
+      "link": "https://www.cnbc.com/2026/12/28/cuba-flights-halted-after-us-attack.html",
+      "published": "2026-12-29 11:19:30",
+      "title_ko": "미국, 공격 이후 쿠바 상공 상업용 항공편 운항 폐쇄",
+      "summary_ko": "아메리칸 항공은 미국 항공사 중 미국과 쿠바 간 가장 많은 항공편을 운항하고 있음",
       "lines": [
-        "미국 투자사들의 미국 내 예측 시장 투자 확대",
-        "2025년 인도 법률 제정으로 인한 온라인 게임 분야 타격",
-        "메이커스 펀드와 타이거 글로벌 마니지먼트를 포함한 최소 3곳의 미국 기업",
-        "미국 주 검찰총장들의 예측 시장 대상 여러 건의 소송 제기"
-      ]
-    },
-    {
-      "title": "트럼프의 연준 비판과 금리 요인",
-      "title_ko": "트럼프의 연준 비판과 금리 요인",
-      "summary_ko": "대통령은 연준이 금리를 낮추기를 원하지만 전문가들은 인플레이션과 적자가 금리를 결정한다고 분석함",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=klOrx2hNEpk",
-      "published": "2026-12-28 20:28:21",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "neutral",
-      "n_channels": 3,
-      "lines": [
-        "CNBC 스티브 리스만 발언 : 경제학자들은 개발도상국이 아닌 선진국 국채 금리에는 신용 위험이 거의 없으며 인플레이션과",
-        "미국의 연방, 주, 지방정부 부채의 대 GDP 비율 8.5% 기록",
-        "CNBC 스티브 리스만 발언 : 대통령이 연준보다 적자 축소나 관세 인하를 통해 금리를 더 빠르게 낮출 수 있는 권한을 더"
-      ]
-    },
-    {
-      "title": "Stocks are hit with a double-whammy — plus, our Anthropic investment case",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/28/stocks-are-hit-with-a-double-whammy-plus-our-anthropic-investment-case.html",
-      "published": "2026-12-28 20:02:19",
-      "title_ko": "이중 타격을 입은 주식 시장, 그리고 앤트로픽 투자 사례",
-      "summary_ko": "장 마감 직전 투자 클럽의 홈스트레치 업데이트 제공"
-    },
-    {
-      "title": "The housing market is still struggling, but prices keep rising. Here's why",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/the-housing-market-is-still-struggling-but-prices-keep-rising-heres-why.html",
-      "published": "2026-12-28 19:56:55",
-      "title_ko": "주택 시장은 여전히 부진하지만 가격은 계속 상승 중. 그 이유는",
-      "summary_ko": "주택 판매 감소, 모기지 수요 약화 및 모기지 금리 상승 추세 기록",
-      "lines": [
-        "11월 신축 주택 판매량의 전년 동월 대비 약 26% 감소",
-        "4년 만의 최저 수준을 기록한 11월 신축 주택 판매",
-        "전년 대비 2% 이상 상승한 중간 주택 가격",
-        "전년 대비 각각 15%와 18% 감소한 11월 주택 착공 건수와 건축 허가",
-        "15년 만의 최저치를 기록한 12월 주택업자 심리지수"
+        "연방항공청의 쿠바 영공 폐쇄",
+        "아메리칸항공의 월요일 항공편 24개 취소"
       ]
     },
     {
       "title": "U.S. strikes on Cuba disrupted flights. What travel insurance may cover",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/28/cuba-flight-disruptions-travel-insurance-refunds.html",
-      "published": "2026-12-28 19:49:20",
+      "published": "2026-12-29 10:23:53",
       "title_ko": "미국의 쿠바 공습으로 항공편 차질. 여행자 보험 보장 범위",
       "summary_ko": "월요일 발생한 쿠바 공습으로 여행객들이 피해를 입었으나 보험 보장 제한 가능성 제기",
       "lines": [
@@ -106,7 +59,7 @@
       "title": "Trump says Cuba posed ‘direct threat to our homeland’ after U.S. attacks island",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html",
-      "published": "2026-12-28 18:11:48",
+      "published": "2026-12-29 09:55:34",
       "title_ko": "미국의 쿠바 공습 이후 트럼프는 쿠바가 본토에 직접적 위협이 되었다고 밝혔다",
       "summary_ko": "트럼프가 쿠바 공습을 완전한 성공으로 규정하고 추가 군사 행동 가능성 시사",
       "lines": [
@@ -116,56 +69,103 @@
       ]
     },
     {
-      "title": "From AI bets to oil shocks: Turbulent 2026 in six charts",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/2026-markets-in-six-charts-sp-500-nvidia-oil-and-the-fed.html",
-      "published": "2026-12-28 17:31:11",
-      "title_ko": "AI 베팅에서 석유 충격까지: 6개 차트로 보는 격동의 2026년",
-      "summary_ko": "신기록 주가 랠리, 격동의 AI 거래, 석유 차질 및 통화 정책 반전 기록",
+      "title": "미국 트럼프 행정부 쿠바 공습",
+      "title_ko": "미국 트럼프 행정부 쿠바 공습",
+      "summary_ko": "미국이 쿠바 군사 시설을 공습했으나 이란 전쟁과 달리 원유 수입국이라는 점에서 글로벌 금융 시장에 미칠 영향은 제한적일 것으로 분석됨",
+      "source": "매경TV 뉴스",
+      "link": "https://www.youtube.com/watch?v=EZSxnfahCCA",
+      "published": "2026-12-29 07:43:53",
+      "kind": "media",
+      "tag": "지정학",
+      "direction": "neutral",
+      "n_channels": 7,
       "lines": [
-        "2026년 주가 사상 최고치 경신 후 조정 국면 진입",
-        "엔비디아, 하반기 리더십 위기 발생",
-        "스페이스X, 6월 IPO 사상 최대 기록 달성",
-        "이란 전쟁 발발로 글로벌 에너지 공급망 차질"
+        "미국 행정부 발표 : 쿠바 주요 군사 시설 공습",
+        "쿠바의 하루 평균 원유 생산량 38000배럴 수준",
+        "키움증권 연구원 발언 : 이번 공습이 미 이란 전쟁과 같은 수준의 시장 충격을 초래하지는 않을 것",
+        "매경TV 뉴스 출연자 발언 : 게릴라 전쟁으로 버텨낸다면 미국에게 큰 괴로움을 줄 수도 있을 것으로 예상",
+        "공습 소식에 뉴욕 증시 3대 지수 하락 마감 및 국제 유가 하락"
       ]
     },
     {
-      "title": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+      "title": "Trump says U.S. has 'total control' of Hormuz as Iran questions Washington's commitment to talks",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html",
-      "published": "2026-12-28 17:16:45",
-      "title_ko": "싱가포르, 전 엔비디아 고객 메가스피드에 1억 6,200만 달러 규모 범죄 수익 혐의 기소",
-      "summary_ko": "검찰은 1억 6,184만 달러 상당의 엔비디아 기반 서버 576대를 이전 공모한 혐의로 기소함",
+      "link": "https://www.cnbc.com/2026/12/29/us-trump-iran-war-oil.html",
+      "published": "2026-12-29 05:17:31",
+      "title_ko": "트럼프, 호르무즈 '완전 통제' 주장… 이란, 협상 의지 의문",
+      "summary_ko": "12월 14일 이후 호르무즈 인근 수십 척 선박 공격",
       "lines": [
-        "싱가포르 검찰, 메가스피드에 1억 6184만 달러 상당 범죄 수익 연루 혐의 기소",
-        "메가ส피드, 엔비디아 서버 576대 이전 공모 혐의로 2건의 기소 직면",
-        "검찰, 2024년 아페리아 인터내셔널과 슈퍼파이 간 서버 이전 공모 주장"
+        "트럼프, 호르무즈 해협 완전 통제 및 원유 증산 주장",
+        "이란 혁명수비대, 해협 내 3척 유조선 어뢰 공격 발표",
+        "12월 14일 이후 호르무즈 인근 수십 척 선박 공격"
       ]
     },
     {
-      "title": "Nvidia may be a coiled spring. Here's how Mike Khouw is trading it",
+      "title": "Tougher U.S. chip curbs put Washington and Beijing’s trade truce to test",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/nvidia-may-be-a-coiled-spring-heres-how-mike-khouw-is-trading-it.html",
-      "published": "2026-12-28 16:59:21",
-      "title_ko": "엔비디아는 압축된 용수철 같을 수 있다. 마이크 카우의 거래 방식",
-      "summary_ko": "엔비디아가 2027년 의외의 역발상 종목이 될 수 있다는 전망 제기",
+      "link": "https://www.cnbc.com/2026/12/29/chip-export-bill-us-china.html",
+      "published": "2026-12-29 04:42:42",
+      "title_ko": "강화된 미국 칩 규제, 워싱턴과 베이징의 무역 휴전 시험대",
+      "summary_ko": "워싱턴과 베이징 간 6개월 무역 휴전 연장 이후 조치",
       "lines": [
-        "엔비디아 주가 10월 최고가 239달러 대비 약 40% 하락",
-        "CEO 젠슨 황, 11월 사임 후 신속한 복직",
-        "독립 이사회 조사 및 연방 대중국 반도체 수출 통제 조사 진행 중"
+        "미국의 대중국 반도체 수출 통제 법안 1월 시행 예정",
+        "수출통제현대화법에 따라 엔비디아의 블랙웰 칩 중국 판매 금지"
       ]
     },
     {
-      "title": "FAA bars U.S. commercial flights from Cuban airspace after attack, flights rerouted",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/28/cuba-flights-halted-after-us-attack.html",
-      "published": "2026-12-28 16:52:31",
-      "title_ko": "미국, 공격 이후 쿠바 상공 상업용 항공편 운항 폐쇄",
-      "summary_ko": "아메리칸 항공은 미국 항공사 중 미국과 쿠바 간 가장 많은 항공편을 운항하고 있음",
+      "title": "대중국 AI 반도체 수출 규제",
+      "title_ko": "대중국 AI 반도체 수출 규제",
+      "summary_ko": "대중국 AI 반도체 수출 규제 법안의 핵심 조항 집행에 수개월이 걸릴 수 있다는 점에 반도체 관련주들은 회복세를 보였습니",
+      "source": "삼성증권",
+      "link": "https://www.youtube.com/watch?v=PWir5c6zB0o",
+      "published": "2026-12-28 22:51:25",
+      "kind": "media",
+      "tag": "규제 · 산업정책",
+      "direction": "negative",
+      "n_channels": 5,
       "lines": [
-        "연방항공청의 쿠바 영공 폐쇄",
-        "아메리칸항공의 월요일 항공편 24개 취소"
+        "대중국 AI 반도체 수출 규제 법안 금주 후반 자동 발효 예정",
+        "삼성증권 진행자 발언 : 핵심 조항 집행까지 수개월 소요 예상으로 반도체 관련주 회복세"
       ]
+    },
+    {
+      "title": "U.S. investors double down on domestic prediction markets after regulatory losses in India",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/28/india-online-gaming-ban-us-prediction-markets-investors.html",
+      "published": "2026-12-28 22:02:35",
+      "title_ko": "미국 투자자들, 인도 규제 타격 이후 국내 예측 시장으로 자금 집중",
+      "summary_ko": "인도 온라인 게임 기업 자금 지원 후 규제 타격을 입은 투자자들이 미국 내 예측 시장으로 전환",
+      "lines": [
+        "미국 투자사들의 미국 내 예측 시장 투자 확대",
+        "2025년 인도 법률 제정으로 인한 온라인 게임 분야 타격",
+        "메이커스 펀드와 타이거 글로벌 마니지먼트를 포함한 최소 3곳의 미국 기업",
+        "미국 주 검찰총장들의 예측 시장 대상 여러 건의 소송 제기"
+      ]
+    },
+    {
+      "title": "미국의 쿠바 군사기지 정밀타격",
+      "title_ko": "미국의 쿠바 군사기지 정밀타격",
+      "summary_ko": "미국의 쿠바 공습으로 지정학적 긴장이 고조되며 여행 및 레저 업종이 직격탄을 맞았습니",
+      "source": "당잠사",
+      "link": "https://www.youtube.com/watch?v=qaMhumekH8c",
+      "published": "2026-12-28 21:23:52",
+      "kind": "media",
+      "tag": "지정학",
+      "direction": "neutral",
+      "n_channels": 4,
+      "lines": [
+        "미군 F-35 전투기가 쿠바 아바나 항구 군사 시설과 해군 조선소 타격",
+        "쿠바 대통령의 미국과 대등한 입장에서 건설적 대화 의지 표명",
+        "KB증권 글로벌기업 분석 팀장 발언 : 쿠바 공습은 단기 영향에 그쳤으나 상반기까지 변동성 여지로 남음"
+      ]
+    },
+    {
+      "title": "Stocks are hit with a double-whammy — plus, our Anthropic investment case",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/investingclub/2026/12/28/stocks-are-hit-with-a-double-whammy-plus-our-anthropic-investment-case.html",
+      "published": "2026-12-28 20:02:19",
+      "title_ko": "이중 타격을 입은 주식 시장, 그리고 앤트로픽 투자 사례",
+      "summary_ko": "장 마감 직전 투자 클럽의 홈스트레치 업데이트 제공"
     }
   ]
 }
