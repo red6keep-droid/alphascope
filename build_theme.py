@@ -738,7 +738,7 @@ __SEARCH_CSS__
 /* ==========================================================================
    하단 고정 메뉴 · 전체 메뉴 · 글 끝 순서
    ========================================================================== */
-/* 전체 메뉴(서랍): 가로 360(폰 화면의 90%까지) · 맨 위 프로필 · 미국 증시 · 한국 증시 버튼(위 간격 18 · 높이 35) · 줄 앞 아이콘 20 회색 · Hot Issue 접기 · 맨 아래 소개 줄 */
+/* 전체 메뉴(서랍): 가로 360(폰 화면의 90%까지) · 맨 위 프로필 · 미국 증시 · 한국 증시 버튼(위 간격 18 · 높이 35) · 네 묶음 접기(.menu-grp) · 줄 앞 아이콘 20 회색 · Hot Issue 접기 · 맨 아래 소개 줄 */
 .menu-items, body.has-bar .menu-items { width: min(360px, 90vw); padding-top: 61px; }
 .menu-items > * { flex-shrink: 0; }
 .menu-items .menu-mk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 7px 20px 14px; border-bottom: 1px solid var(--border); }
@@ -759,6 +759,23 @@ __SEARCH_CSS__
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
+/* 묶음 접기 — 폰 · 태블릿만. PC 왼쪽 메뉴는 묶음 제목 없이 늘 모두 펼침 */
+.menu-items .menu-grp > summary { display: none; }
+@media (max-width: 900px) {
+  .menu-items .menu-grp { border-bottom: 1px solid var(--border); }
+  .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 12px; padding: 14px 20px; font-size: 16px; line-height: 24px; font-weight: 600; color: #111; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .menu-items .menu-grp > summary::-webkit-details-marker { display: none; }
+  .menu-items .menu-grp > summary:active { background: #F1F5F9; }
+  .menu-items .menu-grp > summary em { margin-left: auto; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 400; color: #6B7280; }
+  .menu-items .menu-grp[open] > summary em { visibility: hidden; }
+  .menu-items .menu-grp > summary .mc { width: 18px; height: 18px; flex: none; color: #6B7280; transition: transform .15s ease; }
+  .menu-items .menu-grp[open] > summary .mc { transform: rotate(180deg); }
+  .menu-items .menu-grp-b { padding: 0 0 8px; background: #F8FAFC; }
+  .menu-items .menu-grp-b .menu-row, .menu-items .menu-grp-b .menu-acc { border-bottom: 0; }
+  .menu-items .menu-grp-b .menu-row .nav-item, .menu-items .menu-grp-b .menu-acc summary { padding-top: 11px !important; padding-bottom: 11px !important; font-size: 15px !important; font-weight: 500; }
+  .menu-items .menu-grp-b .nav-item.is-here { background: #F1F5F9; font-weight: 700; }
+  .menu-items .menu-grp-b .brand-word { font-weight: inherit; }
+}
 .menu-items .menu-site { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: auto; padding: 12px 14px 0; border-top: 1px solid var(--border); }   /* 서랍 맨 아래(메뉴가 짧으면 화면 아래, 길면 마지막 메뉴 다음) · 아이콘 없음 · 개인정보처리방침만 굵게 · 검정 */
 .menu-items .menu-site a { display: block; padding: 6px; font-size: 14px; line-height: 20px; color: #6B7280; text-decoration: none; }
 .menu-items .menu-site i { font-style: normal; font-size: 14px; line-height: 20px; color: #CBD5E1; }
@@ -894,8 +911,8 @@ __PC_LAYOUT_CSS__
         <nav class='menu-items' id='primary-menu'>
           <b:comment>메뉴 = 미국 · 한국(data-bar · data-flag → 로고 오른쪽 국기 스위치) · 증시 전망(서랍만). 홈 · 미국 증시 리포트 · 시총 TOP 10 은 홈 카드 · 글 아래 함께 보는 페이지로 간다</b:comment>
           <b:comment>전체 메뉴 (목업 experiments/home-split/mock_menu.py): 맨 위 왼쪽 프로필(로그인 → 구글 로그인 창 · MY, 닫기 버튼과 같은 줄) →
-            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 메뉴 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → Hot Issue 접기 → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
-            순서 = 리포트 둘 · 증시 시황 · 증시 전망 · Hot Issue · 종목 목록 · Newfact 뉴스 · 주요 인물 발언 · 주식 공부</b:comment>
+            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 네 묶음 접기(폰 · 태블릿은 열 때마다 시장만 펼침, PC 는 묶음 제목 없이 모두 펼침 — 테마 JS foldGroups) → 묶음 안 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
+            순서 = 시장(리포트 둘 · 시황 · 전망 · Hot Issue · 종목 목록) · 뉴스(뉴스 · 칼럼 · 인물 발언) · MY · 모의투자(MY · 모의투자 · 순위 · 가상 투자자) · 공부 · 토론(주식 공부 · 투자법들 · 토론방)</b:comment>
           <div class='menu-me'><button aria-label='로그인' class='menu-me-btn' type='button'><span class='menu-me-pic'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg></span><span class='menu-me-n'>로그인</span></button></div>
           <b:comment>설정 아이콘 = 로그아웃 앞. 로그인하지 않아도 보인다(홈 첫 화면 · 모두 지우기는 로그인 없이 쓴다)</b:comment>
           <a aria-label='알림' class='menu-alert' href='/p/my.html?v=alert'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z'/><path d='M10 20.5a2.2 2.2 0 0 0 4 0'/></svg></a>
@@ -1150,22 +1167,30 @@ MEDIA_LABEL = "미디어 데일리"
 def nav_items():
     # 전체 메뉴 줄 — 미국 · 한국 홈 버튼은 템플릿(.menu-mk)에 직접.
     # 주소는 '/' 로 시작 (2026-11-09): 폰 화면(?m=1)에서 homepageUrl 이 `/?m=1` 이라 `/?m=1p/...` 로 붙어 메뉴 · 목록이 모두 홈으로 갔다
-    return """          <div class='menu-row'><a class='nav-item' data-latest='데일리 브리핑' href='/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 19h16'/><path d='M6 16l4-5 3 3 5-7'/></svg><span>미국 증시 리포트</span></a><a class='menu-past' href='/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'>지난 리포트</a></div>
+    return """          <details class='menu-grp' open='open'><summary><span>시장</span><em>리포트 · 전망 · 이슈 · 종목</em><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class='menu-grp-b'>
+          <div class='menu-row'><a class='nav-item' data-latest='데일리 브리핑' href='/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 19h16'/><path d='M6 16l4-5 3 3 5-7'/></svg><span>미국 증시 리포트</span></a><a class='menu-past' href='/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'>지난 리포트</a></div>
           <div class='menu-row'><a class='nav-item' data-latest='한국 증시 리포트' href='/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 19h16'/><path d='M6 16l4-5 3 3 5-7'/></svg><span>한국 증시 리포트</span></a><a class='menu-past' href='/search/label/%ED%95%9C%EA%B5%AD%20%EC%A6%9D%EC%8B%9C%20%EB%A6%AC%ED%8F%AC%ED%8A%B8'>지난 리포트</a></div>
           <div class='menu-row'><a class='nav-item' data-latest='증시 시황' href='/search/label/%EC%A6%9D%EC%8B%9C%20%EC%8B%9C%ED%99%A9'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x='4' y='3.5' width='16' height='17' rx='2'/><path d='M8 8.5h8M8 12.5h8M8 16.5h5'/></svg><span>증시 시황</span></a><a class='menu-past' href='/search/label/%EC%A6%9D%EC%8B%9C%20%EC%8B%9C%ED%99%A9'>지난 시황</a></div>
           <div class='menu-row'><a class='nav-item' href='/p/forecast-list.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 3v18M7.5 21h9'/><path d='M4 7h16'/><path d='M6 7l-3 7h6zM18 7l-3 7h6z'/></svg><span>증시 전망</span></a></div>
           <details class='menu-acc'><summary><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 3.5c.6 3 4.5 4.8 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1-3.6 2.2-4.6.1 1.7.8 2.8 2 3.1-.6-2.6-.3-5.4.3-8z'/></svg><span>Hot Issue</span><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class='menu-acc-b'><a class='nav-item' href='/p/issue-iran.html'>이란 전쟁</a><a class='nav-item' href='/p/issue-tariff.html'>관세</a><a class='nav-item' href='/p/issue-export.html'>반도체 수출 통제</a><a class='nav-item' href='/p/issue-nvidia-ceo.html'>엔비디아 CEO 복귀</a></div></details>
           <div class='menu-row'><a class='nav-item' href='/p/stock-lists.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/></svg><span>종목 목록</span></a></div>
+          </div></details>
+          <details class='menu-grp'><summary><span>뉴스</span><em>뉴스 · 칼럼 · 발언</em><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class='menu-grp-b'>
           <div class='menu-row'><a class='nav-item' href='/search/label/Newfact%20%EB%89%B4%EC%8A%A4'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4 5h12v14H6.5A2.5 2.5 0 0 1 4 16.5z'/><path d='M16 9h4v7.5a2.5 2.5 0 0 1-5 0'/><path d='M7.5 9h5M7.5 12.5h5M7.5 16h3'/></svg><span><span class='brand-word'>Newfact</span> 뉴스</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/columns.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M5 19.5v-3.2L15.6 5.7a2.1 2.1 0 0 1 3 3L8 19.5z'/><path d='M13.8 7.5l3 3'/><path d='M12.5 19.5H19'/></svg><span><span class='brand-word'>Newfact</span> 칼럼</span></a></div>
           <div class='menu-row'><a class='nav-item' data-latest='인물 발언' href='/search/label/%EC%9D%B8%EB%AC%BC%20%EB%B0%9C%EC%96%B8'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect height='11' rx='3' width='6' x='9' y='3'/><path d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7'/></svg><span>주요 인물 발언</span></a><a class='menu-past' href='/search/label/%EC%9D%B8%EB%AC%BC%20%EB%B0%9C%EC%96%B8'>지난 발언</a></div>
-          <div class='menu-row'><a class='nav-item' href='/p/study.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2.5 9.5L12 5l9.5 4.5L12 14z'/><path d='M6.5 11.5v4.5c0 1.3 2.5 2.5 5.5 2.5s5.5-1.2 5.5-2.5v-4.5'/><path d='M21.5 9.5v5'/></svg><span>주식 공부</span></a></div>
-          <div class='menu-row'><a class='nav-item' href='/p/board.html'><svg class="mi" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z'/><path d='M8.5 10.25h.01M13.5 10.25h.01' stroke-width='2.4'/></svg><span>토론방</span></a></div>
+          </div></details>
+          <details class='menu-grp'><summary><span>MY · 모의투자</span><em>MY · 투자 · 순위</em><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class='menu-grp-b'>
           <div class='menu-row'><a class='nav-item' href='/p/my.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg><span>MY</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/invest.html?v=me'><svg class="mi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 11.5l4-4 3 3 5-6'/><path d='M10.5 4.5H14v3.5'/></svg><span>모의투자</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/invest.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M3.8 6l3.4 11h9.6l3.4-11-4.8 4.5L12 4.5l-3.4 6z'/><path d='M7.2 20.5h9.6'/></svg><span>모의투자 순위</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/investors.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='9' cy='8.5' r='3.2'/><path d='M3 19c.7-3 3-4.6 6-4.6s5.3 1.6 6 4.6'/><path d='M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.8.6 3 2 3.5 4.2'/></svg><span><span class='brand-word'>Newfact</span> 가상 투자자</span></a></div>
+          </div></details>
+          <details class='menu-grp'><summary><span>공부 · 토론</span><em>공부 · 투자법 · 토론방</em><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class='menu-grp-b'>
+          <div class='menu-row'><a class='nav-item' href='/p/study.html'><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2.5 9.5L12 5l9.5 4.5L12 14z'/><path d='M6.5 11.5v4.5c0 1.3 2.5 2.5 5.5 2.5s5.5-1.2 5.5-2.5v-4.5'/><path d='M21.5 9.5v5'/></svg><span>주식 공부</span></a></div>
           <div class='menu-row'><a class='nav-item' href='/p/methods.html'><svg class="mi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='8' cy='8' r='5.5'/><circle cx='8' cy='8' r='2.5'/></svg><span>시장의 투자법들</span></a></div>
+          <div class='menu-row'><a class='nav-item' href='/p/board.html'><svg class="mi" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z'/><path d='M8.5 10.25h.01M13.5 10.25h.01' stroke-width='2.4'/></svg><span>토론방</span></a></div>
+          </div></details>
           <b:comment>관리자 줄 — 블로그 주인이 구글 로그인한 기기에서만 보인다(localStorage as-admin, 방문자 요청 0). 누르면 Firebase ID 토큰을 운영 Worker 로 POST</b:comment>
           <div class='menu-row menu-admin' hidden='hidden'><a class='nav-item' href='https://ops.newfact.app/' rel='nofollow'>운영 현황</a></div>
           <div class='menu-site'><a href='/p/about.html'>소개</a><i>·</i><a href='/p/terms.html'>이용약관</a><i>·</i><a class='fl-privacy' href='/p/privacy.html'>개인정보처리방침</a><i>·</i><a href='/p/contact.html'>문의</a></div>"""

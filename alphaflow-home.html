@@ -3474,7 +3474,16 @@ function newsStrip(box, track, dotBox) {
   if (hasBar && logo) { document.body.classList.add('has-bar'); logoBox.parentNode.insertBefore(quick, logoBox.nextSibling); }
   else toggle.parentNode.insertBefore(quick, toggle);
   function narrow() { return window.matchMedia('(max-width: 900px)').matches; }
+  /* 메뉴 묶음 — 폰 · 태블릿은 첫 묶음(시장)만 펼치고 나머지와 Hot Issue 는 접는다(열 때마다). PC 는 모두 펼친다(묶음 제목은 CSS 가 숨김) */
+  function foldGroups() {
+    var small = narrow();
+    [].forEach.call(menu.querySelectorAll('.menu-grp'), function (d, i) { d.open = !small || i === 0; });
+    if (small) [].forEach.call(menu.querySelectorAll('.menu-acc'), function (d) { d.open = false; });
+  }
+  foldGroups();
+  window.matchMedia('(max-width: 900px)').addEventListener('change', foldGroups);
   function setMenu(open) {
+    if (open) { foldGroups(); menu.scrollTop = 0; }
     toggle.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('is-open', open);
     overlay.hidden = !open;
