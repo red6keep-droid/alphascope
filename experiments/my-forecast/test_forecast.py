@@ -88,6 +88,16 @@ def test_cards():
         assert c["kind"] != "check" or c["nth"] <= 15, k             # 거래일이 가장 적은 달에도 있는 날
 
 
+
+def test_target_open():
+    nxt = R.cal.add_sessions("us", DAY, 1)
+    assert R.target_open("us", "^GSPC", None, DAY) and R.target_open("us", "AAPL", None, DAY)
+    assert not R.target_open("us", "^GSPC", DAY, DAY)            # 지수도 같은 날 둘은 안 됨
+    assert R.target_open("us", "^GSPC", DAY, nxt)
+    assert not R.target_open("us", "AAPL", DAY, nxt) and not R.target_open("us", "XLK", DAY, R.cal.add_sessions("us", DAY, 19))
+    assert R.target_open("us", "AAPL", DAY, R.cal.add_sessions("us", DAY, 20))
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

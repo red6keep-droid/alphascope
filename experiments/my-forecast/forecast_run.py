@@ -9,7 +9,7 @@
 모의투자 정산(bots_run.py)이 끝난 뒤 같은 재료로 돈다. 이미 한 날이면 아무것도 쓰지 않는다. 공개하는 것은 없다.
 
 내는 때 = 투자법 조건에 `어제는 아니고 오늘` 맞은 것만. 어제 목록이 저장돼 있지 않으면(첫날 · 하루라도 빠진 뒤) 그날은 목록만 저장한다.
-줄이는 규칙 = 한 사람 10거래일 쉼 · 하루 5건(한 시장 3건) · 같은 대상 20거래일에 1명 · 오래 쉰 사람부터. 남은 신호는 버린다.
+줄이는 규칙 = 한 사람 10거래일 쉼 · 하루 5건(한 시장 3건) · 같은 대상 20거래일에 1명(지수는 한 지수에 하루 1명) · 오래 쉰 사람부터. 남은 신호는 버린다.
 맞음 = 20거래일 안에 종가가 한 번이라도 폭에 닿음. 폭 = 종목 · 업종 5% · 지수 3%, 지난 10년 기록이 10번 중 6번을 넘으면 그 위 단계.
 """
 import argparse
@@ -158,6 +158,11 @@ def check_signal(rid, card, board, order):
     px = (target_file(board, code) or {}).get("px") or []
     v = board._series(px, "above", "200", None) if code.startswith("^") else None
     return [(code, None if v is None else UP if v > 0 else DN)]     # 펀드 일봉은 몇 주 치뿐 — 방향은 10년 일봉을 받은 뒤 정한다
+
+
+def target_open(market, code, last, day):
+    """이 대상에 오늘 전망을 낼 수 있나 — 종목 · 업종 펀드는 20거래일에 1명, 지수는 대상이 둘뿐이라 하루 1명."""
+    return not last or cal.add_sessions(market, last, 1 if code.startswith("^") else SAME) <= day
 
 
 # ---------------------------------------------------------------- 지난 기록
@@ -500,7 +505,7 @@ def run(data, facts, bots, state, market, bars="", history=None):
     past = [x for x in _lines(os.path.join(state, "records")) if x["kind"] == "전망"]
     left = min(PER_MARKET, PER_DAY - sum(x["day"] == day for x in past))
     rested = lambda rid: not st["last"].get(rid) or cal.add_sessions(market, st["last"][rid], REST) <= day  # noqa: E731
-    open_t = lambda c: not st["target"].get(c) or cal.add_sessions(market, st["target"][c], SAME) <= day  # noqa: E731
+    open_t = lambda c: target_open(market, c, st["target"].get(c), day)  # noqa: E731
     made = []
     for rid in sorted((r for r, s in sig.items() if s), key=lambda r: (st["last"].get(r, ""), hashlib.sha256((day + r).encode()).hexdigest())):
         if left <= 0:
@@ -511,7 +516,7 @@ def run(data, facts, bots, state, market, bars="", history=None):
             continue
         cand = sorted((x for x in sig[rid] if open_t(x[0])), key=lambda x: -cap_usd(board, x[0], fx))
         if not cand:
-            note[rid] = "같은 대상을 다른 사람이 냄"
+            note[rid] = "오늘 같은 지수를 다른 사람이 냄" if all(x[0].startswith("^") for x in sig[rid]) else "같은 대상을 다른 사람이 냄"
             continue
         f = forecast(rid, who[rid], rules[rid], cards[rid], board, hist, *cand[0])
         if isinstance(f, str):
