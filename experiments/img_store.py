@@ -38,6 +38,8 @@ SOURCES = [
             "mock-invest/output/img/p_report.webp", "mock-invest/output/img/scale.webp", "mock-invest/output/img/mi_empty_news.webp",
             *(f"mock-invest/output/img/{n}.webp" for n in ("mi_start_full", "mi_up_phone", "mi_duo_crate_anim", "mi_how_1", "mi_how_2", "mi_how_3", "mi_new_shop", "p_flag", "mi_empty_trade", "mi_empty_profit", "mi_empty_report", "mi_empty_flow")),   # 모의투자 시작 화면(my-stocks/publish_invest_page.py)
             "my-stocks/output/say/c_*_say_*.webp"]),   # MY 페이지(my-stocks/publish_my_page.py) · 말풍선 캐릭터는 투자 분석
+    ("fc", [f"my-forecast/output/grade/{n}" for n in (*(f"cast_{i}.webp" for i in range(1, 9)), "cast_1_face.png", "g1.png", "g2.png", "g3.png", "g4.png", "g5_base.png", "g5_fx.png", "g6.png", "g7.png", "g8_base.png", "g8_fx.png",
+                                                      "hero_label.webp", "mid_question.webp", "down_thumb.webp", "up_walk.webp")]),   # 내가 생각한 전망 시나리오의 라벨 그림(my-forecast/publish_forecast_page.py 가 쓰는 것만)
 ]
 HEADERS = "/*\n  Cache-Control: public, max-age=604800\n"   # 댓글 코드(board.js · css)는 여기 말고 board.newfact.app/ui/ — 도메인 브라우저 캐시 4시간이 짧은 값을 덮어씀(11-29 실측)   # 일주일 — 같은 이름으로 그림을 바꿔도 길어야 일주일 뒤 반영
 
