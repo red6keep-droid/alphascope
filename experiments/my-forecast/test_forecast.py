@@ -123,6 +123,37 @@ def test_member_forecast():
     assert M.patch({"items": [{"id": "z", "pid": "z"}]}, {"a-1": {"n": 1}}) is None                    # 바뀐 것이 없으면 다시 올리지 않는다
     assert M.patch({"items": [{"id": "z", "pid": "z"}, {"id": "y", "pid": "y"}]}, {}, {"z"})["items"] == [{"id": "y", "pid": "y"}]
 
+def test_n10_table():
+    import n10_table as N
+    flat = [100.0] * 400
+    s = N.line(flat)
+    assert len(s) == 48 and set(s) == {"0"}, s                                   # 움직이지 않은 대상 = 어느 폭도 0번
+    up = [100.0 * 1.01 ** k for k in range(400)]                                 # 날마다 1% 오름
+    s = N.line(up)
+    assert s[:8] == "xxxxxx00" and s[8:16] == "00000000", s                      # 20거래일: +20%(1.01^20 = 1.22)까지 늘 닿음 · +30%는 0 · 하락은 0
+    assert s[32:40] == "xxxxxxxx", s                                             # 60거래일: +50%(1.01^60 = 1.82)까지
+    assert N.line(flat[:300]) is None                                            # 1년 + 60거래일에 못 미치면 싣지 않음
+    one = [100.0, 106.0] + [100.0] * 9                                           # 11일에 하루만 +6%
+    s = N.line((one * 40)[:400])
+    assert s[:3] == "990" and s[8:11] == "110", s                                # 100 인 날(11일 중 10일)은 +5% 에 닿음 · 106 인 날(11일 중 1일)만 −5%
+    assert M_same(up)
+
+
+def M_same(c):
+    """표의 값 = 판정 실행이 전망에 붙이는 값."""
+    import n10_table as N
+    import readers_fc as M
+    d = pd.DataFrame({"close": c}, index=pd.bdate_range(end=DAY, periods=len(c)))
+    hist = type("H", (), {"get": lambda self, sym: d})()
+    s = N.line(c)
+    for i, days in enumerate(N.DAYS):
+        for j, p in enumerate(R.STEPS):
+            for k, way in enumerate(("up", "down")):
+                got = M.n10(hist, "AAA", {"day": DAY, "days": days, "pct": p, "way": way})
+                assert ("x" if got == 10 else str(got)) == s[i * 16 + k * 8 + j], (days, p, way, got, s)
+    return True
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

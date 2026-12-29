@@ -262,6 +262,15 @@ jobs:
           [ -f "$SHELLS" ] || { curl -sf https://alpha-scope.pages.dev/shells.json -o /tmp/shells.json && SHELLS=/tmp/shells.json; } || SHELLS=""
           python experiments/stock-lists/build_lists.py --qd /tmp/qd --cache /tmp/qcache --search /tmp/search ${SHELLS:+--shells $SHELLS}
 
+      # 전망을 적는 화면이 읽는 `10번 중 n번` 표(<시장>/_n10.json) — 달에 한 번만 야후 10년 일봉으로 다시 세고(이 실행의 시장만), 다른 날은 지난번 올린 표를 그대로 옮긴다.
+      # 못 세어도 지난 표는 남는다. 새 푸시 0 · AI 0 — 아래 quick-us · quick-kr 브랜치에 같이 실린다.
+      - name: Forecast table (10번 중 n번 표)
+        if: steps.collect.outputs.code == '0'
+        continue-on-error: true
+        run: |
+          for m in us kr; do [ -d /tmp/qd/$m ] && [ ! -f /tmp/qd/$m/_n10.json ] && [ -f /tmp/prev/$m/_n10.json ] && cp /tmp/prev/$m/_n10.json /tmp/qd/$m/_n10.json; done
+          python experiments/my-forecast/n10_table.py --data /tmp/qd --prev /tmp/prev --market "$MARKET"
+
       # 저녁 시황 묶음 업종 줄 = 방금 만든 한국 목록 기준 — 한국 종목 실행(15:50)이 묶음을 만들 땐 목록이 없어 옛 셈(대형주 평균).
       # 수집기가 16:40 에 저녁 편 1차를 쓰기 전에 바꿔 올린다. 이미 목록 기준 · 날짜 다름이면 파일을 안 만들어 올리지도 않는다. gh-pages 푸시 바꾼 날만 +1
       - name: Briefing sectors (저녁 시황 묶음 업종 = 목록 기준)
