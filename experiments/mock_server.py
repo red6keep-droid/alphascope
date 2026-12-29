@@ -14,7 +14,8 @@
 -: ① 쓰지 않는 목업은 지우지 않고 `/archive` 한 곳에 묶는다(목록 · 최근 · 묶음에서 빠짐, 되돌리기 버튼). 기록 = .mock_prefs.json "archive".
   ② 사용자 여정 테스트 `/j/…` — 같은 목업 파일을 보내면서 하단 고정 메뉴(홈 · 미국 증시 · 한국 증시 · 종목 · 인물)를 붙이고,
   블로그 주소 링크(종목 페이지 · 리포트 · 인물 발언 · 증시 전망)를 다른 목업으로 이어 준다. 목업 파일은 건드리지 않는다(보낼 때만) — 목업을 다시 그리면 여정도 최신.
--: 목업 목록 오른쪽 위 수정(연필) 아이콘을 누르면 목업 줄마다 `쓰지 않음` — 잘 안 보는 목업을 사용자가 직접 `/archive` 로 옮긴다.
+-: 목업 목록 오른쪽 위 수정(연필) 아이콘을 누르면 목업 줄마다 `보관`(확정 → 보관 중인 목업 /week) · `휴지통`(/archive).
+  보관한 줄은 /week 에서 연필을 누르면 `진행 중으로` 로 되돌린다(발행된 화면 LIVE 는 표가 정하므로 버튼 없음).
   `/archive` 에서는 줄마다 `복원`. 파일은 지우지 않는다.
 -. Claude 가 목업을 만들거나 고치면
       python experiments/mock_server.py --new "stock-lists/mock_stock-lists-guest-kr.html" "stock-lists/mock_stock-lists-member.html" --note "무엇을 바꿨나 한 줄"
@@ -337,7 +338,7 @@ def _read(fp):
             d = json.load(fh)
     except (OSError, ValueError):
         d = {}
-    for key in ("star", "archive", "trash_note", "changed", "new", "week"):
+    for key in ("star", "archive", "trash_note", "changed", "new", "week", "unweek"):
         d.setdefault(key, {})
     return d
 
@@ -373,7 +374,7 @@ def load_prefs():
         return _local_prefs()
     _migrate()
     files = [os.path.join(SYNC_DIR, f) for f in sorted(os.listdir(SYNC_DIR)) if f.endswith(".json")]
-    ev = {key: {} for key in ("star", "archive", "trash_note", "changed", "new", "week")}
+    ev = {key: {} for key in ("star", "archive", "trash_note", "changed", "new", "week", "unweek")}
     for fp in files:
         d = _read(fp)
         for key in ("star", "archive", "trash_note"):   # {목업: [시각, 켬(1 · 0) 또는 메모]}
@@ -386,11 +387,14 @@ def load_prefs():
                     ev[key][k] = v
         for k, v in d["week"].items():
             ev["week"][k] = max(v, ev["week"].get(k, 0))
+        for k, v in d["unweek"].items():   # {목업: 보관에서 꺼낸 시각}
+            ev["unweek"][k] = max(v, ev["unweek"].get(k, 0))
     arch = [k for k in ARCHIVE_SEED if k not in ev["archive"]] + [k for k, v in ev["archive"].items() if v[1]]
     return {"star": [k for k, v in ev["star"].items() if v[1]], "archive": arch,
             "new": {k: v for k, v in ev["new"].items() if not v.get("del")},
             "changed": {k: v for k, v in ev["changed"].items() if not v.get("del")},
-            "trash_note": {k: v[1] for k, v in ev["trash_note"].items() if v[1]}, "week": ev["week"]}
+            "trash_note": {k: v[1] for k, v in ev["trash_note"].items() if v[1]},
+            "week": {k: v for k, v in ev["week"].items() if v > ev["unweek"].get(k, 0)}}
 
 
 def save_prefs(p):
@@ -422,6 +426,8 @@ def save_prefs(p):
     for k, v in p["week"].items():
         if v != cur["week"].get(k):
             m["week"][k] = v
+    for k in set(cur["week"]) - set(p["week"]):
+        m["unweek"][k] = now
     _write(m)
     sync_later()
 
@@ -760,7 +766,7 @@ def design_mtime():
 OLD_TAG = '<span class="old">옛 버전</span>'
 
 
-def row(d, f, t, show_dir=False, stars=(), restore=False, names=None, ref=0, new=None, note="", when_t=None):
+def row(d, f, t, show_dir=False, stars=(), restore=False, names=None, ref=0, new=None, note="", when_t=None, keep=None):
     """큰 검은 글씨 = 목업 이름(종목 이름 · 전망 질문 · 페이지 제목), 작은 회색 = 묶음 이름 · 파일 이름 · 수정 시각"""
     href = f"/{quote(d)}/output/{quote(f)}"
     when = (datetime.fromtimestamp(when_t).strftime("%m-%d %H:%M 고침") if when_t else "고친 기록 없음") if when_t is not None else datetime.fromtimestamp(t).strftime("%m-%d %H:%M")
@@ -776,14 +782,17 @@ def row(d, f, t, show_dir=False, stars=(), restore=False, names=None, ref=0, new
         return (f'<div class="row"><a class="go" href="{href}">'
                 f'<span class="name">{name}</span></a>'
                 f'<button class="back" data-k="{key}" aria-label="휴지통에서 꺼내기">복원</button></div>')
+    # keep = 1 진행 중(보관 버튼) · 0 보관한 것(진행 중으로 버튼) · None 버튼 없음(발행된 화면 · 자산)
+    kb = "" if keep is None else (f'<button class="mv" data-k="{key}" data-to="week" data-on="{keep}" '
+                                  f'aria-label="{"보관 중인 목업으로 옮기기" if keep else "진행 중인 목업으로 되돌리기"}">{"보관" if keep else "진행 중으로"}</button>')
     return (f'<div class="row"><a class="go" href="{href}">'
             f'<span class="name">{name}</span></a>'
-            f'<button class="star{" on" if on else ""}" data-k="{key}" aria-label="즐겨찾기">{"★" if on else "☆"}</button>'
+            f'<button class="star{" on" if on else ""}" data-k="{key}" aria-label="즐겨찾기">{"★" if on else "☆"}</button>{kb}'
             f'<button class="mv" data-k="{key}" aria-label="휴지통으로 옮기기">휴지통</button></div>')
 
 
 RELOAD_BTN = '<button class="edit-btn reload-btn" type="button" aria-label="새로고침 — 목록 다시 읽기" onclick="location.reload()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>'   # 목업 목록 오른쪽 위 연필 왼쪽 — 누르면 목록 새로 읽기
-EDIT_BTN = '<button class="edit-btn" aria-label="수정 — 휴지통 버튼 보이기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'   # 목업 목록 오른쪽 위 연필 — 누르면 줄마다 `쓰지 않음`
+EDIT_BTN = '<button class="edit-btn" aria-label="수정 — 보관 · 휴지통 버튼 보이기" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'   # 목업 목록 오른쪽 위 연필 — 누르면 줄마다 `보관` · `휴지통`
 
 
 JOURNEY_START = "/j/home-split/output/mock_home_kr.html"
@@ -820,6 +829,7 @@ def index_page(mode="main"):
     names = display_names(every)
     n_old = sum(1 for x in items if x[2] < ref)
     W = lambda x: lc[f"{x[0]}/{x[1]}"][0]
+    keep = lambda x: 1 if x in recent else 0 if x in stale and stage_of(x[0], x[1])[0] == "plan" else None   # 보관 버튼 종류(row)
     parts = []
     nav_week = f'<a class="big" href="/week">보관 중인 목업<span class="cnt">{len(stale)}개 ›</span></a>'   # 오른쪽 = 들어 있는 목업 수(12-05)
     nav_main = '<a class="big" href="/">← 진행 중인 목업</a>'
@@ -841,7 +851,7 @@ def index_page(mode="main"):
         if mode == "main":
             fav = [every_key[k] for k in stars if k in every_key and k not in arch]   # 즐겨찾기는 날짜와 상관없이 첫 화면에 (누른 순서대로)
             if fav:
-                parts += ['<section><h2>★ 즐겨찾기</h2>', *(row(*x, show_dir=True, stars=stars, names=names, ref=ref, when_t=W(x)) for x in fav), "</section>"]
+                parts += ['<section><h2>★ 즐겨찾기</h2>', *(row(*x, show_dir=True, stars=stars, names=names, ref=ref, when_t=W(x), keep=keep(x)) for x in fav), "</section>"]
         else:
             parts.append(nav_main)
         plan, live = {}, {}
@@ -854,7 +864,7 @@ def index_page(mode="main"):
             note = next((lc[f"{x[0]}/{x[1]}"][1] for x in rows if lc[f"{x[0]}/{x[1]}"][1]), "")
             when = f'{ago(last)} 고침' if last else "고친 기록 없음"
             out = [f'<details{" open" if opened else ""}><summary>{f"""<span class="st{" hold" if tag == "보류" else " done" if tag in ("확정", "완료") else ""}">{tag}</span>""" if tag else ""}{html.escape(name)}</summary>']
-            out += [row(*x, stars=stars, names=names, ref=ref, when_t=W(x)) for x in rows]
+            out += [row(*x, stars=stars, names=names, ref=ref, when_t=W(x), keep=keep(x)) for x in rows]
             out.append("</details>")
             return out
 
@@ -939,9 +949,9 @@ const setEdit = on => {{ document.body.classList.toggle('edit', on); eb.setAttri
 try {{ setEdit(sessionStorage.getItem('mockEdit') === '1'); }} catch (e) {{}}
 eb.addEventListener('click', () => setEdit(!document.body.classList.contains('edit')));
 }}
-// 쓰지 않음 = /archive 로 옮김 (복원은 쓰지 않는 목업 화면에서) — 연필 켠 상태 · 스크롤은 그대로
+// 보관 · 진행 중으로 = /week, 휴지통 = /archive (복원은 휴지통 화면에서) — 연필 켠 상태 · 스크롤은 그대로
 document.querySelectorAll('.mv').forEach(b => b.addEventListener('click', async () => {{
-  await fetch('/archive?k=' + encodeURIComponent(b.dataset.k), {{method: 'POST'}});
+  await fetch((b.dataset.to ? '/week?on=' + b.dataset.on + '&k=' : '/archive?k=') + encodeURIComponent(b.dataset.k), {{method: 'POST'}});
   try {{ sessionStorage.setItem('mockIndex', JSON.stringify({{
     open: ds.filter(d => d.open).map(d => d.querySelector('summary').textContent), y: scrollY }})); }} catch (e) {{}}
   location.reload();
@@ -1480,14 +1490,18 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        if u.path not in ("/star", "/archive"):
+        if u.path not in ("/star", "/archive", "/week"):
             self.send_error(404)
             return
         key = u.path[1:]
-        k = unquote(dict(x.split("=", 1) for x in u.query.split("&") if "=" in x).get("k", ""))
+        q = dict(x.split("=", 1) for x in u.query.split("&") if "=" in x)
+        k = unquote(q.get("k", ""))
         with _lock:
             p = load_prefs()
-            p[key] = [x for x in p[key] if x != k] if k in p[key] else p[key] + [k]
+            if key == "week":
+                keep_week(p, k, q.get("on") != "0")
+            else:
+                p[key] = [x for x in p[key] if x != k] if k in p[key] else p[key] + [k]
             if key == "archive" and k not in p[key]:   # 휴지통에서 복원하면 이유 메모도 지움
                 p["trash_note"].pop(k, None)
             save_prefs(p)
@@ -1592,17 +1606,25 @@ def mark_trash(pats, note):
     print(f"휴지통 {len(hit)}개: " + ", ".join(hit) if hit else f"맞는 목업 없음: {pats}")
 
 
+def keep_week(p, k, on=True):
+    """기록 p 에서 목업 하나를 `보관 중인 목업` 으로(on) · 다시 진행 중으로(off) — --week 와 목록의 보관 버튼이 함께 쓴다."""
+    import time
+    if on:
+        p["week"][k] = time.time()
+        p["new"].pop(k, None)
+    else:
+        p["week"].pop(k, None)
+
+
 def mark_week(pats):
     """--week 패턴… — 발행 예정(PLAN)에 남긴 목업을 `보관 중인 목업` 으로. 다시 고치면 첫 화면으로 돌아온다."""
     from fnmatch import fnmatch
-    import time
     keys = [f"{d}/{f}" for d, f, _ in mockups()]
     hit = [k for k in keys if any(fnmatch(k, x) for x in pats)]
     with _lock:
         p = load_prefs()
         for k in hit:
-            p["week"][k] = time.time()
-            p["new"].pop(k, None)
+            keep_week(p, k)
         save_prefs(p)
     print(f"보관 중인 목업으로 {len(hit)}개: " + ", ".join(hit) if hit else f"맞는 목업 없음: {pats}")
 
