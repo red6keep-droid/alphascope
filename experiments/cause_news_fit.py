@@ -20,6 +20,13 @@ MARKET_A = re.compile(r"증시|주식시장|자본시장|무역(?!기반)|관세
 WIDE_OK = re.compile(r"^(B1|B2|B8-1|B9|B10|C)")   # 그 자체가 시장 전체 이야기인 재료 줄
 BIG = re.compile(r"삼성전자|SK하이닉스|엔비디아|애플|마이크로소프트|알파벳|아마존|메타|테슬라|브로드컴")   # 지수를 함께 움직이는 큰 회사의 소식은 남긴다
 
+US_REC = "미국 뉴스 분류"   # 그 줄이 온 기록 이름 — 시장 · 업종 · 종목 범위(scope) 칸이 있다
+US_BROAD = re.compile(r"연준|금리|국채|관세|무역|수출 ?통제|물가|인플레이션|증시|주식 ?시장|S&P 500 지수|경기 침체|셧다운|공습|타격|전쟁|호르무즈|유가|브렌트|WTI|실업수당|소매 판매|소매 매출|신규 주택|내구재|PCE|GDP|고용")
+US_LINE = re.compile(r"^(B2|B4|B7|B8|B9|B10|C⑥|C⑨)")   # 시장 전체를 움직이는 재료 줄
+US_PICK = re.compile(r"투자의견|목표 ?주가|유망주|\d+개 (종목|기업|성장주)|종목 (선정|\d+개)|선호주|매수 종목|방어주 \d")   # 종목 고르기 글
+US_LOCAL = re.compile(r"캘리포니아|뉴욕시|텍사스주|RV|고속철도")   # 한 주 · 도시 이야기 방송
+K_GOODS = re.compile(r"K-?(푸드|뷰티|팝|콘텐츠|방산|패션)")   # 한국 회사의 미국 진출 이야기
+
 
 def _plain(t):
     for a, b in ALIAS:
@@ -73,6 +80,39 @@ def fit_row(r, key, by_url):
     return True, r["dir"], ""
 
 
+def us_row(r):
+    """미국 시장 카드에 실을 뉴스 · 방송 줄인가 — 업종 · 종목 범위의 글은 시장 낱말이나 지수를 움직이는 큰 회사가 있을 때만."""
+    t = r["text"]
+    if K_GOODS.search(t):
+        return False
+    if r["kind"] == "방송":
+        return not US_LOCAL.search(t)
+    if r.get("rec") != US_REC:
+        return True
+    return not US_PICK.search(t) and (r.get("scope") == "market" or bool(US_BROAD.search(t) or BIG.search(t)))
+
+
+def us_core(r):
+    """미국 시장 카드에서 앞에 세울 줄인가 — 시장 전체의 재료이거나 지수를 움직이는 큰 회사."""
+    return bool(US_LINE.match(r.get("line") or "") or US_BROAD.search(r["text"]) or BIG.search(r["text"]))
+
+
+def _marks(t):
+    return {w for w in re.findall(r"[0-9][0-9.,]*%?|[A-Za-z가-힣]{2,}", t) if w not in LG.WIDE_WHO and not re.fullmatch(r"20\d\d", w)}   # 연도만 겹치는 것은 같은 일이 아니다
+
+
+def both_sides(rs, unseen):
+    """같은 거래일의 같은 일(숫자까지 든 낱말 셋 이상이 겹침)이 상승 · 하락 양쪽에 있으면 둘 다 갈림으로 — 어느 쪽으로도 세지 않는다."""
+    news, bad = [r for r in rs if r["kind"] == "뉴스" and r["dir"] and not unseen(r)], set()
+    for a in (r for r in news if r["dir"] == "▲"):
+        for b in (r for r in news if r["dir"] == "▼" and r["day"] == a["day"]):
+            w = _marks(a["text"]) & _marks(b["text"])
+            if len(w) >= 3 and any(re.search(r"\d", x) for x in w):
+                bad |= {id(a), id(b)}
+                print(f"[cause_news_fit] us {a['day']} 양쪽에 있어 갈림 — {a['text']} / {b['text']}")
+    return [{**r, "dir": None, "how": "갈림"} if id(r) in bad else r for r in rs]
+
+
 def pick(rs, key, unseen=lambda r: False):
     """시장 카드의 장부 줄에서 실을 줄만 — 뉴스 · 방송이 아닌 줄, 카드가 어차피 싣지 않는 줄(unseen)은 그대로. 바뀐 줄은 모두 로그에."""
     by_url, out = {h["url"]: h for h in LG.headlines()}, []
@@ -81,5 +121,8 @@ def pick(rs, key, unseen=lambda r: False):
         if why:
             print(f"[cause_news_fit] {key} {r['day']} {why} — {r['text']}" + (f" ({r['dir']} → {d})" if ok else ""))
         if ok:
+            if key == "us" and r["kind"] in ("뉴스", "방송") and not unseen(r) and not us_row(r):
+                print(f"[cause_news_fit] us {r['day']} 시장 이야기가 아님 — {r['text']}")
+                continue
             out.append(r if d == r["dir"] else {**r, "dir": d})
-    return out
+    return both_sides(out, unseen) if key == "us" else out

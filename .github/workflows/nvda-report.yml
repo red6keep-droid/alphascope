@@ -371,6 +371,16 @@ jobs:
 
       # 엔비디아 날짜별 글 게시(publish.py)는 2026-11-01 그만뒀다 — 엔비디아는 아래 종목 고정 페이지(nvidia-nvda-stock)로. 지난 글은 블로그에 그대로
 
+      # `왜 이런 움직임일까?` 카드(experiments/cause_stock.py) — 만든 종목 페이지의 첫 질문 카드 앞에 끼운다. AI 0 · 수집 0. 저장소 변수 CAUSE_MARKET=true 일 때만.
+      # 실패하면 카드 없이 게시한다. 지난 거래일 파일(cause/{종목}/날짜.json)은 아래 홈 JSON 푸시(deploy-home)에 얹는다(푸시 추가 없음)
+      - name: Cause card (us stocks)
+        if: env.DO_PUBLISH == 'true' && steps.run_radar.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          CAUSE_MARKET: ${{ vars.CAUSE_MARKET }}
+        run: python experiments/cause_stock.py --market us --out deploy-home
+
       # 시총 TOP 10 · 종목 고정 페이지 갱신 (엔비디아 포함, 2026-11-01). 그래프는 이름이 고정이라 jsDelivr 캐시를 먼저 비운다.
       - name: Publish stock pages (시총 TOP 10)
         id: us_pages_pub

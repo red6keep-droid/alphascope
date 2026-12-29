@@ -333,6 +333,9 @@ def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None):
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1 if mk == "us" else 0)   # 미국 거래일은 한국 날짜로 다음 날 새벽 마감
         days.append({"day": d, "label": f"{lab.month}.{lab.day:02d}", "ret": float(v) if (v := ret.get(pd.Timestamp(d))) == v and v is not None else None, "rows": record_rows([r for r in rs if r["day"] == d], key, name, en, ko or {}, names, th), "fold": True})
         d = MC.prev_session(mk, d)
+    if key == "us":
+        for r in (r for x in days for r in x["rows"]):
+            r[3]["core"] = any(NF.us_core(x) for x in r[3]["info"])
     return days
 
 
@@ -344,7 +347,7 @@ def by_label(rs):
     """한 쪽의 줄 차례 — 데이터 줄(글 라벨 뉴스 · 방송 · 발언이 없는 줄)은 자기 층 먼저 → LABEL_RANK 차례, 글 줄은 사실 문장이 있는 것 먼저 → record_rows 의 차례.
     앞 OPEN_N 줄 = 데이터 줄 DATA_N + 글 줄(한쪽이 모자라면 다른 쪽으로 채움), 데이터 줄이 앞. 나머지도 데이터 줄 → 글 줄."""
     data = sorted((r for r in rs if not set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: (not r[3].get("own", True), LABEL_RANK.index(_labs(r)[0]) if _labs(r) else 99))
-    talk = sorted((r for r in rs if set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: not said_of(r))   # 사실 문장이 있는 줄(누르면 설명 글) 먼저, 그 안은 record_rows 차례
+    talk = sorted((r for r in rs if set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: (not r[3].get("core"), not said_of(r)))   # 미국 시장 카드는 시장 전체의 재료(core) 먼저, 사실 문장이 있는 줄(누르면 설명 글) 먼저, 그 안은 record_rows 차례
     nd = min(len(data), max(DATA_N, OPEN_N - len(talk)))
     nt = min(len(talk), OPEN_N - nd)
     return data[:nd] + talk[:nt] + data[nd:] + talk[nt:]
@@ -644,6 +647,21 @@ def build(market, day):
     return market_card(market, days, src=f"{market}/"), files
 
 
+def write_files(out, name, files):
+    """지난 거래일 파일 → {out}/cause/{name}/{날짜}.json."""
+    folder = os.path.join(out, "cause", name)
+    os.makedirs(folder, exist_ok=True)
+    for d, t in files.items():
+        with open(os.path.join(folder, f"{d}.json"), "w", encoding="utf-8", newline="") as f:
+            f.write(t)
+
+
+def write_body(path, body):
+    with open(path + ".tmp", "w", encoding="utf-8", newline="") as f:
+        f.write(body)
+    os.replace(path + ".tmp", path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--market", choices=list(MARKETS), required=True)
@@ -663,18 +681,18 @@ def main():
         fetch_records(tmp)
         overlay(tmp, branch, folders)
         state_git.ROOT = tmp   # 이 뒤의 기록 읽기는 모두 임시 저장소에서
+        if a.market == "kr":   # 한국 종목 페이지도 이 실행이 만든다 — 받은 기록을 같이 쓴다. 미국 종목은 종목 실행이 따로(cause_stock.main)
+            try:
+                import cause_stock
+                cause_stock.put_pages("kr", a.out)
+            except Exception as e:  # noqa: BLE001 — 종목 카드 때문에 리포트 카드가 빠지지 않게
+                print(f"::warning::[cause_stock] 종목 카드 실패 — 카드 없이: {e!r}"[:300])
         card, files = build(a.market, day)
     if not card:
         print(f"[cause_market] {a.market} {day} 실을 줄이 없음 — 카드 없이")
         return
-    out = os.path.join(a.out, "cause", a.market)
-    os.makedirs(out, exist_ok=True)
-    for d, t in files.items():
-        with open(os.path.join(out, f"{d}.json"), "w", encoding="utf-8", newline="") as f:
-            f.write(t)
-    with open(path + ".tmp", "w", encoding="utf-8", newline="") as f:
-        f.write(body.replace(GRID, GRID + card, 1))
-    os.replace(path + ".tmp", path)
+    write_files(a.out, a.market, files)
+    write_body(path, body.replace(GRID, GRID + card, 1))
     print(f"[cause_market] {a.market} {day} · 카드 {len(card.encode()) / 1e3:.0f}KB · 본문 {len(body.encode()) / 1e3:.0f}KB · 지난 날 파일 {len(files)}개 {sum(len(t.encode()) for t in files.values()) / 1e3:.0f}KB")
 
 
