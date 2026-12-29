@@ -248,7 +248,7 @@
   /* ===== 관심 탭 — 로그인 없이 이 브라우저에만 저장. 목업 mock_watch_groups.py 확정분(2026-12-01).
      as-watch   = [{m:'us'|'kr', t:티커}] 담은 순서 그대로, 미국 · 한국 합쳐 100개. 종목 페이지 제목 옆 ☆(테마 JS)도 같은 칸을 쓴다.
      as-watch-g = {us:{g:[{id,n,sec?}], of:{티커:[그룹 id]}}, kr:{…}, view:'chart'|'price', cols:2|1, unit:'D'|'W'} — 그룹 · 보기 설정.
-       그룹: 종목을 담으면 그 업종 이름의 그룹(sec)이 저절로 생기고 그리로 들어간다. 이름을 바꿔도 같은 업종 종목은 계속 그리로.
+       그룹: 종목을 담으면 그 업종 이름의 그룹(sec, ETF 는 'ETF')이 저절로 생기고 그리로 들어간다. 이름을 바꿔도 같은 업종 종목은 계속 그리로.
              저절로 생긴 그룹은 비면 사라지고, 내가 만든 그룹은 남는다. 한 종목을 여러 그룹에 넣을 수 있다.
        보기: 차트(기본) | 가격, 차트일 때 네 칸씩 | 두 칸씩 · 일봉 | 주봉. 한 쪽 = 네 칸씩 10개 · 두 칸씩 5개, 넘으면 아래 화살표.
      차트 자료 = 간단 종목 파일 <시장>/<코드>.json 의 px · ob · hb · lb · vs(1년 일봉) — 화면에 그릴 종목만 받는다. 파일이 없는 정식 종목은 그 종목 페이지의 봉차트 자료.
@@ -343,7 +343,7 @@
     function gs(t) { return (GM[t] || []).filter(gname).sort(function (a, b) { return gidx(a) - gidx(b); }); }
     function inG(t, id) { return gs(t).indexOf(id) >= 0; }
     function gcount(id) { return rowsEl().filter(function (x) { return inG(symOf(x), id); }).length; }
-    function secOf(t) { var r = by[t]; return (r && r.s) || '기타'; }
+    function secOf(t) { var r = by[t]; return r && r.etf ? 'ETF' : (r && r.s) || '기타'; }   // ETF 의 s 는 업종이 아니라 따라가는 지수 이름 — 그룹은 'ETF' 하나로
     function newId(p) {   // 같은 순간에 여럿 만들어도 겹치지 않게 — 이미 있는 id 와 같으면 다시 뽑는다
       for (;;) { var id = p + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36); if (!G.some(function (g) { return g.id === id; })) return id; }
     }
@@ -363,6 +363,19 @@
       if (G.length >= GMAX) { toast('그룹은 ' + GMAX + '개까지 만들 수 있습니다'); return null; }
       var g = { id: newId('g'), n: name }; G.push(g); keep(); return g;
     }
+    /* 지수 이름으로 저장된 ETF 그룹 → 'ETF' 그룹 하나로 합친다. 이름을 직접 바꾼 그룹은 내가 만든 그룹으로 남긴다 */
+    (function etfGroups() {
+      var idx = {}; Object.keys(by).forEach(function (t) { if (by[t].etf && by[t].s) idx[by[t].s] = 1; });
+      G.filter(function (g) { return g.sec && idx[g.sec]; }).forEach(function (o) {
+        if (o.n !== o.sec) { delete o.sec; return; }
+        var id = secGroup('ETF').id;
+        Object.keys(GM).forEach(function (t) {
+          var a = GM[t], i = a.indexOf(o.id); if (i < 0) return;
+          if (a.indexOf(id) < 0) a[i] = id; else a.splice(i, 1);
+        });
+        G.splice(G.indexOf(o), 1);
+      });
+    })();
     /* 처음 보는 종목(종목 페이지 ☆ 로 담은 것 포함) = 업종 그룹으로, 빠진 종목의 그룹 기록은 지운다 */
     (function sync() {
       var here = {}; rowsEl().forEach(function (x) { var t = symOf(x); here[t] = 1; if (!(t in GM)) autoAdd(t); });
@@ -698,6 +711,7 @@
 
   function render(doc) {
     var rows = doc.rows || [], by = {};
+    (doc.etf || []).forEach(function (r) { r.etf = 1; });
     rows.concat(doc.etf || []).forEach(function (r) { by[r.t] = r; });
     put('watch', watch(by));
     put('move', move(rows));
