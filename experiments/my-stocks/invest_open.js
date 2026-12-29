@@ -101,7 +101,7 @@
       var r = function (k, v, sub) { return '<span style="' + K.row + '%S%"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + k + '</span>' + (sub ? '<span style="display:block;' + K.small + '">' + sub + '</span>' : '') + '</span><span style="font-size:16px;line-height:24px;">' + v + '</span></span>'; };
       return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join('') + (me ? K.fxBtns : '')) + (HOLD ? puts() : '');
     }
-    function pane() { HD.home(); var p = box(0).querySelector('[data-inv-p]'); p.innerHTML = IT === 'cash' ? cashTab() : HD.view(IT); HD.after(p); }
+    function pane() { HD.home(); var p = box(0).querySelector('[data-inv-p]'); p.innerHTML = IT === 'cash' ? (me && !H.h.length ? me.pending('fx') : '') + cashTab() : me && !H.h.length && IT !== 'flow' ? me.pending(IT) : HD.view(IT); HD.after(p); }
     function puts() {   // 넣은 금액 — 시작 금액과 입금(최근 것부터 12건)
       var xs = w.events.filter(function (e) { return e.kind === '입금'; }).slice(-12).reverse().map(function (e) { return [e.day, e.memo || '입금', e.amt]; }).concat([[w.start, '시작 금액', w.seed]]);
       return '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '넣은 금액 ' + wonH(w.put, 15) + '</span></div>' + X.cards(xs.map(function (x, i) {
@@ -112,15 +112,18 @@
     function draw() {
       report();
       if (me) { box(3).innerHTML = me.setting(); }
-      if (me && !H.h.length) {   // 아직 보유 종목이 없을 때
-        var pd = me.pending(); HD.home(); box(0).innerHTML = HD.grand(CARD) + (pd ? pd + K.orderBtn : K.first) + '<div style="margin:24px 0 8px;padding:0 6px;">' + K.h + '현금</span></div>' + cashTab();
-        box(1).innerHTML = pd + (w.trades.length ? HD.view('trade') : pd ? '' : K.none); box(2).innerHTML = w.trades.length ? HD.view('profit') : K.none; return;
+      CARD.fresh = me && !H.h.length && !w.trades.length && !me.pending();
+      if (CARD.fresh) {   // 아직 주문 전 — 확정 목업(mock_my_page.invest_new)의 차례
+        HD.home(); box(0).innerHTML = HD.grand(CARD) + K.first + K.firstCash.replace('%W%', wonH(n.krw, 16)).replace('%D%', money('us', n.usd)).replace('%B%', n.usd ? K.fxBtns : K.fxKrw);
+        box(1).innerHTML = box(2).innerHTML = K.none; return;
       }
-      var T = HD.order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
-      IT = IT || T[0][0]; HD.home();
-      box(0).innerHTML = HD.grand(CARD) + (me ? me.pending() + K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>';
+      var wait = me && !H.h.length;   // 보유 종목이 없는데 주문 · 거래는 있을 때 — 틀은 보유 종목이 있을 때와 같고, 미체결은 그 시장 탭(환전은 현금 탭) 안
+      var T = HD.order().filter(function (m) { return wait ? me.pending(m) : H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['cash', '현금']]);
+      if (!T.some(function (t) { return t[0] === IT; })) IT = wait && T.length === 2 ? 'cash' : T[0][0];
+      HD.home();
+      box(0).innerHTML = HD.grand(CARD) + (me && !wait ? me.pending() + K.orderBtn : '') + X.tabs('data-inv-t', T, IT, true) + '<div data-inv-p></div>' + (wait ? K.orderBtn : '');
       pane();
-      box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
+      box(1).innerHTML = (me ? me.pending() : '') + (w.trades.length ? HD.view('trade') : wait && me.pending() ? '' : K.none); box(2).innerHTML = (w.trades.length ? HD.view('profit') : K.none);
     }
     /* 성적표 = MY `투자 분석`과 같은 카드(my_report.js) — 분할 앞 기록은 봉 자료에 맞춰 수량 · 가격을 고치고, 환율은 매수 · 매도한 날 것 */
     var FD = Object.keys(top.fx || {}).sort(), fxDay = function (d) { var v = 0; FD.forEach(function (x) { if (x <= d || !v) v = top.fx[x].us; }); return v || w.fx; };

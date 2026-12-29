@@ -200,9 +200,9 @@ window.NFInvest = function (K, X) {
       var a = val(); load(); if (!(a > 0) || a > free()[from]) { f = free()[from]; calc(); return; } go.disabled = true; send({ side: 'fx', mkt: m, from: from, amt: a, day: E.tag('kr') }).then(function (ok) { shut(); toast(ok ? '환전을 접수했습니다.' : '저장 공간이 모자라<br>접수하지 못했습니다.'); REDRAW(); }).catch(function (e) { go.disabled = false; oops(e); }); }); calc();
   }
 
-  /* 거래 탭 맨 위 = 미체결 */
-  function pending() {
-    var xs = S.w.orders; if (!xs.length) return '';
+  /* 거래 탭 맨 위 = 미체결. m = us · kr(그 시장 주문) · fx(환전)만, 없으면 전부 */
+  function pending(m) {
+    var xs = S.w.orders.filter(function (o) { return !m || (o.side === 'fx' ? 'fx' : o.mkt) === m; }); if (!xs.length) return '';
     return '<div style="margin:16px 0 8px;padding:0 6px;">' + K.h + '미체결 ' + xs.length + '건</span></div>' + X.cards(xs.map(function (o, i) {
       var fx = o.side === 'fx', col = fx ? K.note : o.side === 'buy' ? K.up : K.down, r = !fx && HD.L[o.mkt] && HD.L[o.mkt].by[o.code] || {};
       return '<span style="' + K.row + (i ? K.sep : '') + '"><span style="display:block;min-width:0;flex:1 1 auto;"><span style="display:flex;align-items:center;gap:6px;margin-bottom:8px;' + K.small + 'white-space:nowrap;"><span style="flex:none;padding:0 6px;border:1px solid ' + col + ';border-radius:4px;color:' + col + ';font-size:13px;line-height:20px;font-weight:700;">' + (fx ? '환전' : o.side === 'buy' ? '매수예정' : '매도예정') + '</span>' + '<span style="min-width:0;white-space:normal;word-break:keep-all;">' + (fx ? '다음 장 마감 뒤' : n0(o.qty) + '주 · ' + fillText(o.mkt, o.day)) + '</span></span>' +

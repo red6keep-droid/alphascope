@@ -34,6 +34,8 @@ WAYS = "/p/methods.html"   # 시장의 투자법들(comments/publish_methods_pag
 MOCK, MOCK_PUB = "mock_invest-live.html", "invest-pub"
 MOCK_MY = MYP.MOCK   # 목업에서 `관심 투자자 보기` 가 가는 MY 목업
 MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "char-25"], ["미국 종목", "char-19"]]}   # 목업에만 있는 예시 — 지금은 두 시장의 투자법이 다른 사람이 없다
+# 목업에만 — 시작 직후 두 상태(주문 전 · 주문하고 체결 전)로 바로 열리는 화면. 주문 = [매수 · 환전, 시장, 종목, 수량, 묶어 둔 금액]
+MOCK_EMPTY = [("mock_invest-live-empty.html", []), ("mock_invest-live-wait.html", [["buy", "us", "NVDA", 100, 21000], ["buy", "kr", "005930", 300, 35000000]])]
 IMG = MYP.IMG + "board/"
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 # 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
@@ -181,6 +183,14 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script><script>{js}</script>"
 
 
+def seed_js(name, orders):
+    """목업 하나 = 지갑 하나 — 저장 자리를 파일마다 따로 두고(다른 목업의 지갑을 건드리지 않음) 열 때마다 그 상태로 시작한다."""
+    return ("<script>(function(){var P=Storage.prototype,g=P.getItem,s=P.setItem,k=function(x){return x==='as-invest'?'as-invest:" + name + "':x;};P.getItem=function(x){return g.call(this,k(x));};P.setItem=function(x,v){return s.call(this,k(x),v);};"
+            "if(!/[?&]v=me/.test(location.search))history.replaceState(null,'',location.pathname+'?v=me'+location.hash);"
+            "window.NF_SEED=function(E){var d=E.tag('kr'),w=E.newWallet('me',d);" + json.dumps(orders) + ".forEach(function(o,i){w.orders.push({side:o[0],mkt:o[1],code:o[2],qty:o[3],lk:o[4],day:E.tag(o[1]),why:'',memo:'',no:i+1,at:Date.now()});w.seq=i+1;});"
+            "localStorage.setItem('as-invest',JSON.stringify({v:1,run:1,w:w,rec:[],eq:[],re:{},past:[]}));};})();</script>")
+
+
 def me_kit(mock, here):
     """독자 모의투자(?v=me) 디자인 조각 — 시작 화면 · 빈 지갑 · 주문 창은 확정 목업(mock_my_page.py · mock_invest.py)의 부품 그대로. (조각, 시작 단추 움직임 스크립트)."""
     start, motion = re.fullmatch(r"(.*?)(<script>.*</script>)", MP.invest_start(live=True), re.S).groups()
@@ -194,6 +204,7 @@ def me_kit(mock, here):
     k = {"start": '<span data-title-back="%s" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' % here + start,
          "shellMe": f'<span data-lead="1" hidden></span><span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자" hidden></span>' + tabs,
          "first": MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], 'data-iv-open="1" tabindex="0"'),
+         "firstCash": MP.invest_cash("%W%", "%D%", "%B%"), "fxKrw": '<span style="display:block;padding:0 12px 6px;">' + fxb("krw", MI.kx_label(18)) + "</span>",
          "orderBtn": f'<button type="button" data-iv-open style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:52%;margin:16px auto;font-family:inherit;font-size:16px;line-height:24px;padding:11px 12px;">종목 찾아 주문하기</button>',
          "fxBtns": '<span style="display:block;padding:0 12px 6px;">' + fxb("krw", MI.kx_label(18)) + fxb("usd", MI.fx_label(18).replace("바꾸기", "환전")) + "</span>", "fxLab": {"krw": MI.kx_label(20, 1), "usd": MI.fx_label(20, 1).replace("바꾸기", "환전")},
          "swYes": on_sw(True), "swNo": on_sw(False), "orderTip": dk.tip("수수료 · 환전 비용 = 키움증권 영웅문S# 기본 요율(이벤트 우대 없음).\n" + MI.DISCLAIM).replace("margin:0 3px", "margin:0 0 0 4px", 1), **pub_kit(mock), "pops": pops, "x": MI.X_SVG, "clock": MI.CLOCK, "why": {"buy": MS.BUY_WHY, "sell": MS.SELL_WHY},
@@ -238,6 +249,10 @@ def main():
         mock_rank(dst, json.load(open(os.path.join(dst, "bots.json"), encoding="utf-8"))["last"])
         path, _ = MYP.live_mock(mock_board() + body(True), os.path.join(a.out, MOCK), TITLE)
         MYP.live_mock(body(True, TWO), os.path.join(a.out, MOCK_TWO), TITLE)
+        for name, orders in MOCK_EMPTY:
+            h = body(True).replace(MOCK, name)
+            at = h.index("<script>", h.index("window.NFInvest = function"))   # 정산 엔진(settle.js) 다음, 화면 스크립트 앞
+            MYP.live_mock(mock_board() + seed_js(name, orders) + h[:at] + "<script>NF_SEED(NFSettle(NF_INV_K.cal.off,NF_INV_K.cal));</script>" + h[at:], os.path.join(a.out, name), "모의투자")
         print("[모의투자] 목업", path)
         return
     b = dk.safe_js(body())
