@@ -117,11 +117,41 @@ def test_member_forecast():
     based, ended, wait = M.settle(rows, Board([100, 103, 106], "2026-12-02"), Hist())
     assert [r["id"] for r in based] == ["a-1", "b-1"] and rows[0]["day"] == DAY and rows[0]["n"] == 0 and rows[0]["close"] == 100, based
     assert [(r["id"], r["res"]["state"], r["res"]["pts"]) for r in ended] == [("a-1", "hit", 11)] and ended[0]["res"]["rare"], ended
-    assert wait == {"업종 묶음": 1} and "day" not in rows[2] and "day" not in rows[4], wait      # 아직 안 온 날 · 다른 시장은 그대로
+    assert wait == {"묶음 구성 없음": 1} and "day" not in rows[2] and "day" not in rows[4], wait      # 아직 안 온 날 · 다른 시장은 그대로
     f = M.patch({"pid": "a", "open": [{"id": "a-1", "pid": "a", "text": "글"}, {"id": "a-2", "pid": "a"}], "done": []}, {r["id"]: M.note(r) for r in based + ended})
     assert [x["id"] for x in f["open"]] == ["a-2"] and f["done"][0]["res"]["state"] == "hit" and f["done"][0]["base"]["close"] == 100 and f["done"][0]["text"] == "글", f
     assert M.patch({"items": [{"id": "z", "pid": "z"}]}, {"a-1": {"n": 1}}) is None                    # 바뀐 것이 없으면 다시 올리지 않는다
     assert M.patch({"items": [{"id": "z", "pid": "z"}, {"id": "y", "pid": "y"}]}, {}, {"z"})["items"] == [{"id": "y", "pid": "y"}]
+
+
+def test_sector_group():
+    import n10_table as N
+    import readers_fc as M
+    import sectors as S
+    a = S.average([[("d1", 10), ("d2", 11), ("d3", 11)], [("d1", 100), ("d2", 100), ("d3", 110)], [("d2", 50), ("d3", 60)]])
+    assert [round(p, 4) for _, p in a] == [100, 105, 115.5], a                   # 둘째 날 (10 + 0) ÷ 2 · 셋째 날 (0 + 10 + 20) ÷ 3 — 새로 든 종목은 다음 날부터
+    a = S.average([[("d1", 10), ("d2", 11), ("d3", 11)], [("d1", 10), ("d3", 12)], [("d1", 10), ("d3", 10)]])
+    assert [d for d, _ in a] == ["d1", "d3"] and round(a[1][1], 4) == 110, a      # 절반도 종가가 없는 날은 건너뛰고 다음 날에 이어 셈
+    for m in ("us", "kr"):
+        codes = {c for c in S.sector_table("kr", type("All", (), {"__contains__": lambda self, c: True})()).get("g-bio")["mem"]}
+        t = S.sector_table(m, codes)
+        assert len(t) == (12 if m == "us" else 6), t                               # 목록에 없는 종목은 구성에서 빠지고, 3개 미만 묶음은 없음
+
+    class B(Board):
+        def file(self, code):
+            return {**self.f, "px": [p * k for p, k in zip(self.f["px"], {"A": (1, 1, 1), "B": (2, 2, 2.2), "C": (3, 3, 3)}[code])]} if code in "ABC" else None
+    at = int(dt.datetime(2026, 11, 30, 20, tzinfo=dt.timezone.utc).timestamp() * 1000)
+    r = {"id": "g-1", "pid": "g", "kind": "sector", "mkt": "us", "code": "g-bio", "way": "up", "pct": 5, "days": 20, "at": at, "rule": 1}
+    t = {"steps": list(R.STEPS), "days": list(N.DAYS), "sectors": {"g-bio": {"name": "바이오", "mem": ["A", "B", "C"]}}, "rows": {"g-bio": "0" * 1 + "4" + "0" * 46}}
+    rows = [dict(r)]
+    based, ended, wait = M.settle(rows, B([100, 103], "2026-12-01"), None, t)
+    assert len(based) == 1 and not ended and not wait and rows[0]["n"] == 4 and rows[0]["close"] == 100 and rows[0]["mem"] == ["A", "B", "C"], (based, ended, wait)
+    t["sectors"]["g-bio"]["mem"] = ["A"]                                         # 구성이 바뀌어도 올라온 전망은 받은 날 구성으로
+    based, ended, wait = M.settle(rows, B([100, 103, 103], "2026-12-02"), None, t)
+    assert ended[0]["res"]["state"] == "hit" and ended[0]["res"]["far"] == 6.43 and ended[0]["res"]["pts"] == 7 and M.note(ended[0])["base"]["mem"] == 3, ended
+    rows = [dict(r)]
+    assert M.settle(rows, B([100, 103], "2026-12-01"), None, {**t, "rows": {}})[2] == {"표에 없음": 1} and "day" not in rows[0]
+
 
 def test_n10_table():
     import n10_table as N
@@ -137,6 +167,8 @@ def test_n10_table():
     s = N.line((one * 40)[:400])
     assert s[:3] == "990" and s[8:11] == "110", s                                # 100 인 날(11일 중 10일)은 +5% 에 닿음 · 106 인 날(11일 중 1일)만 −5%
     assert M_same(up)
+    t = {"steps": list(R.STEPS), "days": list(N.DAYS), "rows": {"A": "".join(str(k % 10) for k in range(47)) + "x"}}
+    assert (N.look(t, "A", "up", 3, 20), N.look(t, "A", "down", 5, 40), N.look(t, "A", "down", 50, 60), N.look(t, "B", "up", 3, 20)) == (0, 5, 10, None)
 
 
 def M_same(c):

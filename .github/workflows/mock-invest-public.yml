@@ -28,6 +28,8 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             experiments/mock-invest
+            experiments/my-forecast
+            experiments/site-search
             .github/scripts
 
       - name: Load state (bots-state)

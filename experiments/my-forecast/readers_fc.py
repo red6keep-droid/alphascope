@@ -11,7 +11,8 @@ BOARD_API = 시험할 때 서버 주소. 서버(infra/board)와는 운영 키로
   3) 판정 = 가상 투자자 전망과 같은 함수(forecast_run.verdict_of) — 기간 안에 종가가 한 번이라도 폭에 닿으면 맞음, 점수 11 − n.
   4) 바뀐 전망이 실린 읽기 파일(회원 · 대상 · 모아 보기)에 기준 · 결과 칸을 붙여 다시 올리고, 올리는 사이에 들어온 전망을 서버가 다시 싣게 한다.
 장부 = 서버의 비공개 버킷(book.json 진행 중 · done/<연>-<월>.json 결과). git 에 두지 않는다 — 탈퇴하면 지운다.
-업종 묶음(g-…)은 아직 재지 못해 기다리는 채로 둔다.
+업종 묶음(g-…)은 전망을 처음 받은 실행이 그날 구성을 그 줄(mem)에 고정하고, 그 종목들의 같은 비중 평균(sectors.average)을 기준일 = 100 으로 놓고 잰다.
+묶음의 `10번 중 n번`은 달마다 세어 둔 표(<DIR>/<시장>/_n10.json)에서 읽는다 — 구성 종목의 10년 일봉을 받지 않는다.
 """
 import argparse
 import datetime as dt
@@ -26,6 +27,8 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import forecast_run as R  # noqa: E402
+import n10_table as N  # noqa: E402
+import sectors as S  # noqa: E402
 
 cal, T = R.cal, R.T
 BENCH = {"^GSPC": "US", "^KS11": "KOSPI", "^KQ11": "KOSDAQ"}     # 간단 종목 파일에 종가 줄이 있는 지수(나스닥은 10년 일봉으로)
@@ -46,10 +49,12 @@ def base_day(mkt, at_ms):
 
 
 def series(board, hist, row):
-    """그 대상의 [(날짜, 종가)] — 간단 종목 파일에 있으면 그것, 없으면 10년 일봉. 못 구하면 []."""
+    """그 대상의 [(날짜, 종가)] — 간단 종목 파일에 있으면 그것, 없으면 10년 일봉. 묶음 = 구성 종목의 같은 비중 평균(기준일 = 100). 못 구하면 []."""
     code = row["code"]
     if code.startswith("g-"):
-        return []
+        line = S.average([series(board, hist, {"code": c}) for c in row.get("mem") or []])
+        base = dict(line).get(row["day"])
+        return [(d, p / base * 100) for d, p in line] if base else []
     f = R.index_px(board, BENCH[code]) if code in BENCH else None if code.startswith("^") else board.file(code)
     if f and f.get("d0"):
         d0 = dt.date.fromisoformat(f["d0"])
@@ -70,25 +75,29 @@ def n10(hist, sym, row):
     return int(round(float((hi >= row["pct"] / 100).mean() if row["way"] == "up" else (lo <= -row["pct"] / 100).mean()) * 10))
 
 
-def settle(rows, board, hist):
-    """이 시장의 진행 중인 전망(rows — 고쳐 쓴다)에 기준을 붙이고 판정한다 → (새로 기준이 붙은 줄, 끝난 줄, 기다리는 까닭 세기)."""
+def settle(rows, board, hist, table=None):
+    """이 시장의 진행 중인 전망(rows — 고쳐 쓴다)에 기준을 붙이고 판정한다 → (새로 기준이 붙은 줄, 끝난 줄, 기다리는 까닭 세기). table = 그 시장의 `10번 중 n번` 표(묶음의 구성 · n)."""
     m, based, ended, wait = board.m, [], [], {}
     for r in rows:
         if r["mkt"] != m:
             continue
-        line = None
+        line, group = None, r["code"].startswith("g-")
+        if group and "mem" not in r:
+            mem = (((table or {}).get("sectors") or {}).get(r["code"]) or {}).get("mem")
+            if mem:
+                r["mem"] = mem
         if "day" not in r:
             bd = base_day(m, r["at"])
             if bd > board.day:
                 continue
-            line = series(board, hist, r)
+            line = series(board, hist, {**r, "day": bd})
             by = dict(line)
-            got = n10(hist, R.symbol(board, r["code"]), {**r, "day": bd}) if bd in by else None
+            got = None if bd not in by else N.look(table, r["code"], r["way"], r["pct"], r["days"]) if group else n10(hist, R.symbol(board, r["code"]), {**r, "day": bd})
             if got is None:      # 종가나 10년 일봉이 없다 — 다음 날 다시. 판정일 + 늦은 여유가 지나도록 없으면 `판정 못 함`
                 if cal.add_sessions(m, bd, r["days"] + R.LATE) <= board.day:
                     ended.append({**r, "day": bd, "res": {"state": "none", "day": board.day}})
                 else:
-                    why = "업종 묶음" if r["code"].startswith("g-") else "종가 없음" if bd not in by else "10년 일봉 없음"
+                    why = "묶음 구성 없음" if group and "mem" not in r else "종가 없음" if bd not in by else "표에 없음" if group else "10년 일봉 없음"
                     wait[why] = wait.get(why, 0) + 1
                 continue
             r.update(day=bd, until=cal.add_sessions(m, bd, r["days"]), close=by[bd], n=got)
@@ -113,6 +122,8 @@ def note(r):
     out = {}
     if "close" in r:
         out.update(base={"day": r["day"], "close": r["close"]}, until=r["until"], n=r["n"])
+        if "mem" in r:
+            out["base"]["mem"] = len(r["mem"])      # 묶음 = 종목 몇 개의 같은 비중 평균으로 쟀나(close 는 100)
     if "res" in r:
         out["res"] = r["res"]
     return out
@@ -181,7 +192,7 @@ def run(api, data, markets, bars="", dry=False):
         if not board.day or not cal.is_session(m, board.day):
             continue
         days[m] = board.day
-        b, e, w = settle(book["open"], board, R.History(board.day, bars))
+        b, e, w = settle(book["open"], board, R.History(board.day, bars), N.load(os.path.join(data, m, N.NAME)))
         based, ended = based + b, ended + e
         for k, v in w.items():
             wait[k] = wait.get(k, 0) + v
