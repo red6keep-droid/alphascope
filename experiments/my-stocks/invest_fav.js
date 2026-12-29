@@ -160,13 +160,13 @@ window.NFFav = function (C) {
       }).join('') + '</span></div>' + add;
       /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 카드 없이 선으로 가른 목록. 날짜별 = 새것부터 10건씩, 투자자별 = 목록에 담긴 차례로 묶고 한 사람 5건씩 */
       var rows = function (xs, solo) { return xs.map(function (t, j) { return '<div style="padding:5px 6px;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + line(t, solo) + '</div>'; }).join(''); };
-      var more = function (left, n, id) { return left > 0 ? '<button type="button" data-fav-more="' + id + '" style="' + C.foldBtn + 'width:100%;margin:8px 0 0;font-family:inherit;"><span>' + Math.min(n, left) + '건 더 보기</span>' + C.foldChev + '</button>' : ''; };
+      var more = function (left, n, id, open) { return (KIT || (KIT = window.NFKit(C))).more('data-fav-more="' + id + '"' + (left > 0 ? '' : ' data-fav-shut'), '', left, n, open); };
       var log = '<div data-fav-log>' + (its.length ? (X ? '<div style="margin:0 0 10px;">' + X.sw('data-fav-by', [['day', '날짜별'], ['who', '투자자별']], BY, '정렬') + '</div>' : '') +
         (BY === 'who' ? load().l.map(function (f) {
           var xs = its.filter(function (t) { return t.id === f.id; }), n = PN[f.id] || 5, p = C.who[f.id]; if (!xs.length) return '';
           return '<section data-fav-group style="margin:0 0 28px;"><div role="heading" aria-level="3" style="display:flex;align-items:center;gap:8px;padding:6px 6px 8px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + face(p, 28) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.n) + '</span><span style="flex:none;font-weight:400;' + C.small + '">' + xs.length + '건</span></div>' +
-            rows(xs.slice(0, n), 1) + more(xs.length - n, 5, f.id) + '</section>';
-        }).join('') : rows(its.slice(0, HN)) + more(its.length - HN, 10, ''))
+            rows(xs.slice(0, n), 1) + more(xs.length - n, 5, f.id, Math.min(n, xs.length) > 5) + '</section>';
+        }).join('') : rows(its.slice(0, HN)) + more(its.length - HN, 10, '', Math.min(HN, its.length) > 10))
         : '<div style="padding:12px 6px;' + C.small + '">최근 ' + DAYS + '일 동안 거래가 없습니다</div>') + (its.length ? '<span style="display:block;padding:6px 6px 4px;' + C.small + '">최근 ' + DAYS + '일</span>' : '') + '</div>';
       el.innerHTML = (X ? X.tabs('data-fav-tab', [['list', '관심 투자자 목록'], ['log', '거래 내역']], TAB, true) : '') + (TAB === 'log' && X ? log : who + (X ? '' : log));
     };
@@ -177,7 +177,7 @@ window.NFFav = function (C) {
     var t = e.target.closest && e.target.closest('[data-fav-star],[data-fav-sw],[data-fav-del],[data-fav-pick],[data-fav-open],[data-fav-more],[data-fav-tab],[data-fav-by]'), o, id; if (!t) return;
     if (t.hasAttribute('data-fav-tab')) { TAB = t.getAttribute('data-fav-tab'); if (DRAW) DRAW(); return; }
     if (t.hasAttribute('data-fav-by')) { BY = t.getAttribute('data-fav-by'); if (DRAW) DRAW(); return; }
-    if (t.hasAttribute('data-fav-more')) { id = t.getAttribute('data-fav-more'); if (id) PN[id] = (PN[id] || 5) + 5; else HN += 10; if (DRAW) DRAW(); return; }
+    if (t.hasAttribute('data-fav-more')) { id = t.getAttribute('data-fav-more'); var sh = t.hasAttribute('data-fav-shut'); if (id) PN[id] = sh ? 5 : (PN[id] || 5) + 5; else HN = sh ? 10 : HN + 10; if (DRAW) DRAW(); if (sh && (o = D.querySelector('[data-fav-more="' + id + '"]'))) o.scrollIntoView({ block: 'center' }); return; }   // 접으면 줄어든 목록의 버튼 자리로
     if (t.hasAttribute('data-fav-open')) { setTimeout(chart, 0); return; }   // 팝업은 테마가 연다 — 그 뒤 그래프를 넣는다
     if ((id = t.getAttribute('data-fav-star'))) { e.preventDefault(); e.stopPropagation(); toggle(id); return; }
     if ((id = t.getAttribute('data-fav-pick'))) {   // 추가 창의 줄 = 누르면 담기 ↔ 빼기

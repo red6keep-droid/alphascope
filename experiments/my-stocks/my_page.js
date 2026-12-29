@@ -332,7 +332,7 @@
       '<ul style="margin:0 0 8px;padding:0;list-style:none;">' + it.slice(0, NN).map(function (p, j) { var i = p[0]; var ln = !i.pb && i.u && !('pb' in i);   // 팝업 글이 없는 간단 종목 기사만 원문 링크. 종목 페이지 기사는 줄을 누르면 뉴스 팝업(원문은 팝업 안 작은 링크)
         return '<li' + (i.pb ? ' data-news-pop="mynp-' + j + '" aria-haspopup="dialog"' : '') + ' style="margin:0;padding:18px 6px;' + (i.pb ? 'cursor:pointer;' : '') + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + (ln ? '<a href="' + esc(i.u) + '" target="_blank" rel="noopener"' : '<span') + ' style="display:block;color:#111;font-weight:700;text-decoration:none;font-size:17px;line-height:27px;word-break:keep-all;">' + esc(i.t) + (ln ? '</a>' : '</span>') + (i.s && i.s !== i.t ? '<span style="display:block;color:#333;font-size:16px;line-height:26px;margin-top:4px;word-break:keep-all;">' + esc(i.s) + '</span>' : '') +
         '<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;">' + (i.k ? '<span style="display:inline-flex;gap:2px;">' + (i.a ? pill('area', i.a) : '') + pill(i.k, KN[i.k]) + '</span>' : '') + '<span style="color:' + NOTE + ';font-size:14px;line-height:20px;">' + (NS === 'all' ? esc(name(p[1])) + ' · ' : '') + esc(i.w) + '</span></span></li>'; }).join('') + '</ul>' + it.slice(0, NN).map(function (p, j) { return popBody(p[0], 'mynp-' + j); }).join('') +   // 팝업 글머리 줄 = Newfact 브리핑 팝업과 같은 행간 · 들여쓰기
-      (it.length > NN ? '<button type="button" data-nmore style="cursor:pointer;display:flex;width:100%;justify-content:center;align-items:center;gap:6px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:14px;line-height:20px;font-weight:700;">뉴스 ' + Math.min(10, it.length - NN) + '건 더 보기</button>' : '') + (NLEFT ? WAIT : '');
+      X.more('data-nmore' + (it.length > NN ? '' : ' data-nshut'), '뉴스', it.length - NN, 10, Math.min(NN, it.length) > 5) + (NLEFT ? WAIT : '');
     if ((sc = $('[data-nbar]', b))) sc.scrollLeft = sx;
   }
   function newsAll() {
@@ -450,7 +450,7 @@
     if ((b = t.closest('[data-ct]'))) { CT = b.getAttribute('data-ct'); $$('[data-ct]').forEach(function (x) { x.setAttribute('aria-selected', x === b); }); pane(); return; }
     if ((b = t.closest('[data-hbell]'))) { AL.toggle(CT); pane(); return; }
     if ((b = t.closest('[data-nf]'))) { NS = b.getAttribute('data-nf'); NN = 5; news(); return; }
-    if (t.closest('[data-nmore]')) { NN += 10; news(); return; }
+    if ((b = t.closest('[data-nmore]'))) { var ns = b.hasAttribute('data-nshut'); NN = ns ? 5 : NN + 10; news(); if (ns && (b = $('[data-nmore]'))) b.scrollIntoView({ block: 'center' }); return; }
     if ((b = t.closest('[data-act]'))) { doAct(b.getAttribute('data-act')); return; }
     if ((b = t.closest('[data-set-home]'))) { try { localStorage.setItem('as-home-mkt', b.getAttribute('data-set-home')); } catch (x) {} settings(); location.reload(); return; }   // 누르면 바로 저장 — 아래 메뉴 · 로고의 홈 주소는 테마가 페이지를 열 때 정하므로 다시 읽어 맞춘다
     if (t.closest('[data-my-login]')) { signIn().catch(function () {}); return; }
