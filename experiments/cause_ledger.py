@@ -451,15 +451,34 @@ def us_rate_past(rid, day, root=None):
     return [by[k] for k in sorted(by) if k <= day]
 
 
+def us_rate_fill(d0, d1, have, root=None):
+    """미국 10년 금리 기록이 아직 없는 거래일(have 밖)의 줄 — 매일 리포트 그날 기록의 마감 값과 전일 대비로. 기록(FRED)은 이틀쯤 늦게 온다.
+    앞날 값도 같은 출처의 전일 대비로 되돌린다 — 출처가 다른 두 값을 빼면 없는 변화가 생긴다. 기록이 오면 그 줄이 대신한다. 꼴 = 그날 값 기록 줄."""
+    ref, path = "state/report-state", "experiments/daily-report/output/state/history"
+    names = [n for n in sorted(state_git.ls(ref, path, root, names=True)) if n.endswith(".json") and n[:10] > d0]
+    refs = [f"{ref}:{path}/{n}" for n in names]
+    state_git.show_many(refs, root)
+    by = {}
+    for f in refs:
+        h = state_git.json_of(f, root, {}) or {}
+        t, day = h.get("rates") or {}, h.get("as_of")
+        if day and d0 <= day <= d1 and day not in have and day not in by and t.get("us10y") is not None and t.get("us10y_change_1d_bp") is not None:
+            now, prev_day = t["us10y"], mc.prev_session("us", day)
+            by[day] = {"date": day, "id": "macro/us10y", "v": {"value": now, "date": day, "prev": round(now - t["us10y_change_1d_bp"] / 100, 2), "prev_date": prev_day}}
+    return [by[d] for d in sorted(by)]
+
+
 def values(key, d0, d1, root=None):
     """미국 시장의 그날 값 기록(선물 잔고 · 가산금리 · 지역 제조업 조사 · 달 지표 · 금리) 가운데 값이 바뀐 줄 — 기록이 바뀐 것만 적으므로 줄 하나가 바뀜 하나.
     kind = 카드 라벨(수급 · 경제 지표 · 증시 데이터) · rec = 기록 이름 · now · prev = 값. 방향은 VALUE_RULE(지도 8절) — 규칙이 없는 줄은 dir None, how 에 까닭.
-    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만. 국채 금리는 평소보다 크게 바뀐 날만(big_move) — 평소 변화는 usual 칸."""
+    업종은 금리에 민감한 업종(SECTOR_RULE)의 국채 금리 줄만. 국채 금리는 평소보다 크게 바뀐 날만(big_move) — 평소 변화는 usual 칸. 10년 금리 기록이 아직 없는 날은 us_rate_fill."""
     sector = SECTOR_RULE["rate"].get(key)
     if target(key)["kind"] != "시장" and not sector:
         return []
     out, seen = [], set()
-    for r in _rows(VALUES, d0, d1, root):
+    recs = list(_rows(VALUES, d0, d1, root))
+    recs += us_rate_fill(d0, d1, {(r.get("v") or {}).get("date") for r in recs if r.get("id") == "macro/us10y"}, root)
+    for r in recs:
         rule, v = VALUE_RULE.get(r.get("id")), r.get("v") or {}
         now, prev = (v.get("net"), v.get("prev")) if "net" in v else (v.get("value"), v.get("prev"))
         if not rule or (sector and r["id"] not in RATE_IDS) or now is None or prev is None or now == prev or (r["id"], v.get("date")) in seen:

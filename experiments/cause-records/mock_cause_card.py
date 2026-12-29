@@ -333,7 +333,7 @@ def value_text(r, name):
         return f"{name} 공매도 잔고, 한 달 새 {abs(pct):.1f}% {'증가' if pct > 0 else '감소'}"
     if rec == "eps" and not isinstance(now, str):   # 한국 종목 판정의 이익 예상은 낱말 — 아래 판정 틀로
         pct = now / prev * 100 - 100
-        return f"{name} 이익 예상 {abs(pct):.1f}% {'상향' if pct > 0 else '하향'}"
+        return f"{name} 이익 예상 {abs(pct):.1f}% {'상향' if pct > 0 else '하향'}" if f"{abs(pct):.1f}" != "0.0" else None   # 0.0% 로 보이는 변화는 카드에 안 싣는다(기록에는 남음)
     if rec == "kr/foreign":
         return f"외국인, {r['where']}에서 {'순매도에서 순매수로' if now > 0 else '순매수에서 순매도로'} 전환"
     if rec == "kr/base_rate":
