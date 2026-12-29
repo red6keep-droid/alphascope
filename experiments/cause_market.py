@@ -6,7 +6,7 @@
 켜는 곳 = 저장소 변수 CAUSE_MARKET=true. 꺼져 있으면 아무것도 읽지 않는다. 기록을 하나라도 못 받거나 오류가 나면 본문을 고치지 않는다 — 리포트는 카드 없이 그대로 나간다.
 기록 = 상태 저장소 브랜치 BRANCHES(임시 폴더에 얕게 받음) + 이 실행이 방금 쓴 그날 기록(아직 브랜치에 없음 — overlay).
 본문에는 그날 것만 싣는다. 지난 거래일은 날마다 파일 하나(day_file)로 gh-pages `cause/{시장}/{날짜}.json` 에 두고, 버튼을 누를 때 테마 스크립트(cause-records/cause_card.js)가 불러온다.
-같은 부품으로 업종 · 종목 카드 목업(cause-records/mock_cause_card.py)도 그린다. 요인 줄 읽기 = cause_ledger, 카드 틀 · 줄 = cause_card.
+같은 부품으로 업종 · 종목 카드 목업(cause-records/mock_cause_card.py)도 그린다. 요인 줄 읽기 = cause_ledger, 시장 카드의 뉴스 줄 고르기 = cause_news_fit, 카드 틀 · 줄 = cause_card.
 """
 import argparse
 import datetime as dt
@@ -25,6 +25,7 @@ for _p in (os.path.join(EXP, "daily-report"), os.path.join(EXP, "issue_store"), 
 import broker_names as BN  # noqa: E402
 import cards as CD  # noqa: E402
 import cause_ledger as LG  # noqa: E402
+import cause_news_fit as NF  # noqa: E402
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 import market_calendar as MC  # noqa: E402
@@ -236,6 +237,11 @@ def value_text(r, name):
     return line + (f"{'으로' if u in ('원', '건') else '로'} {'상승' if now > prev else '하락'}" if r.get("dir") else "")
 
 
+def talk_only_row(r, key):
+    """카드에 싣지 않는 뉴스 · 방송 줄인가 — 가격 그 자체 · 장 모습을 적은 글, 재료가 아닌 줄."""
+    return bool(r.get("line") in ("B1", "N6", "재료 아님") or PRICE_TALK.search(r["text"]) or (KR_MARKET_TALK if key == "kr" else STOCK_TALK).search(r["text"]))
+
+
 def record_rows(rs, key, name, en, ko, names, th=None):
     """한 거래일의 층 합친 장부 줄 → 카드 요인 줄 [방향(up · down · flat), 나온 때, 문장, {src, layer, n}].
     문장 = 기록의 일 이름 · 주제 이름 · 사실 줄 · 헤드라인 그대로, 값 줄은 고정 틀(value_text), 공시 · 증권사 변경은 ledger_rows 의 틀. 주가 이야기(가격 그 자체 줄 · 주가 낱말)는 뺀다.
@@ -252,7 +258,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if kind in ("뉴스", "방송"):
             if not k and r.get("how") == "갈림":
                 k = "flat"
-            if r.get("line") in ("B1", "N6", "재료 아님") or PRICE_TALK.search(r["text"]) or (KR_MARKET_TALK if key == "kr" else STOCK_TALK).search(r["text"]):
+            if talk_only_row(r, key):
                 continue
             text, n = r["text"], len(r.get("outlets") or r.get("channels") or [])
             if kind == "방송" and any(w in text for w in BROKER_WORDS):
@@ -320,6 +326,8 @@ def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None):
     us = json.load(open(os.path.join(EXP, "ref", "quick_ref.json"), encoding="utf-8"))[mk]
     names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", "kr": "코스피", **{k: LG.target(k)["names"][0] for k in LG.sector_of(key)[:1]}, key: name}
     rs = LG.with_facts(LG.with_steps(LG.layered(key, d0, d1, down=down)))
+    if LG.target(key)["kind"] == "시장":
+        rs = NF.pick(rs, key, lambda r: talk_only_row(r, key) or not (r["dir"] or r.get("how") == "갈림"))
     days, d = [], MC.on_or_before(mk, d1)
     while d >= d0:
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1 if mk == "us" else 0)   # 미국 거래일은 한국 날짜로 다음 날 새벽 마감
