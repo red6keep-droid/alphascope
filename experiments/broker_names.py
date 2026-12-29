@@ -26,3 +26,13 @@ KO = {
 def ko(firm):
     """영어 증권사 이름 → 한글 이름. 표에 없으면 받은 그대로."""
     return KO.get(firm, firm)
+
+
+GRADE_BUY = ("strong buy", "buy", "outperform", "overweight", "accumulate", "positive", "sector outperform", "market outperform", "top pick", "add")
+GRADE_SELL = ("sell", "strong sell", "underperform", "underweight", "reduce", "negative", "sector underperform", "market underperform")
+
+
+def grade_ko(g):
+    """증권사 등급 → 매수 · 보유 · 매도 (증권사마다 말이 달라 세 가지로 묶는다). 빈 값은 빈 글자."""
+    g = (g or "").strip().lower()
+    return "" if not g else "매수" if g in GRADE_BUY else "매도" if g in GRADE_SELL else "보유"

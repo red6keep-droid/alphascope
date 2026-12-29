@@ -154,6 +154,16 @@ jobs:
         if: steps.check.outputs.already_published != 'true'
         run: python experiments/daily-report/main.py
 
+      # `왜 이런 움직임일까?` 카드(experiments/cause_market.py) — 만든 본문의 첫 질문 카드 앞에 끼운다. AI 0 · 수집 0. 저장소 변수 CAUSE_MARKET=true 일 때만.
+      # 기록을 못 받거나 실패하면 본문을 고치지 않고 카드 없이 게시한다. 지난 거래일 파일(cause/{시장}/날짜.json)은 아래 gh-pages 푸시에 얹는다(푸시 추가 없음)
+      - name: Cause card (us)
+        if: steps.check.outputs.already_published != 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          CAUSE_MARKET: ${{ vars.CAUSE_MARKET }}
+        run: python experiments/cause_market.py --market us --out deploy-cards
+
       - name: Prepare cover image for deploy
         if: steps.check.outputs.already_published != 'true'
         run: |

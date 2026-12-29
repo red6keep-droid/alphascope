@@ -37,6 +37,7 @@ SEARCH_JS = "experiments/site-search/search.js"
 PC_LAYOUT_CSS = "experiments/home-split/pc-layout.css"
 PC_LAYOUT_JS = "experiments/home-split/pc-layout.js"
 INVEST_BAR_JS = "experiments/my-stocks/invest_bar.js"   # 종목 페이지 아래 모의투자 줄
+CAUSE_CARD_JS = "experiments/cause-records/cause_card.js"   # `왜 이런 움직임일까?` 카드의 탭 · 지난 거래일 · 팝업 머리
 TARGET = "index.html"
 PREVIEW_TARGET = "preview.html"
 
@@ -1095,6 +1096,7 @@ __SEARCH_JS__
       //<![CDATA[
 __PC_LAYOUT_JS__
 __INVEST_BAR_JS__
+__CAUSE_CARD_JS__
       //]]>
     </script>
   </body>
@@ -1366,6 +1368,7 @@ def build_theme(parts, check=False):
     out = out.replace("__PC_LAYOUT_CSS__", pc_css)
     out = out.replace("__PC_LAYOUT_JS__", indent(pc_js, 6))
     out = out.replace("__INVEST_BAR_JS__", indent(io.open(INVEST_BAR_JS, encoding="utf-8").read().strip(), 6))
+    out = out.replace("__CAUSE_CARD_JS__", indent(io.open(CAUSE_CARD_JS, encoding="utf-8").read().strip(), 6))
 
     out = out.replace("__NF_FIREBASE_KEY__", firebase_web_key())
     # 남은 플레이스홀더 확인

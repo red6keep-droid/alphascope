@@ -1510,17 +1510,9 @@ def picks_rows(ps, close, money, start=0):
 # ---------------------------------------------------------------- 증권사 · 뉴스 의견
 
 BROKER_DAYS = 30   # 증권사 변경을 싣는 기간 — collect_extra.BROKER_DAYS 와 같게
-GRADE_BUY = ("strong buy", "buy", "outperform", "overweight", "accumulate", "positive", "sector outperform", "market outperform", "top pick", "add")
-GRADE_SELL = ("sell", "strong sell", "underperform", "underweight", "reduce", "negative", "sector underperform", "market underperform")
 MOVE_ORDER = ("상향", "하향", "유지")
 MOVE_THEME = {"상향": ("positive", UP), "하향": ("negative", DOWN)}
 MOVE_BOX = {"상향": "up", "하향": "down"}
-
-
-def _grade_ko(g):
-    """증권사 등급 → 매수 · 보유 · 매도 (증권사마다 말이 달라 세 가지로 묶는다)."""
-    g = (g or "").strip().lower()
-    return "" if not g else "매수" if g in GRADE_BUY else "매도" if g in GRADE_SELL else "보유"
 
 
 def broker_move(c):
@@ -1536,7 +1528,7 @@ def _broker_row(i, c, close, money):
     """증권사 목표가 변경 한 줄 — i == 0 이면 위 구분선 없이."""
     import tech_signals as TS
     mv = broker_move(c)
-    g0, g1 = _grade_ko(c.get("from")), _grade_ko(c.get("to"))
+    g0, g1 = broker_names.grade_ko(c.get("from")), broker_names.grade_ko(c.get("to"))
     grade = (f"{g1} 의견 새로 냄" if c.get("action") == "init" and g1 else f"{g0} → {g1}" if g0 and g1 and g0 != g1 else f"{g1} 유지" if g1 else "")
     head = (f'<span style="display:inline-flex;vertical-align:1px;margin-right:8px;">{TS.box(MOVE_BOX.get(mv, "flat"), mv, _esc, fit=True)}</span>'
             f'<span style="font-weight:700;font-size:17px;">{_esc(broker_names.ko(c.get("firm")) or "증권사")}</span>'   # 증권사 이름 = 옆 `매수 유지` 와 같은 17px · 굵게
