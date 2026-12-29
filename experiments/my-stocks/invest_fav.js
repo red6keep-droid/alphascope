@@ -160,7 +160,7 @@ window.NFFav = function (C) {
       }).join('') + '</span></div>' + add;
       /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 카드 없이 선으로 가른 목록. 날짜별 = 새것부터 10건씩, 투자자별 = 목록에 담긴 차례로 묶고 한 사람 5건씩 */
       var rows = function (xs, solo) { return xs.map(function (t, j) { return '<div style="padding:5px 6px;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + line(t, solo) + '</div>'; }).join(''); };
-      var more = function (left, n, id) { return left > 0 ? '<button type="button" data-fav-more="' + id + '" style="' + C.whiteBtn + 'width:100%;margin:8px 0 0;font-family:inherit;cursor:pointer;">' + Math.min(n, left) + '건 더 보기</button>' : ''; };
+      var more = function (left, n, id) { return left > 0 ? '<button type="button" data-fav-more="' + id + '" style="' + C.foldBtn + 'width:100%;margin:8px 0 0;font-family:inherit;"><span>' + Math.min(n, left) + '건 더 보기</span>' + C.foldChev + '</button>' : ''; };
       var log = '<div data-fav-log>' + (its.length ? (X ? '<div style="margin:0 0 10px;">' + X.sw('data-fav-by', [['day', '날짜별'], ['who', '투자자별']], BY, '정렬') + '</div>' : '') +
         (BY === 'who' ? load().l.map(function (f) {
           var xs = its.filter(function (t) { return t.id === f.id; }), n = PN[f.id] || 5, p = C.who[f.id]; if (!xs.length) return '';

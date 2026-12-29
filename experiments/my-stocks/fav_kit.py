@@ -30,13 +30,12 @@ def kit(invest, my, face, local="", full=True):
     if not full:
         return k
     import mock_my_page as MY
-    import mock_my_stocks as MS
     add = re.search(r"<a data-ms-add.*?</a>", MY.hold_foot(), re.S).group(0)   # `보유 자산 추가` 와 같은 꼴
     assert add.count('data-ms-add="1"') == add.count("보유 종목 추가") == 1, "추가 링크 꼴이 바뀜"
     k.update({
         "up": dk.UP, "down": dk.DOWN, "spec": {m["id"]: m["spec"] for m in doc["methods"]}, "specHeads": doc["spec_heads"],
         "small": f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};", "multi": dk.MULTI, "sep": dk.MULTI_SEP, "card": dk.CARD,
-        "whiteBtn": MS.WHITE_BTN, "back": dk.BTN_BACK,
+        "foldBtn": dk.FOLD_BTN, "foldChev": dk.ACC_CHEV, "back": dk.BTN_BACK,
         "chev": MY.CHEV, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "ico": {"seen": dk.soft_icon("gauge"), "pick": dk.soft_icon("range"), "rule": dk.soft_icon("target")}, "dot": dk.dot_li("%T%", margin="0 0 8px"),
         "sw": {x: re.search(r"<button.*</button>", MY.set_sw("알림", "", x == "on"), re.S).group(0).replace("data-set-sw", 'data-fav-sw="%ID%"') for x in ("on", "off")},
         "addLink": add.replace('data-ms-add="1"', 'data-news-pop="fav-add" tabindex="0"').replace("보유 종목 추가", "관심 투자자 추가"),
