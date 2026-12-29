@@ -99,7 +99,7 @@
     HD.use(H); HD.setFx(w.fx);
     function cashTab() {
       var r = function (k, v, sub) { return '<span style="' + K.row + '%S%"><span><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + k + '</span>' + (sub ? '<span style="display:block;' + K.small + '">' + sub + '</span>' : '') + '</span><span style="font-size:16px;line-height:24px;">' + v + '</span></span>'; };
-      return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join('') + (me ? K.fxBtns : '')) + (HOLD ? puts() : '');
+      return X.cards([r('원화', wonH(n.krw, 16)), r('달러', money('us', n.usd), n.usd ? '원화로 약 ' + wonH(n.usd * w.fx, 14, 1) : '')].concat(n.loan ? [r('빌린 금액', wonH(n.loan, 16))] : []).map(function (h, i) { return h.replace('%S%', i ? K.sep : ''); }).join('') + (me ? (n.usd ? K.fxBtns : K.fxKrw) : '')) + (HOLD ? puts() : '');
     }
     function pane() { HD.home(); var p = box(0).querySelector('[data-inv-p]'); p.innerHTML = IT === 'cash' ? (me && !H.h.length ? me.pending('fx') : '') + cashTab() : me && !H.h.length && IT !== 'flow' ? me.pending(IT) : HD.view(IT); HD.after(p); }
     function puts() {   // 넣은 금액 — 시작 금액과 입금(최근 것부터 12건)
