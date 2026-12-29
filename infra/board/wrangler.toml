@@ -19,11 +19,18 @@ crons = ["10 15 * * *"]   # 한국 0시 10분 — 운영 현황 `회원` 탭 전
 FIREBASE_PROJECT_ID = "alphascope-352e9"
 OWNER_UID = "u1vln4bbDgSgWQDe2F2FaNs81D43"   # 블로그 주인 — 이름 `Newfact` 로 보이고 모든 글을 지우고 가린다
 ALLOWED_ORIGINS = "https://www.newfact.app,https://newfact.app,https://alpha-scope.blogspot.com"   # 브라우저 CORS. 앱은 CORS 와 무관
+FC_OPEN = "0"   # 내가 생각한 전망 시나리오 — "1" 이어야 회원 전망 등록을 받는다(가상 투자자 글은 운영 키로만)
 
 [[d1_databases]]
 binding = "DB"
 database_name = "newfact-board"
 database_id = "48170ce7-f0bc-4cb1-86de-ea1b144cb880"   # 2026-11-22 만듦(APAC)
+
+# 전망 전용 D1(2026-12-29) — 표 = schema-forecast.sql. 댓글 D1 과 나눠 저장 한도를 따로 쓴다
+[[d1_databases]]
+binding = "FC"
+database_name = "newfact-forecast"
+database_id = "db7e96cb-5d53-472c-8641-5d0db0b62a88"   # 2026-12-29 만듦(APAC)
 
 [[r2_buckets]]
 binding = "FILES"

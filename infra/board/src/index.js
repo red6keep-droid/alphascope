@@ -498,7 +498,8 @@ async function leave(env, uid, now) {
     env.DB.prepare("DELETE FROM invest WHERE uid = ?").bind(uid),
   ]);
   if (inv && inv.stat) await writeRank(env, now);
-  return { left: true, pending: await drain(env, DRAIN) };
+  await fcLeave(env, uid, now);
+  return { left: true, pending: await drainAll(env) };
 }
 // ---------------------------------------------------------------- 다른 기기로 옮기기 (MY 페이지, 2026-12-26)
 // 회원마다 사본 하나 — 다시 보내면 덮어쓰고, 받으면 화면이 DELETE 로 지운다. 10일이 지나면 읽기를 막고 하루 한 번 실행이 지운다.
@@ -527,11 +528,13 @@ const kstIso = (ms) => new Date(ms + KST).toISOString().slice(0, 10);
 const investRow = (env, uid) => env.DB.prepare("SELECT uid, pid, on_, run, start, y, yn, rev, stat FROM invest WHERE uid = ?").bind(uid).first();
 const investLeft = (r, now) => (r && r.y === kstIso(now).slice(0, 4) ? Math.max(0, INVEST_AGAIN - r.yn) : INVEST_AGAIN);
 const investOut = (r, now) => (r && r.on_ ? { on: true, pid: r.pid, run: r.run, start: r.start, rev: r.rev, left: investLeft(r, now), stat: r.stat ? JSON.parse(r.stat) : null } : { on: false, left: investLeft(r, now), before: !!r });
-async function investMember(env, uid, now) {
+// 회원 일(모의투자 · 전망)을 할 수 있나 — 가입 동의 · 별명 · 정지 아님. 회원 줄을 돌려준다
+async function needMember(env, uid, now) {
   const u = await userRow(env, uid);
   needAgree(env, uid, u);
   if (!u || !u.nick) fail(403, "nick", "별명을 먼저 정해 주세요.");
   notStopped(u, now);
+  return u;
 }
 async function investGet(env, uid, now, book) {
   const r = await investRow(env, uid), out = investOut(r, now);
@@ -545,7 +548,7 @@ async function investGet(env, uid, now, book) {
 }
 // 켜기(again 없음) · 다시 시작(again) — 둘 다 10억원으로 시작하는 새 지갑. 처음 켜는 것만 다시 시작 수를 쓰지 않는다
 async function investStart(env, uid, now, b, again) {
-  await investMember(env, uid, now);
+  await needMember(env, uid, now);
   const r = await investRow(env, uid);
   if (again ? !(r && r.on_) : r && r.on_) fail(409, "state", again ? "순위에 참가하고 있지 않습니다." : "이미 순위에 참가하고 있습니다.");
   if (!again && b.agree !== true) fail(403, "agree-invest", "안내한 내용에 동의가 필요합니다.");
@@ -571,7 +574,7 @@ async function investOff(env, uid, now) {
   return investOut(await investRow(env, uid), now);
 }
 async function investOrder(env, uid, now, b) {
-  await investMember(env, uid, now);
+  await needMember(env, uid, now);
   const num = (v, max) => (typeof v === "number" && v > 0 && v <= max ? v : fail(400, "amount", "수량 · 금액이 틀렸습니다."));
   if (!["buy", "sell", "fx"].includes(b.side) || !["kr", "us"].includes(b.mkt)) fail(400, "side", "주문 내용이 틀렸습니다.");
   const fx = b.side === "fx";
@@ -631,6 +634,175 @@ async function investStore(env, now, b) {
   return b.end ? writeRank(env, now) : { stored: (b.rows || []).length };
 }
 
+// ---------------------------------------------------------------- 내가 생각한 전망 시나리오 (2026-12-29)
+// 회원이 적은 전망(대상 · 방향 · 폭 · 기간 · 이야기)을 받는다. 고치기 · 지우기 없음. 원본 = 전망 전용 D1(env.FC — 댓글과 다른 데이터베이스, schema-forecast.sql).
+// 전망 표의 열쇠 = 전망 번호 pid + 받은 시각(보조 색인 없음 → 등록 1건 = 2줄). uid 는 fc_users 에만 있고 파일 · 받아 가는 목록에는 pid 만 나간다.
+// 판정은 여기서 하지 않고 D1 에도 쓰지 않는다 — 하루 한 번 실행이 /v1/admin/forecast 로 받아 가 종가 · 과거 기록으로 셈하고 읽기 파일을 다시 만든다.
+// 여기서 쓰는 파일 셋은 등록 바로 뒤에 보이게 하는 사본이다(그 실행이 다시 만들면 어긋난 것이 맞춰진다):
+//   v1/fc/m/{pid}.json 회원(open 기다리는 전망 · done 결과가 나온 전망) · v1/fc/t/{시장}/{대상}.json 같은 대상의 전망 · v1/fc/new.json 모아 보기 최신
+// env.FC_OPEN 이 "1" 이 아니면 회원 등록을 받지 않는다(가상 투자자 글은 운영 키로만).
+const FC_RULE = 1;                                  // 받는 규칙이 바뀌면 올린다(전망 줄마다 적힘)
+const FC_DAILY = 3, FC_TEXT = 2000, FC_TITLE = 60;
+const FC_STEPS = [3, 5, 7, 10, 15, 20, 30, 50], FC_DAYS = [20, 40, 60];
+const FC_INDEX = { kr: ["^KS11", "^KQ11"], us: ["^GSPC", "^IXIC"] };
+const FC_GROUP_RE = /^g-[a-z0-9-]{1,30}$/;          // ETF 가 없는 업종 = 우리 묶음
+const FC_ID_RE = /^([a-z0-9]{12})-([a-z0-9]{8,9})$/;
+// 같은 대상 · 같은 기간은 결과가 나오기 전 1건. 결과가 나왔는지는 회원 파일(done)로 가리고, 이만큼(달력 날 = 1 · 2 · 3개월 + 늦은 판정 여유) 지난 것은 끝난 것으로 본다
+const FC_SPAN = { 20: 45 * DAY, 40: 76 * DAY, 60: 107 * DAY };
+const FC_NEW = 100, FC_TARGET = 200;                // 파일 하나에 싣는 최신 전망 수 — 넘은 것은 하루 한 번 실행이 만드는 지난 묶음에(more: true)
+const FC_DRAIN = 15, FC_PAGE = 40;
+const fcId = (pid, at) => `${pid}-${at.toString(36)}`;
+const fcTarget = (mkt, code) => `v1/fc/t/${mkt}/${code.replace("^", "_")}.json`;
+const fcMember = (pid) => `v1/fc/m/${pid}.json`;
+const FC_FEED = "v1/fc/new.json";
+
+// 전망 한 줄(파일 · 응답). 가린 글은 이야기만 빠진다
+function fcView(r, u) {
+  const v = { id: fcId(r.pid, r.at), pid: r.pid, nick: (u && u.nick) || "회원", ava: (u && u.ava) || undefined,
+    kind: r.kind, mkt: r.mkt, code: r.code, way: r.way, pct: r.pct, days: r.days, at: r.at, rule: r.rule };
+  if (u && u.role === "char") v.char = true;
+  if (r.conf) v.conf = r.conf;
+  if (r.hidden) v.hidden = true;
+  else { if (r.title) v.title = r.title; v.text = r.text; }
+  return v;
+}
+// 파일 하나를 읽어 고쳐 다시 올린다 — 그사이 다른 등록이 먼저 올렸으면(etag 가 다름) 다시 읽어 3번까지. make 가 undefined 를 주면 그대로 둔다
+async function fcEdit(env, path, make) {
+  for (let i = 0; i < 3; i++) {
+    const o = await env.FILES.get(path);
+    const data = make(o ? await o.json() : null);
+    if (data === undefined) return true;
+    if (await env.FILES.put(path, JSON.stringify(data), { httpMetadata: FILE_HEAD, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) })) return true;
+  }
+  console.error("fc file", path);
+  return false;
+}
+const fcTop = (it, list, max) => { const items = [it, ...(list || []).filter((x) => x.id !== it.id)]; return { items: items.slice(0, max), more: items.length > max || undefined }; };
+async function fcAdd(env, it, now) {
+  await Promise.all([
+    fcEdit(env, fcMember(it.pid), (f) => ({ v: 1, pid: it.pid, done: [], ...f, nick: it.nick, ava: it.ava, char: it.char, open: fcTop(it, f && f.open, 1e9).items, updated: now })),
+    fcEdit(env, fcTarget(it.mkt, it.code), (f) => ({ v: 1, mkt: it.mkt, code: it.code, kind: it.kind, ...f, ...fcTop(it, f && f.items, FC_TARGET), updated: now })),
+    fcEdit(env, FC_FEED, (f) => ({ v: 1, ...f, ...fcTop(it, f && f.items, FC_NEW), updated: now })),
+  ]);
+}
+// 이미 실린 전망 한 줄을 바꿔 싣는다(가리기 · 되살리기). 결과 칸(하루 한 번 실행이 붙인 것)은 그대로 둔다
+async function fcSwap(env, it, now) {
+  const swap = (list) => (list || []).map((x) => (x.id === it.id ? { ...x, text: it.text, title: it.title, hidden: it.hidden } : x));
+  const items = (f) => (f ? { ...f, items: swap(f.items), updated: now } : undefined);
+  await Promise.all([
+    fcEdit(env, fcMember(it.pid), (f) => (f ? { ...f, open: swap(f.open), done: swap(f.done), updated: now } : undefined)),
+    fcEdit(env, fcTarget(it.mkt, it.code), items),
+    fcEdit(env, FC_FEED, items),
+  ]);
+}
+
+async function fcCreate(env, uid, now, b, char) {
+  if (uid === env.OWNER_UID) fail(403, "owner", "운영자 계정으로는 전망을 올릴 수 없습니다.");
+  if (!char && env.FC_OPEN !== "1") fail(403, "closed", "아직 전망을 올릴 수 없습니다.");
+  const u = char ? await userRow(env, uid) : await needMember(env, uid, now);
+  if (char) notStopped(u, now);
+  const pick = (v, list, name) => (list.includes(v) ? v : fail(400, "bad", `${name} 이(가) 틀렸습니다.`));
+  const kind = pick(b.kind, ["index", "sector", "stock"], "종류"), mkt = pick(b.mkt, ["kr", "us"], "시장");
+  const codeOk = typeof b.code === "string" && (kind === "index" ? FC_INDEX[mkt].includes(b.code) : SYM_RE.test(b.code) || (kind === "sector" && FC_GROUP_RE.test(b.code)));
+  if (!codeOk) fail(400, "sym", "전망할 대상이 틀렸습니다.");
+  const way = pick(b.way, ["up", "down"], "방향"), pct = pick(b.pct, FC_STEPS, "폭"), days = pick(b.days, FC_DAYS, "기간");
+  const conf = b.conf == null ? null : pick(b.conf, [1, 2, 3], "자신감");
+  const title = char ? clean(str(b.title, "제목", 1, FC_TITLE)) : null;   // 제목은 가상 투자자 글만
+  const text = clean(str(b.text, "이야기", 1, FC_TEXT));
+
+  const me = await env.FC.prepare("SELECT pid, last FROM fc_users WHERE uid = ?").bind(uid).first();
+  const pid = me ? me.pid : newId();
+  if (me && !char) {
+    const same = (await env.FC.prepare("SELECT at FROM fc WHERE pid = ?1 AND at > ?2 AND mkt = ?3 AND code = ?4 AND days = ?5").bind(pid, now - FC_SPAN[days], mkt, b.code, days).all()).results;
+    if (same.length) {
+      const f = await env.FILES.get(fcMember(pid));
+      const done = new Set((((f && (await f.json()).done) || [])).map((x) => x.id));
+      if (same.some((r) => !done.has(fcId(pid, r.at)))) fail(409, "same", "같은 대상 · 같은 기간의 전망이 아직 결과를 기다리고 있습니다.");
+    }
+  }
+  // 하루 수 · 20초와 전망 줄을 한 묶음으로 — 동시에 두 번 들어와도 조건이 다시 걸리고, 조건에 걸리면 전망 줄도 안 들어간다
+  const row = { pid, at: now, kind, mkt, code: b.code, way, pct, days, conf, title, text, hidden: 0, rule: FC_RULE };
+  const [up] = await env.FC.batch([
+    env.FC.prepare(`INSERT INTO fc_users (pid, uid, day, n, last) VALUES (?1, ?2, ?3, 1, ?4)
+      ON CONFLICT(uid) DO UPDATE SET n = CASE WHEN day = ?3 THEN n + 1 ELSE 1 END, day = ?3, last = ?4
+      WHERE last <= ?5 AND (day <> ?3 OR n < ?6) RETURNING n`).bind(pid, uid, kstDay(now), now, char ? now : now - GAP_MS, char ? 1e9 : FC_DAILY),
+    env.FC.prepare(`INSERT INTO fc (pid, at, kind, mkt, code, way, pct, days, conf, title, text, rule)
+      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12 WHERE changes() > 0`).bind(pid, now, kind, mkt, b.code, way, pct, days, conf, title, text, FC_RULE),
+  ]);
+  if (!up.results.length) {
+    if (me && now - me.last < GAP_MS) fail(429, "fast", "20초 뒤에 다시 올려 주세요.");
+    fail(429, "daily", `전망은 하루 ${FC_DAILY}건까지 올릴 수 있습니다.`);
+  }
+  const item = fcView(row, u);
+  await fcAdd(env, item, now);
+  return { item, left: char ? undefined : Math.max(0, FC_DAILY - up.results[0].n) };
+}
+// 내 전망 번호(회원 파일 주소) · 오늘 남은 수. 전망 목록은 주지 않는다 — 화면은 회원 파일을 읽는다
+async function fcMine(env, uid, now) {
+  const r = await env.FC.prepare("SELECT pid, day, n FROM fc_users WHERE uid = ?").bind(uid).first();
+  return { open: env.FC_OPEN === "1", pid: r ? r.pid : null, left: r && r.day === kstDay(now) ? Math.max(0, FC_DAILY - r.n) : FC_DAILY };
+}
+// 탈퇴 = 전망 줄 · 회원 줄 · 회원 파일을 지운다(보관 없음). 대상 파일 · 모아 보기에 남은 줄은 fc_stale 에 적어 나눠 지우고,
+// 번호만 fc_gone 에 남겨 하루 한 번 실행이 그 번호의 기록 · 파일을 지우게 한다
+async function fcLeave(env, uid, now) {
+  const r = await env.FC.prepare("SELECT pid FROM fc_users WHERE uid = ?").bind(uid).first();
+  if (!r) return;
+  await env.FC.batch([
+    env.FC.prepare("INSERT OR IGNORE INTO fc_stale (k, pid) SELECT DISTINCT mkt || '/' || code, ?1 FROM fc WHERE pid = ?1").bind(r.pid),
+    env.FC.prepare("INSERT OR IGNORE INTO fc_stale (k, pid) SELECT 'new', ?1 WHERE EXISTS (SELECT 1 FROM fc WHERE pid = ?1)").bind(r.pid),
+    env.FC.prepare("INSERT OR REPLACE INTO fc_gone (pid, at) VALUES (?, ?)").bind(r.pid, now),
+    env.FC.prepare("DELETE FROM fc WHERE pid = ?").bind(r.pid),
+    env.FC.prepare("DELETE FROM fc_users WHERE pid = ?").bind(r.pid),
+  ]);
+  await env.FILES.delete(fcMember(r.pid));
+}
+async function fcDrain(env, max) {
+  const rows = (await env.FC.prepare("SELECT k, pid FROM fc_stale LIMIT ?").bind(max).all()).results;
+  if (!rows.length) return 0;
+  for (const r of rows) {
+    const i = r.k.indexOf("/");
+    await fcEdit(env, i < 0 ? FC_FEED : fcTarget(r.k.slice(0, i), r.k.slice(i + 1)), (f) => (f && f.items.some((x) => x.pid === r.pid) ? { ...f, items: f.items.filter((x) => x.pid !== r.pid), updated: Date.now() } : undefined));
+  }
+  await env.FC.batch(rows.map((r) => env.FC.prepare("DELETE FROM fc_stale WHERE k = ? AND pid = ?").bind(r.k, r.pid)));
+  return (await env.FC.prepare("SELECT COUNT(*) AS n FROM fc_stale").first()).n;
+}
+const fcPending = async (env) => (await env.FC.prepare("SELECT COUNT(*) AS n FROM fc_stale").first()).n;
+// 하루 한 번 실행이 받아 가는 목록(운영 키) — since 뒤에 전망을 적은 회원 FC_PAGE 명씩, 그 회원의 since 뒤 전망 전부(가린 글의 이야기도 — 기록용, hidden 표시).
+// 첫 장에는 탈퇴한 번호(gone)를 같이 준다. uid 는 주지 않는다
+async function fcDump(env, since, after) {
+  const us = (await env.FC.prepare("SELECT pid, uid FROM fc_users WHERE pid > ?1 AND last > ?2 ORDER BY pid LIMIT ?3").bind(after, since, FC_PAGE).all()).results;
+  const gone = after ? undefined : (await env.FC.prepare("SELECT pid FROM fc_gone").all()).results.map((r) => r.pid);
+  if (!us.length) return { rows: [], next: null, gone };
+  const ph = us.map(() => "?").join(",");
+  const [fs, who] = await Promise.all([
+    env.FC.prepare(`SELECT * FROM fc WHERE pid IN (${ph}) AND at > ? ORDER BY at`).bind(...us.map((x) => x.pid), since).all(),
+    env.DB.prepare(`SELECT uid, nick, ava, role FROM users WHERE uid IN (${ph})`).bind(...us.map((x) => x.uid)).all(),
+  ]);
+  const U = new Map(who.results.map((x) => [x.uid, x])), P = new Map(us.map((x) => [x.pid, U.get(x.uid)]));
+  return { rows: fs.results.map((r) => ({ ...fcView({ ...r, hidden: 0 }, P.get(r.pid)), hidden: r.hidden ? true : undefined })), next: us.length === FC_PAGE ? us[us.length - 1].pid : null, gone };
+}
+// 가리기 · 되살리기(운영 키) {id, hide} — 이야기만 가린다. 방향 · 폭 · 기간과 판정은 남는다
+async function fcHide(env, now, b) {
+  const m = FC_ID_RE.exec(typeof b.id === "string" ? b.id : "");
+  const r = m && await env.FC.prepare("UPDATE fc SET hidden = ?3 WHERE pid = ?1 AND at = ?2 RETURNING *").bind(m[1], parseInt(m[2], 36), b.hide === false ? 0 : 1).first();
+  if (!r) fail(404, "gone", "없는 전망입니다.");
+  const who = await env.FC.prepare("SELECT uid FROM fc_users WHERE pid = ?").bind(r.pid).first();
+  const item = fcView(r, who && await userRow(env, who.uid));
+  await fcSwap(env, item, now);
+  return { item };
+}
+// 그 실행이 탈퇴한 번호의 기록 · 파일을 지운 뒤 알린다 {pids}
+async function fcGoneAck(env, b) {
+  const pids = (Array.isArray(b.pids) ? b.pids : []).filter((p) => typeof p === "string").slice(0, 90);
+  if (pids.length) await env.FC.batch(pids.map((p) => env.FC.prepare("DELETE FROM fc_gone WHERE pid = ?").bind(p)));
+  return { cleared: pids.length };
+}
+
+// 탈퇴 뒤 남은 파일 비우기 — 댓글 파일을 먼저 다 비우고 나서 전망 파일(한 요청이 하는 일 수를 넘지 않게). 남은 수를 돌려준다
+async function drainAll(env) {
+  const n = await drain(env, DRAIN);
+  return n + (n ? await fcPending(env) : await fcDrain(env, FC_DRAIN));
+}
 // stale 표의 글 파일을 다시 만든다 — 같은 자리 목록 · 같은 묶음은 한 번만
 async function drain(env, max) {
   const rows = (await env.DB.prepare("SELECT post, key, seq FROM stale LIMIT ?").bind(max).all()).results;
@@ -853,7 +1025,12 @@ async function admin(env, req, path, now) {
     };
   }
   if (path === "/v1/admin/invest") return req.method === "GET" ? investDump(env, url.searchParams.get("after") || "") : investStore(env, now, await body(req, 2e7));
+  if (req.method === "GET" && path === "/v1/admin/forecast") return fcDump(env, Number(url.searchParams.get("since")) || 0, url.searchParams.get("after") || "");
   const b = await body(req);
+  // 전망(12-29): 가상 투자자 글 올리기(as = char-01 ~ 30 · 하루 수 · 20초 없음) · 가리기 · 탈퇴한 번호 지움 알림
+  if (path === "/v1/admin/forecast") return fcCreate(env, await charOf(env, b.as), now, b, true);
+  if (path === "/v1/admin/forecast/hide") return fcHide(env, now, b);
+  if (path === "/v1/admin/forecast/gone") return fcGoneAck(env, b);
   // 캐릭터로 쓰기(11-30): as = char-01~10. 운영자(Newfact) 답글은 as 없이 그대로
   if (path === "/v1/admin/post") return createPost(env, await charOf(env, b.as), now, b, 0);
   if (path === "/v1/admin/reply") return b.as ? createReply(env, await charOf(env, b.as), now, b, 0) : createReply(env, env.OWNER_UID, now, b);
@@ -938,6 +1115,7 @@ async function route(req, env) {
   const now = env.TEST_MODE === "1" && req.headers.get("X-Test-Now") ? Number(req.headers.get("X-Test-Now")) : Date.now();
 
   if (env.TEST_MODE === "1" && path === "/__file") {   // 로컬 시험만 — 배포에선 board.newfact.app 이 이 일을 한다
+    if (req.method === "PUT") { await env.FILES.put(url.searchParams.get("p") || "", await req.text(), { httpMetadata: FILE_HEAD }); return json({ ok: true }); }   // 하루 한 번 실행이 올린 파일 흉내
     const o = await env.FILES.get(url.searchParams.get("p") || "");
     return o ? new Response(o.body, { headers: { "Content-Type": "application/json; charset=utf-8", "X-Cache-Control": o.httpMetadata?.cacheControl || "" } }) : json({ error: "none" }, 404);
   }
@@ -965,6 +1143,10 @@ async function route(req, env) {
     if (req.method === "POST") return json(await investOrder(env, uid, now, await body(req)), 201);
     if (req.method === "DELETE") return json(await investCancel(env, uid, now, await body(req)));
   }
+  if (path === "/v1/forecast") {
+    if (req.method === "GET") return json(await fcMine(env, uid, now));
+    if (req.method === "POST") return json(await fcCreate(env, uid, now, await body(req)), 201);
+  }
   if (req.method === "POST" && path === "/v1/agree") return json(await agree(env, uid, now, await body(req)));
   if (req.method === "PUT" && path === "/v1/profile") return json(await setProfile(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/post") return json(await createPost(env, uid, now, await body(req)), 201);
@@ -974,7 +1156,7 @@ async function route(req, env) {
   if (req.method === "DELETE" && path === "/v1/item") return json(await removeItem(env, uid, await body(req), false));
   if (req.method === "PUT" && path === "/v1/item") return json(await editItem(env, uid, now, await body(req)));
   if (req.method === "DELETE" && path === "/v1/me") return json(await leave(env, uid, now));
-  if (req.method === "POST" && path === "/v1/me/drain") return json({ pending: await drain(env, DRAIN) });
+  if (req.method === "POST" && path === "/v1/me/drain") return json({ pending: await drainAll(env) });
   return fail(404, "none", "없는 주소입니다.");
 }
 

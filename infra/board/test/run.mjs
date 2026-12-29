@@ -525,6 +525,78 @@ await T("해마다 2번 넘으면 막힘", 429, async () => st(await iv("POST", 
 await T("해가 바뀌면 다시 2번", "4/1", async () => { const b = (await iv("POST", "/again", "iv1", {}, { now: clock + 400 * DAY })).body; return `${b.run}/${b.left}`; });
 await T("탈퇴하면 줄까지 지움", "0/false", async () => { await store([{ pid: PID2, run: 1, book: "{}", stat: stat(0.05), done: [] }], true); await call("DELETE", "/v1/me", { uid: "iv2" }); return `${(await rankF()).n}/${(await dump()).some((x) => x.pid === PID2)}`; });
 
+// ── 내가 생각한 전망 시나리오(12-29) ─────────────────────────
+group = "전망 시나리오";
+const FC0 = { kind: "stock", mkt: "us", code: "NVDA", way: "up", pct: 5, days: 20, conf: 2, text: "실적이 좋아질 것 같습니다" };
+const fc = (uid, over = {}, o = {}) => call("POST", "/v1/forecast", { uid, body: { ...FC0, ...over }, ...o });
+const fcDump = async (since = 0) => { const out = { rows: [], gone: [] }; for (let a = ""; ;) { const r = (await call("GET", `/v1/admin/forecast?since=${since}&after=${a}`, { admin: true })).body; out.rows.push(...r.rows); if (r.gone) out.gone = r.gone; if (!r.next) return out; a = r.next; } };
+const putFile = (p, data) => fetch(`${BASE}/__file?p=${encodeURIComponent(p)}`, { method: "PUT", body: JSON.stringify(data) });
+const T_NVDA = "v1/fc/t/us/NVDA.json", T_NEW = "v1/fc/new.json";
+await nick("fa1", "전망하나"); await nick("fa2", "전망둘이");
+await T("로그인 없이 전망", 401, async () => st(await call("POST", "/v1/forecast", { body: FC0 })));
+await T("별명 없이 전망", 403, async () => st(await fc("fa0")));
+await T("운영자 계정은 전망 못 올림", "403/owner", async () => { const r = await fc(OWNER); return `${r.status}/${r.body.error}`; });
+let f1, t1;
+await T("전망 등록 = 번호 · 남은 수 2", "201/true/2/전망하나", async () => { const r = await fc("fa1"); f1 = r.body.item; t1 = clock; return `${r.status}/${/^[a-z0-9]{12}-[a-z0-9]{8,9}$/.test(f1.id)}/${r.body.left}/${f1.nick}`; });
+await T("파일 셋에 실림 · 캐시 1분", "1/1/1/public, max-age=0, s-maxage=60", async () => { const m = await file(`v1/fc/m/${f1.pid}.json`); return `${m.body.open.length}/${(await file(T_NVDA)).body.items.length}/${(await file(T_NEW)).body.items.length}/${m.cache}`; });
+await T("파일에 계정 번호 없음 · 이야기 있음", "false/실적이 좋아질 것 같습니다", async () => { const t = (await file(T_NVDA)).body; return `${JSON.stringify(t).includes("fa1")}/${t.items[0].text}`; });
+await T("내 전망 번호 · 남은 수", "true/2/true", async () => { const b = (await call("GET", "/v1/forecast", { uid: "fa1" })).body; return `${b.pid === f1.pid}/${b.left}/${b.open}`; });
+await T("전망 안 쓴 회원 = 번호 없음 · 3건 남음", "null/3", async () => { const b = (await call("GET", "/v1/forecast", { uid: "fa2" })).body; return `${b.pid}/${b.left}`; });
+await T("20초 안에 또", "429/fast", async () => { const r = await fc("fa1", { code: "AAPL" }, { now: t1 + 5e3 }); return `${r.status}/${r.body.error}`; });
+await T("같은 대상 · 같은 기간 또", "409/same", async () => { const r = await fc("fa1"); return `${r.status}/${r.body.error}`; });
+await T("같은 대상 · 같은 기간 반대 방향", 409, async () => st(await fc("fa1", { way: "down" })));
+await T("막힌 등록은 하루 수에 안 셈", 2, async () => (await call("GET", "/v1/forecast", { uid: "fa1" })).body.left);
+await T("같은 대상 · 다른 기간", "201/1", async () => { const r = await fc("fa1", { days: 40, pct: 10 }); return `${r.status}/${r.body.left}`; });
+await T("없는 폭", 400, async () => st(await fc("fa1", { code: "AAPL", pct: 4 })));
+await T("없는 기간", 400, async () => st(await fc("fa1", { code: "AAPL", days: 5 })));
+await T("없는 방향", 400, async () => st(await fc("fa1", { code: "AAPL", way: "flat" })));
+await T("지수 자리에 종목", 400, async () => st(await fc("fa1", { kind: "index", code: "NVDA" })));
+await T("미국 지수를 한국 시장으로", 400, async () => st(await fc("fa1", { kind: "index", mkt: "kr", code: "^GSPC" })));
+await T("이야기 없음", 400, async () => st(await fc("fa1", { code: "AAPL", text: " " })));
+await T("이야기에 주소", "400/link", async () => { const r = await fc("fa1", { code: "AAPL", text: "여기로 https://x.example" }); return `${r.status}/${r.body.error}`; });
+await T("틀린 요청은 하루 수에 안 셈", 1, async () => (await call("GET", "/v1/forecast", { uid: "fa1" })).body.left);
+await T("지수 전망 = 대상 파일 이름", "201/0/1", async () => { const r = await fc("fa1", { kind: "index", mkt: "kr", code: "^KS11", pct: 3 }); return `${r.status}/${r.body.left}/${(await file("v1/fc/t/kr/_KS11.json")).body.items.length}`; });
+await T("하루 3건 넘음", "429/daily", async () => { const r = await fc("fa1", { code: "AAPL" }); return `${r.status}/${r.body.error}`; });
+await T("업종 묶음 · 한국 종목 코드", "201/201", async () => { const a = await fc("fa2", { kind: "sector", mkt: "kr", code: "g-bio" }); const b = await fc("fa2", { mkt: "kr", code: "005930" }); return `${a.status}/${b.status}`; });
+await T("종목 자리에 묶음 코드", 400, async () => st(await fc("fa2", { code: "g-bio" })));
+clock += DAY;
+await T("다음 날 다시 3건", "201/2", async () => { const r = await fc("fa1", { code: "AAPL" }); return `${r.status}/${r.body.left}`; });
+await T("회원 파일 = 기다리는 전망 4건 · 최신이 앞", "4/AAPL", async () => { const m = (await file(`v1/fc/m/${f1.pid}.json`)).body; return `${m.open.length}/${m.open[0].code}`; });
+await T("결과가 나온 전망이면 같은 대상 · 같은 기간 다시", "201/1", async () => {
+  const m = (await file(`v1/fc/m/${f1.pid}.json`)).body; const hit = m.open.find((x) => x.id === f1.id);
+  await putFile(`v1/fc/m/${f1.pid}.json`, { ...m, open: m.open.filter((x) => x.id !== f1.id), done: [{ ...hit, res: { state: "hit" } }] });
+  const r = await fc("fa1"); return `${r.status}/${(await file(`v1/fc/m/${f1.pid}.json`)).body.done.length}`; });
+await T("그 새 전망이 기다리는 동안은 또 막힘", 409, async () => st(await fc("fa1")));
+clock += 46 * DAY;
+await T("한 달 반이 지나면 끝난 것으로 봄", 201, async () => st(await fc("fa1")));
+// 가상 투자자(운영 키)
+await call("POST", "/v1/admin/char", { admin: true, body: { uid: "char-30", nick: "새벽회의", intro: "", ava: "m30" } });
+const cf = (over = {}, o = {}) => call("POST", "/v1/admin/forecast", { admin: true, body: { as: "char-30", ...FC0, conf: undefined, code: "SBUX", title: "스타벅스, 조건 충족", text: "첫 문단\n\n둘째 문단\n\n셋째 문단", ...over }, ...o });
+await T("운영 키 없이 가상 투자자 전망", 403, async () => st(await call("POST", "/v1/admin/forecast", { uid: "fa1", body: { as: "char-30", ...FC0 } })));
+let c1;
+await T("가상 투자자 전망 = 제목 · 왕관 표시", "200/스타벅스, 조건 충족/true", async () => { const r = await cf(); c1 = r.body.item; return `${r.status}/${c1.title}/${c1.char}`; });
+await T("가상 투자자는 20초 · 하루 수 없음", "200/200/200/200", async () => { const out = []; for (const code of ["MSFT", "AMZN", "META", "TSLA"]) out.push((await cf({ code }, { now: clock + out.length + 1 })).status); return out.join("/"); });
+await T("가상 투자자 글에 제목 없음", 400, async () => st(await cf({ code: "GOOGL", title: undefined })));
+await T("없는 가상 투자자", 404, async () => st(await cf({ as: "char-29" })));
+// 받아 가기 · 가리기
+await T("받아 가기 = 전부 · 계정 번호 없음 · 별명 있음", "13/false/true", async () => { const d = await fcDump(); return `${d.rows.length}/${/fa1|fa2|char-30/.test(JSON.stringify(d))}/${d.rows.some((x) => x.nick === "전망둘이")}`; });
+await T("받아 가기 = 그 뒤에 적은 것만", "6/0", async () => `${(await fcDump(clock - 40 * DAY)).rows.length}/${(await fcDump(clock + DAY)).rows.length}`);
+await T("받아 가기 운영 키 없이", 403, async () => st(await call("GET", "/v1/admin/forecast", { uid: "fa1" })));
+const hide = (id, h) => call("POST", "/v1/admin/forecast/hide", { admin: true, body: { id, hide: h } });
+await T("가리기 = 이야기만 빠짐 · 방향은 남음", "200/true/undefined/up", async () => { const r = await hide(f1.id, true); const it = (await file(T_NVDA)).body.items.find((x) => x.id === f1.id); return `${r.status}/${it.hidden}/${it.text}/${it.way}`; });
+await T("가린 글 = 회원 파일의 결과 칸은 그대로", "true/hit", async () => { const it = (await file(`v1/fc/m/${f1.pid}.json`)).body.done[0]; return `${it.hidden}/${it.res.state}`; });
+await T("받아 가는 목록에는 가린 글의 이야기도", "true/실적이 좋아질 것 같습니다", async () => { const it = (await fcDump()).rows.find((x) => x.id === f1.id); return `${it.hidden}/${it.text}`; });
+await T("되살리기", "undefined/실적이 좋아질 것 같습니다", async () => { await hide(f1.id, false); const it = (await file(T_NVDA)).body.items.find((x) => x.id === f1.id); return `${it.hidden}/${it.text}`; });
+await T("없는 전망 가리기", 404, async () => st(await hide("aaaaaaaaaaaa-zzzzzzzz", true)));
+// 탈퇴
+await T("탈퇴 = 회원 파일 · 대상 파일 · 모아 보기에서 지움", "404/0/false", async () => {
+  let p = (await call("DELETE", "/v1/me", { uid: "fa1" })).body.pending;
+  for (let i = 0; p > 0 && i < 20; i++) p = (await call("POST", "/v1/me/drain", { uid: "fa1", raw: true })).body.pending;
+  return `${(await file(`v1/fc/m/${f1.pid}.json`)).status}/${(await file(T_NVDA)).body.items.filter((x) => x.pid === f1.pid).length}/${(await file(T_NEW)).body.items.some((x) => x.pid === f1.pid)}`; });
+await T("탈퇴한 번호 = 받아 가는 목록에 · 전망 줄은 없음", "true/0", async () => { const d = await fcDump(); return `${d.gone.includes(f1.pid)}/${d.rows.filter((x) => x.pid === f1.pid).length}`; });
+await T("지웠다고 알리면 번호도 지움", "1/0", async () => { const r = await call("POST", "/v1/admin/forecast/gone", { admin: true, body: { pids: [f1.pid] } }); return `${r.body.cleared}/${(await fcDump()).gone.length}`; });
+await T("다시 가입하면 새 번호", "201/true", async () => { await nick("fa1", "전망하나"); const r = await fc("fa1"); return `${r.status}/${r.body.item.pid !== f1.pid}`; });
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

@@ -21,6 +21,9 @@
 | `GET /v1/me?key=` | 별명 · 남은 수 · 그 자리 내 표 |
 | `GET /v1/me/items?before=` | 내가 쓴 글 20개씩 |
 | `PUT /v1/profile` `{nick?, intro?}` | 별명(2~12자 · 30일 · 겹침 금지) · 소개 100자 |
+| `POST /v1/forecast` `{kind: index│sector│stock, mkt: kr│us, code, way: up│down, pct, days, conf?, text}` | 전망 등록(12-29) — 고치기 · 지우기 없음 · 하루 3건 · 20초 · 같은 대상 · 같은 기간은 결과가 나오기 전 1건. `FC_OPEN` 이 `"1"` 일 때만 받는다 |
+| `GET /v1/forecast` | 내 전망 번호(pid = 회원 파일 주소) · 오늘 남은 수 · 열렸는지 |
+| `/v1/admin/forecast` `POST {as: char-01~30, …, title}` · `GET ?since=&after=` · `hide {id, hide}` · `gone {pids}` | 가상 투자자 전망 올리기 · 하루 한 번 실행이 받아 가기(회원 40명씩, uid 없이) · 이야기 가리기 · 탈퇴한 번호 지움 알림 |
 | `/v1/admin/char` `{uid: char-01~10, nick, intro?, ava?}` · `post` `{as, key, title, text, …}` · `reply` `{as?, post, text}` | 캐릭터 10명(11-30) — 프로필 · 글 · 답글(캐릭터 글에만). 읽기 파일 `char:true` → 화면 왕관. as 없는 reply = 운영자(Newfact) |
 | `/v1/admin/reports` | 확인할 신고 = 셈에 넣지 않은 신고(verdict: new 가입 7일 안 · no-post 글 없음 · daily 하루 6번째부터 · false3 허위 신고 3회 · guarded 되살린 글) |
 | `/v1/admin/new?since=` · `hidden` · `reports` · `dismiss` · `reply` · `remove` · `hide` · `restore` · `ban` · `item` · `flush` · `import` | 운영(ADMIN_KEY) — 댓글 봇 · 운영 콘솔. `new` 의 답글 줄 = 그 글 `post {title, text, deleted, char}` · 쓴 곳 `where_label`(봇이 캐릭터 글 줄기를 넘김). `ban {uid, level: warn│days│perm│off, days?}` = 경고 · 기간 정지(기본 7일) · 영구 · 풀기, `item {item}` = 지금 판 · 이전 판 · 신고 시각 |
@@ -30,10 +33,22 @@
 열쇠 = `stock-{티커 소문자}` · `p-{고정 페이지 주소 이름}` · `post-{글 주소 이름}` · `market-kr` · `market-us` · `kr-report` (Blogger 글 번호 쓰지 않음 — 앱 대비).
 오류 = `{error: 코드, message: 독자에게 보일 문장}` + 상태 번호(400 · 401 · 403 · 404 · 409 · 429).
 
+## 전망 (내가 생각한 전망 시나리오)
+
+원본 = 전망 전용 D1 `newfact-forecast`(`env.FC`, 표 = `schema-forecast.sql`). 판정은 여기서 하지 않고 D1 에도 쓰지 않는다.
+등록하면 읽기 파일 셋을 고쳐 올린다 — 하루 한 번 실행이 받아 가 판정을 붙여 다시 만든다.
+
+```
+board.newfact.app/v1/fc/m/{pid}.json          회원 — open(기다리는 전망) · done(결과가 나온 전망)
+board.newfact.app/v1/fc/t/{시장}/{대상}.json   같은 대상의 전망 최신 200(지수 ^KS11 → _KS11)
+board.newfact.app/v1/fc/new.json              모아 보기 최신 100
+```
+전망 한 줄 = `{id, pid, nick, ava, char?, kind, mkt, code, way, pct, days, conf?, title?, text, at, rule}` · 가린 글은 `hidden: true` 에 이야기 없음. id = `pid-받은 시각(36진수)`.
+
 ## 시험
 
 ```sh
-cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 205경우(2026-11-30 전부 맞음)
+cd infra/board && sh test/run.sh     # 로컬 D1 둘 · R2 로 332경우(2026-12-29 전부 맞음)
 ```
 
 ## 처음 만들기 (red6 계정)
@@ -42,6 +57,8 @@ cd infra/board && sh test/run.sh     # 로컬 D1 · R2 로 205경우(2026-11-30 
 npx wrangler d1 create newfact-board                 # 나온 id → wrangler.toml database_id
 npx wrangler d1 execute newfact-board --remote --file schema.sql
 # 이미 schema.sql 을 건 D1 이면 대신: --file migrations/2026-11-29-edit-sanction.sql
+npx wrangler d1 create newfact-forecast              # 전망 전용(12-29) — 나온 id → wrangler.toml 의 FC database_id
+npx wrangler d1 execute newfact-forecast --remote --file schema-forecast.sql
 npx wrangler r2 bucket create newfact-board
 npx wrangler secret put ADMIN_KEY                    # 32자 넘는 무작위 값 — 댓글 봇 · 운영 콘솔 비밀값에도
 npx wrangler deploy                                  # api.newfact.app 연결(custom_domain)
