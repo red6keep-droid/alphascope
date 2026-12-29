@@ -89,7 +89,7 @@
       },
       basis: function (fx) { return X.tip((me ? '' : K.whoSay[HOLD ? 1 : 0] + '\n') + K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
-      flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? '종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : K.none.flow,
+      flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? X.retry('종가를 불러오지 못했습니다') : K.none.flow,
       noBuy: '매수 기록이 없습니다.', noSell: '매도 기록이 없습니다.', divTip: K.divTip,
       divs: function (f, t) { return w.events.filter(function (e) { return e.kind === '배당' && e.day >= f && e.day <= t; }).map(function (e) { return { x: { m: e.mkt || (/^\d/.test(e.code) ? 'kr' : 'us'), t: e.code }, d: e.day, q: e.qty, v: e.per, net: e.net }; }).reverse(); },
       paid: function (card) {
@@ -145,7 +145,7 @@
   /* 투자자 · 투자법 탭 = 자기소개 페이지 · 투자법 소개 글 그대로 — 글은 intro/<사람>.html · how/<투자법>.html 에서. 한국 · 미국 투자법이 다르면 투자법 아래 하위 탭 둘 */
   function piece(bases, el, f) {
     el.setAttribute('data-f', f);
-    fetchT(bases.map(function (x) { return x + f + '.html'; })).then(function (h) { if (el.getAttribute('data-f') === f) { el.innerHTML = h; window.dispatchEvent(new Event('resize')); } }, function () { el.innerHTML = K.fail; });
+    fetchT(bases.map(function (x) { return x + f + '.html'; })).then(function (h) { if (el.getAttribute('data-f') === f) { el.innerHTML = h; window.dispatchEvent(new Event('resize')); } }, function () { el.innerHTML = X.retry('지금은 불러오지 못했습니다'); });
   }
   function textView(bases) {
     var p = K.who[id], how = HOLD ? p.hold : p.how, el = R.querySelector('[data-inv="4"]'), put = function (k) { piece(bases, el.querySelector('[data-inv-how]'), 'how/' + how[k][1]); };
@@ -185,5 +185,5 @@
         var HD = whoView(x[0], IV.file(), IV); IV.said(); if (ls.length) Promise.all(['us', 'kr'].map(function (m) { return HD.list(m).catch(function () {}); })).then(function () { IV.filled(ls); });
       });
     })
-    .catch(function (e) { if (window.console) console.error('[모의투자]', e); var bs = R.querySelectorAll(ME ? '[data-inv]' : '[data-inv="0"]'); [].forEach.call(bs.length ? bs : [R], function (b) { b.innerHTML = K.fail; }); });
+    .catch(function (e) { if (window.console) console.error('[모의투자]', e); var bs = R.querySelectorAll(ME ? '[data-inv]' : '[data-inv="0"]'); [].forEach.call(bs.length ? bs : [R], function (b) { b.innerHTML = X.retry('지금은 불러오지 못했습니다'); }); });
 })();

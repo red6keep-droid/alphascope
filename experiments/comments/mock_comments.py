@@ -1109,7 +1109,7 @@ def profile_page(intro="적립식으로 모으는 3년 차입니다.", tab="post
                     f'<span class="cv-mine-ptitle">{esc(t) if t else "삭제된 글"}</span><span class="cv-mine-text">{esc(STK_TOKEN.sub(" ", x).strip())}</span>{rstat(x)}</a>' for w, d, t, x, n in MY_REPLIES)
     if empty:
         rows = empty_guide("아직 쓴 글이 없습니다", "궁금한 것을 가볍게 남겨 보세요")
-        rrows = empty_guide("아직 쓴 댓글이 없습니다", "다른 회원의 글에 한마디 남겨 보세요")
+        rrows = empty_guide("아직 쓴 댓글이 없습니다", "다른 회원의 글에 댓글을 쓰면 여기에 모입니다")
     tabs = ('<div class="cv-stk-tabs cv-prof-tabs" role="tablist">' + "".join(
         f'<button class="cv-stk-tab" type="button" role="tab" data-ptab="{k}" aria-selected="{str(k == tab).lower()}">{n}</button>' for k, n in (("post", "내가 쓴 글"), ("reply", "댓글"))) + '</div>')
     rows = (tabs + f'<div data-ppanel="post"{"" if tab == "post" else " hidden"}>{rows}</div>'

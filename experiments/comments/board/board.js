@@ -368,6 +368,8 @@
   }
   function fss() { return '<p class="cv-fss"><a href="' + FSS_URL + '" target="_blank" rel="noopener">불법 주식 리딩방 금융감독원 신고<span class="cv-fss-go">' + LINK_ICON + '</span></a> 국번 없이 1332</p>'; }
   function status(t) { return '<div class="cm-status">' + esc(t) + '</div>'; }
+  // 불러오지 못한 화면 = 한 줄 + 다시 불러오기(가이드라인 2절 12번, page_kit.js X.retry 와 같은 꼴)
+  function retry(t) { return '<span style="display:block;padding:44px 6px;text-align:center;word-break:keep-all;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + esc(t) + '</span><button type="button" onclick="location.reload()" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:12px 0 0;padding:11px 18px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;font-weight:700;white-space:nowrap;cursor:pointer;">다시 불러오기</button></span>'; }
   // 빈 칸 안내 = 확정된 댓글 0 카드(손 흔드는 하락이)와 같은 꼴, 링크 아님(목업 empty_guide)
   function emptyGuide(t, sub) {
     return '<div class="cc-card cc-empty cv-empty"><div class="cc-row" style="justify-content:center;"><img class="cc-stk" src="' + IMG + 'stickers/c_down_happy.webp" alt="" width="56" height="56" style="margin:0;">'
@@ -1377,7 +1379,7 @@
         return '<a class="cv-mine" href="' + esc(pageUrl({ k: it.key, c: it.id, t: w })) + '"><span class="cv-mine-top"><small class="cv-mine-where">' + esc(w) + '</small><small class="cv-mine-when">' + when(it.created) + '</small></span>'
           + '<b>' + esc(it.title || '') + '</b>' + (it.text ? '<span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' : '') + stat(it) + '</a>';
       } },
-      reply: { q: 'kind=reply', empty: ['아직 쓴 댓글이 없습니다', '다른 회원의 글에 한마디 남겨 보세요'], row: function (it) {
+      reply: { q: 'kind=reply', empty: ['아직 쓴 댓글이 없습니다', '다른 회원의 글에 댓글을 쓰면 여기에 모입니다'], row: function (it) {
         var w = it.where_label || dayTitle(it.key) || '';
         return '<a class="cv-mine cv-mine-r" href="' + esc(pageUrl({ k: it.key, c: it.parent, t: w })) + '"><span class="cv-mine-top"><small class="cv-mine-where">' + esc(w) + '</small><small class="cv-mine-when">' + when(it.created) + '</small></span>'
           + '<span class="cv-mine-ptitle">' + (it.post_title ? esc(it.post_title) : '삭제된 글') + '</span><span class="cv-mine-text">' + esc(plain(it.text)) + '</span>' + stat(it, true) + '</a>';
@@ -1399,7 +1401,7 @@
         else panel.appendChild(html(its.map(t.row).join('')));
         if (its.length) s0.before = its[its.length - 1].created;
         s0.done = its.length < 20; s0.busy = false;
-      }, function (e) { clearTimeout(spin); if (!s0.n) panel.innerHTML = ''; s0.busy = false; s0.done = true; fail(e); });
+      }, function (e) { clearTimeout(spin); if (!s0.n) panel.innerHTML = retry(k === 'post' ? '글을 불러오지 못했습니다' : '댓글을 불러오지 못했습니다'); s0.busy = false; s0.done = true; fail(e); });
     }
     qa('[data-ptab]', root).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1705,7 +1707,7 @@
       fab.addEventListener('click', function () { var go = function () { openWrite(ctx); }; if (needMember(go, true)) go(); });
       D.body.appendChild(fab);
       moveFss();
-    }).catch(function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+    }).catch(function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + retry('댓글을 불러오지 못했습니다') + '</div>'; });
   }
 
   // ---------------------------------------------------------------- 3) 글 화면
@@ -1762,7 +1764,7 @@
       VIEW.changed = function (it) { if (it.id === p.id) Object.assign(p, it); draw(); };
       VIEW.redraw = draw;
       draw();
-    }).catch(function () { unspin(); root.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+    }).catch(function () { unspin(); root.innerHTML = '<div class="comments is-open cc-page">' + retry('댓글을 불러오지 못했습니다') + '</div>'; });
   }
 
 
@@ -1894,7 +1896,7 @@
         fab.addEventListener('click', function () { var go = function () { write(boardCtx()); }; if (needMember(go, true)) go(); });
         D.body.appendChild(fab);
         moveFss();
-      }, function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + status('댓글을 불러오지 못했습니다.') + '</div>'; });
+      }, function () { unspin(); host.innerHTML = '<div class="comments is-open cc-page">' + retry('댓글을 불러오지 못했습니다') + '</div>'; });
     });
     function write(ctx) { pending = ctx; openWrite(ctx); }
   }

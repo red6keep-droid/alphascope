@@ -171,7 +171,7 @@
   function hold() {
     var b = $('#my-hold'); if (!b) return; HD.home();
     if (!H.h.length && !H.log.length) { if (!$('[data-my-hero]', b)) b.innerHTML = K.hero; return; }
-    if (mkts().some(function (m) { return !L[m]; })) { b.innerHTML = fail ? small('종가를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.', 'padding:20px 6px;') : WAIT; return; }
+    if (mkts().some(function (m) { return !L[m]; })) { b.innerHTML = fail ? X.retry('종가를 불러오지 못했습니다') : WAIT; return; }
     var T = order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['trade', '거래'], ['profit', '수익']]);
     if (!T.some(function (t) { return t[0] === CT; })) CT = T[0][0];
     b.innerHTML = HD.grand() + X.tabs('data-ct', T, CT, true) + '<div data-cp></div>' + (H.h.length ? '' : '<div style="text-align:right;padding:6px;">' + ADD + '</div>');
@@ -416,7 +416,7 @@
   function posts() {
     var b = $('#my-posts'); if (!b) return;
     if (!USER) { b.innerHTML = K.noPosts; return; }
-    if (!ME || !W.NFBoard) { b.innerHTML = small('글을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.', 'padding:20px 6px;'); return; }
+    if (!ME || !W.NFBoard) { b.innerHTML = X.retry('글을 불러오지 못했습니다'); return; }
     if (b.__u === USER.uid) return; b.__u = USER.uid; b.innerHTML = '<div class="comments"></div>'; W.NFBoard.mine(b.firstChild);
   }
 
@@ -454,7 +454,7 @@
           return '<div style="margin:20px 0 8px;padding-left:6px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + (+d.day.slice(5, 7)) + '월 ' + (+d.day.slice(8)) + '일 (' + esc(d.wd) + ')</div>' +
             scard(d.items.map(function (i) { return '<span style="min-width:0;font-size:16px;line-height:24px;color:#111;word-break:keep-all;">' + esc(i.w) + '</span>' + (i.t ? '<span style="flex:none;font-size:14px;line-height:24px;color:' + NOTE + ';white-space:nowrap;">' + esc(i.t) + '</span>' : ''); }));
         }).join('') : small('이번 주 주요 일정이 없습니다.', 'padding:20px 0;'));
-    }).catch(function () { b.innerHTML = small('일정을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.', 'padding:20px 0;'); });
+    }).catch(function () { b.innerHTML = X.retry('일정을 불러오지 못했습니다'); });
   }
 
   /* ───────── 다른 기기로 옮기기 ───────── */

@@ -122,9 +122,8 @@ def kit(mock, two=None):
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
-         "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n), under=n == "flow") for n, t, s in NONE}, "fail": MS.empty_card("지금은 불러오지 못했습니다", ""),}
+         "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n), under=n == "flow") for n, t, s in NONE}}
     if not mock:
-        k["fail"] = k["fail"].replace("../../comments/output/", IMG)
         k["none"] = {n: h.replace("../../mock-invest/output/img/", MYP.IMG + "my/") for n, h in k["none"].items()}
     return k
 

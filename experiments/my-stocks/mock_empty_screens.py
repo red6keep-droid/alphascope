@@ -24,6 +24,10 @@ MI = lambda n: MI_IMG.format("mi_empty_" + n)  # noqa: E731
 TWO = {n: (t, s) for n, t, s in PI.NONE}
 
 
+RETRY = (f'<div style="text-align:center;padding:24px 0;"><div style="font-size:16px;line-height:24px;color:#111;">지금은 불러오지 못했습니다</div>'
+         f'<span role="button" style="{MS.WHITE_BTN}display:inline-flex;margin:12px 0 0;padding-left:18px;padding-right:18px;">다시 불러오기</span></div>')
+
+
 def full(lines, src):
     """규칙 1번 꼴 — 탭 전체가 빔."""
     return MP.empty_tab(*lines, src)
@@ -81,7 +85,7 @@ def tab_invest():
 def tab_all(old):
     k = MYP.kit(True)[0]
     com = f'<div class="comments">{mc.empty_guide("첫 댓글을 남겨 보세요", "가볍게 한마디도 좋아요")}</div>'.replace('src="stickers/', f'src="{MP.CM}stickers/')
-    com2 = f'<div class="comments">{mc.empty_guide("아직 쓴 댓글이 없습니다", "다른 회원의 글에 한마디 남겨 보세요")}</div>'.replace('src="stickers/', f'src="{MP.CM}stickers/')
+    com2 = f'<div class="comments">{mc.empty_guide("아직 쓴 댓글이 없습니다", "다른 회원의 글에 댓글을 쓰면 여기에 모입니다")}</div>'.replace('src="stickers/', f'src="{MP.CM}stickers/')
     fav = MP.empty_screen("아직 담은 투자자가 없네요.<br>눈여겨보는 투자자를 담아 보세요!", "my_empty_fav", MP.orange_btn("관심 투자자 추가", FK.PLUS), center=True)
     lst = MP.empty_tab("담은 종목이 없습니다", '종목 페이지 제목 옆 <span style="color:#F5B400;">★</span> 를 누르면 여기에 모입니다', MY_IMG.format("my_empty_watch"), under=True)
     first = MP.invest_first(["종목 찾아보기를 누르고 이름을 검색해 보세요.", "수량을 넣고 주문하면 장 마감 종가로 체결돼요."], "")
@@ -98,10 +102,10 @@ def tab_all(old):
                phone("모의투자 · 거래 (12-18 목업)", old["trade"], "모의투자", INV, "거래", "규칙의 바탕이 된 꼴. 수익 · 성적표 · 뉴스 · 알림 · 세금도 같습니다.", ok=True),
                phone("종목 모아보기 · 관심", lst, "종목 모아보기", ("시가총액", "업종", "관심"), "관심", "12-29 규칙대로 바꿈. 아래에 최근 본 종목이 이어져 위아래 44.", h=200, ok=True))
         + sub("2. 화면 안 한 칸이 빈 카드")
-        + grid(phone("글 아래 댓글 0", com, h=80, ok=True), phone("내 댓글 0", com2, note="제목이 `~습니다` 로 끝납니다.", h=80, ok=False),
-               phone("보유 종목 뉴스", k["noNews"], note="제목이 `~습니다` 로 끝납니다.", h=80, ok=False),
-               phone("실적 발표 일정", k["noSched"], note="둘째 줄이 비어 있습니다.", h=80, ok=False),
-               phone("모의투자 자료를 못 받음", MS.empty_card("지금은 불러오지 못했습니다", ""), note="빈 것이 아니라 오류인데 빈 화면과 똑같이 생겼습니다.", h=80, ok=False))
+        + grid(phone("글 아래 댓글 0", com, h=80, ok=True), phone("내 댓글 0", com2, h=80, ok=True),
+               phone("보유 종목 뉴스", k["noNews"], h=80, ok=True),
+               phone("실적 발표 일정", k["noSched"], h=80, ok=True),
+               phone("모의투자 자료를 못 받음", RETRY, note="빈 화면과 다르게 캐릭터 없이 한 줄과 다시 불러오기.", h=80, ok=True))
         + sub("3. 목록 안 한 부분이 빈 줄")
         + grid(*(phone(n, line(t), h=60, ok=True) for n, t in (("거래 탭 · 매도", "매도 기록이 없습니다."), ("수익 탭 · 기간", "이 기간에 판 종목이 없습니다."), ("종목 찾기", "찾는 종목이 없습니다."), ("이번 주 일정", "이번 주 주요 일정이 없습니다."))))
         + sub("4. 처음 온 사람에게 소개하는 화면", "빈 화면이 아니라 소개 화면이라 아래 규칙에서 뺍니다. 큰 그림 · 큰 제목 · 카드가 이어집니다.")
@@ -113,14 +117,12 @@ def tab_all(old):
 def tab_rule():
     card = MS.empty_card
     li = lambda *xs: '<ul style="margin:0 0 14px;padding:0;">' + "".join(dk.dot_li(x, margin="0 0 8px") for x in xs) + "</ul>"  # noqa: E731
-    retry = (f'<div style="text-align:center;padding:24px 0;"><div style="font-size:16px;line-height:24px;color:#111;">지금은 불러오지 못했습니다</div>'
-             f'<span role="button" style="{MS.WHITE_BTN}display:inline-flex;margin:12px 0 0;padding-left:18px;padding-right:18px;">다시 불러오기</span></div>')
     return (sub("먼저 어디가 비었는지로 고른다")
             + grid(phone("1. 탭 전체가 비었다", full(TWO["trade"], MI("trade")), "모의투자", INV, "거래", "화면 가운데 · 제목 한 줄 · 회색 설명 한 줄 · 그림 · 버튼 없음"),
                    '<div class="es-item" style="display:flex;flex-direction:column;gap:22px;">'
                    + phone("2. 화면 안 한 칸이 비었다", card("보유 종목 뉴스가 없습니다", "최근 7일 기준입니다"), note="작은 카드 · 캐릭터 56 · 두 줄", h=80)
                    + phone("3. 목록 안 한 부분이 비었다", line("이 기간에 판 종목이 없습니다."), note="회색 한 줄 · 그림과 버튼 없음", h=60)
-                   + phone("4. 불러오지 못했다", retry, note="빈 화면과 다른 꼴 · 캐릭터 없음 · 다시 불러오기", h=100) + "</div>")
+                   + phone("4. 불러오지 못했다", RETRY, note="빈 화면과 다른 꼴 · 캐릭터 없음 · 다시 불러오기", h=100) + "</div>")
             + sub("글") + li("첫 줄은 지금 없는 것, 둘째 줄은 무엇을 하면 채워지는지 씁니다.", "모두 `~습니다` 로 씁니다.", "제목은 18 보통 굵기 검정, 설명은 15 회색. 0원 · 0% · 빈 표는 보이지 않습니다.")
             + sub("그림") + li("글에 나온 일을 하는 상승이와 하락이. 같은 그림을 두 탭에 쓰지 않습니다.", "흰 바탕 · 원래 비율 그대로 · 캐릭터 키가 화면마다 같아 보이게(그림 높이 108).", "설명 아래 27.")
             + sub("버튼") + li("탭 전체가 빈 화면에는 버튼을 두지 않습니다.", "카드 아래 하위 탭(모의투자 자산 그래프)도 같은 꼴이고, 화면 가운데 대신 위아래 44 를 띄웁니다.", "예외는 그 자리에서 검색하거나 로그인해야만 채울 수 있는 화면(MY 관심종목 · 관심투자자 · 내가 쓴 글)뿐입니다.", "매수 | 매도 스위치와 기간 버튼은 첫 거래 뒤부터 보입니다.")

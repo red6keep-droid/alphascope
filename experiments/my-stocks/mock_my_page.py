@@ -584,6 +584,7 @@ def empty_tab(title, text, src, under=False):
             f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:108px;width:auto;max-width:100%;border-radius:0;"></span>').replace("display:block;display:flex;", "display:flex;")
 
 
+NO_SCHED = "발표일이 정해지면 여기에 나옵니다"   # 실적 일정 빈 카드 둘째 줄
 NO_REPORT = ("아직 투자 분석이 없습니다", "보유 종목을 사고팔면 여기에 정리됩니다")   # MY 투자 분석 — 발행(publish_my_page)과 같은 글
 
 
@@ -1674,7 +1675,7 @@ def invest_page(split=False, quiet=False):
             + dk.section("수익", rec_pl, tab="수익", one_line=True)
             + dk.section("성적표", IR.body(tabs=subtabs), tab="성적표", one_line=True)   # 거래 기록에서 센 거래 습관(mock_invest_report.py) — 예시 회원은 거래 100번인 다른 사람
             + dk.section("뉴스", subtabs("min", [("뉴스", news or MS.empty_card("모의투자 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다")),
-                                                ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""))], top=4), tab="뉴스", one_line=True)
+                                                ("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", NO_SCHED))], top=4), tab="뉴스", one_line=True)
             + dk.section("알림", MI.alerts_body().replace('href="mock_invest-wallet.html"', 'data-mock="1" href="#"'), tab="알림", one_line=True)
             + MI.tax_tab()
             + rank_open(split)
@@ -1778,7 +1779,7 @@ def news_page(held):
     news, sched = hold_newstab(held), hold_schedule(held)
     return ('<span data-lead="1" hidden></span>'
             + dk.section("뉴스", news or MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), tab="뉴스", one_line=True)   # 12-17 사용자: 제목 줄 = `내 보유 종목 뉴스` · 탭은 `뉴스`
-            + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", ""), tab="일정", one_line=True))
+            + dk.section("일정", sched or MS.empty_card("다가오는 실적 발표가 없습니다", NO_SCHED), tab="일정", one_line=True))
 
 
 def fc_page(signed):
