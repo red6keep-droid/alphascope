@@ -1,7 +1,7 @@
 /* 내가 생각한 전망 시나리오 페이지(/p/scenario.html) — 주소 끝으로 화면을 나눈다:
      (없음) 모아 보기 · ?id=전망번호 전망을 연 화면 · ?write=1 전망 글쓰기 대화 · ?me=1 내 시나리오 기록 · ?m=회원번호 그 회원의 기록 · ?label=1 라벨 설명
    디자인 조각 · 글 = window.NF_FC_K(publish_forecast_page.py 가 확정 목업의 함수로 그려 넣음). 공용 = page_kit.js(NFKit) · candle_chart.js(NFCandle) · settle.js(거래일 셈).
-   읽기 = board.newfact.app/v1/fc/…(서버 등록 · 하루 한 번 판정이 만드는 파일) · 종목 목록과 `10번 중 n번` 표 = 공개 브랜치 quick-kr · quick-us. 쓰기 = 댓글 코드(NFBoard)의 로그인 · API.
+   읽기 = board.newfact.app/v1/fc/…(서버 등록 · 하루 한 번 판정이 만드는 파일) · 종목 목록 · `10번 중 n번` 표 · 이유 파일(why_rows.py) = 공개 브랜치 quick-kr · quick-us. 쓰기 = 댓글 코드(NFBoard)의 로그인 · API.
    맞음 · 틀림 · 점수 · 라벨 단계는 여기서 정하지 않는다 — 판정 실행(readers_fc.py)이 붙인 값을 그대로 그린다. */
 (function () {
   'use strict';
@@ -74,13 +74,18 @@
     return (f.title ? '<div class="mf-ttl">' + esc(f.title) + '</div>' : '') + '<div class="mf-why ' + cls + '">' + esc(f.text) + '</div>';
   }
   function chartBox(f) { return f.kind === 'stock' ? '<div data-fc-chart="' + f.mkt + '|' + esc(f.code) + '"></div>' : ''; }   // 그래프는 종목만, 펼칠 때 그린다
+  function basis(f, name, open) {   /* 시나리오 근거 — 고른 이유(우리 기록의 글) + 맨 아래 과거 기록 */
+    var li = (f.why || []).map(function (w) { var u = w.s === 'up'; return '<li><em class="' + (u ? 'is-up' : 'is-dn') + '">' + (u ? '▲' : '▼') + '</em><span>' + esc(w.t) + '</span><small>' + X.md(w.d) + '</small></li>'; }).join('')
+      + (f.n == null ? '' : '<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, name) + '</span></li>');
+    return li && '<details class="mf-fold" data-acc="1"' + (open ? ' open' : '') + '><summary><span>시나리오 근거</span>' + K.fold + '</summary><ul class="mf-facts">' + li + '</ul></details>';
+  }
   function row(f, link) {
     var i = info(f);
     return '<li class="mf-row' + (link ? ' is-fold' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
       + '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (st(f) === 'hit' ? '' : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>'
       + title(f, i, link) + win(f)
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
-      + (f.n == null ? '' : '<div class="mf-past">과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, i.name) + '</div>')
+      + basis(f, i.name, !link)
       + (link ? '' : '<div class="fc-report"><button type="button" data-fc-report="' + esc(f.id) + '">신고</button></div>') + '</div></li>';
   }
   function mini(f) {
@@ -121,7 +126,7 @@
     var t = e.target, g = t.closest('[data-fc-tog]'), rp = t.closest('[data-fc-report]'), h;
     if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) charts(li); return; }
     if (rp) { report(rp.getAttribute('data-fc-report')); return; }
-    if (t.closest('a,button,[data-tip],.mf-chart')) return;
+    if (t.closest('a,button,[data-tip],.mf-chart,.mf-fold')) return;
     h = t.closest('[data-href]'); if (h) location.href = h.getAttribute('data-href');
   });
   function pop(k, ok) {
@@ -225,10 +230,10 @@
   // ---------------------------------------------------------------- 전망 글쓰기 — 분석이가 묻고 내 캐릭터가 답하는 대화
   function writeView() {
     R.innerHTML = '<span data-no-share="1" hidden></span>' + head('전망 글쓰기', url(), '모아 보기') + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
-    var CH = $('.mfx-chat', R), S, EDIT = '', busy = false, TB = {}, MINE = [], LEFT = null, G = 0, TA = D.createElement('textarea');
+    var CH = $('.mfx-chat', R), S, EDIT = '', busy = false, TB = {}, WH = {}, MINE = [], LEFT = null, G = 0, TA = D.createElement('textarea');
     TA.placeholder = '왜 그렇게 될 것 같은지 이야기를 적어 주세요'; TA.maxLength = 2000; TA.addEventListener('input', function () { S.txt = TA.value; grow(); });
     function grow() { TA.style.height = 'auto'; TA.style.height = Math.min(TA.scrollHeight + 2, 260) + 'px'; }
-    function reset(all) { var o = S || {}; S = { kind: all ? '' : o.kind, nat: all ? '' : o.nat, t: all ? null : o.t, dir: '', days: 0, pct: 0, txt: '', txtOk: false, conf: 0, done: null }; TA.value = ''; }
+    function reset(all) { var o = S || {}; S = { kind: all ? '' : o.kind, nat: all ? '' : o.nat, t: all ? null : o.t, find: '', ch: [], dir: '', days: 0, pct: 0, txt: '', txtOk: false, conf: 0, done: null }; TA.value = ''; }
     reset(true);
     mine().then(function (r) {   // 내 라벨 얼굴 · 오늘 남은 수 · 아직 기다리는 내 전망
       if (!r) return; LEFT = r.left; if (!r.pid) return;
@@ -252,9 +257,32 @@
       if (has) c.appendChild(btn('mfx-bub mfx-keep', '그대로 둘게요', function () { EDIT = ''; draw(false); }));
       return !has;
     }
-    function target(t) { var same = S.t && S.t.code === t.code && S.t.mkt === t.mkt; EDIT = ''; if (!same) { var had = !!S.t; S.t = t; reset(false); table(t.mkt); draw(!had); } else draw(false); }
+    function target(t) { var same = S.t && S.t.code === t.code && S.t.mkt === t.mkt; EDIT = ''; if (!same) { var had = !!S.t; S.t = t; reset(false); table(t.mkt); reasons(t); draw(!had); } else draw(false); }
     function table(m) {   /* 그 시장의 `10번 중 n번` 표 */
       if (TB[m]) return; Q.once('N' + m, function () { return K.n10 ? Q.file(m, '_n10.json').catch(function () { return X.getJ([K.n10 + m + '_n10.json']); }) : Q.file(m, '_n10.json'); }).then(function (d) { TB[m] = d; draw(false); }, function () { TB[m] = 'x'; draw(false); });
+    }
+    function reasons(t) {   /* 그 대상의 오를 만한 · 내릴 만한 이유 — 파일이 없거나 못 받으면 이유 찾기 걸음 없이 */
+      var k = t.mkt + t.code, f = '_why/' + encodeURIComponent(t.code.replace('^', '_')) + '.json'; if (WH[k]) return;
+      Q.once('W' + k, function () { return K.why ? X.getJ([K.why + t.mkt + '/' + f]) : Q.file(t.mkt, f); }).then(function (d) { return d.r || []; }, function () { return []; }).then(function (r) { WH[k] = r; draw(false); });
+    }
+    function openWhy() {   /* 이유 고르는 창 — 고른 쪽의 줄만, 분류 = 탭. 닫으면 고른 것이 내 말이 된다 */
+      var all = WH[S.t.mkt + S.t.code].filter(function (x) { return x.s === S.find; }), cats = all.map(function (x) { return x.c; }).filter(function (c, i, a) { return a.indexOf(c) === i; }), cat = 0, had = S.ch.length;
+      var d = el('div', '', K.pops.why), p = d.firstElementChild, host = $('.mfx-pop-host', p), tt = $('.rt-pop-title', p), im = el('img', 'mfx-hc');
+      im.alt = ''; im.width = im.height = 48; im.src = K.whyFace[S.find]; tt.textContent = S.t.name + ' ' + WW[S.find]; tt.parentNode.insertBefore(im, tt); $('.rt-pop-box', p).setAttribute('aria-label', tt.textContent);
+      function list(y) {
+        host.textContent = ''; var tabs = el('div', 'mfx-segs'), box = el('div', 'mfx-cards'); tabs.setAttribute('role', 'tablist');
+        cats.forEach(function (c, i) { var b = btn('seg', esc(c), function () { cat = i; var x = tabs.scrollLeft; list(0); $('.mfx-segs', host).scrollLeft = x; }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === cat); tabs.appendChild(b); });
+        all.filter(function (x) { return x.c === cats[cat]; }).forEach(function (x) {
+          var c = btn('mfx-c is-' + x.s, (x.a ? '<span class="mfx-c-n">' + esc(x.a) + '</span>' : '') + '<span class="mfx-c-t">' + esc(x.t) + '</span>' + (x.b ? '<span class="mfx-c-s">' + esc(x.b) + '</span>' : ''), function () {
+            var i = S.ch.indexOf(x); if (i >= 0) S.ch.splice(i, 1); else if (S.ch.length < 10) S.ch.push(x); else { board().then(function (b) { b.say('이유는 10개까지 고를 수 있습니다.'); }); return; }
+            c.setAttribute('aria-pressed', i < 0);
+          });
+          c.setAttribute('aria-pressed', S.ch.indexOf(x) >= 0); box.appendChild(c);
+        });
+        host.appendChild(tabs); host.appendChild(box); box.scrollTop = y;
+      }
+      list(0); D.body.appendChild(p); p.hidden = false; D.documentElement.style.overflow = 'hidden';
+      p.addEventListener('click', function (e) { if (e.target !== p && !e.target.closest('[data-win-close]')) return; p.remove(); D.documentElement.style.overflow = ''; draw(!had && S.ch.length > 0); });
     }
     function chip(t, lab, lg) { return btn('mf-chip', (lg || '') + esc(lab), function () { target(t); }); }
     function stock(m, r) { return { kind: 'stock', mkt: m, code: r.t, name: r.n, lg: r.lg }; }
@@ -283,7 +311,7 @@
     function waiting(d) { return MINE.some(function (x) { return x.mkt === S.t.mkt && x.code === S.t.code && x.days === d; }); }
     function end() { return until({ mkt: S.t.mkt, at: Date.now(), days: S.days }); }
 
-    var KO = { index: ['요즘 시장을 전망', '코스피 · 코스닥 · S&amp;P 500 · 나스닥', '어느 시장이요?'], sector: ['핫한 분야를 전망', '반도체 · 2차전지 · 바이오 …', '어떤 분야요?'], stock: ['내가 관심을 둔 종목을 전망', '삼성전자 · 엔비디아 …', '어떤 종목이요?'] }, NATS = { kr: '한국에서요', us: '미국에서요' };
+    var KO = { index: ['요즘 시장을 전망', '코스피 · 코스닥 · S&amp;P 500 · 나스닥', '어느 시장이요?'], sector: ['핫한 분야를 전망', '반도체 · 2차전지 · 바이오 …', '어떤 분야요?'], stock: ['내가 관심을 둔 종목을 전망', '삼성전자 · 엔비디아 …', '어떤 종목이요?'] }, NATS = { kr: '한국에서요', us: '미국에서요' }, WW = { up: '오를 만한 이유', dn: '내릴 만한 이유' };
     function talk() {
       ask('안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>'); me('네, 도와주세요');
       ask('좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>');
@@ -296,12 +324,24 @@
       if (!S.t || EDIT === 't') { h = inbox(!!S.t); pick(h); if (!S.t) return; h.appendChild(btn('mf-chip mfx-none mfx-keepc', '그대로 둘게요', function () { EDIT = ''; draw(false); })); }
       else me((S.t.lg ? '<span class="mfx-logo">' + X.logo(S.t.code, S.t.lg, 28, 6) + '</span>' : '') + '<b>' + esc(S.t.name) + '</b>' + josa(S.t.name, '을', '를') + ' 전망할게요.', S.done ? '' : 't');
       var nm = esc(S.t.name), tb = TB[S.t.mkt];
-      if (!tb) { ask('과거 기록을 찾아보고 있어요.'); return; }
+      var wy = WH[S.t.mkt + S.t.code]; if (!tb || !wy) { ask('과거 기록을 찾아보고 있어요.'); return; }
       if (tb === 'x') { ask('과거 기록을 불러오지 못했어요.<br>잠시 뒤에 다시 와 주세요.'); return; }
       if (!tb.rows[S.t.code]) { ask(nm + josa(S.t.name, '은', '는') + ' 아직 과거 기록이 부족해요.<br><b>다른 대상을 골라 주세요.</b>'); return; }
-      ask(nm + josa(S.t.name, '이군요', '군요') + '!<br><b>' + nm + josa(S.t.name, '은', '는') + ' 어떻게 될 것 같으세요?</b>');
+      if (wy.length) {   /* 이유 찾기 */
+        var FL = { up: '<span class="mfx-up">▲</span> 오를 만한 이유를 찾아 주세요', dn: '<span class="mfx-dn">▼</span> 내릴 만한 이유를 찾아 주세요', n: '괜찮아요, 바로 정할게요' };
+        ask(nm + '에 관심이 많으셨군요!<br><b>제가 관련 자료를 찾아볼까요?</b>');
+        if (choice('find', !!S.find, FL[S.find], ['up', 'dn', 'n'].filter(function (k) { return k === 'n' || wy.some(function (x) { return x.s === k; }); }).map(function (k) { return [k, FL[k], 0, k === S.find]; }), function (k) { if (k !== S.find) { S.find = k; S.ch = []; } })) return;
+        if (S.find !== 'n') {
+          ask(WW[S.find] + '를 찾아볼게요.<br><b>눈에 띄는 걸 골라 보세요.</b>');
+          if (!S.ch.length) { inbox().appendChild(btn('mfx-att-btn', K.clip + '<span>' + WW[S.find] + ' 찾기</span>', openWhy)); return; }
+          var pb = me('이게 눈에 띄네요.<ul class="mfx-atts">' + S.ch.map(function (x) { return '<li class="is-' + x.s + '"><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ul>'); if (!S.done) pb.appendChild(btn('mfx-att-btn mfx-again', K.clip + '<span>다시 찾기</span>', openWhy));
+        }
+      }
+      var gs = { up: 'up', dn: 'down' }[S.find] || '', ot = gs === 'up' ? 'down' : 'up';
+      ask(gs ? WW[S.find] + '를 고르셨네요.<br><b>' + nm + josa(S.t.name, '이', '가') + ' ' + (gs === 'up' ? '상승' : '하락') + '할 것 같으신 거죠?</b>' : (wy.length ? '좋아요.' : nm + josa(S.t.name, '이군요', '군요') + '!') + '<br><b>' + nm + josa(S.t.name, '은', '는') + ' 어떻게 될 것 같으세요?</b>');
       var DL = { up: '<span class="mfx-up">▲ 상승</span>할 것 같아요', down: '<span class="mfx-dn">▼ 하락</span>할 것 같아요' };
-      if (choice('dir', !!S.dir, DL[S.dir], ['up', 'down'].map(function (k) { return [k, DL[k], 0, k === S.dir]; }), function (k) { S.dir = k; if (S.days) fit(); })) return;
+      if (gs) { DL[gs] = '네, ' + DL[gs]; DL[ot] = '아니요, ' + DL[ot]; }
+      if (choice('dir', !!S.dir, DL[S.dir], (gs ? [gs, ot] : ['up', 'down']).map(function (k) { return [k, DL[k], 0, k === S.dir]; }), function (k) { S.dir = k; if (S.days) fit(); })) return;
       var u = S.dir === 'up', dw = u ? '상승' : '하락', dc = u ? 'mfx-up' : 'mfx-dn';
       ask('<b>' + dw + '이 언제까지 이어질 것 같으세요?</b>');
       if (choice('days', !!S.days, S.days && '<b>' + MON[S.days] + '개월 후(' + end() + ')</b>까지요.', [20, 40, 60].map(function (d) { return [d, MON[d] + '개월 후까지', 0, d === S.days]; }), function (d) { if (waiting(d)) { board().then(function (b) { b.say('같은 대상 · 같은 기간의 전망이 아직 결과를 기다리고 있습니다.'); }); return false; } S.days = d; fit(); })) return;
@@ -326,7 +366,7 @@
       var c = ask(RC[tier <= 2 ? 0 : tier === 3 ? 1 : 2][S.conf - 1] + '<br><b>이 시나리오로 등록할까요?</b>'), dots = ''; for (var i = 1; i <= 3; i++) dots += '<i class="' + (i <= S.conf ? 'on' : '') + '"></i>';
       var small = S.t.kind === 'stock' && BIG[S.t.mkt] && BIG[S.t.mkt].indexOf(S.t.code) < 0;
       c.appendChild(el('div', 'mfx-card', '<p class="mfx-line">' + nm + josa(S.t.name, '은', '는') + ' ' + end() + '까지 ' + S.pct + '% 이상 <span class="' + (u ? 'u' : 'd') + '">' + dw + '</span>할 것 같습니다.</p><p class="mfx-past">과거 기록 <b>10번 중 ' + n + '번</b> — 지난 10년 동안 ' + MON[S.days] + '개월 안에 그렇게 된 횟수입니다</p>'
-        + '<p class="mfx-conf">자신감 ' + dots + '<b>' + ['살짝', '꽤', '확신'][S.conf - 1] + '</b></p><ul class="mfx-why"><li style="white-space:pre-line;">' + esc(S.txt.trim()) + '</li></ul>' + (small ? '<p class="mf-small" style="margin-top:8px;">' + K.smallWrite + '</p>' : '')));
+        + '<p class="mfx-conf">자신감 ' + dots + '<b>' + ['살짝', '꽤', '확신'][S.conf - 1] + '</b></p><ul class="mfx-why">' + S.ch.map(function (x) { return '<li>' + esc(x.t) + '</li>'; }).join('') + '<li style="white-space:pre-line;">' + esc(S.txt.trim()) + '</li></ul>' + (small ? '<p class="mf-small" style="margin-top:8px;">' + K.smallWrite + '</p>' : '')));
       if (!S.done) { h = inbox(); h.className = 'mfx-in'; var sb = btn('mf-send', '등록', function () { member(function () { pop('send', send); }); }); sb.disabled = busy; h.appendChild(sb); return; }
       me('네, 등록할게요');
       ask('등록했어요! <b>' + until(S.done) + '</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.');
@@ -335,7 +375,10 @@
     function send() {
       if (busy) return; busy = true; draw(false);
       board().then(function (b) {
-        return b.api('POST', '/v1/forecast', { kind: S.t.kind, mkt: S.t.mkt, code: S.t.code, way: S.dir, pct: S.pct, days: S.days, conf: S.conf, text: S.txt.trim() }).then(function (r) { S.done = r.item; keep(r.item); MINE.unshift(r.item); busy = false; draw(true); }, function (e) { busy = false; draw(false); said(b, e); });
+        return b.api('POST', '/v1/forecast', { kind: S.t.kind, mkt: S.t.mkt, code: S.t.code, way: S.dir, pct: S.pct, days: S.days, conf: S.conf, why: S.ch.map(function (x) { return x.k; }), text: S.txt.trim() }).then(function (r) { S.done = r.item; keep(r.item); MINE.unshift(r.item); busy = false; draw(true); }, function (e) {
+          busy = false; if (e && e.code === 'why') { var k = S.t.mkt + S.t.code; S.ch = []; delete WH[k]; Q.forget('W' + k); reasons(S.t); }   // 고르는 사이에 이유 파일이 바뀜 — 새 파일로 다시 고른다
+          draw(false); said(b, e);
+        });
       });
     }
     draw(false);

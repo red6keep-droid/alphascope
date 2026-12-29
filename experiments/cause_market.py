@@ -582,13 +582,15 @@ STYLE = re.compile(r'style="([^"]*)"')
 
 
 def day_file(key, d):
-    """지난 거래일 하루 → 파일 글 {"s": [스타일 글 …], "h": html}. 같은 스타일이 줄마다 되풀이돼 번호(`¤n¤`)로 줄인다 — 푸는 곳 = cause_card.js."""
+    """지난 거래일 하루 → 파일 글 {"s": [스타일 글 …], "h": html, "f": [[up|down, 나온 때, 글, 라벨] …]}. 같은 스타일이 줄마다 되풀이돼 번호(`¤n¤`)로 줄인다 — 푸는 곳 = cause_card.js.
+    f = 전망 글쓰기의 이유 줄(my-forecast/why_rows.py)이 읽는다."""
     why = explain_bodies(key, [d])
     h, css = day_row(key, d, CD.line_col("neutral")) + why, {}
     if "¤" in h:
         h = h.replace("¤", "")
     h = STYLE.sub(lambda m: f"¤{css.setdefault(m.group(1), len(css))}¤", h)
-    return json.dumps({"s": list(css), "h": h}, ensure_ascii=False, separators=(",", ":"))
+    f = [[k, when, t, ext["src"][0]] for k, when, t, ext in d["rows"] if k in ("up", "down") and ext.get("src")]
+    return json.dumps({"s": list(css), "h": h, "f": f}, ensure_ascii=False, separators=(",", ":"))
 
 
 # ---------------------------------------------------------------- 발행

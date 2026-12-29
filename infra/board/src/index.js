@@ -639,7 +639,7 @@ async function investStore(env, now, b) {
 }
 
 // ---------------------------------------------------------------- 내가 생각한 전망 시나리오 (2026-12-29)
-// 회원이 적은 전망(대상 · 방향 · 폭 · 기간 · 이야기)을 받는다. 고치기 · 지우기 없음. 원본 = 전망 전용 D1(env.FC — 댓글과 다른 데이터베이스, schema-forecast.sql).
+// 회원이 적은 전망(대상 · 방향 · 폭 · 기간 · 고른 이유 · 이야기)을 받는다. 고치기 · 지우기 없음. 원본 = 전망 전용 D1(env.FC — 댓글과 다른 데이터베이스, schema-forecast.sql).
 // 전망 표의 열쇠 = 전망 번호 pid + 받은 시각(보조 색인 없음 → 등록 1건 = 2줄). uid 는 fc_users 에만 있고 파일 · 받아 가는 목록에는 pid 만 나간다.
 // 판정은 여기서 하지 않고 D1 에도 쓰지 않는다 — 하루 한 번 실행이 /v1/admin/forecast 로 받아 가 종가 · 과거 기록으로 셈하고 읽기 파일을 다시 만든다.
 // 여기서 쓰는 파일 셋은 등록 바로 뒤에 보이게 하는 사본이다(그 실행이 다시 만들면 어긋난 것이 맞춰진다):
@@ -655,6 +655,8 @@ const FC_ID_RE = /^([a-z0-9]{12})-([a-z0-9]{8,9})$/;
 const FC_SPAN = { 20: 45 * DAY, 40: 76 * DAY, 60: 107 * DAY };
 const FC_NEW = 100, FC_TARGET = 200;                // 파일 하나에 싣는 최신 전망 수 — 넘은 것은 하루 한 번 실행이 만드는 지난 묶음에(more: true)
 const FC_DRAIN = 15, FC_PAGE = 40;
+const FC_WHY = 10, FC_WHY_RE = /^[0-9a-f]{8}$/;     // 고른 이유 수
+const FC_WHY_BASE = (mkt) => ["https://alpha-scope.pages.dev/", `https://raw.githubusercontent.com/red6keep-droid/alphascope/quick-${mkt}/`];   // 날마다 만드는 이유 파일(my-forecast/why_rows.py)
 const fcId = (pid, at) => `${pid}-${at.toString(36)}`;
 const fcTarget = (mkt, code) => `v1/fc/t/${mkt}/${code.replace("^", "_")}.json`;
 const fcMember = (pid) => `v1/fc/m/${pid}.json`;
@@ -666,6 +668,7 @@ function fcView(r, u) {
     kind: r.kind, mkt: r.mkt, code: r.code, way: r.way, pct: r.pct, days: r.days, at: r.at, rule: r.rule };
   if (u && u.role === "char") v.char = true;
   if (r.conf) v.conf = r.conf;
+  if (r.why) v.why = JSON.parse(r.why);
   if (r.hidden) v.hidden = true;
   else { if (r.title) v.title = r.title; v.text = r.text; }
   return v;
@@ -700,6 +703,26 @@ async function fcSwap(env, it, now) {
   ]);
 }
 
+// 고른 이유 — 화면은 번호만 보내고, 글은 우리 이유 파일의 것을 적는다(회원이 지은 글이 기록에서 나온 이유처럼 보이지 않게). o = 지난번 줄(고르는 사이에 파일이 바뀐 때)
+async function fcWhy(env, mkt, code, keys) {
+  if (keys == null) return null;
+  if (!Array.isArray(keys) || keys.length > FC_WHY || keys.some((k) => typeof k !== "string" || !FC_WHY_RE.test(k))) fail(400, "bad", "고른 이유 이(가) 틀렸습니다.");
+  if (!keys.length) return null;
+  let f = null;
+  for (const base of env.WHY_BASE ? [env.WHY_BASE] : FC_WHY_BASE(mkt)) {
+    try {
+      const r = await fetch(`${base}${mkt}/_why/${encodeURIComponent(code.replace("^", "_"))}.json`, { signal: AbortSignal.timeout(5000) });
+      if (r.ok) { f = await r.json(); break; }
+    } catch (e) { console.error("fc why", base, String(e)); }
+  }
+  if (!f) fail(503, "why-off", "고른 이유를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+  const by = new Map([...(f.o || []), ...(f.r || [])].map((x) => [x.k, x]));
+  return JSON.stringify([...new Set(keys)].map((k) => {
+    const x = by.get(k);
+    if (!x) fail(409, "why", "고른 이유가 새로 바뀌었습니다. 이유를 다시 골라 주세요.");
+    return { c: x.c, s: x.s, t: x.t, d: x.d };
+  }));
+}
 async function fcCreate(env, uid, now, b, char) {
   if (uid === env.OWNER_UID) fail(403, "owner", "운영자 계정으로는 전망을 올릴 수 없습니다.");
   if (!char && env.FC_OPEN !== "1") fail(403, "closed", "아직 전망을 올릴 수 없습니다.");
@@ -713,6 +736,7 @@ async function fcCreate(env, uid, now, b, char) {
   const conf = b.conf == null ? null : pick(b.conf, [1, 2, 3], "자신감");
   const title = char ? clean(str(b.title, "제목", 1, FC_TITLE)) : null;   // 제목은 가상 투자자 글만
   const text = clean(str(b.text, "이야기", 1, FC_TEXT));
+  const why = await fcWhy(env, mkt, b.code, b.why);
 
   const me = await env.FC.prepare("SELECT pid, last FROM fc_users WHERE uid = ?").bind(uid).first();
   const pid = me ? me.pid : newId();
@@ -725,13 +749,13 @@ async function fcCreate(env, uid, now, b, char) {
     }
   }
   // 하루 수 · 20초와 전망 줄을 한 묶음으로 — 동시에 두 번 들어와도 조건이 다시 걸리고, 조건에 걸리면 전망 줄도 안 들어간다
-  const row = { pid, at: now, kind, mkt, code: b.code, way, pct, days, conf, title, text, hidden: 0, rule: FC_RULE };
+  const row = { pid, at: now, kind, mkt, code: b.code, way, pct, days, conf, title, text, why, hidden: 0, rule: FC_RULE };
   const [up] = await env.FC.batch([
     env.FC.prepare(`INSERT INTO fc_users (pid, uid, day, n, last) VALUES (?1, ?2, ?3, 1, ?4)
       ON CONFLICT(uid) DO UPDATE SET n = CASE WHEN day = ?3 THEN n + 1 ELSE 1 END, day = ?3, last = ?4
       WHERE last <= ?5 AND (day <> ?3 OR n < ?6) RETURNING n`).bind(pid, uid, kstDay(now), now, char ? now : now - GAP_MS, char ? 1e9 : FC_DAILY),
-    env.FC.prepare(`INSERT INTO fc (pid, at, kind, mkt, code, way, pct, days, conf, title, text, rule)
-      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12 WHERE changes() > 0`).bind(pid, now, kind, mkt, b.code, way, pct, days, conf, title, text, FC_RULE),
+    env.FC.prepare(`INSERT INTO fc (pid, at, kind, mkt, code, way, pct, days, conf, title, text, rule, why)
+      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13 WHERE changes() > 0`).bind(pid, now, kind, mkt, b.code, way, pct, days, conf, title, text, FC_RULE, why),
   ]);
   if (!up.results.length) {
     if (me && now - me.last < GAP_MS) fail(429, "fast", "20초 뒤에 다시 올려 주세요.");

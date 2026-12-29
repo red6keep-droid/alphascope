@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 rm -rf .wrangler/state
-printf 'TEST_MODE=1\nFC_OPEN=1\nADMIN_KEY=test-admin-key-0123456789abcdef0123456789\n' > .dev.vars
+printf 'TEST_MODE=1\nFC_OPEN=1\nWHY_BASE=http://127.0.0.1:8799/\nADMIN_KEY=test-admin-key-0123456789abcdef0123456789\n' > .dev.vars
 npx wrangler d1 execute newfact-board --local --file schema.sql >/dev/null
 npx wrangler d1 execute newfact-forecast --local --file schema-forecast.sql >/dev/null
 npx wrangler dev --local --port 8787 >/tmp/newfact-board-dev.log 2>&1 &

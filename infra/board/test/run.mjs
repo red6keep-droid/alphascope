@@ -632,6 +632,26 @@ await T("가상 투자자 전망도 셋이면 가림 · 제목도 빠짐", "true
 await T("허위 신고 3회인 회원 = 전망 신고도 셈에서 뺌", "3/false3", async () => { const x = (await cf({ code: "PEP" })).body.item; await frep("o1", x.id); return `${await falseN("o1")}/${(await adm("reports")).find((i) => i.item === x.id).verdict}`; });
 await T("탈퇴 = 받은 신고도 목록에서 사라짐", 0, async () => { await call("DELETE", "/v1/me", { uid: "fa2" }); return [...await adm("reports"), ...await adm("hidden")].filter((i) => (i.item || i.id) === q1.id).length; });
 
+// ── 전망에 고른 이유(12-30) — 이유 파일은 이 시험이 WHY_PORT 에서 낸다(run.sh 가 WHY_BASE 를 여기로) ─────────
+group = "전망 이유";
+const WHY = { v: 1, d: "2026-12-30", r: [{ k: "aaaaaaaa", c: "회사 실적", s: "up", t: "회사 매출이 늘고 있습니다", d: "2026-12-29", b: "(12.29) 데이터 기준" }, { k: "bbbbbbbb", c: "주가 움직임", s: "dn", t: "지금 문장", d: "2026-12-29" }],
+  o: [{ k: "cccccccc", c: "요즘 일어난 일", s: "up", t: "어제 줄", d: "2026-12-28", u: "2026-12-29" }] };
+const { createServer } = await import("node:http");
+const whySrv = createServer((q, r) => { const f = { "/us/_why/NVDA.json": WHY, "/kr/_why/_KS11.json": WHY }[q.url]; r.writeHead(f ? 200 : 404); r.end(f ? JSON.stringify(f) : ""); });
+await new Promise((ok) => whySrv.listen(Number(process.env.WHY_PORT || 8799), "127.0.0.1", ok));
+await nick("fw1", "이유하나");
+let w1;
+await T("고른 이유 = 글은 이유 파일의 것", "201/회사 매출이 늘고 있습니다/up/어제 줄/false", async () => { const r = await fc("fw1", { why: ["aaaaaaaa", "cccccccc"] }); w1 = r.body.item; return `${r.status}/${w1.why[0].t}/${w1.why[0].s}/${w1.why[1].t}/${"b" in w1.why[0]}`; });
+await T("읽기 파일 · 받아 가기에도 실림", "2/2", async () => `${(await file(`v1/fc/m/${w1.pid}.json`)).body.open[0].why.length}/${(await fcDump()).rows.find((x) => x.id === w1.id).why.length}`);
+await T("같은 번호 두 번 = 한 번 · 지수 파일 이름", "201/1", async () => { const r = await fc("fw1", { kind: "index", mkt: "kr", code: "^KS11", why: ["bbbbbbbb", "bbbbbbbb"] }); return `${r.status}/${r.body.item.why.length}`; });
+await T("파일에 없는 번호", "409/why", async () => { const r = await fc("fw1", { days: 40, why: ["dddddddd"] }); return `${r.status}/${r.body.error}`; });
+await T("번호가 아닌 글 · 11개", "400/400", async () => `${st(await fc("fw1", { days: 40, why: ["내가 지은 이유"] }))}/${st(await fc("fw1", { days: 40, why: Array.from({ length: 11 }, (_, i) => `aaaaaa${i + 10}`) }))}`);
+await T("이유 파일을 못 읽음", "503/why-off", async () => { const r = await fc("fw1", { code: "AAPL", why: ["aaaaaaaa"] }); return `${r.status}/${r.body.error}`; });
+await T("막힌 등록은 하루 수에 안 셈", 1, async () => (await call("GET", "/v1/forecast", { uid: "fw1" })).body.left);
+await T("안 고르고 등록 = 이유 칸 없음", "201/false", async () => { const r = await fc("fw1", { code: "AAPL", why: [] }); return `${r.status}/${"why" in r.body.item}`; });
+await T("가린 전망 = 이야기만 빠지고 이유는 남음", "undefined/2", async () => { const r = (await call("POST", "/v1/admin/forecast/hide", { admin: true, body: { id: w1.id, hide: true } })).body.item; return `${r.text}/${r.why.length}`; });
+whySrv.close();
+
 let fail = 0, last = "";
 for (const r of rows) {
   if (r.group !== last) { console.log(`\n[${r.group}]`); last = r.group; }

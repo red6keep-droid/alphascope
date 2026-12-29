@@ -212,6 +212,39 @@ def M_same(c):
     return True
 
 
+def test_why_headlines():
+    """소식 제목 — 가격 이야기 · 묻는 제목 · 두 쪽에 다 있는 제목 · 오래된 것은 빼고 쪽마다 셋까지."""
+    import why_rows as W
+    it = lambda t, tm="1.02 09:00", w="1.02 09:00 · 가나일보": {"t": t, "tm": tm, "w": w}  # noqa: E731
+    f = {"good": {"i": [it("새 공장 가동"), it("주가 5% 상승"), it("지금 사도 될까"), it("갈린 소식"), it("작년 끝 계약", "12.30 10:00", "12.30 10:00"), it("셋째"), it("넷째")]}, "bad": {"i": [it("갈린 소식"), it("옛 소송", "12.01 10:00")]}}
+    got = W.news_titles(f, dt.date(2027, 1, 3))
+    assert got == [("up", "새 공장 가동", "2027-01-02", "가나일보"), ("up", "작년 끝 계약", "2026-12-30", ""), ("up", "셋째", "2027-01-02", "가나일보")], got
+    assert W.news_titles(None, dt.date(2027, 1, 3)) == []
+
+
+def test_why_facts():
+    """시장 카드의 팩트 — 시장 이야기만, 날짜 꼴(12-29), 해가 바뀐 때."""
+    import why_rows as W
+    rows = [["down", "12-31 09:51", "코스닥 외국인 순매도", "뉴스"], ["up", "01-02 08:00", "동네 축제 열림", "뉴스"], ["up", "01-02", "소매 판매", "경제 지표"], ["up", "01-02 15:40", "코스피 상승 마감", "뉴스"]]
+    assert W.pick_facts(rows, "2027-01-02") == [("up", "경제 지표", "소매 판매", "2027-01-02"), ("dn", "뉴스", "코스닥 외국인 순매도", "2026-12-31")]
+
+
+def test_why_file():
+    """이유 파일 — 날짜가 바뀌어도 번호가 같고, 빠진 줄은 o 칸에 이틀 둔다."""
+    import why_rows as W
+    with tempfile.TemporaryDirectory() as t:
+        def day(n, texts):
+            o = W.Rows()
+            for x in texts:
+                o.verdict("회사 실적", "up", x, f"2026-12-{n}")
+            os.makedirs(os.path.join(t, str(n), "us"))
+            W.write("us", os.path.join(t, str(n)), os.path.join(t, str(n - 1)), {"^GSPC": o}, dt.date(2026, 12, n))
+            return W.load(os.path.join(t, str(n), "us", "_why", "_GSPC.json"))
+        a, b, c, e = day(20, ["가", "나"]), day(21, ["나"]), day(22, ["나"]), day(23, ["나"])
+        k = {x["t"]: x["k"] for x in a["r"]}
+        assert [x["k"] for x in b["r"]] == [k["나"]] and [x["k"] for x in b["o"]] == [x["k"] for x in c["o"]] == [k["가"]] and "o" not in e, (b, c, e)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

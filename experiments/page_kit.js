@@ -24,7 +24,7 @@ window.NFKit = function (K) {
   X.bases = function (br, local) {   /* 공개 브랜치 파일의 주소 앞부분 목록 → Promise. 자료 번호는 원본(GitHub, 5분 캐시)에서 먼저 — 배달망은 비운 뒤에도 옛 번호를 다시 붙잡는 일이 있다. 큰 파일은 번호가 붙은 배달망 주소로 */
     return local ? Promise.resolve([local]) : X.getJ(['https://raw.githubusercontent.com/red6keep-droid/alphascope/' + br + '/version.json', CDN + br + '/version.json']).then(function (v) { return [CDN + v.commit + '/', CDN + br + '/']; }, function () { return [CDN + br + '/']; });
   };
-  X.quotes = function () {   /* 종목 목록 · 종목 파일 받기 — {L {us, kr} 받은 목록, once 한 번만 받기, file 파일 하나, list 시장 목록, closeDay 종가 날짜 글} */
+  X.quotes = function () {   /* 종목 목록 · 종목 파일 받기 — {L {us, kr} 받은 목록, once 한 번만 받기, forget 받은 것 잊기, file 파일 하나, list 시장 목록, closeDay 종가 날짜 글} */
     var L = { us: null, kr: null }, busy = {};
     function once(k, f) { return busy[k] || (busy[k] = f().catch(function (e) { delete busy[k]; throw e; })); }
     function file(m, f) { return X.getJ([PAGES + m + '/' + f].concat(K.pages ? [] : [CDN + 'quick-' + m + '/' + m + '/' + f])); }
@@ -32,7 +32,7 @@ window.NFKit = function (K) {
       return once('L' + m, function () { return file(m, '_lists.json').then(function (d) { var by = {}, etf = {}; (d.etf || []).forEach(function (r) { etf[r.t] = 1; }); (d.rows || []).concat(d.etf || []).forEach(function (r) { by[r.t] = r; }); L[m] = { d: d.d, by: by, etf: etf }; return L[m]; }); });
     }
     function closeDay(m, at) { var d = at || (L[m] || {}).d; if (!d) return ''; var t = new Date(d + 'T00:00:00Z'); if (m === 'us') t.setUTCDate(t.getUTCDate() + 1); return X.md(t.toISOString().slice(0, 10)) + ' 종가'; }   // 한국 날짜 — 미국 장은 다음 날 새벽에 끝남(design_kit.kst_close_day)
-    return { L: L, once: once, file: file, list: list, closeDay: closeDay };
+    return { L: L, once: once, forget: function (k) { delete busy[k]; }, file: file, list: list, closeDay: closeDay };
   };
   X.logo = function (t, lg, z, gap) {   // t 코드 · lg 로고 파일(없으면 두 글자 배지)
     var st = 'display:inline-block;flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;vertical-align:0;margin-right:' + gap + 'px;';

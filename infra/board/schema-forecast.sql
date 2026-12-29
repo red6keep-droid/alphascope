@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS fc (
   hidden INTEGER NOT NULL DEFAULT 0,    -- 가린 글 — 이야기만 가리고 방향 · 판정은 남는다
   rule   INTEGER NOT NULL,              -- 받을 때의 규칙 판
   guard  INTEGER NOT NULL DEFAULT 0,    -- 운영자가 되살린 전망 = 다시 자동으로 가리지 않음
+  why    TEXT,                          -- 고른 이유 [{c 분류, s up|dn, t 문장, d 날짜}] JSON — 글은 이유 파일의 것(회원이 지은 글이 아님)
   PRIMARY KEY (pid, at)
 ) WITHOUT ROWID;
 -- 가려진 전망만 드는 부분 색인(운영 현황 목록) — 등록할 때는 쓰이지 않는다

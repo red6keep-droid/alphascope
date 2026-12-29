@@ -42,6 +42,7 @@ CSS = """<style>
 .mf .mfc-plot{touch-action:pan-y;}
 html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mf-mini[data-href]{cursor:pointer;}
+.mf-facts li span{word-break:keep-all;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
 </style>"""
 
@@ -108,7 +109,8 @@ def kit(mock):
     empty = lambda t: f'<p class="fc-none">{t}</p>'  # noqa: E731
     arrow = lambda path: f'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'  # noqa: E731
     pop = MYP.MY.confirm_pop
-    k = {"here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "",
+    clip = re.search(r"var CLIP='(.*?)';", WR.JS).group(1)
+    k = {"here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "", "why": PUB if mock else "",
          "up": dk.UP, "down": dk.DOWN, "multi": dk.MULTI, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "tip": dk.tip("%T%"),
          "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
@@ -118,9 +120,11 @@ def kit(mock):
          "lvIcon": [M.grade_icon(g, 20) for g in range(8)], "lvName": [f'<span style="display:inline-flex;margin-right:4px;">{M.icon(g, 18)}</span>{n}' for g, n in enumerate(M.GRADES)],
          "gauge": gauges(), "card": record_card(), "label": label, "first": first,
          "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
+         "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "asker": "grade/mid_question.webp", "myFace": [WR.my_face(g) for g in range(8)],
          "none": {"run": empty("기다리는 전망이 아직 없습니다"), "done": empty("결과가 나온 전망이 아직 없습니다")}, "wait": empty("불러오는 중입니다"),
-         "pops": {"send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
+         "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
+                  "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
                   "report": pop("report", "이 전망을 신고할까요?", "mid_explain", ["신고가 3번 쌓인 전망은 자동으로 가려집니다."], "신고")},
          "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
     if M.GRADES[1] != "신인 작가":
@@ -137,8 +141,8 @@ def fix(h):
 def body(mock=False):
     js = [open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("settle.js", os.path.join(EXP, "mock-invest")), ("forecast_page.js", HERE))]
     data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l)).replace("<style>", "")
-    css = strip(M.CSS + WR.CSS) + f"<style>{pops}</style>" + CSS
+    pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-win|cv-btns|cv-yes", l)).replace("<style>", "")
+    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}</style>") + CSS
     h = (f'{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
     return h if mock else fix(h)
 
@@ -169,6 +173,9 @@ def mock_data(dst):
             x.update(char=True, ava=M.INV[nick]["ava"], title=M.INV[nick]["title"])
         else:
             x.update(ava=M.mc.ava_of(nick), conf=M.CONF_OF.get(i, 2))
+            why = [{"c": "", "s": l["s"], "t": l["t"], "d": "2026-{:02d}-{:02d}".format(*map(int, l["d"].split(".")))} for l in M.facts(tgt, up, many=i == 0)]
+            if why:
+                x["why"] = why
         umo, ud = map(int, until.split("."))
         end = dt.date(2027 if umo < mo else 2026, umo, ud)
         n = M.n10(tgt, up, pct, days)
@@ -198,6 +205,9 @@ def mock_data(dst):
     for m, c in {(x["mkt"], x["code"]) for x in items}:
         save(f"v1/fc/t/{m}/{c.replace('^', '_')}.json", {"v": 1, "mkt": m, "code": c, "items": [x for x in items if (x["mkt"], x["code"]) == (m, c)]})
     save("v1/fc/mark.json", {"v": 1, "lv": {pids[n]: g for n, g in M.GRADE_OF.items() if n in pids and g}, "big": {"kr": ["005930", "000660", "066570"], "us": ["NVDA", "TSLA", "AAPL", "SBUX", "V", "REGN"]}})
+    for m, fs in json.load(open(os.path.join(HERE, "why_files.json"), encoding="utf-8")).items():   # 이유 파일 견본(why_rows.py 가 12-29 기록으로 만든 것) — 실제 값은 quick-kr · quick-us 의 _why/
+        for c, f in fs.items():
+            save(f"{m}/_why/{c}.json", f)
     order = [(w, p, d) for d in (20, 40, 60) for w in "ud" for p in M.STEPS]
     for m in ("kr", "us"):    # `10번 중 n번` 표 — 목업에 있는 대상만(실제 값은 quick-kr · quick-us 의 _n10.json)
         rs = {}

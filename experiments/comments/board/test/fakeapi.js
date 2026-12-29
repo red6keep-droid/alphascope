@@ -39,11 +39,12 @@
     onChange: function (cb) { subs.push(cb); }
   };
   var BLOCK = /(open\.kakao|kakao\.com\/o\/|t\.me\/|telegram|band\.us|https?:\/\/|www\.|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4})/i;
-  var real = window.fetch.bind(window);
+  var real = window.fetch.bind(window), WHY = {};
   window.fetch = function (url, opt) {
     url = String(url);
     var wait = sp.get('slow') ? 3000 : 120;   // ?slow=1 = 모든 자료를 3초 늦게(불러오는 중 표시 보기)
     if (/\/rank\.json$/.test(url) && invStat()) return real(url, opt).then(function (r) { return r.json(); }).then(function (j) { var s = invStat(); s.pid = 'pid-me'; s.nick = st.me.nick; s.ava = st.me.ava; s.run = st.inv.run; j.rows.push(s); ['1m', '3m', 'ytd', 'all'].forEach(function (k) { j.rets[k].push(s[k].ret); }); return res(200, j); });
+    if (url.indexOf('/_why/') >= 0) return real(url, opt).then(function (r) { r.clone().json().then(function (f) { (f.r || []).forEach(function (x) { WHY[x.k] = { c: x.c, s: x.s, t: x.t, d: x.d }; }); }, function () {}); return r; });   // 전망 이유 파일 — 등록 답에 글을 채우려고 기억
     if (url.indexOf('https://api.newfact.app/') !== 0) return sp.get('slow') ? new Promise(function (r) { setTimeout(r, wait); }).then(function () { return real(url, opt); }) : real(url, opt);
     return new Promise(function (r) { setTimeout(r, wait); }).then(function () { return handle(url, opt || {}); });
   };
@@ -113,7 +114,7 @@
       if ((e = check(b.text, '이야기', 2000))) return e;
       if (fc.n >= 3) return no(429, 'daily', '전망은 하루 3건까지 올릴 수 있습니다.');
       fc.n++; save();
-      return res(201, { item: { id: pid + '-' + now.toString(36), pid: pid, nick: st.me.nick, ava: st.me.ava || undefined, kind: b.kind, mkt: b.mkt, code: b.code, way: b.way, pct: b.pct, days: b.days, at: now, rule: 1, conf: b.conf, text: b.text.trim() }, left: 3 - fc.n });
+      return res(201, { item: { id: pid + '-' + now.toString(36), pid: pid, nick: st.me.nick, ava: st.me.ava || undefined, kind: b.kind, mkt: b.mkt, code: b.code, way: b.way, pct: b.pct, days: b.days, at: now, rule: 1, conf: b.conf, why: b.why && b.why.length ? b.why.map(function (k) { return WHY[k]; }) : undefined, text: b.text.trim() }, left: 3 - fc.n });
     }
     if (m === 'POST' && path === '/v1/post') {
       if ((e = check(b.title, '제목', 40) || check(b.text, '내용', 2000) || writer())) return e;
