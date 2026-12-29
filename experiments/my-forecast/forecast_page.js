@@ -144,7 +144,7 @@
   function said(b, e) { b.say((e && e.status && e.message) || '잠시 뒤 다시 시도해 주세요.'); }
   function report(id) { member(function (b) { pop('report', function () { b.api('POST', '/v1/forecast/report', { id: id }).then(function () { b.say('신고를 받았습니다.', 'ok'); }, function (e) { said(b, e); }); }); }); }
   /* 생각 버튼 · 좋아요 · 싫어요 — NUM 전망마다 [상승 · 하락이라고 생각, 좋아요, 싫어요](글쓴이마다 파일 하나, 펼칠 때 받음) · MY 내가 누른 것(로그인한 때만, 화면에 있는 전망을 한 번에 물음) */
-  var NUM = {}, MY = {}, ASK = {}, MYPID = null, LINE = Promise.resolve();
+  var NUM = {}, MY = {}, ASK = {}, MYPID = null, AGREED = false, LINE = Promise.resolve();
   function paint(id) {
     var n = NUM[id] || [], my = MY[id] || {};
     $$('[data-fc-react="' + id + '"]', R).forEach(function (box) {
@@ -165,22 +165,24 @@
   function asked() {   /* 아직 안 물어본 전망에 내가 누른 것을 받아 온다 */
     var ids = $$('[data-fc-react]', R).map(function (b) { return b.getAttribute('data-fc-react'); }), a = ids.filter(function (id) { return !ASK[id]; }).slice(0, 200);
     if (a.length) {
-      var p = W.NFBoard.api('GET', '/v1/forecast/react?ids=' + a.join(',')).then(function (r) { MYPID = r.pid; a.forEach(function (id) { var m = r.reacts[id]; MY[id] = m || {}; if (m && m.n) NUM[id] = m.n; paint(id); }); });
+      var p = W.NFBoard.api('GET', '/v1/forecast/react?ids=' + a.join(',')).then(function (r) { MYPID = r.pid; AGREED = !!r.agreed; a.forEach(function (id) { var m = r.reacts[id]; MY[id] = m || {}; if (m && m.n) NUM[id] = m.n; paint(id); }); });
       a.forEach(function (id) { ASK[id] = p; }); p.catch(function () { a.forEach(function (id) { delete ASK[id]; }); });
     }
     return Promise.all(ids.map(function (id) { return ASK[id]; }));
   }
-  function press(b) {
+  function press(b, yes) {   // yes = 처음 누를 때의 동의 창에서 `동의하고 누르기`
     var id = b.closest('[data-fc-react]').getAttribute('data-fc-react'), s = b.getAttribute('data-side'), k = s ? 'side' : 'v', d = s || b.getAttribute('data-react');
     member(function (bd) {
       LINE = LINE.then(asked).then(function () {   // 잇달아 눌러도 한 번에 하나씩
         if (id.split('-')[0] === MYPID) { bd.say('내 전망에는 누를 수 없습니다.', 'no'); return; }
         var was = MY[id][k] || null, to = was === d ? null : d, my = MY[id], num = NUM[id], o = { id: id }; o[k] = to;
+        if (to && !AGREED && !yes) { if (!$('[data-mi-pop="react1"]', D.body)) pop('react1', function () { press(b, true); }); return; }
+        if (yes) o.agree = true;
         var n = num && num.slice(), at = function (x) { return (s ? 0 : 2) + (x === 'up' ? 0 : 1); };
         if (n) { if (was) n[at(was)] = Math.max(0, n[at(was)] - 1); if (to) n[at(to)]++; NUM[id] = n; }
         MY[id] = { side: my.side, v: my.v }; MY[id][k] = to; paint(id);
         if (to && !s) { var sv = $('svg', b); b.style.setProperty('--cx', (sv.offsetLeft + sv.clientWidth / 2) + 'px'); b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); setTimeout(function () { b.classList.remove('is-pop'); }, 600); }
-        return bd.api('POST', '/v1/forecast/react', o).then(function (r) { if (r.n) NUM[id] = r.n; paint(id); }, function (e) {
+        return bd.api('POST', '/v1/forecast/react', o).then(function (r) { if (yes) AGREED = true; if (r.n) NUM[id] = r.n; paint(id); }, function (e) {
           MY[id] = my; NUM[id] = num; if (e && e.code === 'same') delete ASK[id];   // 다른 기기에서 이미 누름 → 다음에 누를 때 다시 물어본다
           paint(id); said(bd, e);
         });
@@ -417,15 +419,15 @@
       var small = S.t.kind === 'stock' && BIG[S.t.mkt] && BIG[S.t.mkt].indexOf(S.t.code) < 0;
       c.appendChild(el('div', 'mfx-card', '<p class="mfx-line">' + nm + josa(S.t.name, '은', '는') + ' ' + end() + '까지 ' + S.pct + '% 이상 <span class="' + (u ? 'u' : 'd') + '">' + dw + '</span>할 것 같습니다.</p><p class="mfx-past">과거 기록 <b>10번 중 ' + n + '번</b> — 지난 10년 동안 ' + MON[S.days] + '개월 안에 그렇게 된 횟수입니다</p>'
         + '<p class="mfx-conf">자신감 ' + dots + '<b>' + ['살짝', '꽤', '확신'][S.conf - 1] + '</b></p><ul class="mfx-why">' + S.ch.map(function (x) { return '<li>' + esc(x.t) + '</li>'; }).join('') + '<li style="white-space:pre-line;">' + esc(S.txt.trim()) + '</li></ul>' + (small ? '<p class="mf-small" style="margin-top:8px;">' + K.smallWrite + '</p>' : '')));
-      if (!S.done) { h = inbox(); h.className = 'mfx-in'; var sb = btn('mf-send', '등록', function () { member(function () { pop('send', send); }); }); sb.disabled = busy; h.appendChild(sb); return; }
+      if (!S.done) { h = inbox(); h.className = 'mfx-in'; var sb = btn('mf-send', '등록', function () { member(function (b) { mine().then(function (r) { var ok = r && r.agreed; if (!$('[data-mi-pop]', D.body)) pop(ok ? 'send' : 'send1', function () { send(!ok); }); }).catch(function (e) { said(b, e); }); }); }); sb.disabled = busy; h.appendChild(sb); return; }
       me('네, 등록할게요');
       ask('등록했어요! <b>' + until(S.done) + '</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.');
       var ce = line(true); ce.appendChild(btn('mfx-bub', '내 기록 보러 갈게요', function () { location.href = url('me=1'); })); ce.appendChild(btn('mfx-bub', '하나 더 써 볼게요', function () { EDIT = ''; reset(true); draw(false); W.scrollTo(0, 0); }));
     }
-    function send() {
+    function send(first) {   // first = 처음 등록할 때의 동의 창에서 `동의하고 등록`
       if (busy) return; busy = true; draw(false);
       board().then(function (b) {
-        return b.api('POST', '/v1/forecast', { kind: S.t.kind, mkt: S.t.mkt, code: S.t.code, way: S.dir, pct: S.pct, days: S.days, conf: S.conf, why: S.ch.map(function (x) { return x.k; }), text: S.txt.trim() }).then(function (r) { S.done = r.item; keep(r.item); MINE.unshift(r.item); busy = false; draw(true); }, function (e) {
+        return b.api('POST', '/v1/forecast', { kind: S.t.kind, mkt: S.t.mkt, code: S.t.code, way: S.dir, pct: S.pct, days: S.days, conf: S.conf, why: S.ch.map(function (x) { return x.k; }), text: S.txt.trim(), agree: first || undefined }).then(function (r) { S.done = r.item; keep(r.item); MINE.unshift(r.item); busy = false; draw(true); }, function (e) {
           busy = false; if (e && e.code === 'why') { var k = S.t.mkt + S.t.code; S.ch = []; delete WH[k]; Q.forget('W' + k); reasons(S.t); }   // 고르는 사이에 이유 파일이 바뀜 — 새 파일로 다시 고른다
           draw(false); said(b, e);
         });

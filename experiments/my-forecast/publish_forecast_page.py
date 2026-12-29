@@ -34,6 +34,7 @@ MOCK, PUB = "mock_myfc-live.html", "fc-pub/"
 IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
 HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
+SEE = "동의하지 않아도 다른 회원의 전망은 그대로 볼 수 있습니다."
 QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
 CSS = """<style>
 .fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
@@ -125,7 +126,11 @@ def kit(mock):
          "asker": "grade/mid_question.webp", "myFace": [WR.my_face(g) for g in range(8)],
          "none": {"run": empty("기다리는 전망이 아직 없습니다"), "done": empty("결과가 나온 전망이 아직 없습니다")}, "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
-                  "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
+                  "send": pop("send", "이 시나리오로 등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
+                  "send1": pop("send1", "이 시나리오로 등록할까요?", "up_walk", ["전망의 대상 · 방향 · 폭 · 기간 · 자신감 · 고른 이유 · 쓴 글 · 등록한 때와 판정 결과를 서버에 보관하고, 전망을 보여 주고 점수와 라벨을 매기는 데 씁니다.",
+                                                                    "전망과 판정 결과 · 점수 · 라벨은 별명 · 프로필 그림과 함께 누구나 볼 수 있습니다.", "올린 시나리오는 고치거나 지울 수 없고, 탈퇴하면 바로 지워집니다.", SEE], "동의하고 등록"),   # 처음 한 번 — 동의를 합친 등록 창
+                  "react1": pop("react1", "내 생각을 남길까요?", "up_walk", ["어느 전망에 어떤 버튼을 눌렀는지 서버에 보관하고, 버튼마다 합계를 보여 주는 데 씁니다.", "누가 눌렀는지는 다른 사람에게 보이지 않습니다.",
+                                                                "탈퇴하면 누가 눌렀는지는 바로 지워지고 합계만 남습니다.", SEE], "동의하고 누르기"),
                   "report": pop("report", "이 전망을 신고할까요?", "mid_explain", ["신고가 3번 쌓인 전망은 자동으로 가려집니다."], "신고")},
          "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
     if M.GRADES[1] != "신인 작가":

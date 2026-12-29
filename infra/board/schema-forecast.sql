@@ -3,7 +3,7 @@
 -- 쓰기 줄을 줄이려고 전망 표에는 보조 색인을 두지 않는다 → 등록 1건 = fc 1줄 + fc_users 1줄.
 -- 판정(맞음 · 틀림 · 점수)은 여기에 쓰지 않는다 — 하루 한 번 실행이 받아 가 읽기 파일과 기록에만 쓴다.
 
--- 전망을 적은 회원. uid 는 이 표와 누름 표(fc_reacts)에만 있다 — 전망 줄 · 읽기 파일 · 받아 가는 목록에는 무작위 번호 pid 만 나간다.
+-- 전망을 적은 회원. uid 는 이 표 · 누름 표(fc_reacts) · 동의 표(fc_agree)에만 있다 — 전망 줄 · 읽기 파일 · 받아 가는 목록에는 무작위 번호 pid 만 나간다.
 -- uid 의 겹침 금지 색인은 회원이 처음 전망을 적을 때 한 번만 쓰인다(day · n · last 를 고칠 때는 안 쓰임).
 CREATE TABLE IF NOT EXISTS fc_users (
   pid  TEXT PRIMARY KEY,                -- 전망 번호(무작위 12자)
@@ -47,6 +47,13 @@ CREATE TABLE IF NOT EXISTS fc_reacts (
   side TEXT,                            -- up | down (상승 · 하락이라고 생각해요)
   v    TEXT,                            -- up | down (좋아요 · 싫어요)
   PRIMARY KEY (uid, pid, at)
+) WITHOUT ROWID;
+
+-- 처음 한 번 받는 동의 — 등록과 누르기를 따로 받는다. 탈퇴하면 지운다
+CREATE TABLE IF NOT EXISTS fc_agree (
+  uid   TEXT PRIMARY KEY,
+  send  INTEGER,                        -- 전망 등록 안내에 동의한 때(ms)
+  react INTEGER                         -- 생각 버튼 · 좋아요 · 싫어요 안내에 동의한 때(ms)
 ) WITHOUT ROWID;
 
 -- 탈퇴한 회원의 전망이 남아 있는 읽기 파일(대상 파일 · 모아 보기) — 나눠서 고친다. k = `시장/대상` 또는 `new`

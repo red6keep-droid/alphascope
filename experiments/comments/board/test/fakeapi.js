@@ -108,22 +108,24 @@
     }
     if (path === '/v1/forecast/react') {   // 전망의 생각 버튼 · 좋아요 · 싫어요 — 가짜는 수를 모른다(화면이 직접 센다)
       var fr = st.fcr = st.fcr || {};
-      if (m === 'GET') return res(200, { pid: mode === 'empty' || mode === 'first' || mode === 'guest' ? null : 'pidme0000000', reacts: fr });
+      if (m === 'GET') return res(200, { pid: mode === 'empty' || mode === 'first' || mode === 'guest' ? null : 'pidme0000000', agreed: !!st.fcAgR, reacts: fr });
       if ((e = agreeNo())) return e;
       if (mode === 'banned') return no(403, 'banned', '운영원칙 위반으로 이용이 정지된 계정입니다.');
       var fk = b.side !== undefined ? 'side' : 'v', fo = fr[b.id] || { side: null, v: null };
       if (fo[fk] === b[fk]) return no(409, 'same', b[fk] ? '이미 눌렀습니다.' : '누른 적이 없습니다.');
+      if (b[fk] && !st.fcAgR) { if (b.agree !== true) return no(403, 'agree-fc', '안내한 내용에 동의가 필요합니다.'); st.fcAgR = true; }
       if (b[fk]) { if (st.left.reacts <= 0) return no(429, 'daily', '생각 버튼 · 좋아요 · 싫어요는 하루 30번까지입니다.'); st.left.reacts--; }
       fo[fk] = b[fk]; fr[b.id] = fo; if (!fo.side && !fo.v) delete fr[b.id]; save();
       return res(200, { id: b.id, side: fo.side, v: fo.v });
     }
     if (path === '/v1/forecast' || path === '/v1/forecast/report') {   // 내가 생각한 전망 시나리오 — 서버(infra/board)의 답과 같은 꼴
       var fc = st.fc = st.fc || { n: 0 }, pid = mode === 'empty' || mode === 'first' || mode === 'guest' ? 'pidmenew0000' : 'pidme0000000';
-      if (m === 'GET') return res(200, { open: true, pid: pid === 'pidmenew0000' && !fc.n ? null : pid, left: 3 - fc.n });
+      if (m === 'GET') return res(200, { open: true, agreed: !!st.fcAgS, pid: pid === 'pidmenew0000' && !fc.n ? null : pid, left: 3 - fc.n });
       if ((e = writer())) return e;
       if (path === '/v1/forecast/report') { if (String(b.id).indexOf(pid) === 0) return no(400, 'self', '내 전망은 신고할 수 없습니다.'); if (st.reported[b.id]) return no(409, 'same', '이미 신고했습니다.'); st.reported[b.id] = 1; save(); return res(200, { id: b.id, reported: true, hidden: false }); }
       if ((e = check(b.text, '이야기', 2000))) return e;
       if (fc.n >= 3) return no(429, 'daily', '전망은 하루 3건까지 올릴 수 있습니다.');
+      if (!st.fcAgS) { if (b.agree !== true) return no(403, 'agree-fc', '안내한 내용에 동의가 필요합니다.'); st.fcAgS = true; }
       fc.n++; save();
       return res(201, { item: { id: pid + '-' + now.toString(36), pid: pid, nick: st.me.nick, ava: st.me.ava || undefined, kind: b.kind, mkt: b.mkt, code: b.code, way: b.way, pct: b.pct, days: b.days, at: now, rule: 1, conf: b.conf, why: b.why && b.why.length ? b.why.map(function (k) { return WHY[k]; }) : undefined, text: b.text.trim() }, left: 3 - fc.n });
     }

@@ -528,7 +528,7 @@ await T("탈퇴하면 줄까지 지움", "0/false", async () => { await store([{
 // ── 내가 생각한 전망 시나리오(12-29) ─────────────────────────
 group = "전망 시나리오";
 const FC0 = { kind: "stock", mkt: "us", code: "NVDA", way: "up", pct: 5, days: 20, conf: 2, text: "실적이 좋아질 것 같습니다" };
-const fc = (uid, over = {}, o = {}) => call("POST", "/v1/forecast", { uid, body: { ...FC0, ...over }, ...o });
+const fc = (uid, over = {}, o = {}) => call("POST", "/v1/forecast", { uid, body: { ...FC0, agree: true, ...over }, ...o });
 const fcDump = async (since = 0) => { const out = { rows: [], gone: [] }; for (let a = ""; ;) { const r = (await call("GET", `/v1/admin/forecast?since=${since}&after=${a}`, { admin: true })).body; out.rows.push(...r.rows); if (r.gone) out.gone = r.gone; if (!r.next) return out; a = r.next; } };
 const putFile = (p, data) => fetch(`${BASE}/__file?p=${encodeURIComponent(p)}`, { method: "PUT", body: JSON.stringify(data) });
 const T_NVDA = "v1/fc/t/us/NVDA.json", T_NEW = "v1/fc/new.json";
@@ -654,7 +654,7 @@ whySrv.close();
 
 // ── 전망의 생각 버튼 · 좋아요 · 싫어요(12-30) ─────────
 group = "전망 누르기";
-const press = (uid, id, o) => call("POST", "/v1/forecast/react", { uid, body: { id, ...o } });
+const press = (uid, id, o) => call("POST", "/v1/forecast/react", { uid, body: { id, agree: true, ...o } });
 const seen = async (uid, ids) => (await call("GET", `/v1/forecast/react?ids=${ids}`, { uid })).body;
 const cnt = async (id) => ((await file(`v1/fc/r/${id.split("-")[0]}.json`)).body.n[id] || []).join();
 for (const u of ["fp1", "fp2", "fp3"]) await nick(u, "누름이" + u.slice(2));
@@ -672,6 +672,20 @@ await T("하루 30번 = 댓글과 같은 수 · 취소는 됨", "429/daily/200/0
 await T("가려도 · 받아 가도 수 파일은 그대로", "0,0,0,1", async () => { await call("POST", "/v1/admin/forecast/hide", { admin: true, body: { id: p1.id, hide: true } }); await fcDump(); return cnt(p1.id); });
 await T("누른 사람 탈퇴 = 수는 남고 누름 줄은 지움", "0,0,0,1/0", async () => { await call("DELETE", "/v1/me", { uid: "fp3" }); await nick("fp3", "누름이셋"); return `${await cnt(p1.id)}/${Object.keys((await seen("fp3", p1.id)).reacts).length}`; });
 await T("글쓴이 탈퇴 = 수 파일도 지움 · 더 못 누름", "404/404", async () => { await call("DELETE", "/v1/me", { uid: "fp1" }); return `${(await file(`v1/fc/r/${p1.pid}.json`)).status}/${st(await press("fp2", p1.id, { v: "up" }))}`; });
+
+// ── 처음 한 번 받는 동의(12-30) ─────────
+group = "전망 동의";
+for (const u of ["fg1", "fg2"]) await nick(u, "동의" + u.slice(2));
+clock += DAY;
+const mineOf = async (u) => (await call("GET", "/v1/forecast", { uid: u })).body;
+await T("동의 없이 등록 = 막힘 · 하루 수 그대로 · 전망 없음", "403/agree-fc/false/3/null", async () => { const r = await fc("fg1", { code: "AMD", agree: undefined }), m = await mineOf("fg1"); return `${r.status}/${r.body.error}/${m.agreed}/${m.left}/${m.pid}`; });
+await T("true 가 아닌 값은 동의가 아님", "403/403", async () => `${st(await fc("fg1", { code: "AMD", agree: 1 }))}/${st(await fc("fg1", { code: "AMD", agree: "true" }))}`);
+let h1;
+await T("동의하고 등록 → 다음부터는 안 물음", "201/true/201", async () => { const r = await fc("fg1", { code: "AMD" }); h1 = r.body.item; const m = await mineOf("fg1"); tick(); return `${r.status}/${m.agreed}/${st(await fc("fg1", { code: "AAPL", agree: undefined }))}`; });
+await T("동의 없이 누름 = 막힘 · 하루 수 그대로", "403/agree-fc/false/true", async () => { const n = async () => (await call("GET", "/v1/me", { uid: "fg2" })).body.left.reacts, a = await n(), r = await press("fg2", h1.id, { v: "up", agree: undefined }); return `${r.status}/${r.body.error}/${(await seen("fg2", h1.id)).agreed}/${a === (await n())}`; });
+await T("동의하고 누름 → 다음부터 · 취소는 안 물음", "200/true/200/200", async () => { const r = await press("fg2", h1.id, { v: "up" }); return `${r.status}/${(await seen("fg2", h1.id)).agreed}/${st(await press("fg2", h1.id, { side: "up", agree: undefined }))}/${st(await press("fg2", h1.id, { v: null, agree: undefined }))}`; });
+await T("누르기 동의는 등록 동의가 아님", "false/403", async () => `${(await mineOf("fg2")).agreed}/${st(await fc("fg2", { code: "AMD", agree: undefined }))}`);
+await T("탈퇴하면 동의도 지움", "false/403", async () => { await call("DELETE", "/v1/me", { uid: "fg2" }); await nick("fg2", "동의다시"); return `${(await seen("fg2", h1.id)).agreed}/${st(await press("fg2", h1.id, { v: "up", agree: undefined }))}`; });
 
 // ── 탈퇴하면 판정 장부에서도 바로 지움(12-30) ─────────
 group = "전망 탈퇴";
