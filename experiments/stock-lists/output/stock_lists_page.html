@@ -765,6 +765,7 @@
   function box(id) { return document.getElementById('sl-' + id); }
   function put(id, html) { var b = box(id); if (b) b.innerHTML = html; }
   function note(t) { return '<p style="font-size:13px;line-height:19px;color:' + NOTE + ';margin:4px 0 12px;padding-left:6px;word-break:keep-all;">' + esc(t) + '</p>'; }
+  function retry(t) { return '<span style="display:block;padding:44px 6px;text-align:center;word-break:keep-all;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + esc(t) + '</span><button type="button" onclick="location.reload()" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:12px 0 0;padding:11px 18px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;font-weight:700;white-space:nowrap;cursor:pointer;">다시 불러오기</button></span>'; }   // 불러오지 못한 화면 = page_kit.js X.retry 와 같은 꼴(이 페이지에는 page_kit 이 없다)
   function line(html) { return '<p style="font-size:15px;line-height:24px;color:#333;margin:0 0 10px;padding-left:6px;word-break:keep-all;">' + html + '</p>'; }
 
   function price(r) {
@@ -944,7 +945,7 @@
   }
   function theme(doc, by) {
     var gs = (doc.themes || []).map(function (g) { return [g[0], g[1].map(function (t) { return by[t]; }).filter(Boolean)]; }).filter(function (g) { return g[1].length; });
-    if (!gs.length) return note('묶음을 불러오지 못했습니다.');
+    if (!gs.length) return retry('묶음을 불러오지 못했습니다');
     var hm = heatmap('theme', gs);
     gs = hm.groups;
     var bodies = gs.map(function (g) {
@@ -1436,7 +1437,7 @@
     stamp(doc.d);
   }
   function fail() {
-    var t = '<p style="font-size:17px;line-height:30px;color:#333;margin:12px 0;padding-left:6px;word-break:keep-all;">잠시 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';   // 옛 안내 = 시총 상위 10 페이지로 \u2014 그 페이지를 없애며 뺌
+    var t = retry('목록을 불러오지 못했습니다');
     ['watch', 'move', 'theme', 'sector', 'cap', 'etf'].forEach(function (k) { put(k, t); });
   }
 
