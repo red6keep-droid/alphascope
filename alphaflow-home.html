@@ -3236,9 +3236,9 @@ function newsStrip(box, track, dotBox) {
   })();
 
   /* ============================================================ 로그인 · 계정 · 관리자 줄
-     전체 메뉴 맨 위 `.menu-me-btn` — 로그인 전 = 사람 아이콘 + `로그인`, 누르면 계정 창(구글 로그인 흰 버튼). 로그인 뒤 = 내 사진, 누르면 계정 창(이름 · [운영 현황] · 로그아웃).
-     방문자 요청 0: Firebase 로그인 도구(gstatic)는 계정 창을 열 때 · 이 기기에서 로그인해 둔 표시(as-signed)가 있을 때만 불러온다.
-     구글 로그인 창은 계정 창의 버튼을 누를 때 연다 — 도구를 그 전에 불러 두어야 폰 브라우저가 팝업을 막지 않는다.
+     전체 메뉴 맨 위 `.menu-me-btn` — 로그인 전 = 사람 아이콘 + `로그인`, 누르면 바로 구글 로그인 창. 로그인 뒤 = 내 사진, 누르면 MY 화면.
+     Firebase 로그인 도구(gstatic)는 전체 메뉴를 열 때 · PC 머리 줄 로그인 버튼에 마우스를 올릴 때 · 이 기기에서 로그인해 둔 표시(as-signed)가 있을 때만 불러온다.
+     누르기 전에 불러 두어야 폰 브라우저가 구글 로그인 창을 막지 않는다. 그래도 막히거나 실패하면 계정 창(까닭 한 줄 + 구글 로그인 버튼)을 연다.
      블로그 주인(UID)이면 as-admin 표시 → 메뉴 맨 아래 `운영 현황` 줄 + 계정 창 버튼. 누르면 ID 토큰을 운영 Worker /fb-login 으로 POST(주소에 넣지 않음).
      주소 끝 #ops 도 표시를 남긴다(예비 입구). 로그아웃하면 두 표시를 지운다. */
   (function () {
@@ -3306,12 +3306,7 @@ function newsStrip(box, track, dotBox) {
         if (!au) ready().then(function () { lg.disabled = false; }, function () { err.textContent = '로그인 도구를 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.'; });
         lg.addEventListener('click', function () {
           lg.disabled = true; err.textContent = '';
-          au.signInWithPopup(gProvider(fb)).then(function (r) { setUser(r.user); }, function (e) {
-            var m = String((e && (e.code || e.message)) || '');
-            if (/popup-blocked/.test(m)) err.textContent = '로그인 창이 열리지 않았어요. 브라우저의 팝업 차단을 잠시 풀고 다시 눌러 주세요.';
-            else if (/unauthorized-domain|operation-not-allowed/.test(m)) err.textContent = '지금은 로그인을 준비하고 있어요. 잠시 뒤에 다시 시도해 주세요.';
-            else if (!/popup-closed|cancelled-popup/.test(m)) err.textContent = '로그인하지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
-          }).then(function () { lg.disabled = false; });
+          signIn().then(close, function (e) { err.textContent = loginErr(e); }).then(function () { lg.disabled = false; });
         });
         body.appendChild(lg);
       } else {
@@ -3324,10 +3319,42 @@ function newsStrip(box, track, dotBox) {
           body.appendChild(ob);
         }
         var out = mk('button', 'as-acct-btn', '로그아웃'); out.type = 'button';
-        out.addEventListener('click', function () { out.disabled = true; au.signOut().then(function () { setUser(null); close(); location.reload(); }, function () { out.disabled = false; });   /* 로그아웃 = 페이지를 새로 연다 — 같은 페이지에서 바로 다른 계정으로 로그인하면 구글 로그인 창이 멈췄다 */ });
+        out.addEventListener('click', function () { close(); askOut(from); });
         body.appendChild(out);
       }
       body.appendChild(err);
+    }
+    function loginErr(e) {
+      var m = String((e && (e.code || e.message)) || '');
+      if (/popup-closed|cancelled-popup/.test(m)) return '';   /* 독자가 창을 닫음 */
+      if (/popup-blocked/.test(m)) return '로그인 창이 열리지 않았어요. 브라우저의 팝업 차단을 잠시 풀고 다시 눌러 주세요.';
+      if (/unauthorized-domain|operation-not-allowed/.test(m)) return '지금은 로그인을 준비하고 있어요. 잠시 뒤에 다시 시도해 주세요.';
+      return '로그인하지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
+    }
+    function signIn() {
+      function go() { return au.signInWithPopup(gProvider(fb)).then(function (r) { setUser(r.user); return r.user; }); }
+      return au ? go() : ready().then(go);   /* 도구가 있으면 누른 그 자리에서 바로 — 기다렸다 열면 폰이 창을 막는다 */
+    }
+    /* 로그아웃 확인 창 — MY 설정의 확인 창(my-stocks/mock_my_page.py confirm_pop)과 같은 모양 · 같은 글. 로그아웃하면 보던 페이지를 새로 연다(같은 페이지에서 바로 다른 계정으로 로그인하면 구글 로그인 창이 멈췄다) */
+    function askOut(back) {
+      var w = mk('div', 'rt-pop nf-ask'), busy = false;
+      w.innerHTML = '<div class="nf-ask-box" role="dialog" aria-modal="true" aria-labelledby="nf-ask-t"><div class="nf-ask-h"><img src="https://img.newfact.app/board/stickers/c_up_walk.webp" alt="" width="64" height="64"/><div id="nf-ask-t">로그아웃할까요?</div></div>' +
+        '<ul><li>이 브라우저에 적어 둔 보유 종목 · 관심 종목은 그대로 남습니다.</li><li>댓글은 다시 로그인하면 이어집니다.</li></ul>' +
+        '<div class="nf-ask-b"><button type="button" class="nf-ask-no">취소</button><button type="button" class="nf-ask-yes">로그아웃</button></div></div>';
+      var no = w.querySelector('.nf-ask-no'), yes = w.querySelector('.nf-ask-yes');
+      function shut() { document.removeEventListener('keydown', key, true); w.remove(); window.nfSheetLock(false); if (back) back.focus(); }
+      function key(e) {   /* 먼저 받아 멈춘다 — Esc 가 뒤의 메뉴 서랍까지 닫지 않게, Tab 은 두 버튼 사이만 */
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!busy) shut(); }
+        else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === no ? yes : no).focus(); }
+      }
+      no.addEventListener('click', shut);
+      w.addEventListener('click', function (e) { if (e.target === w && !busy) shut(); });
+      yes.addEventListener('click', function () {
+        busy = yes.disabled = no.disabled = true;
+        ready().then(function () { return au.signOut(); }).then(function () { setUser(null); location.reload(); }).catch(function () { busy = yes.disabled = no.disabled = false; });
+      });
+      document.addEventListener('keydown', key, true);
+      document.body.appendChild(w); window.nfSheetLock(true); no.focus();
     }
     function open() {
       if (!pop) {
@@ -3337,18 +3364,27 @@ function newsStrip(box, track, dotBox) {
         document.body.appendChild(pop);
         pop.querySelector('.as-acct-x').addEventListener('click', close);
         pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
-        document.addEventListener('keydown', function (e) { if (pop && !pop.hidden && e.key === 'Escape') close(); });
+        document.addEventListener('keydown', function (e) { if (pop && !pop.hidden && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);   /* 먼저 받아 멈춘다 — 뒤의 메뉴 서랍은 그대로 */
       }
       paint(); pop.hidden = false; pop.querySelector('.as-acct-x').focus();
       if (!au) ready().then(function () { if (!pop.hidden) paint(); }, function () {});
     }
-    if (btn) btn.addEventListener('click', function () { location.href = '/p/my.html'; });   /* 메뉴 맨 위 내 줄 = MY 화면(로그인 · 로그아웃 · 운영 현황은 그 안 설정에) */
+    /* 메뉴 맨 위 내 줄 — 로그인한 기기 = MY 화면, 아니면 바로 구글 로그인 창(끝나면 보던 페이지 그대로) */
+    function warm() { if (!au && !user) ready().catch(function () {}); }
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (user || flag('as-signed')) { location.href = '/p/my.html'; return; }
+        signIn().catch(function (e) { var m = loginErr(e); if (!m) return; from = btn; open(); if (au) pop.querySelector('.as-acct-err').textContent = m; });
+      });
+      btn.addEventListener('pointerenter', warm); btn.addEventListener('focus', warm);
+      var tg = document.querySelector('.nav-toggle'); if (tg) tg.addEventListener('click', warm);
+    }
     /* 댓글(board.js)에 로그인을 빌려준다 — Firebase 앱 · 로그인 상태는 이 한 곳. 메뉴에서 로그인 · 로그아웃해도 댓글이 따라 바뀐다 */
     window.NFAuth = {
       ready: ready,
       ops: goOps,
       user: function () { return user; },
-      login: function () { return ready().then(function () { return au.signInWithPopup(gProvider(fb)); }).then(function (r) { setUser(r.user); return r.user; }); },
+      login: signIn,
       token: function (force) { return user ? user.getIdToken(!!force) : Promise.reject({ status: 401 }); },
       onChange: function (cb) { hear.push(cb); }
     };
@@ -3364,12 +3400,8 @@ function newsStrip(box, track, dotBox) {
     })();
     /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
     if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
-    /* 메뉴 닫기 버튼 앞 로그아웃 아이콘 — 로그아웃한 뒤 보던 페이지를 새로 연다 */
-    var outing = false;
-    if (outBtn) outBtn.addEventListener('click', function () {
-      if (outing) return; outing = true;
-      ready().then(function () { return au.signOut(); }).then(function () { setUser(null); location.reload(); }).catch(function () { outing = false; });
-    });
+    /* 메뉴 닫기 버튼 앞 로그아웃 아이콘 — 확인 창부터 */
+    if (outBtn) outBtn.addEventListener('click', function () { askOut(outBtn); });
     /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */
     if (row) row.querySelector('a').addEventListener('click', function (ev) {
       ev.preventDefault();

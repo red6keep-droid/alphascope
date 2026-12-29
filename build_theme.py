@@ -798,6 +798,18 @@ __SEARCH_CSS__
 .as-acct-btn[disabled] { opacity: .5; cursor: default; }
 .as-acct-err { margin: 10px 0 0; font-size: 14px; line-height: 20px; color: #B91C1C; text-align: center; }
 .as-acct-err:empty { display: none; }
+/* 로그아웃 확인 창 = MY 확인 창(mock_my_page.py confirm_pop)과 같은 값 */
+.nf-ask-box { width: 100%; max-width: 420px; box-sizing: border-box; padding: 20px; background: #fff; border: 3px solid #111; border-radius: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.nf-ask-h { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 12px; font-size: 19px; line-height: 28px; font-weight: 700; color: #111; }
+.nf-ask-h img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.nf-ask-box ul { margin: 0; padding: 0; list-style: none; }
+.nf-ask-box li { position: relative; margin: 0 0 8px; padding: 0 0 0 10px; font-size: 16px; line-height: 24px; color: #111; }
+.nf-ask-box li::before { content: ""; position: absolute; left: 0; top: 10px; width: 3px; height: 3px; border-radius: 50%; background: #111; }
+.nf-ask-b { display: flex; gap: 8px; margin: 36px 0 0; }
+.nf-ask-b button { flex: 1; margin: 0; padding: 11px 14px; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; font: inherit; font-size: 15px; line-height: 22px; color: #6B7280; white-space: nowrap; cursor: pointer; }
+.nf-ask-b .nf-ask-yes { padding-left: 15px; border-color: #111; font-weight: 700; color: #111; }
+.nf-ask-b button[disabled] { opacity: .5; cursor: default; }
+.nf-ask-b button:focus:not(:focus-visible) { outline: none; }
 
 /* 하단 고정 메뉴 — 폰 · 태블릿(900 이하)만. 칸 56 + 아래 여백 15, 선택 = 색 #111 + 칸 바탕 #F1F5F9 · 아래 모서리 10. 선 굵기는 화면 px 그대로(non-scaling-stroke) */
 .as-tabbar { display: none; }
@@ -881,7 +893,7 @@ __PC_LAYOUT_CSS__
 
         <nav class='menu-items' id='primary-menu'>
           <b:comment>메뉴 = 미국 · 한국(data-bar · data-flag → 로고 오른쪽 국기 스위치) · 증시 전망(서랍만). 홈 · 미국 증시 리포트 · 시총 TOP 10 은 홈 카드 · 글 아래 함께 보는 페이지로 간다</b:comment>
-          <b:comment>전체 메뉴 (목업 experiments/home-split/mock_menu.py): 맨 위 왼쪽 프로필(로그인 · 계정 창, 닫기 버튼과 같은 줄) →
+          <b:comment>전체 메뉴 (목업 experiments/home-split/mock_menu.py): 맨 위 왼쪽 프로필(로그인 → 구글 로그인 창 · MY, 닫기 버튼과 같은 줄) →
             미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 메뉴 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → Hot Issue 접기 → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
             순서 = 리포트 둘 · 증시 시황 · 증시 전망 · Hot Issue · 종목 목록 · Newfact 뉴스 · 주요 인물 발언 · 주식 공부</b:comment>
           <div class='menu-me'><button aria-label='로그인' class='menu-me-btn' type='button'><span class='menu-me-pic'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg></span><span class='menu-me-n'>로그인</span></button></div>
