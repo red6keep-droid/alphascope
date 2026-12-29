@@ -126,7 +126,8 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf{font-family:var(--report-font);}
 .post-body .mf ul.mf-list{list-style:none;margin:0;padding:0;}
 .mf-row[data-href]{cursor:pointer;}
-.mf-row{display:block;margin:0 0 8px;padding:14px 12px;background:#fff;border:1px solid #E2E8F0;border-radius:8px;color:inherit;text-decoration:none;}
+.mf-row{display:block;margin:0 0 32px;padding:0;color:inherit;text-decoration:none;}   /* 외곽선 없음(12-30 사용자) — 전망끼리는 여백으로 가른다 */
+.mf-list{padding-top:16px !important;}
 .mf-row[hidden]{display:none;}
 .mf-who{display:flex;align-items:center;gap:7px;min-height:24px;font-size:14px;line-height:20px;color:#333;}
 .mf-who .cm-avatar{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;display:inline-flex;}
