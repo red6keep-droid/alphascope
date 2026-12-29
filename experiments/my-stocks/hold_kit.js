@@ -228,7 +228,7 @@ window.NFHold = function (K, X, NC, R, S) {
     var ps = !f ? [] : ['월별', '주별', '일별'].filter(function (x) { return pick(f, x).length >= FLOW_MIN; }), per = ps.indexOf(FL.p) < 0 ? ps[0] : FL.p;
     var any = ps.length || cs.some(function (c) { var o = c[0] !== FL.c && flow(c[0]); return o && o.days.length >= FLOW_MIN; });   // 어느 나라도 모자라면 고르는 줄도 두지 않는다
     var top = !cs.length || (f && !any) ? '' : '<div class="wg-sw">' + sw('data-flc', cs, FL.c, '나라') + (ps.length > 1 ? sw('data-flp', ps.map(function (x) { return [x, x]; }), per, '기간') : '') + '</div>';
-    if (f && !ps.length) return top + K.blank.flow.replace('%N%', f.days.length ? '<br>지금 ' + f.days.length + '일' : '');
+    if (f && !ps.length) return top + K.blank.flow.replace('%N%', f.days.length ? '<br>(지금 ' + f.days.length + '일)' : '');
     if (!f) return top + small(S.flowNone || '보유 종목을 적은 날 이후의 종가가 나오면 그래프가 그려집니다.', 'padding:24px 6px;text-align:center;');
     var ix = pick(f, per), me = ix.map(function (i) { return f.me[i]; }), z = f.mk && ix.map(function (i) { return f.mk[i]; }), pm = '';
     var lab = ix.map(function (i) { var d = f.days[i], m = d.slice(0, 7), on = m !== pm; pm = m; return per === '월별' || on ? +d.slice(5, 7) + '월' : ''; });
@@ -259,7 +259,8 @@ window.NFHold = function (K, X, NC, R, S) {
     if (TR === 'buy') h = log.filter(function (x) { return KN[x.k]; }).map(function (x, i) { return rline(i, x.d, KN[x.k], name(x), qty(x.k === 'buy' ? x.q : x.rq) + '주 × ' + money(x.m, x.k === 'buy' ? x.p : x.ra), '', x.n, x.k === 'buy' ? ['수수료 ' + money(x.m, x.fe == null ? x.p * x.q * K.fee[x.m] : x.fe)] : []); });
     else h = sells().reverse().map(function (s, i) { var x = s.x; return rline(i, x.d, '매도', name(x), qty(x.q) + '주 × ' + money(x.m, x.p), '정산 금액 ' + money(x.m, s.got), x.n, ['수수료 ' + money(x.m, s.fee)].concat(s.tax ? ['증권거래세 ' + money(x.m, s.tax)] : [])); });
     var bs = [['buy', '매수'], ['sell', '매도']];   // 1단 탭 바로 아래(모의투자) = 테두리 탭, 이미 테두리 탭 안(MY) = 알약 — 같은 꼴의 탭 줄이 겹치지 않게
-    return (S.tradeTop ? X.tabs('data-tr', bs, TR, true) : sw('data-tr', bs, TR, '거래').replace('class="mkt-tabs', 'style="margin:0 0 10px;" class="mkt-tabs')) + (h.length ? rlist(h, TR === 'buy' ? '매수' : '매도') : K.blank[TR]);
+    var tc = TR === 'buy' ? UP : DN, ink = function (h) { return h.replace('aria-selected="true"', 'aria-selected="true" style="color:' + tc + ' !important;' + (S.tradeTop ? 'border-color:' : 'box-shadow:inset 0 0 0 1px ') + tc + ' !important;"'); };   // 고른 탭 = 거래 줄 라벨(X.rtag)과 같은 색 — 매수 빨강 · 매도 파랑
+    return ink(S.tradeTop ? X.tabs('data-tr', bs, TR, true) : sw('data-tr', bs, TR, '거래').replace('class="mkt-tabs', 'style="margin:0 0 10px;" class="mkt-tabs')) + (h.length ? rlist(h, TR === 'buy' ? '매수' : '매도') : K.blank[TR]);
   }
   function divs(from, to) {
     var o = [], s0 = firstDay(), t = today();

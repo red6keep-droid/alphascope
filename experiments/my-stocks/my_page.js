@@ -103,7 +103,7 @@
   var HEADS = { edit: '보유 종목 편집', trade: '거래', set: '설정', move: '다른 기기로 옮기기', news: '내 보유 종목 뉴스', alert: '알림' };
   function skeleton() {
     var lead = '<span data-lead="1" hidden></span>' + (V ? '<span data-head-title="' + HEADS[V] + '" data-title-back="' + url(V === 'move' ? 'set' : '') + '" hidden></span>' : '');
-    if (V === 'trade' && !H.h.length) return lead + small('적어 둔 종목이 없습니다.', 'padding:20px 0;text-align:center;');
+    if (V === 'trade' && !H.h.length) return lead + '<div data-blank style="display:flex;flex-direction:column;justify-content:center;">' + small('적어 둔 종목이 없습니다.', 'text-align:center;') + '</div>';
     if (V === 'edit' || V === 'trade') return lead + order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return tab(m === 'us' ? '미국 종목' : '한국 종목', 'my-ed-' + m); }).join('') + (V === 'edit' ? tab('보유 현금', 'my-cash') : '');
     if (V === 'news') return lead + tab('뉴스', 'my-news') + tab('일정', 'my-sched');
     if (V) return lead + '<div id="my-' + V + '"></div>';

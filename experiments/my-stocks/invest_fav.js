@@ -156,7 +156,7 @@ window.NFFav = function (C) {
           '<a href="' + C.invest + '?n=' + f.id + '" aria-label="' + esc(p.n) + ' 자산 보기" style="flex:none;display:block;">' + face(p, 40) + '</a><span style="min-width:0;">' +
           '<a href="' + C.invest + '?n=' + f.id + '" style="display:block;font-size:16px;line-height:24px;font-weight:700;color:#111;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.n) + '</a>' +
           '<span style="display:block;' + C.small + 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.m) + '</span></span></span>' +
-          '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;"><span style="' + C.small + '">알림</span>' + C.sw[f.on ? 'on' : 'off'].split('%ID%').join(f.id) + '<button type="button" data-fav-del="' + f.id + '" aria-label="' + esc(p.n) + ' 삭제" style="' + C.back + 'font-family:inherit;padding:6px 10px;font-size:14px;line-height:20px;">삭제</button></span></span>';
+          '<span style="flex:none;display:inline-flex;align-items:center;gap:8px;"><span style="' + C.small + '">알림</span>' + C.sw[f.on ? 'on' : 'off'].split('%ID%').join(f.id) + '<button type="button" data-fav-del="' + f.id + '" aria-label="' + esc(p.n) + ' 삭제" title="삭제" style="' + C.iconBtn + 'padding:0;">' + C.trash + '</button></span></span>';
       }).join('') + '</span></div>' + add;
       /* 거래 내역 — 알림을 켜 둔 사람의 최근 30일, 카드 없이 선으로 가른 목록. 날짜별 = 새것부터 10건씩, 투자자별 = 목록에 담긴 차례로 묶고 한 사람 5건씩 */
       var rows = function (xs, solo) { return xs.map(function (t, j) { return '<div style="padding:5px 6px;' + (j ? 'border-top:1px solid #E2E8F0;' : '') + '">' + line(t, solo) + '</div>'; }).join(''); };
@@ -167,7 +167,7 @@ window.NFFav = function (C) {
           return '<section data-fav-group style="margin:0 0 28px;"><div role="heading" aria-level="3" style="display:flex;align-items:center;gap:8px;padding:6px 6px 8px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + face(p, 28) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.n) + '</span><span style="flex:none;font-weight:400;' + C.small + '">' + xs.length + '건</span></div>' +
             rows(xs.slice(0, n), 1) + more(xs.length - n, 5, f.id, Math.min(n, xs.length) > 5) + '</section>';
         }).join('') : rows(its.slice(0, HN)) + more(its.length - HN, 10, '', Math.min(HN, its.length) > 10))
-        : '<div style="padding:12px 6px;' + C.small + '">최근 ' + DAYS + '일 동안 거래가 없습니다</div>') + (its.length ? '<span style="display:block;padding:6px 6px 4px;' + C.small + '">최근 ' + DAYS + '일</span>' : '') + '</div>';
+        : '<div' + (X ? ' data-blank style="display:flex;flex-direction:column;justify-content:center;text-align:center;' : ' style="padding:12px 6px;') + C.small + '"><span>최근 ' + DAYS + '일 동안 거래가 없습니다</span></div>') + (its.length ? '<span style="display:block;padding:6px 6px 4px;' + C.small + '">최근 ' + DAYS + '일</span>' : '') + '</div>';
       el.innerHTML = (X ? X.tabs('data-fav-tab', [['list', '관심 투자자 목록'], ['log', '거래 내역']], TAB, true) : '') + (TAB === 'log' && X ? log : who + (X ? '' : log));
     };
     draw(); prime().then(function () { if (el.isConnected) draw(); });

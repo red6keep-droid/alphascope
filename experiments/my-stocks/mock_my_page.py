@@ -575,13 +575,13 @@ def orange_btn(label, glyph, attrs="", wide=False):
             f'margin:14px auto 0;font-size:16px;line-height:24px;padding:11px 12px;text-decoration:none;background:{ORANGE};border-color:{ORANGE};color:#fff;">{icon}<span>{esc(label)}</span></a>')
 
 
-def empty_tab(title, text, src, under=False):
-    """빈 화면 공통 꼴 (12-29 확정, 디자인-가이드라인 2절) — 버튼 없음. 제목 18/27 #111 → 회색 설명 15/23 → 27 띄우고 그림(높이 108, 원래 비율).
-      기본 = 탭 전체가 빔(화면 세로 가운데), under = 위에 카드가 있는 하위 탭(위아래 44). 문단(p) 안에도 들어가게 span 만 쓴다."""
+def empty_tab(title, text, src, under=False, pic=108):
+    """빈 화면 공통 꼴 (12-29 확정, 디자인-가이드라인 2절) — 버튼 없음. 제목 18/27 #111 → 회색 설명 15/23 → 27 띄우고 그림(높이 pic, 원래 비율).
+      기본 = 화면 한가운데(data-blank — page_kit.js midBlank 가 위에 놓인 것의 높이를 재서 맞춤), under = 아래에 목록이 이어지는 탭(위아래 44). 문단(p) 안에도 들어가게 span 만 쓴다."""
     box = "padding:44px 0;" if under else "display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 280px);"
-    return (f'<span style="display:block;{box}text-align:center;word-break:keep-all;"><span style="display:block;font-size:18px;line-height:27px;font-weight:400;color:#111;">{title}</span>'
+    return (f'<span{"" if under else " data-blank"} style="display:block;{box}text-align:center;word-break:keep-all;"><span style="display:block;font-size:18px;line-height:27px;font-weight:400;color:#111;">{title}</span>'
             f'<span style="display:block;margin-top:4px;font-size:15px;line-height:23px;color:#6B7280;">{text}</span>'
-            f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:108px;width:auto;max-width:100%;border-radius:0;"></span>').replace("display:block;display:flex;", "display:flex;")
+            f'<img src="{src}" alt="" style="display:block;margin:27px auto 0;height:{pic}px;width:auto;max-width:100%;border-radius:0;"></span>').replace("display:block;display:flex;", "display:flex;")
 
 
 NO_SCHED = "발표일이 정해지면 여기에 나옵니다"   # 실적 일정 빈 카드 둘째 줄
@@ -603,7 +603,7 @@ def empty_screen(head, img, btn, dots=(), extra="", center=False):
             if dots else "")
     box = ("display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 280px);margin:0;text-align:center;"   # 모의투자 빈 탭과 같은 가운데 배치
            if center else "padding-top:62px;margin:0 0 8px;text-align:center;")   # 제목 위 = 12 + 50 (12-18 사용자). margin 이 아니라 padding — 탭 패널 첫 요소의 margin-top 은 위로 빠져나가 여백이 사라진다
-    return (f'<div style="{box}word-break:keep-all;">'
+    return (f'<div{" data-blank" if center else ""} style="{box}word-break:keep-all;">'
             f'<div style="font-size:18px;line-height:27px;font-weight:400;color:#111;">{head}</div>'
             f'<img src="{src}" alt="" width="720" height="320" style="display:block;margin:12px auto 0;width:min(50%,200px);height:auto;aspect-ratio:720/320;border-radius:0;">'
             f'{btn}{extra}{card}'

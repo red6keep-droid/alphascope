@@ -146,9 +146,9 @@ def kit(mock):
         "barUp": MY.MF.cards.PASTEL_UP, "barDn": MY.MF.cards.PASTEL_DN, "chartTitle": dk.CHART_TITLE_M,
         "fee": MY.FEE, "tax": MI.TAX_KR_SELL, "feeTip": MY.FEE_TIP.rstrip("\n"), "sheet": sheet_html, "pops": pops, "hero": MY.hold_hero("" if not (mock or MOVE_ON) else MY.foot_note(
             f'다른 기기에서 쓰던 내용이 있나요? <a href="{here}?v=move&amp;r=1" style="{MY.WG.M.A2HS_BTN}text-decoration:none;">받아 오기</a>', center=True, margin="30px 0 0")).replace("data-my-hero=", "data-my-hero data-x="),
-        "noWatch": MY.empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", MY.orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', "data-sl-add")),
+        "noWatch": MY.empty_screen("아직 담은 종목이 없네요.<br>눈여겨보는 종목을 담아 보세요!", "my_empty_watch", MY.orange_btn("종목 검색해서 담기", '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', "data-sl-add"), center=True),
         "noPosts": MY.empty_screen("아직 쓴 글이 없네요.<br>생각을 한 줄 남겨 보세요!", "my_empty_posts", google(), center=True),
-        "blank": {n: MY.empty_tab(t, s, MY.MI_IMG.format("mi_empty_" + i), under=True).replace("../../mock-invest/output/img/", "../../mock-invest/output/img/" if mock else IMG + "my/") for n, i, t, s in BLANK},   # 거래 · 수익 탭의 빈 칸(hold_kit.js) — 모의투자도 같은 것
+        "blank": {n: MY.empty_tab(t, s, MY.MI_IMG.format("mi_empty_" + i), pic=86 if n == "flow" else 108).replace("../../mock-invest/output/img/", "../../mock-invest/output/img/" if mock else IMG + "my/") for n, i, t, s in BLANK},   # 거래 · 수익 탭의 빈 칸(hold_kit.js) — 모의투자도 같은 것
         "noReport": MY.empty_tab(*MY.NO_REPORT, MY.MY_IMG.format("my_empty_report")),
         "noNews": MS.empty_card("보유 종목을 다룬 뉴스가 없습니다", "최근 7일 기준입니다"), "noSched": MS.empty_card("다가오는 실적 발표가 없습니다", MY.NO_SCHED),
         "q": question_shells(), "qi": {t: dk.ICON_GLYPHS[IR.Q_ICON[t.replace("¶", " ")]] for t in Q_TITLES}, "say": say, "sayImg": "say/c_%D%_say_%K%.webp",

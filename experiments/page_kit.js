@@ -54,7 +54,23 @@ window.NFKit = function (K) {
   X.flag = function (k) {   /* 이 브라우저에 켜 둔 표시인가 */ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
   X.tip = function (t) {   /* ? 안내 */ return K.tip.split('%T%').join(X.esc(t)); };
   X.small = function (t, st) {   /* 작은 회색 안내 줄 */ return '<p style="font-size:14px;line-height:22px;color:' + NOTE + ';margin:0 0 6px;padding-left:6px;word-break:keep-all;' + (st || '') + '">' + t + '</p>'; };
-  X.retry = function (t) {   /* 불러오지 못한 화면 — 빈 화면과 다르게 캐릭터 없이 한 줄 + 다시 불러오기(가이드라인 2절 12번). 문단 안에도 들어가게 span */ return '<span style="display:block;padding:44px 6px;text-align:center;word-break:keep-all;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + t + '</span><button type="button" onclick="location.reload()" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:12px 0 0;padding:11px 18px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;font-weight:700;white-space:nowrap;cursor:pointer;">다시 불러오기</button></span>'; };
+  /* 빈 화면([data-blank]) = 화면 한가운데 — 위에 놓인 탭 줄 · 카드 높이가 화면마다 달라 자리를 재서 맞춘다. 위 카드가 화면 가운데를 넘게 차지하면 카드와 하단 메뉴 사이의 가운데, 그 자리도 모자라면 위아래 44 */
+  function midBlank() {
+    var D = document, H = window.innerHeight, bar = D.querySelector('.as-tabbar'), nav = bar && getComputedStyle(bar).position === 'fixed' ? bar.offsetHeight : 0;
+    [].forEach.call(D.querySelectorAll('[data-blank]'), function (b) {
+      if (!b.offsetParent || !b.firstElementChild) return;   // 닫힌 탭 = 열릴 때 다시 잰다
+      var top = b.getBoundingClientRect().top + window.pageYOffset, n = b.lastElementChild.getBoundingClientRect().bottom - b.firstElementChild.getBoundingClientRect().top;
+      var h = H - 2 * top; if (h < n + 40) h = H - nav - top; if (h < n + 40) h = n + 88;
+      h = Math.round(h) + 'px'; if (b.style.minHeight !== h) b.style.minHeight = h;
+    });
+  }
+  if (!window.NFMidBlank) {
+    window.NFMidBlank = midBlank;
+    var midAt = 0, midSoon = function () { if (!midAt) midAt = requestAnimationFrame(function () { midAt = 0; midBlank(); }); };
+    window.addEventListener('resize', midSoon); window.addEventListener('load', midSoon);
+    new MutationObserver(midSoon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'aria-selected'] });
+  }
+  X.retry = function (t) {   /* 불러오지 못한 화면 — 빈 화면과 다르게 캐릭터 없이 한 줄 + 다시 불러오기(가이드라인 2절 12번). 문단 안에도 들어가게 span */ return '<span data-blank style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100svh - 280px);padding:0 6px;text-align:center;word-break:keep-all;"><span style="display:block;font-size:16px;line-height:24px;color:#111;">' + t + '</span><button type="button" onclick="location.reload()" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:12px 0 0;padding:11px 18px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;font-weight:700;white-space:nowrap;cursor:pointer;">다시 불러오기</button></span>'; };
   X.more = function (at, noun, left, step, open) {   /* 카드 밖 목록의 더 보기 버튼 — 남은 것이 있으면 `n건 더 보기 ⌄`, 다 펼쳤으면(open) `접기 ⌃`, 처음부터 다 보이면 없음. K.foldBtn · K.foldChev = design_kit FOLD_BTN · ACC_CHEV */
     var end = left <= 0; if (end && !open) return '';
     return '<button type="button" ' + at + ' aria-expanded="' + end + '" style="' + K.foldBtn + 'width:100%;margin:8px 0 0;font-family:inherit;"><span>' + (end ? '접기' : (noun ? noun + ' ' : '') + Math.min(step, left) + '건 더 보기') + '</span>' + (end ? K.foldChev.replace('style="', 'style="transform:rotate(180deg);') : K.foldChev) + '</button>';
