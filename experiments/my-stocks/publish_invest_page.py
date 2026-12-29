@@ -38,9 +38,9 @@ MOCK_TWO, TWO = "mock_invest-live-two.html", {"char-19": [["한국 종목", "cha
 MOCK_EMPTY = [("mock_invest-live-empty.html", []), ("mock_invest-live-wait.html", [["buy", "us", "NVDA", 100, 21000], ["buy", "kr", "005930", 300, 35000000]]),
               ("mock_invest-live-held.html", [["buy", "us", "NVDA", 473, 90000, "2026-12-22"], ["buy", "kr", "005930", 386, 90000000]])]   # 여섯째 칸 = 주문한 날(지난 날 → 체결된 상태)
 IMG = MYP.IMG + "board/"
-# 빈 탭 = (그림 mi_empty_이름, 제목, 회색 설명) — 버튼 없음, 내 모의투자 · 가상 투자자 화면이 같은 글 (12-29 확정). flow = 자산 탭 안의 자산 그래프
+# 빈 탭 = (그림 mi_empty_이름, 제목, 회색 설명) — 버튼 없음, 내 모의투자 · 가상 투자자 화면이 같은 글 (12-29 확정).
 NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매수 · 매도 · 미체결로 나뉘어 쌓입니다"), ("profit", "아직 수익 기록이 없습니다", "종목을 매도하거나 배당을 받으면 쌓입니다"),
-        ("report", "아직 투자 분석이 없습니다", "거래가 쌓이면 여기에 정리됩니다"), ("flow", "아직 자산 그래프가 없습니다", "첫 거래 다음 날부터 그려집니다")]
+        ("report", "아직 투자 분석이 없습니다", "거래가 쌓이면 여기에 정리됩니다")]
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 # 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
 WHO_SAY = [MP.WHO_TIP, "· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다."]
@@ -123,7 +123,7 @@ def kit(mock, two=None):
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
-         "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n), under=n == "flow") for n, t, s in NONE}}
+         "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n)) for n, t, s in NONE}}
     k["none"]["repWait"] = MP.empty_tab("아직 투자 분석이 없습니다", "매수 3번 · 매도 3번이 쌓이면 한꺼번에 열립니다<br>지금 매수 %B%번 · 매도 %S%번", MP.MI_IMG.format("mi_empty_report"))   # 3 = invest_open.js REP_MIN
     if not mock:
         k["none"] = {n: h.replace("../../mock-invest/output/img/", MYP.IMG + "my/") for n, h in k["none"].items()}

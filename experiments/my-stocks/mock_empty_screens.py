@@ -21,7 +21,7 @@ FLOW = "mock_invest-live-wait.html"
 MI_IMG, MY_IMG = MP.MI_IMG, MP.MY_IMG
 FULL = "min-height:calc(100svh - 280px);"
 MI = lambda n: MI_IMG.format("mi_empty_" + n)  # noqa: E731
-TWO = {n: (t, s) for n, t, s in PI.NONE}
+TWO = {n: (t, s.replace("%N%", "")) for n, _, t, s in PI.MYP.BLANK if n == "flow"} | {n: (t, s) for n, t, s in PI.NONE}
 
 
 RETRY = (f'<div style="text-align:center;padding:24px 0;"><div style="font-size:16px;line-height:24px;color:#111;">지금은 불러오지 못했습니다</div>'

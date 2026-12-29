@@ -3,7 +3,7 @@
    K 디자인 값 · X = NFKit(K) · NC = 봉차트(candle_chart.js) · R = 화면이 들어가는 자리(id 있음).
    자료 = use({h 보유, log 기록, cash, fx}) — 꼴은 my_page.js 맨 위 설명과 같다. log 에 fe 수수료 · tx 세금이 적혀 있으면 요율로 세지 않고 그 값을 쓴다.
    S = 화면마다 다른 것: redraw() 다시 그리기(꼭) · basis(환율) 종목 줄 아래 안내(꼭) · gk 카드 접힘을 적는 이름(꼭)
-       · MY: alerts bell bellOn top edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · divs divTip paid · K.blank = 빈 화면(buy sell profit period) */
+       · MY: alerts bell bellOn top edit addLink fxDay · 모의투자: until {us,kr} 평가한 날 · row(x, 목록 줄, 종목 파일) 종가 바꿔 넣기 · flowAll per flow* 전체 그래프 · tradeTop 거래가 1단 탭 · divs divTip paid · K.blank = 빈 화면(buy sell profit period flow) */
 window.NFHold = function (K, X, NC, R, S) {
   'use strict';
   var D = document, W = window, UP = K.up, DN = K.down, NOTE = '#6B7280', H = { h: [], log: [], cash: null, fx: {} }, FX = 0;
@@ -166,6 +166,7 @@ window.NFHold = function (K, X, NC, R, S) {
   }
 
   /* ───────── 자산 흐름 ───────── */
+  var FLOW_MIN = 5;   // 선으로 읽히는 가장 적은 점 수 = 장이 열리는 한 주. 모자라면 그래프 대신 빈 화면, 모자란 기간(월별 · 주별)은 버튼도 없다
   var FL = { c: '', p: S.per || '월별' }, FN = S.flowNames || { all: '내 보유 종목', us: '미국 보유 종목', kr: '한국 보유 종목' };
   function closeAt(b, d, i) { var v = null; for (; i.n < b.length && b[i.n][0] <= d; i.n++) v = i.v = b[i.n]; return i.v; }
   function flow(c) {   // c = all | us | kr → {days, me(%), mk(%)|null}. 그날 끝에 가지고 있던 수량 × 그날 종가 ÷ (그날 수량 × 평균 매수가)
@@ -224,13 +225,16 @@ window.NFHold = function (K, X, NC, R, S) {
     var ms = order().filter(function (m) { return H.log.some(function (x) { return x.m === m; }); }), cs = (ms.length > 1 || S.flowAll ? [['all', '전체']] : []).concat(ms.map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }));
     if (!cs.some(function (c) { return c[0] === FL.c; })) FL.c = cs[0] ? cs[0][0] : 'us';
     var f = flow(FL.c), nm = FN[FL.c], mk = { us: 'S&P 500', kr: '코스피' }[FL.c];
-    var top = !cs.length ? '' : '<div class="wg-sw">' + sw('data-flc', cs, FL.c, '나라') + sw('data-flp', ['월별', '주별', '일별'].map(function (x) { return [x, x]; }), FL.p, '기간') + '</div>';
-    if (!f || !f.days.length) return top + small(S.flowNone || '보유 종목을 적은 날 이후의 종가가 나오면 그래프가 그려집니다.', 'padding:24px 6px;text-align:center;');
-    var ix = pick(f, FL.p), me = ix.map(function (i) { return f.me[i]; }), z = f.mk && ix.map(function (i) { return f.mk[i]; }), pm = '';
-    var lab = ix.map(function (i) { var d = f.days[i], m = d.slice(0, 7), on = m !== pm; pm = m; return FL.p === '월별' || on ? +d.slice(5, 7) + '월' : ''; });
-    var g = line(lab, [[nm, me, K.main]].concat(z ? [[mk, z, '#94A3B8', 1]] : []), pctS, { step: FL.p === '일별' ? 40 : 46, fit: FL.p === '월별', when: ix.map(function (i) { return FL.p === '월별' && i !== f.days.length - 1 ? +f.days[i].slice(5, 7) + '월 말' : md(f.days[i]); }),
+    var ps = !f ? [] : ['월별', '주별', '일별'].filter(function (x) { return pick(f, x).length >= FLOW_MIN; }), per = ps.indexOf(FL.p) < 0 ? ps[0] : FL.p;
+    var any = ps.length || cs.some(function (c) { var o = c[0] !== FL.c && flow(c[0]); return o && o.days.length >= FLOW_MIN; });   // 어느 나라도 모자라면 고르는 줄도 두지 않는다
+    var top = !cs.length || (f && !any) ? '' : '<div class="wg-sw">' + sw('data-flc', cs, FL.c, '나라') + (ps.length > 1 ? sw('data-flp', ps.map(function (x) { return [x, x]; }), per, '기간') : '') + '</div>';
+    if (f && !ps.length) return top + K.blank.flow.replace('%N%', f.days.length ? '<br>지금 ' + f.days.length + '일' : '');
+    if (!f) return top + small(S.flowNone || '보유 종목을 적은 날 이후의 종가가 나오면 그래프가 그려집니다.', 'padding:24px 6px;text-align:center;');
+    var ix = pick(f, per), me = ix.map(function (i) { return f.me[i]; }), z = f.mk && ix.map(function (i) { return f.mk[i]; }), pm = '';
+    var lab = ix.map(function (i) { var d = f.days[i], m = d.slice(0, 7), on = m !== pm; pm = m; return per === '월별' || on ? +d.slice(5, 7) + '월' : ''; });
+    var g = line(lab, [[nm, me, K.main]].concat(z ? [[mk, z, '#94A3B8', 1]] : []), pctS, { step: per === '일별' ? 40 : 46, fit: per === '월별', when: ix.map(function (i) { return per === '월별' && i !== f.days.length - 1 ? +f.days[i].slice(5, 7) + '월 말' : md(f.days[i]); }),
       pops: me.map(function (v, i) { return nm + ' ' + pctS(v) + (z && z[i] != null ? ' · ' + mk + ' ' + pctS(z[i]) : ''); }) });
-    var span = { '주별': '· 최근 6개월을 주마다 보여 줍니다.\n', '일별': '· 최근 3개월을 날마다 보여 줍니다.\n' }[FL.p] || '';
+    var span = { '주별': '· 최근 6개월을 주마다 보여 줍니다.\n', '일별': '· 최근 3개월을 날마다 보여 줍니다.\n' }[per] || '';
     return top + '<div data-flow>' + g + '</div><div style="display:flex;align-items:center;gap:4px;position:relative;padding:8px 6px 4px;font-size:14px;line-height:20px;color:' + NOTE + ';">' + tip(span + '· 점을 누르면 그날 날짜와 값이 나옵니다.\n· ' + (S.flowFrom || '보유 종목을 처음 적은 날') + '(' + md(FL.c === 'all' ? f.days[0] : firstDay()) + ')부터 매일 종가로 계산합니다.' + (FL.c === 'all' ? ' ' + (S.flowAllTip || '전체 = 미국 종목을 환율로 원화로 바꿔 더한 값입니다.') : '\n· 비교 대상 : 같은 날부터 ' + mk + '가 움직인 비율입니다.')) + (FL.c === 'all' && S.flowAllName || { all: '', us: '미국 종목의 ', kr: '한국 종목의 ' }[FL.c] + '매수 금액 대비 수익률(%)') + '</div>';
   }
 
@@ -254,7 +258,8 @@ window.NFHold = function (K, X, NC, R, S) {
     var log = H.log.slice().reverse(), KN = { 'new': '적음', buy: '매수', set: '수정' }, h;
     if (TR === 'buy') h = log.filter(function (x) { return KN[x.k]; }).map(function (x, i) { return rline(i, x.d, KN[x.k], name(x), qty(x.k === 'buy' ? x.q : x.rq) + '주 × ' + money(x.m, x.k === 'buy' ? x.p : x.ra), '', x.n, x.k === 'buy' ? ['수수료 ' + money(x.m, x.fe == null ? x.p * x.q * K.fee[x.m] : x.fe)] : []); });
     else h = sells().reverse().map(function (s, i) { var x = s.x; return rline(i, x.d, '매도', name(x), qty(x.q) + '주 × ' + money(x.m, x.p), '정산 금액 ' + money(x.m, s.got), x.n, ['수수료 ' + money(x.m, s.fee)].concat(s.tax ? ['증권거래세 ' + money(x.m, s.tax)] : [])); });
-    return sw('data-tr', [['buy', '매수'], ['sell', '매도']], TR, '거래').replace('class="mkt-tabs', 'style="margin:0 0 10px;" class="mkt-tabs') + (h.length ? rlist(h, TR === 'buy' ? '매수' : '매도') : K.blank[TR]);
+    var bs = [['buy', '매수'], ['sell', '매도']];   // 1단 탭 바로 아래(모의투자) = 테두리 탭, 이미 테두리 탭 안(MY) = 알약 — 같은 꼴의 탭 줄이 겹치지 않게
+    return (S.tradeTop ? X.tabs('data-tr', bs, TR, true) : sw('data-tr', bs, TR, '거래').replace('class="mkt-tabs', 'style="margin:0 0 10px;" class="mkt-tabs')) + (h.length ? rlist(h, TR === 'buy' ? '매수' : '매도') : K.blank[TR]);
   }
   function divs(from, to) {
     var o = [], s0 = firstDay(), t = today();
