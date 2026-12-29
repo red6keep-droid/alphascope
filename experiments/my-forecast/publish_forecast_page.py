@@ -1,0 +1,263 @@
+"""내가 생각한 전망 시나리오 고정 페이지 /p/scenario.html 하나 만들기 · 고치기 (화면 나눔 = 주소 끝, forecast_page.js 맨 위 설명).
+
+    python experiments/my-forecast/publish_forecast_page.py --mock   # 로컬 목업 output/mock_myfc-live.html (실제 스크립트 + 예시 전망 + 가짜 로그인)
+    python experiments/my-forecast/publish_forecast_page.py --dry    # 본문만 만들어 보기 (output/scenario_page.html)
+    python experiments/my-forecast/publish_forecast_page.py          # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인 · 글을 고칠 때만)
+
+본문 = page_kit.js + candle_chart.js + settle.js(거래일 셈) + forecast_page.js + 디자인 조각(window.NF_FC_K). 조각은 확정 목업(mock_my_forecast.py · mock_write_alts.py)의 함수로 그린다.
+전망 · 결과 · 라벨 단계는 본문에 없다 — 브라우저가 board.newfact.app/v1/fc/ 에서 읽는다.
+올리기 전에 라벨 그림(output/grade/)이 img.newfact.app/fc/ 에 있어야 한다(없으면 올리지 않고 멈춘다).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import sys
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EXP = os.path.dirname(HERE)
+sys.path[:0] = [HERE, EXP, os.path.join(EXP, "my-stocks"), os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments"), os.path.join(EXP, "mock-invest")]
+import design_kit as dk  # noqa: E402
+import mock_my_forecast as M  # noqa: E402
+import mock_write_alts as WR  # noqa: E402
+import market_calendar as MC  # noqa: E402
+import publish_my_page as MYP  # noqa: E402  — 실제 스크립트 목업 쓰기
+import sectors as S  # noqa: E402
+
+KEY, TITLE = "scenario", "내가 생각한 전망 시나리오"
+OUT = os.path.join(HERE, "output")
+BODY = os.path.join(OUT, "scenario_page.html")
+MOCK, PUB = "mock_myfc-live.html", "fc-pub/"
+IMG = "https://img.newfact.app/"
+INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
+HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
+QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
+CSS = """<style>
+.fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
+.fc-report{margin:14px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;text-align:right;}
+.fc-report button{min-height:32px;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size:14px;line-height:20px;color:#6B7280;cursor:pointer;}
+.mf .mfc-plot{touch-action:pan-y;}
+html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
+.mf-mini[data-href]{cursor:pointer;}
+[data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
+</style>"""
+
+
+def strip(css):
+    """<style> 안의 설명 주석을 뺀다."""
+    return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+
+
+def label_body():
+    """라벨 설명 화면의 본문 — 내 상태 자리([data-fc-me])와 단계마다의 `현재` 표시([data-fc-now])만 비워 둔다."""
+    got, frame, g = [], M.frame, M.GRADE_OF[M.ME]
+    M.frame, M.GRADE_OF[M.ME] = lambda title, body, *a, **k: got.append(body), 0
+    try:
+        M.grade_page(empty=True)
+    finally:
+        M.frame, M.GRADE_OF[M.ME] = frame, g
+    h, n = re.subn(r'<a href="mock_myfc_join\.html".*?</a>', "<div data-fc-me></div>", got[0], count=1, flags=re.S)
+    first = re.search(r'<a href="mock_myfc_join\.html".*?</a>', got[0], re.S).group(0)
+    k = h.count(M.NOW_PILL)
+    h = h.replace(M.NOW_PILL, "")
+    for i, name in enumerate(M.GRADES):
+        a = f"<span>{name}</span></div>"
+        if h.count(a) != 1:
+            sys.exit(f"[전망] 라벨 설명에서 {name} 자리를 못 찾음")
+        h = h.replace(a, f'<span>{name}<span data-fc-now="{i}" hidden>{M.NOW_PILL}</span></span></div>')
+    if n != 1 or k != 1:
+        sys.exit("[전망] 라벨 설명 화면의 꼴이 바뀜")
+    return h, first
+
+
+def gauges():
+    """다음 라벨까지 막대 두 개(작가 지망생 · 신인 작가) — %P% 자리 · %S% 점수. 그 위 단계는 점수로 오르지 않아 막대가 없다."""
+    out = []
+    for g, (lo, hi) in enumerate(((0, 10), (10, 30))):
+        s = lo + 3
+        pct = (s - lo) / (hi - lo) * 100
+        h = M.cards.range_gauge(lo, hi, pct, lo, lambda v: f"{v}점", "", f"{M.GRADES[g + 1]}까지", f"현재 {s}점", f"{s}점", ends_text=(f"@@E0@@{M.GRADES[g]} {lo}점", f"{M.GRADES[g + 1]} {hi}점@@E1@@"))
+        tag = lambda i, side: f'<span style="display:inline-flex;vertical-align:-4px;margin-{side}:4px;">{M.icon(i, 18)}</span>'  # noqa: E731
+        h = M.bare_gauge(h).replace("@@E0@@", tag(g, "right")).replace("@@E1@@", tag(g + 1, "left"))
+        h, n = re.subn(rf"(?<!\d){pct:.1f}%", "%P%%", h)
+        h, m = re.subn(rf"(?<!\d){s}점", "%S%점", h)
+        if n < 3 or m < 1:
+            sys.exit("[전망] 라벨 막대의 꼴이 바뀜")
+        out.append(h)
+    return out
+
+
+def record_card():
+    """내 기록 맨 위 카드 — %N% 결과 수 · %H% 맞힌 수 · %S% 점수 · %G% 라벨 막대."""
+    b = lambda t: f'<b style="font-weight:700;color:#111;">{t}</b>'  # noqa: E731
+    say = (f'<span style="display:block;">맞힌 전망은 %N%건 중 {b("%H%건")}이에요.</span><span style="display:block;margin-top:4px;">총 점수는 {b("%S%점")}이에요.</span>')
+    talk = ('<div style="display:flex;align-items:flex-end;gap:10px;"><img src="../../comments/output/stickers/c_down_thumb.webp" alt="" width="72" height="72" style="flex:none;display:block;width:72px;height:72px;">'
+            '<div style="position:relative;flex:1 1 auto;min-width:0;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:16px;line-height:24px;color:#333;">'
+            '<span aria-hidden="true" style="position:absolute;left:-6px;bottom:18px;width:10px;height:10px;background:#fff;border-left:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;transform:rotate(45deg);"></span>'
+            f"{say}</div></div>")
+    return dk.dcard(talk + '%G%', "neutral")
+
+
+def kit(mock):
+    here = MOCK if mock else f"/p/{KEY}.html"
+    label, first = label_body()
+    first = first.replace("mock_myfc_join.html", here + "?write=1")
+    empty = lambda t: f'<p class="fc-none">{t}</p>'  # noqa: E731
+    arrow = lambda path: f'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'  # noqa: E731
+    pop = MYP.MY.confirm_pop
+    k = {"here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "",
+         "up": dk.UP, "down": dk.DOWN, "multi": dk.MULTI, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "tip": dk.tip("%T%"),
+         "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
+         "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
+         "pill": {"hit": dk.pill("맞음", "good", bare=True), "miss": dk.pill("틀림", "area", bare=True), "none": dk.pill("판정 못 함", "neutral", bare=True)},
+         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME,
+         "star": M.STAR, "fold": dk.fold_btn(), "pen": M.PEN, "fs": M.FS_ICON, "small": M.SMALL_LINE, "smallWrite": M.SMALL_WRITE, "arrow": [arrow("M10 3 5 8l5 5"), arrow("M6 3l5 5-5 5")],
+         "lvIcon": [M.grade_icon(g, 20) for g in range(8)], "lvName": [f'<span style="display:inline-flex;margin-right:4px;">{M.icon(g, 18)}</span>{n}' for g, n in enumerate(M.GRADES)],
+         "gauge": gauges(), "card": record_card(), "label": label, "first": first,
+         "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
+         "asker": "grade/mid_question.webp", "myFace": [WR.my_face(g) for g in range(8)],
+         "none": {"run": empty("기다리는 전망이 아직 없습니다"), "done": empty("결과가 나온 전망이 아직 없습니다")}, "wait": empty("불러오는 중입니다"),
+         "pops": {"send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
+                  "report": pop("report", "이 전망을 신고할까요?", "mid_explain", ["신고가 3번 쌓인 전망은 자동으로 가려집니다."], "신고")},
+         "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
+    if M.GRADES[1] != "신인 작가":
+        sys.exit("[전망] 라벨 이름이 바뀜")
+    return k
+
+
+def fix(h):
+    """목업 그림 주소 → 실제 주소."""
+    h = h.replace("../../comments/output/stickers/", IMG + "board/stickers/")
+    return re.sub(r"(?<![\w/])grade/(?=[\w]+\.(?:webp|png))", IMG + "fc/", h)
+
+
+def body(mock=False):
+    js = [open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("settle.js", os.path.join(EXP, "mock-invest")), ("forecast_page.js", HERE))]
+    data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l)).replace("<style>", "")
+    css = strip(M.CSS + WR.CSS) + f"<style>{pops}</style>" + CSS
+    h = (f'{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
+    return h if mock else fix(h)
+
+
+# ---------------------------------------------------------------- 목업 자료 — 예시 전망을 서버 · 판정 실행이 만드는 파일과 같은 꼴로
+
+def mock_data(dst):
+    codes = {n: (m, c, "index") for m, c, n in INDEX}
+    codes.update({n: ("kr" if s.endswith((".KS", ".KQ")) else "us", s.split(".")[0], "stock") for n, s in M.SYMS.items()})
+    names = {**{("us", n): c for c, n in S.ETF["us"].items()}, **{("kr", n): c for c, n in {**S.ETF["kr"], **S.GROUP}.items()}}
+    for x in M.IND:
+        c = names.get((x["m"], x["name"].replace(" 업종", "")))
+        if c:
+            codes[x["full"]] = (x["m"], c, "sector")
+    pids, items = {}, []
+    b36 = lambda n: "" if not n else b36(n // 36) + "0123456789abcdefghijklmnopqrstuvwxyz"[n % 36]  # noqa: E731
+    rows = [(f, None) for f in M.FC] + [((M.ME, t, u, p, d, until, r, "예시로 넣은 지난 전망입니다."), wrote) for t, u, p, d, until, r, wrote in M.MINE_OLD]
+    for i, (f, w) in enumerate(rows):
+        nick, tgt, up, pct, days, until, state, text = f
+        if tgt not in codes:
+            continue
+        pid = "pidme0000000" if nick == M.ME else pids.setdefault(nick, "pid" + b36(36 ** 8 + len(pids) * 7919)[-9:].rjust(9, "0"))
+        mo, d = map(int, (w or M.written(f)).split("."))
+        at = dt.datetime(2026, mo, d, 10, i % 60, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+        m, code, kind = codes[tgt]
+        x = {"id": f"{pid}-{b36(int(at.timestamp() * 1000))}", "pid": pid, "nick": nick, "kind": kind, "mkt": m, "code": code, "way": "up" if up else "down", "pct": pct, "days": days, "at": int(at.timestamp() * 1000), "rule": 1, "text": text}
+        if nick in M.INV:
+            x.update(char=True, ava=M.INV[nick]["ava"], title=M.INV[nick]["title"])
+        else:
+            x.update(ava=M.mc.ava_of(nick), conf=M.CONF_OF.get(i, 2))
+        umo, ud = map(int, until.split("."))
+        end = dt.date(2027 if umo < mo else 2026, umo, ud)
+        n = M.n10(tgt, up, pct, days)
+        x.update(base={"day": at.date().isoformat(), "close": 100}, until=(end - dt.timedelta(days=m == "us")).isoformat(), n=n)
+        if tgt in M.SMALL:
+            x["small"] = True
+        if state != "run":
+            res = {"state": state, "day": end.isoformat()}
+            if not x.get("small"):
+                res["pts"] = max(1, 10 - n) if state == "hit" else 0
+            if state == "hit" and n <= 2:
+                res["rare"] = True
+            x["res"] = res
+        items.append(x)
+    items.sort(key=lambda x: -x["at"])
+    shutil.rmtree(dst, ignore_errors=True)
+
+    def save(p, o):
+        p = os.path.join(dst, p)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fp:
+            json.dump(o, fp, ensure_ascii=False, separators=(",", ":"))
+    save("v1/fc/new.json", {"v": 1, "items": items[:100]})
+    for pid in {x["pid"] for x in items}:
+        me = [x for x in items if x["pid"] == pid]
+        save(f"v1/fc/m/{pid}.json", {"v": 1, "pid": pid, "nick": me[0]["nick"], "open": [x for x in me if "res" not in x], "done": [x for x in me if "res" in x]})
+    for m, c in {(x["mkt"], x["code"]) for x in items}:
+        save(f"v1/fc/t/{m}/{c.replace('^', '_')}.json", {"v": 1, "mkt": m, "code": c, "items": [x for x in items if (x["mkt"], x["code"]) == (m, c)]})
+    save("v1/fc/mark.json", {"v": 1, "lv": {pids[n]: g for n, g in M.GRADE_OF.items() if n in pids and g}, "big": {"kr": ["005930", "000660", "066570"], "us": ["NVDA", "TSLA", "AAPL", "SBUX", "V", "REGN"]}})
+    order = [(w, p, d) for d in (20, 40, 60) for w in "ud" for p in M.STEPS]
+    for m in ("kr", "us"):    # `10번 중 n번` 표 — 목업에 있는 대상만(실제 값은 quick-kr · quick-us 의 _n10.json)
+        rs = {}
+        for name, (mk, code, _) in codes.items():
+            r = M.RATES.get(name) or {}
+            if mk == m and all(f"{w}{p}_{d}" in r for w, p, d in order):
+                rs[code] = "".join("x" if r[f"{w}{p}_{d}"] == 10 else str(r[f"{w}{p}_{d}"]) for w, p, d in order)
+        save(f"{m}_n10.json", {"v": 2, "steps": list(M.STEPS), "days": [20, 40, 60], "rows": rs})
+    return len(items)
+
+
+def mock_board():
+    """실제 댓글 코드(board.js)와 가짜 로그인 · 가짜 서버(fakeapi.js) — 로그인 · 등록 · 신고까지 눌러 볼 수 있다."""
+    css, js, fake = (open(os.path.join(EXP, "comments", "board", f), encoding="utf-8").read().replace("</script", "<\\/script") for f in ("board.css", "board.js", "test/fakeapi.js"))
+    first = ('if(!/fakeapi=/.test(location.search)){var u=sessionStorage.getItem("fc-who")||"member";history.replaceState(null,"",location.pathname+(location.search?location.search+"&":"?")+"fakeapi="+u+location.hash);}else sessionStorage.setItem("fc-who",new URLSearchParams(location.search).get("fakeapi"));'
+             f'window.NF_BOARD_DATA="{PUB}";')
+    lock = '(function(a){Object.defineProperty(window,"NFAuth",{get:function(){return a;},set:function(){}});})(window.NFAuth);'   # 목업 틀의 테마 코드가 진짜 로그인으로 덮어쓰지 않게
+    return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
+
+
+def missing_images(h):
+    bad = []
+    for u in sorted(set(re.findall(re.escape(IMG) + r"fc/[\w.]+", h))):
+        try:
+            urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"User-Agent": "Newfact/1.0"}), timeout=20)
+        except OSError:
+            bad.append(u)
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--mock", action="store_true")
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    if a.mock:
+        n = mock_data(os.path.join(OUT, PUB))
+        before, after = mock_board()
+        path, _ = MYP.live_mock(before + body(True) + after, os.path.join(OUT, MOCK), TITLE)
+        print("[전망] 목업", path, "· 예시 전망", n)
+        return
+    b = dk.safe_js(body())
+    left = re.findall(r'(?:\.\./|["\'(]grade/|mock_)[^"\')\s]{0,60}', b)
+    if left:
+        sys.exit(f"목업 주소가 남음: {sorted(set(left))[:5]}")
+    with open(BODY, "w", encoding="utf-8") as f:
+        f.write(b)
+    print(f"[전망] 본문 {len(b.encode()) / 1024:.0f}KB")
+    if a.dry:
+        return
+    bad = missing_images(b)
+    if bad:
+        sys.exit(f"[전망] 그림이 아직 없음 {len(bad)}개: {bad[:3]}")
+    import publish_pages as PP
+    sys.exit(0 if PP.publish_one(KEY, TITLE, BODY, os.path.join(HERE, "data"), "fc_") else 1)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(EXP, "..", ".env"))
+    main()

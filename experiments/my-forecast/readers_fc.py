@@ -1,15 +1,17 @@
 """회원이 적은 전망(내가 생각한 전망 시나리오)의 하루 한 번 판정 — 받아 가기 · 기준 붙이기 · 판정 · 읽기 파일 고치기 (AI 0).
 
-    BOARD_ADMIN_KEY=… python experiments/my-forecast/readers_fc.py --data DIR --market kr us [--bars DIR] [--dry]
+    BOARD_ADMIN_KEY=… python experiments/my-forecast/readers_fc.py --data DIR --market kr us [--bots DIR] [--bars DIR] [--dry]
 
 --data = 간단 종목 파일 폴더(<DIR>/kr · <DIR>/us) · --bars = 시험용 10년 일봉 폴더(없으면 야후 — 그날 기준을 붙일 대상과 간단 종목 파일에 없는 대상만)
+--bots = 모의투자 상태 폴더(universe.json = 시가총액이 코스피 100위 선 이상인 종목 — 그 아래 종목의 전망은 점수에 세지 않는다)
 BOARD_API = 시험할 때 서버 주소. 서버(infra/board)와는 운영 키로만 주고받는다 — 계정 번호(uid)는 받지 않는다(전망 번호 pid 만).
 
 하는 일
   1) 지난번 뒤에 들어온 전망을 받아 장부(open)에 더한다. 탈퇴한 번호는 장부 · 달마다 결과에서 지우고 서버에 알린다.
   2) 기준 = 받은 시각 뒤에 처음 끝나는 장의 종가. 그날 종가가 나오면 기준일 · 판정일(기준일 + 20 · 40 · 60거래일) · 지난 10년 `10번 중 n번`을 붙인다.
-  3) 판정 = 가상 투자자 전망과 같은 함수(forecast_run.verdict_of) — 기간 안에 종가가 한 번이라도 폭에 닿으면 맞음, 점수 11 − n.
+  3) 판정 = 가상 투자자 전망과 같은 함수(forecast_run.verdict_of) — 기간 안에 종가가 한 번이라도 폭에 닿으면 맞음, 점수 10 − n(가장 낮은 값 1). 작은 종목(small)은 판정만 하고 점수 없음.
   4) 바뀐 전망이 실린 읽기 파일(회원 · 대상 · 모아 보기)에 기준 · 결과 칸을 붙여 다시 올리고, 올리는 사이에 들어온 전망을 서버가 다시 싣게 한다.
+  5) 회원마다 쌓인 점수 · 맞힌 수로 라벨 단계를 매겨(내려가지 않음) 읽기 파일 v1/fc/mark.json 에 큰 종목 목록과 함께 올린다.
 장부 = 서버의 비공개 버킷(book.json 진행 중 · done/<연>-<월>.json 결과). git 에 두지 않는다 — 탈퇴하면 지운다.
 업종 묶음(g-…)은 전망을 처음 받은 실행이 그날 구성을 그 줄(mem)에 고정하고, 그 종목들의 같은 비중 평균(sectors.average)을 기준일 = 100 으로 놓고 잰다.
 묶음의 `10번 중 n번`은 달마다 세어 둔 표(<DIR>/<시장>/_n10.json)에서 읽는다 — 구성 종목의 10년 일봉을 받지 않는다.
@@ -34,6 +36,10 @@ cal, T = R.cal, R.T
 BENCH = {"^GSPC": "US", "^KS11": "KOSPI", "^KQ11": "KOSDAQ"}     # 간단 종목 파일에 종가 줄이 있는 지수(나스닥은 10년 일봉으로)
 WAY = {"up": R.UP, "down": R.DN}
 RARE = 2                                                            # 10번 중 이만큼 이하를 맞히면 `드문 일을 맞힘`
+LEVEL_PTS = (10, 30)                                               # 신인 작가 · 초보 다큐 감독 = 점수
+LEVEL_Z = (2.38, 3.27, 3.91, 4.45, 4.92)                            # 전문 다큐 감독 ~ 거장 = 과거 기록으로 기대되는 것보다 더 맞힌 정도, 결과 30건부터
+LEVEL_MIN = 30
+MARK = "v1/fc/mark.json"
 KEEP = ("id", "pid", "kind", "mkt", "code", "way", "pct", "days", "at", "rule", "char")
 
 
@@ -75,8 +81,8 @@ def n10(hist, sym, row):
     return int(round(float((hi >= row["pct"] / 100).mean() if row["way"] == "up" else (lo <= -row["pct"] / 100).mean()) * 10))
 
 
-def settle(rows, board, hist, table=None):
-    """이 시장의 진행 중인 전망(rows — 고쳐 쓴다)에 기준을 붙이고 판정한다 → (새로 기준이 붙은 줄, 끝난 줄, 기다리는 까닭 세기). table = 그 시장의 `10번 중 n번` 표(묶음의 구성 · n)."""
+def settle(rows, board, hist, table=None, big=None):
+    """이 시장의 진행 중인 전망(rows — 고쳐 쓴다)에 기준을 붙이고 판정한다 → (새로 기준이 붙은 줄, 끝난 줄, 기다리는 까닭 세기). table = 그 시장의 `10번 중 n번` 표(묶음의 구성 · n) · big = 점수에 세는 종목 코드들."""
     m, based, ended, wait = board.m, [], [], {}
     for r in rows:
         if r["mkt"] != m:
@@ -101,6 +107,8 @@ def settle(rows, board, hist, table=None):
                     wait[why] = wait.get(why, 0) + 1
                 continue
             r.update(day=bd, until=cal.add_sessions(m, bd, r["days"]), close=by[bd], n=got)
+            if big and r["kind"] == "stock" and r["code"] not in big:
+                r["small"] = True      # 기준일의 선으로 고정
             based.append(r)
         v = R.verdict_of({"no": r["id"], "mkt": m, "code": r["code"], "dir": WAY[r["way"]], "pct": r["pct"], "n10": r["n"],
                           "day": r["day"], "until": r["until"], "rule_v": r.get("rule", 1)}, board, line or series(board, hist, r))
@@ -108,7 +116,9 @@ def settle(rows, board, hist, table=None):
             hit = v["result"] == "맞음"
             res = {"state": "hit" if hit else "miss" if v["result"] == "틀림" else "none", "day": v.get("hit_day") or board.day}
             if "far" in v:
-                res.update(far=v["far"], pts=v["pts"])
+                res["far"] = v["far"]
+                if not r.get("small"):
+                    res["pts"] = v["pts"]
             if hit:
                 res["close"] = v["close"]
                 if r["n"] <= RARE:
@@ -124,9 +134,35 @@ def note(r):
         out.update(base={"day": r["day"], "close": r["close"]}, until=r["until"], n=r["n"])
         if "mem" in r:
             out["base"]["mem"] = len(r["mem"])      # 묶음 = 종목 몇 개의 같은 비중 평균으로 쟀나(close 는 100)
+    if r.get("small"):
+        out["small"] = True
     if "res" in r:
         out["res"] = r["res"]
     return out
+
+
+def level(w):
+    """회원 하나의 쌓인 값 {pts, n 결과, hit, exp 기대, var} → 라벨 단계 0 ~ 7."""
+    lv = sum(w["pts"] >= p for p in LEVEL_PTS)
+    if w["n"] >= LEVEL_MIN and w["var"] > 0:
+        z = (w["hit"] - w["exp"]) / w["var"] ** 0.5
+        up = sum(z >= t for t in LEVEL_Z)
+        lv = max(lv, len(LEVEL_PTS) + up) if up else lv
+    return lv
+
+
+def tally(who, ended):
+    """끝난 전망을 회원마다 쌓고 라벨 단계를 다시 매긴다(내려가지 않음). 가상 투자자 · 작은 종목 · 판정 못 함은 세지 않는다."""
+    for r in ended:
+        if r.get("char") or r.get("small") or r["res"]["state"] == "none":
+            continue
+        w, p = who.setdefault(r["pid"], {"pts": 0, "n": 0, "hit": 0, "exp": 0.0, "var": 0.0, "lv": 0}), r["n"] / 10
+        w["pts"] += r["res"]["pts"]
+        w["n"] += 1
+        w["hit"] += r["res"]["state"] == "hit"
+        w["exp"], w["var"] = round(w["exp"] + p, 4), round(w["var"] + p * (1 - p), 4)
+    for w in who.values():
+        w["lv"] = max(w["lv"], level(w))
 
 
 def patch(f, notes, gone=()):
@@ -179,7 +215,7 @@ class Api:
         return self.call("GET" if obj is None else "PUT", "/v1/admin/forecast/book?p=" + p, obj)
 
 
-def run(api, data, markets, bars="", dry=False):
+def run(api, data, markets, bars="", dry=False, bots=""):
     book = api.book("book.json") or {"v": 1, "since": 0, "open": []}
     new, gone = api.dump(book["since"])
     have = {r["id"] for r in book["open"]}
@@ -187,12 +223,13 @@ def run(api, data, markets, bars="", dry=False):
     book["open"] = [r for r in book["open"] if r["pid"] not in gone] + fresh
     book["since"] = max([book["since"]] + [r["at"] for r in new])
     based, ended, wait, days = [], [], {}, {}
+    uni = N.load(os.path.join(bots, "universe.json")) if bots else {}
     for m in markets:
         board = T.Board(data, m)
         if not board.day or not cal.is_session(m, board.day):
             continue
         days[m] = board.day
-        b, e, w = settle(book["open"], board, R.History(board.day, bars), N.load(os.path.join(data, m, N.NAME)))
+        b, e, w = settle(book["open"], board, R.History(board.day, bars), N.load(os.path.join(data, m, N.NAME)), set(uni.get(m) or ()))
         based, ended = based + b, ended + e
         for k, v in w.items():
             wait[k] = wait.get(k, 0) + v
@@ -219,6 +256,13 @@ def run(api, data, markets, bars="", dry=False):
         rows = [r for r in old if r["pid"] not in gone] + months.get(k[5:12], [])
         if len(rows) != len(old):
             api.book(k, rows)
+    who = {p: w for p, w in (book.get("who") or {}).items() if p not in gone}
+    tally(who, ended)
+    book["who"] = who
+    mark = {"v": 1, "lv": {p: w["lv"] for p, w in who.items() if w["lv"]}, "big": {m: sorted(uni[m]) for m in ("kr", "us") if uni.get(m)}}
+    if mark["big"] and mark != api.file(MARK):
+        api.file(MARK, mark)
+        out["라벨"] = len(mark["lv"])
     api.book("book.json", book)
     if gone:
         api.call("POST", "/v1/admin/forecast/gone", {"pids": gone})
@@ -231,10 +275,11 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--market", nargs="+", default=["kr", "us"], choices=["kr", "us"])
     ap.add_argument("--bars", default="")
+    ap.add_argument("--bots", default="")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     api = Api(os.environ.get("BOARD_API") or "https://api.newfact.app", os.environ["BOARD_ADMIN_KEY"])
-    print("[forecast-members] " + json.dumps(run(api, a.data, a.market, a.bars, a.dry), ensure_ascii=False))
+    print("[forecast-members] " + json.dumps(run(api, a.data, a.market, a.bars, a.dry, a.bots), ensure_ascii=False))
 
 
 if __name__ == "__main__":

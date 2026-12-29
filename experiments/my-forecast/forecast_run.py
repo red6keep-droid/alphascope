@@ -432,7 +432,7 @@ def verdict_of(f, board, line=None):
             v = (p / by[f["day"]] - 1) * 100 * (1 if f["dir"] == UP else -1)
             far = max(far, v)
             if v >= f["pct"] - 1e-6:
-                return {**out, "result": "맞음", "hit_day": d, "close": p, "far": round(v, 2), "pts": 11 - f["n10"]}
+                return {**out, "result": "맞음", "hit_day": d, "close": p, "far": round(v, 2), "pts": max(1, 10 - f["n10"])}
         if line and line[-1][0] >= f["until"]:
             return {**out, "result": "틀림", "far": round(far, 2), "pts": 0}
     if cal.add_sessions(f["mkt"], f["until"], LATE) <= board.day:

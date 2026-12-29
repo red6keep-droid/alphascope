@@ -37,7 +37,7 @@ def fc(way=R.UP, pct=5, n10=4):
 def test_judge():
     until = fc()["until"]
     v = R.verdict_of(fc(), Board([100, 103, 105, 90], "2026-12-03"))
-    assert v["result"] == "맞음" and v["pts"] == 7 and v["hit_day"] == "2026-12-02", v
+    assert v["result"] == "맞음" and v["pts"] == 6 and v["hit_day"] == "2026-12-02", v
     assert R.verdict_of(fc(), Board([100, 104.9], "2026-12-01")) is None                      # 아직 닿지 않음
     v = R.verdict_of(fc(R.DN), Board([100, 96, 95], "2026-12-02"))
     assert v["result"] == "맞음", v
@@ -116,7 +116,7 @@ def test_member_forecast():
     rows = [row(), row(id="b-1", pid="b", way="down"), row(id="c-1", pid="c", at=at("2026-12-03T20:00:00")), row(id="d-1", pid="d", kind="sector", code="g-bio"), row(id="e-1", pid="e", mkt="kr")]
     based, ended, wait = M.settle(rows, Board([100, 103, 106], "2026-12-02"), Hist())
     assert [r["id"] for r in based] == ["a-1", "b-1"] and rows[0]["day"] == DAY and rows[0]["n"] == 0 and rows[0]["close"] == 100, based
-    assert [(r["id"], r["res"]["state"], r["res"]["pts"]) for r in ended] == [("a-1", "hit", 11)] and ended[0]["res"]["rare"], ended
+    assert [(r["id"], r["res"]["state"], r["res"]["pts"]) for r in ended] == [("a-1", "hit", 10)] and ended[0]["res"]["rare"], ended
     assert wait == {"묶음 구성 없음": 1} and "day" not in rows[2] and "day" not in rows[4], wait      # 아직 안 온 날 · 다른 시장은 그대로
     f = M.patch({"pid": "a", "open": [{"id": "a-1", "pid": "a", "text": "글"}, {"id": "a-2", "pid": "a"}], "done": []}, {r["id"]: M.note(r) for r in based + ended})
     assert [x["id"] for x in f["open"]] == ["a-2"] and f["done"][0]["res"]["state"] == "hit" and f["done"][0]["base"]["close"] == 100 and f["done"][0]["text"] == "글", f
@@ -148,9 +148,35 @@ def test_sector_group():
     assert len(based) == 1 and not ended and not wait and rows[0]["n"] == 4 and rows[0]["close"] == 100 and rows[0]["mem"] == ["A", "B", "C"], (based, ended, wait)
     t["sectors"]["g-bio"]["mem"] = ["A"]                                         # 구성이 바뀌어도 올라온 전망은 받은 날 구성으로
     based, ended, wait = M.settle(rows, B([100, 103, 103], "2026-12-02"), None, t)
-    assert ended[0]["res"]["state"] == "hit" and ended[0]["res"]["far"] == 6.43 and ended[0]["res"]["pts"] == 7 and M.note(ended[0])["base"]["mem"] == 3, ended
+    assert ended[0]["res"]["state"] == "hit" and ended[0]["res"]["far"] == 6.43 and ended[0]["res"]["pts"] == 6 and M.note(ended[0])["base"]["mem"] == 3, ended
     rows = [dict(r)]
     assert M.settle(rows, B([100, 103], "2026-12-01"), None, {**t, "rows": {}})[2] == {"표에 없음": 1} and "day" not in rows[0]
+
+
+def test_levels():
+    import readers_fc as M
+    end = lambda pid, n, state="hit", **k: {"pid": pid, "n": n, "res": {"state": state, "pts": 10 - n if state == "hit" else 0}, **k}  # noqa: E731
+    who = {}
+    M.tally(who, [end("a", 6), end("a", 5), end("b", 2, "miss"), end("c", 2, char=True), end("d", 2, small=True), end("e", 2, "none")])
+    assert who["a"]["pts"] == 9 and who["a"]["lv"] == 0 and set(who) == {"a", "b"}, who
+    M.tally(who, [end("a", 6)])
+    assert who["a"]["pts"] == 13 and who["a"]["lv"] == 1, who
+    M.tally(who, [end("h", 5) for _ in range(29)])
+    assert who["h"]["lv"] == 2, who["h"]                                          # 점수로는 초보 다큐 감독까지, 30건 전에는 더 오르지 않음
+    M.tally(who, [end("h", 5)])
+    assert who["h"]["lv"] == 7, who["h"]                                          # 30건 모두 맞음 = (30 − 15) ÷ √7.5 = 5.48
+    M.tally(who, [end("h", 5, "miss") for _ in range(60)])
+    assert who["h"]["lv"] == 7 and M.level(who["h"]) == 2, who["h"]               # 셈은 내려가도 라벨은 그대로
+
+
+def test_small():
+    import readers_fc as M
+    at = int(dt.datetime(2026, 11, 30, 20, tzinfo=dt.timezone.utc).timestamp() * 1000)
+    r = {"id": "a-1", "pid": "a", "kind": "stock", "mkt": "us", "code": "AAA", "way": "up", "pct": 5, "days": 20, "at": at, "rule": 1}
+    ended = M.settle([dict(r)], Board([100, 103, 106], "2026-12-02"), Hist(), None, {"BBB"})[1]
+    assert M.note(ended[0])["small"] and "pts" not in ended[0]["res"] and ended[0]["res"]["state"] == "hit", ended
+    ended = M.settle([dict(r)], Board([100, 103, 106], "2026-12-02"), Hist(), None, {"AAA"})[1]
+    assert "small" not in M.note(ended[0]) and ended[0]["res"]["pts"] == 10, ended
 
 
 def test_n10_table():

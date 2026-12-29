@@ -105,6 +105,16 @@
       if (m === 'POST') { st.seq++; v.rev++; v.orders.push({ id: st.seq, side: b.side, mkt: b.mkt, code: b.code, qty: b.qty, amt: b.amt, frm: b.from, lk: b.lk, at: now }); save(); return res(201, { no: st.seq, at: now, rev: v.rev }); }
       v.rev++; v.orders = v.orders.filter(function (x) { return x.id !== b.no; }); save(); return res(200, { no: b.no, at: now, rev: v.rev });
     }
+    if (path === '/v1/forecast' || path === '/v1/forecast/report') {   // 내가 생각한 전망 시나리오 — 서버(infra/board)의 답과 같은 꼴
+      var fc = st.fc = st.fc || { n: 0 }, pid = mode === 'empty' || mode === 'first' || mode === 'guest' ? 'pidmenew0000' : 'pidme0000000';
+      if (m === 'GET') return res(200, { open: true, pid: pid === 'pidmenew0000' && !fc.n ? null : pid, left: 3 - fc.n });
+      if ((e = writer())) return e;
+      if (path === '/v1/forecast/report') { if (String(b.id).indexOf(pid) === 0) return no(400, 'self', '내 전망은 신고할 수 없습니다.'); if (st.reported[b.id]) return no(409, 'same', '이미 신고했습니다.'); st.reported[b.id] = 1; save(); return res(200, { id: b.id, reported: true, hidden: false }); }
+      if ((e = check(b.text, '이야기', 2000))) return e;
+      if (fc.n >= 3) return no(429, 'daily', '전망은 하루 3건까지 올릴 수 있습니다.');
+      fc.n++; save();
+      return res(201, { item: { id: pid + '-' + now.toString(36), pid: pid, nick: st.me.nick, ava: st.me.ava || undefined, kind: b.kind, mkt: b.mkt, code: b.code, way: b.way, pct: b.pct, days: b.days, at: now, rule: 1, conf: b.conf, text: b.text.trim() }, left: 3 - fc.n });
+    }
     if (m === 'POST' && path === '/v1/post') {
       if ((e = check(b.title, '제목', 40) || check(b.text, '내용', 2000) || writer())) return e;
       it = { id: id(), nick: st.me.nick, ava: st.me.ava || undefined, text: b.text.trim(), created: now, up: 0, down: 0, seq: st.seq++, title: b.title.trim(), replies: 0 };
