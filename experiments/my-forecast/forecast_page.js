@@ -100,6 +100,10 @@
   }
   function avatars() { X.until(function () { return W.NFBoard; }).then(function (b) { $$('[data-fc-ava]', R).forEach(function (i) { i.src = b.avatar({ nick: i.getAttribute('data-fc-ava') }); }); }, function () {}); }   // 그림을 고르지 않은 회원 = 댓글과 같은 그림
 
+  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 전망 = `개인 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
+  var ALL = K.two ? '개인 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
+  function go(q, t) { return '<a class="fc-go" href="' + url(q) + '">' + t + '<i aria-hidden="true"></i></a>'; }
+
   /* 종목 봉차트 — 관심 탭과 같은 작은 봉차트(NFCandle.mini). 옆으로 밀어 지난 구간, 누르면 그날 종가, 오른쪽 위 = 전체 화면 */
   function charts(root) {
     $$('[data-fc-chart]', root).forEach(function (box) {
@@ -200,9 +204,8 @@
   // ---------------------------------------------------------------- 모아 보기
   function listView() {
     var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [];
-    R.innerHTML = '<span data-nf-board-off hidden></span><div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run">기다리는 중</button><button class="rt-subtab mf-res" type="button" data-r="done">결과 나옴</button></div>' + wait()
-      + '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
+    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span><div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run">기다리는 중</button><button class="rt-subtab mf-res" type="button" data-r="done">결과 나옴</button>' + (K.two ? go('me=1', '내 전망') : '') + '</div>' + wait() + FAB;
     function draw() {
       $$('.mf-tab', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === kd); }); $$('.mf-res', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.r === rs); });
       if (!all.ok) return;
@@ -219,7 +222,7 @@
   // ---------------------------------------------------------------- 전망을 연 화면
   function openView(id) {
     var pid = id.split('-')[0];
-    R.innerHTML = head('', url(), '모아 보기') + '<span data-nf-board-key="p-fc-' + id + '" hidden></span>' + wait();
+    R.innerHTML = head('', url(), ALL) + '<span data-nf-board-key="p-fc-' + id + '" hidden></span>' + wait();
     Promise.all([data('m/' + pid + '.json'), mark()]).then(function (a) {
       var m = a[0] || {}, f = merge((m.open || []).concat(m.done || []), function (x) { return x.pid === pid; }).filter(function (x) { return x.id === id; })[0];
       if (!f) { D.documentElement.classList.add('fc-gone'); put('<p class="fc-none">없거나 지워진 전망입니다.</p>'); return; }
@@ -235,8 +238,8 @@
   function gauge(g, s, top) { var r = [[0, 10], [10, 30]][g]; return r ? '<div style="margin:' + (top || 0) + 'px 0 ' + (top ? 0 : 8) + 'px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">' + fill(K.gauge[g], { P: ((s - r[0]) / (r[1] - r[0]) * 100).toFixed(1), S: s }) + '</div>' : ''; }   // 점수로 오르는 두 단계까지만
   function score(done) { return done.reduce(function (a, f) { return a + (f.res.pts || 0); }, 0); }
   function recordView(pid, me) {
-    R.innerHTML = '<span data-no-share="1" hidden></span>' + head(me ? '내 시나리오 기록' : '시나리오 기록', url(), '모아 보기') + wait();
-    var empty = function () { put(me ? K.intro : K.none.who); };   // 내 기록 = 처음 온 사람 소개 화면
+    R.innerHTML = '<span data-no-share="1" hidden></span>' + head(me ? (K.two ? '내 전망' : '내 시나리오 기록') : '시나리오 기록', url(), ALL) + wait();
+    var empty = function () { put(me ? K.intro + (K.two ? '<div class="fc-go-row">' + go('', '다른 사람들의 전망 보기') + '</div>' : '') : K.none.who); };   // 내 기록 = 처음 온 사람 소개 화면
     (me ? mine().then(function (r) { return r && (r.pid || (fresh()[0] || {}).pid); }) : Promise.resolve(pid)).then(function (p) {
       if (!p) return empty();
       return Promise.all([data('m/' + p + '.json'), mark()]).then(function (a) {
@@ -248,8 +251,17 @@
   }
   function record(pid, all, done, who, me) {
     var g = LV[pid] || 0, s = score(done), hit = done.filter(function (f) { return f.res.state === 'hit'; }).length, P = 1, N = Math.ceil(all.length / PER), gh = gauge(g, s, 12);
-    put('<div class="mf-me">' + face(who).replace(/^<span[^>]*>|<\/span>$/g, '') + '<b>' + esc(who.nick) + '</b>' + (who.char ? '' : '<a class="mf-gr is-big" href="' + url('label=1') + '">' + K.lvName[g] + '</a>') + '</div>'
-      + '<div style="margin:16px 0 0;">' + fill(K.card, { N: done.length, H: hit, S: s, G: who.char || !gh ? '' : gh }) + '</div><div class="mf-rec-top"></div><div data-fc-page></div>');
+    var two = K.two && me, card = '<div style="margin:16px 0 0;">' + fill(K.card, { N: done.length, H: hit, S: s, G: who.char || !gh ? '' : gh }) + '</div>';
+    if (K.two && !done.length) card = '';   // 결과가 나온 전망이 없으면 맞힌 수 · 점수 카드를 두지 않는다
+    put('<div class="mf-me">' + face(who).replace(/^<span[^>]*>|<\/span>$/g, '') + '<b>' + esc(who.nick) + '</b>' + (who.char ? '' : '<a class="mf-gr is-big" href="' + url('label=1') + '">' + K.lvName[g] + '</a>') + (two ? go('', ALL) : '') + '</div>'
+      + (two ? '<div class="rt-tabs" role="tablist" style="margin-top:14px;">' + [['rec', '내 시나리오 기록'], ['habit', '내 전망 분석']].map(function (t) { return '<button class="rt-tab" type="button" role="tab" data-me-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '')
+      + '<div data-me-pane="rec">' + card + '<div class="mf-rec-top"></div><div data-fc-page></div></div>' + (two ? '<div data-me-pane="habit" hidden></div>' + FAB : ''));
+    function tab(k) {
+      $$('[data-me-tab]', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.meTab === k); }); $$('[data-me-pane]', R).forEach(function (p) { p.hidden = p.dataset.mePane !== k; });
+      var p = $('[data-me-pane="habit"]', R); if (k === 'habit' && !p.firstChild) p.innerHTML = done.length ? W.NFHabit(all, K, X, function (f) { return info(f).name; }) : K.none.habit;
+      if (W.NFMidBlank) W.NFMidBlank();
+    }
+    if (two) { $$('[data-me-tab]', R).forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.meTab); history.replaceState(null, '', location.pathname + location.search + (b.dataset.meTab === 'habit' ? '#habit' : '')); }); }); tab(location.hash === '#habit' ? 'habit' : 'rec'); }
     function li(f) {
       var i = info(f), run = st(f) === 'run';
       return '<li><a class="mf-ri" href="' + url('id=' + f.id) + '"><span class="mf-rd">' + X.md(wrote(f)) + '</span><span class="mf-rm"><span class="mf-r1"><b>' + esc(i.name) + '</b><span class="mf-dir ' + (up(f) ? 'mf-up' : 'mf-dn') + '">' + signed(f) + ' 이상 ' + word(f) + '</span></span>'
@@ -267,7 +279,7 @@
 
   // ---------------------------------------------------------------- 라벨 설명 — 글 · 그림은 그대로 두고 내 상태만 채운다
   function labelView() {
-    R.innerHTML = head('라벨 설명', url('me=1'), '내 기록') + '<span data-nf-board-off hidden></span>' + K.label;
+    R.innerHTML = head('라벨 설명', url('me=1'), K.two ? '내 전망' : '내 기록') + '<span data-nf-board-off hidden></span>' + K.label;
     var slot = $('[data-fc-me]', R); function first() { slot.innerHTML = K.first; }
     mine().then(function (r) {
       if (!r || !r.pid) return first();
@@ -281,7 +293,7 @@
 
   // ---------------------------------------------------------------- 전망 글쓰기 — 상승이가 묻고 내 프로필 캐릭터가 답하는 대화
   function writeView() {
-    R.innerHTML = '<span data-no-share="1" hidden></span>' + head('내가 생각한 전망 글쓰기', url(), '모아 보기') + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
+    R.innerHTML = '<span data-no-share="1" hidden></span>' + head('내가 생각한 전망 글쓰기', url(), ALL) + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
     var CH = $('.mfx-chat', R), S, EDIT = '', busy = false, TB = {}, WH = {}, MINE = [], LEFT = null, FACE = '', DONE = 0, SIG = [], RUN = 0, STILL = W.matchMedia && W.matchMedia('(prefers-reduced-motion:reduce)').matches, TA = D.createElement('textarea');
     TA.placeholder = '왜 그렇게 될 것 같은지 이야기를 적어 주세요'; TA.maxLength = 2000; TA.addEventListener('input', function () { S.txt = TA.value; grow(); });
     function grow() { TA.style.height = 'auto'; TA.style.height = Math.min(TA.scrollHeight + 2, 260) + 'px'; }

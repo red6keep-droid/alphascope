@@ -35,6 +35,7 @@ MOCK, PUB = "mock_myfc-live.html", "fc-pub/"
 MOCK_WRITE = "mock_myfc-live-write.html"   # 전망 글쓰기 대화가 바로 열리는 목업
 UPS = "../../comments/output/stickers/c_up_{}.webp"
 ASKER = {"base": "laptop", "hi": "byebye", "find": "news", "wow": "surprised", "joy": "middle"}   # 대화에서 묻는 상승이 — base = 늘 쓰는 그림, 나머지 = 그 장면에서만(12-30 확정)
+MOCK_ONE, MOCK_MANY = "mock_myfc-live-one.html", "mock_myfc-live-many.html"   # 내 전망 — 처음 한 건을 쓴 뒤(분석 탭은 빈 화면) · 여덟 달 동안 29건이 쌓인 뒤
 MOCK_EMPTY = "mock_myfc-live-empty.html"   # 내 전망의 처음 화면(쓴 전망 없음)이 바로 열리는 목업
 IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
@@ -111,6 +112,42 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 @keyframes mfxOut{to{opacity:0;transform:translateX(16px);}}
 @keyframes mfxHit{0%{transform:scale(1);}35%{transform:scale(.93);}70%{transform:scale(1.04);}100%{transform:scale(1);}}
 @media (prefers-reduced-motion:reduce){.mfx-chat *{animation:none !important;transition:none !important;}}
+.fc-go{display:inline-flex;align-items:center;flex:none;min-height:32px;margin-left:auto;padding-right:3px;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:none;white-space:nowrap;}
+.fc-go i{width:6px;height:6px;margin-left:6px;border-top:1.5px solid #94A3B8;border-right:1.5px solid #94A3B8;transform:rotate(45deg);}
+.fc-go-row{display:flex;justify-content:center;margin:4px 0 12px;}.fc-go-row .fc-go{margin:0;min-height:44px;font-size:16px;line-height:24px;color:#111 !important;}
+.mf-me>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fh{word-break:keep-all;padding:0 0 70px;}
+.fh-box{padding:14px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;}
+.fh i{font-style:normal;}
+.fh-ra+.fh-ra{margin-top:18px;}
+.fh-ra-t{font-size:15px;line-height:23px;font-weight:700;color:#111;}
+.fh-ra-b{display:flex;gap:2px;height:16px;margin:6px 0;border-radius:4px;overflow:hidden;}
+.fh-ra-l,.fh-lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;line-height:20px;color:#6B7280;}
+.fh-ra-l b{color:#111;font-family:var(--num);}
+.fh-ra-l i,.fh-lg i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;}
+.fh-lg{margin-top:14px;font-size:13px;}
+.fh-w+.fh-w{margin-top:14px;}
+.fh-w-t,.fh-s-t,.fh-pr-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;line-height:23px;color:#111;}
+.fh-w-b{display:flex;height:10px;margin:4px 0;border-radius:3px;background:#F1F5F9;overflow:hidden;}
+.fh small{font-size:13px;line-height:19px;color:#6B7280;}
+.fh-s+.fh-s,.fh-pr+.fh-pr{margin-top:14px;padding-top:14px;border-top:1px solid #E2E8F0;}
+.fh-s-t span{font-size:14px;line-height:20px;color:#6B7280;}
+.fh-s-d{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:8px;}
+.fh-s-d>span{width:32px;text-align:center;}
+.fh-s-d i{display:block;width:26px;height:26px;margin:0 auto 2px;border-radius:50%;color:#fff;font-size:11px;line-height:26px;}
+.fh-s-d small{display:block;font-size:12px;line-height:16px;}.fh-s-d small b{color:#15803D;}
+.fh-more summary{min-height:44px;margin-top:10px;font-size:15px;line-height:44px;text-align:center;color:#111;cursor:pointer;list-style:none;}
+.fh-m{display:flex;justify-content:space-around;align-items:flex-end;border:0;}
+.fh-m>div{width:30px;text-align:center;font-family:var(--num);}
+.fh-m b{display:block;font-size:13px;line-height:19px;color:#111;}
+.fh-m i{display:block;width:20px;margin:0 auto 1px;}
+.fh-m span{display:block;margin-top:4px;font-size:13px;line-height:19px;color:#6B7280;}
+.fh-pr-r{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;line-height:20px;color:#111;}
+.fh-pr-r em{flex:none;width:98px;font-style:normal;color:#6B7280;}
+.fh-pr-r b{flex:none;width:36px;text-align:right;font-family:var(--num);}
+.fh-pr-r.is-cmp b{font-weight:400;}
+.fh-tr{flex:1;height:8px;border-radius:3px;background:#F1F5F9;overflow:hidden;}.fh-tr i{display:block;height:8px;border-radius:3px;}
+[data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
 </style>"""
 
@@ -172,6 +209,7 @@ def record_card():
 
 NONE = {"run": ("아직 기다리는 전망이 없습니다", "전망을 적으면 여기에 모입니다", "my_empty_posts"),
         "done": ("아직 결과가 나온 전망이 없습니다", "판정하는 날이 지나면 여기에 모입니다", "mi_empty_profit"),
+        "habit": ("아직 분석할 전망이 없습니다", "첫 결과가 나오면 여기에 정리됩니다", "my_empty_report"),
         "who": ("아직 올린 시나리오가 없습니다", "전망을 올리면 여기에 모입니다", "my_empty_posts")}   # 모아 보기 두 탭 · 다른 회원의 기록 — 빈 화면 공통 꼴(mock_my_page.empty_tab)
 
 
@@ -196,6 +234,12 @@ def fc_pop(key, title, char, lines, ok, small=""):
             + f'<span class="cv-tbtns"><button class="cv-tno" type="button" data-mi-close="1">취소</button><button class="cv-tyes" type="button" data-mi-close="1">{ok}</button></span></div></div>')
 
 
+def habit_parts():
+    """내 전망 분석(forecast_habit.js)이 쓰는 조각 — 질문 카드 · 그래프 제목 · 분석이 말풍선. %Q% 질문 · %A% 답 · %H% 내용."""
+    return {"card": M.cards.question_card("%Q%", "%A%", "neutral", "#111", [("%H%", "html")], opened=True), "title": f"{dk.CHART_TITLE_M}%T%</span>",
+            "say": M.says("%S%"), "top": '<div style="margin:16px 0 14px;">' + M.cheer_bubble("%1%", "%2%", img="grade/mid_question.webp", alt="분석이") + "</div>"}
+
+
 def kit(mock):
     here = MOCK if mock else f"/p/{KEY}.html"
     label, first = label_body()
@@ -204,7 +248,7 @@ def kit(mock):
     arrow = lambda path: f'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'  # noqa: E731
     pop = fc_pop
     clip = re.search(r"var CLIP='(.*?)';", WR.JS).group(1)
-    k = {"here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "", "why": PUB if mock else "",
+    k = {"two": mock, "habit": habit_parts(), "here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "", "why": PUB if mock else "",
          "up": dk.UP, "down": dk.DOWN, "multi": dk.MULTI, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "tip": dk.tip("%T%"),
          "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
@@ -236,7 +280,7 @@ def fix(h):
 
 
 def body(mock=False):
-    js = [open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("settle.js", os.path.join(EXP, "mock-invest")), ("forecast_page.js", HERE))]
+    js = [open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("settle.js", os.path.join(EXP, "mock-invest")), ("forecast_habit.js", HERE), ("forecast_page.js", HERE))]
     data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-win|cv-btns|cv-yes", l)).replace("<style>", "")
     css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}</style>") + CSS
@@ -324,6 +368,58 @@ def mock_data(dst):
     return len(items)
 
 
+def mock_mine():
+    """내 전망 예시 둘 — (한 건, 결과 없음) · (여덟 달 동안 쌓인 것). 정한 씨앗으로 만든 가짜 기록이고 화면의 수는 모두 여기서 센다."""
+    import random
+    r, kst = random.Random(77), dt.timezone(dt.timedelta(hours=9))
+    why = json.load(open(os.path.join(HERE, "why_files.json"), encoding="utf-8"))
+    pool = {s: [x for m in why.values() for f in m.values() for x in f["r"] if x["s"] == s] for s in ("up", "dn")}
+    code = {"삼성전자": ("kr", "005930", "stock"), "SK하이닉스": ("kr", "000660", "stock"), "엔비디아": ("us", "NVDA", "stock"), "테슬라": ("us", "TSLA", "stock"), "애플": ("us", "AAPL", "stock"),
+            "코스피": ("kr", "^KS11", "index"), "나스닥": ("us", "^IXIC", "index")}
+    up_rate = {"삼성전자": .9, "SK하이닉스": 1, "엔비디아": 1, "테슬라": 0, "애플": .6, "코스피": .5, "나스닥": .7}
+    pick = {"요즘 일어난 일": 7, "주가 움직임": 5, "업계 사정": 4, "시장 분위기": 3, "회사 실적": 2}
+
+    def one(t, up, day, days):
+        m, c, kind = code[t]
+        pct = next((p for p in M.STEPS if f"{'u' if up else 'd'}{p}_{days}" in M.RATES[t] and M.n10(t, up, p, days) <= r.choice((4, 6, 6))), 10)
+        at = int(dt.datetime(day.year, day.month, day.day, 21, r.randrange(60), tzinfo=kst).timestamp() * 1000)
+        ws = []
+        for cat in dict.fromkeys(r.choices(list(pick), weights=list(pick.values()), k=r.choice((0, 1, 2, 2, 3)))):
+            xs = [x for x in pool["up" if up else "dn"] if x["c"] == cat]
+            if xs:
+                ws.append({"c": cat, "s": "up" if up else "dn", "t": r.choice(xs)["t"], "d": day.isoformat()})
+        x = {"id": f"pidme0000000-{at:x}"[:21], "pid": "pidme0000000", "nick": M.ME, "ava": M.mc.ME_AVA, "kind": kind, "mkt": m, "code": c, "way": "up" if up else "down", "pct": pct, "days": days, "at": at, "rule": 1,
+             "text": "예시로 넣은 전망입니다.", "conf": r.choice((1, 2, 2, 3, 3)), "n": M.n10(t, up, pct, days), "until": (day + dt.timedelta(days=days * 7 // 5 + 2)).isoformat()}
+        if ws:
+            x["why"] = ws
+        return x
+    today, day, last, got = dt.date(2026, 12, 29), dt.date(2026, 5, 4), {}, []
+    while day < today:
+        t = r.choices(list(code), weights=(8, 5, 8, 6, 3, 5, 3))[0]
+        days = r.choice((20, 20, 20, 40, 60))
+        if last.get((t, days), "") < day.isoformat():
+            x = one(t, r.random() < up_rate[t], day, days)
+            last[(t, days)] = x["until"]
+            if x["until"] <= today.isoformat():
+                win = r.random() < x["n"] / 10 - (.05 if x["way"] == "up" else .2)
+                x["res"] = {"state": "hit" if win else "miss", "day": x["until"], "pts": max(1, 10 - x["n"]) if win else 0}
+                if win and x["n"] <= 2:
+                    x["res"]["rare"] = True
+            got.append(x)
+        day += dt.timedelta(days=r.choice((3, 5, 6, 8)))
+    first = one("삼성전자", True, today, 20)
+    f = lambda xs: {"v": 1, "pid": "pidme0000000", "nick": M.ME, "open": [x for x in xs if "res" not in x], "done": [x for x in xs if "res" in x]}  # noqa: E731
+    return f([first]), f(got)
+
+
+def mine_script(o):
+    """내 기록 파일만 예시로 바꿔 답한다 — 나머지 자료는 실제 목업 파일."""
+    s = sum(x["res"]["pts"] for x in o["done"])
+    mark = {"v": 1, "lv": {"pidme0000000": 2 if s >= 30 else 1 if s >= 10 else 0}, "big": {"kr": ["005930", "000660"], "us": ["NVDA", "TSLA", "AAPL"]}}
+    return ('<script>if(!location.search)history.replaceState(null,"","?me=1"+location.hash);(function(r){window.fetch=function(u,o){if(/fc\\/mark/.test(String(u)))return Promise.resolve(new Response(\'' + json.dumps(mark) + '\'));return /fc\\/m\\/pidme0000000/.test(String(u))?Promise.resolve(new Response(JSON.stringify('
+            + json.dumps(o, ensure_ascii=False).replace("</", "<\\/") + '))):r(u,o);};})(window.fetch.bind(window));</script>')
+
+
 def mock_board():
     """실제 댓글 코드(board.js)와 가짜 로그인 · 가짜 서버(fakeapi.js) — 로그인 · 등록 · 신고까지 눌러 볼 수 있다."""
     css, js, fake = (open(os.path.join(EXP, "comments", "board", f), encoding="utf-8").read().replace("</script", "<\\/script") for f in ("board.css", "board.js", "test/fakeapi.js"))
@@ -353,7 +449,8 @@ def main():
         n = mock_data(os.path.join(OUT, PUB))
         before, after = mock_board()
         page = body(True)
-        for name, go in ((MOCK, ""), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
+        one, many = mock_mine()
+        for name, go in ((MOCK, ""), (MOCK_ONE, mine_script(one)), (MOCK_MANY, mine_script(many)), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
             path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
             pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
             with open(path, "w", encoding="utf-8") as f:
