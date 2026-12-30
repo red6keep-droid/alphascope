@@ -40,6 +40,7 @@ IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
 HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
 SEE = '동의하지 않아도 전망을 읽을 수 있습니다. <a href="/p/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>'
+KEEP = "결과를 보고 고치면 전망의 의미가 없어져서, 등록한 뒤에는 고치거나 지울 수 없습니다."
 QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
 CSS = """<style>
 .fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
@@ -215,11 +216,11 @@ def kit(mock):
          "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
-         "asker": {k: UPS.format(n) for k, n in ASKER.items()}, "myFace": [WR.my_face(g) for g in range(8)],
+         "asker": {k: UPS.format(n) for k, n in ASKER.items()},
          "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1"), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
-                  "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
-                  "send1": pop("send1", "이 시나리오로<br>등록할까요?", "up_walk", ["전망과 판정 결과를 보관해 점수와 라벨을 매깁니다.", "프로필과 함께 모두에게 공개됩니다.", "고치거나 지울 수 없고, 탈퇴하면 바로 지워집니다."], "동의하고 등록", SEE),   # 처음 한 번 — 동의를 합친 등록 창
+                  "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", [KEEP, "등록하시면 모두에게 공개됩니다."], "등록"),
+                  "send1": pop("send1", "이 시나리오로<br>등록할까요?", "up_walk", ["전망과 판정 결과를 보관해 점수와 라벨을 매깁니다.", KEEP, "등록하시면 프로필과 함께 모두에게 공개되고, 탈퇴하면 바로 지워집니다."], "동의하고 등록", SEE),   # 처음 한 번 — 동의를 합친 등록 창
                   "react1": pop("react1", "내 생각을<br>남길까요?", "up_walk", ["누른 버튼을 보관해 버튼마다 합계를 보여 줍니다.", "누가 눌렀는지는 보이지 않습니다.", "탈퇴하면 바로 지워지고 합계만 남습니다."], "동의하고 누르기", SEE),
                   "report": pop("report", "이 전망을<br>신고할까요?", "mid_explain", ["신고가 3번 쌓이면 자동으로 가려집니다."], "신고")},
          "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}

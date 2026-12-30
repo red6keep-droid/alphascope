@@ -281,23 +281,26 @@
 
   // ---------------------------------------------------------------- 전망 글쓰기 — 상승이가 묻고 내 프로필 캐릭터가 답하는 대화
   function writeView() {
-    R.innerHTML = '<span data-no-share="1" hidden></span>' + head('전망 글쓰기', url(), '모아 보기') + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
-    var CH = $('.mfx-chat', R), S, EDIT = '', busy = false, TB = {}, WH = {}, MINE = [], LEFT = null, G = 0, FACE = '', DONE = 0, SIG = [], RUN = 0, STILL = W.matchMedia && W.matchMedia('(prefers-reduced-motion:reduce)').matches, TA = D.createElement('textarea');
+    R.innerHTML = '<span data-no-share="1" hidden></span>' + head('내가 생각한 전망 글쓰기', url(), '모아 보기') + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
+    var CH = $('.mfx-chat', R), S, EDIT = '', busy = false, TB = {}, WH = {}, MINE = [], LEFT = null, FACE = '', DONE = 0, SIG = [], RUN = 0, STILL = W.matchMedia && W.matchMedia('(prefers-reduced-motion:reduce)').matches, TA = D.createElement('textarea');
     TA.placeholder = '왜 그렇게 될 것 같은지 이야기를 적어 주세요'; TA.maxLength = 2000; TA.addEventListener('input', function () { S.txt = TA.value; grow(); });
     function grow() { TA.style.height = 'auto'; TA.style.height = Math.min(TA.scrollHeight + 2, 260) + 'px'; }
     function reset(all) { var o = S || {}; S = { kind: all ? '' : o.kind, nat: all ? '' : o.nat, t: all ? null : o.t, find: '', ch: [], dir: '', days: 0, pct: 0, txt: '', txtOk: false, conf: 0, done: null }; TA.value = ''; }
     reset(true);
-    mine().then(function (r) {   // 내 라벨 얼굴 · 오늘 남은 수 · 아직 기다리는 내 전망
+    mine().then(function (r) {   // 오늘 남은 수 · 아직 기다리는 내 전망
       if (!r) return; LEFT = r.left; if (!r.pid) return;
-      return Promise.all([data('m/' + r.pid + '.json'), mark()]).then(function (a) { MINE = merge(a[0] && a[0].open, function (x) { return x.pid === r.pid; }); G = LV[r.pid] || 0; });
-    }).catch(function () {}).then(function () { if (LEFT === 0) board().then(function (b) { b.say('전망은 하루 3건까지 올릴 수 있습니다.'); }); faces(); });
+      return Promise.all([data('m/' + r.pid + '.json'), mark()]).then(function (a) { MINE = merge(a[0] && a[0].open, function (x) { return x.pid === r.pid; }); });
+    }).catch(function () {}).then(function () { if (LEFT === 0) board().then(function (b) { b.say('전망은 하루 3건까지 올릴 수 있습니다.'); }); });
     mark();
-    function faces() { $$('.mfx-row.me img.av', CH).forEach(function (i) { i.src = FACE || K.myFace[G]; }); }
-    board().then(function (b) { return b.me().then(function (m) { if (m && m.nick) { FACE = b.avatar(m); faces(); } }); }).catch(function () {});   // 내 쪽 = 프로필 캐릭터, 로그인 전이면 라벨 얼굴
+    function faces() { $$('.mfx-row.me img.av', CH).forEach(function (i) { if (FACE) { i.src = FACE; i.style.visibility = ''; } }); }
+    function profile() {   // 내 쪽 얼굴 = 내 프로필 그림. 로그인이 되살아난 뒤에 물어야 한다(그 전에는 로그인 안 한 것으로 답함). 로그인 전 = 댓글의 기본 그림
+      return board().then(function (b) { return Promise.resolve(W.NFAuth && W.NFAuth.ready ? W.NFAuth.ready() : null).then(function () { return b.me(); }).catch(function () { return null; }).then(function (m) { FACE = b.avatar(m || {}); }); }).catch(function () { FACE = K.face + 'a01.webp'; }).then(faces);
+    }
+    profile();
 
     function el(t, c, h) { var e = D.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
     function btn(c, h, f) { var b = el('button', c, h); b.type = 'button'; b.addEventListener('click', f); return b; }
-    function line(me, cls) { var r = el('div', 'mfx-row' + (me ? ' me' + (cls ? ' ' + cls : '') : '')), im = el('img', 'av'); im.src = me ? FACE || K.myFace[G] : K.asker[cls] || K.asker.base; im.alt = me ? '나' : '상승이'; var c = el('div', 'col'); r.appendChild(im); r.appendChild(c); CH.appendChild(r); return c; }
+    function line(me, cls) { var r = el('div', 'mfx-row' + (me ? ' me' + (cls ? ' ' + cls : '') : '')), im = el('img', 'av'); if (!me) im.src = K.asker[cls] || K.asker.base; else if (FACE) im.src = FACE; else im.style.visibility = 'hidden'; im.alt = me ? '나' : '상승이'; var c = el('div', 'col'); r.appendChild(im); r.appendChild(c); CH.appendChild(r); return c; }
     function ask(h, mood) { var c = line(false, mood); c.appendChild(el('div', 'mfx-bub', h)); return c; }
     function me(h, key) { var c = line(true), b = key ? btn('mfx-bub', h, function () { EDIT = key; draw(); }) : el('div', 'mfx-bub', h); if (!key) b.style.cursor = 'default'; c.appendChild(b); return b; }
     function inbox(ed, his) { var d = el('div', 'mfx-in ' + (his ? 'mfx-left' : 'mfx-right') + (ed ? ' mfx-re' : '')); CH.appendChild(d); return d; }
@@ -333,7 +336,7 @@
     /* 고르는 답 — 아직 안 골랐거나 다시 고르는 중(EDIT)이면 답 말풍선들, 아니면 고른 답 하나(누르면 다시 고름). true = 아직 답이 없어 여기서 멈춤 */
     function choice(key, has, cur, opts, pick, his) {   // his = 상승이가 내놓는 보기(왼쪽, 얼굴 없이) — 고르면 그때 내 캐릭터가 나와 답한다
       if (has && EDIT !== key) { me(cur, S.done ? '' : key); return false; }
-      var c = line(!his, his ? '' : has ? 'mfx-re' : ''); if (his) { c.parentNode.className += ' mfx-opts' + (has ? ' mfx-re' : ''); c.previousSibling.alt = ''; } c.className += ' mfx-two';   // 보기 · 답 = 두 줄로 나란히, 홀수면 마지막 것이 한 줄 전체
+      var c = line(!his, his ? '' : has ? 'mfx-re' : ''); if (his) { c.parentNode.className += ' mfx-opts' + (has ? ' mfx-re' : ''); c.previousSibling.alt = ''; } if (opts.every(function (o) { return o[1].replace(/<small>.*?<\/small>|<[^>]+>/g, '').length < 10; })) c.className += ' mfx-two';   // 짧은 답(모두 9자까지)만 2열 — 홀수면 마지막 것이 한 줄 전체. 하나라도 길면 아래로
       opts.forEach(function (o) { var b = btn('mfx-bub' + (o[2] ? ' mfx-opt' : '') + (has && o[3] ? ' is-on' : ''), o[1], function () { if (c.classList.contains('mfx-tap') || pick(o[0], 1) === false) return; tap(b, function () { pick(o[0]); EDIT = ''; draw(); }); }); c.appendChild(b); });
       if (has) c.appendChild(btn('mfx-bub mfx-keep', '그대로 둘게요', function () { EDIT = ''; draw(); }));
       return !has;
@@ -448,10 +451,10 @@
       var small = S.t.kind === 'stock' && BIG[S.t.mkt] && BIG[S.t.mkt].indexOf(S.t.code) < 0;
       c.className += ' mfx-full'; c.appendChild(el('div', 'mfx-card is-' + (u ? 'up' : 'dn'), '<p class="mfx-line">' + nm + josa(S.t.name, '은', '는') + ' ' + end() + '까지 ' + S.pct + '% 이상 <span class="' + (u ? 'u' : 'd') + '">' + dw + '</span>할 것 같습니다.</p><p class="mfx-past">과거 기록 <b>10번 중 ' + n + '번</b> — 지난 10년 동안 ' + MON[S.days] + '개월 안에 그렇게 된 횟수입니다</p>'
         + '<p class="mfx-conf">' + K.confIcon[u ? 0 : 1] + '<span>자신감</span><span class="mfx-cd">' + dots + '</span><b>' + K.confName[S.conf] + '</b></p><ul class="mfx-why">' + S.ch.map(function (x) { return '<li>' + esc(x.t) + '</li>'; }).join('') + '<li style="white-space:pre-line;">' + esc(S.txt.trim()) + '</li></ul>' + (small ? '<p class="mf-small" style="margin-top:8px;">' + K.smallWrite + '</p>' : '')));
-      if (!S.done) { h = line(false); h.parentNode.className += ' mfx-opts mfx-reg'; h.previousSibling.alt = ''; h.className += ' mfx-full'; var sb = btn('mf-send', '등록', function () { member(function (b) { mine().then(function (r) { var ok = r && r.agreed; if (!$('[data-mi-pop]', D.body)) pop(ok ? 'send' : 'send1', function () { send(!ok); }); }).catch(function (e) { said(b, e); }); }); }); sb.disabled = busy; h.appendChild(sb); return; }
+      if (!S.done) { h = line(false); h.parentNode.className += ' mfx-opts mfx-reg'; h.previousSibling.alt = ''; h.className += ' mfx-full'; var sb = btn('mf-send', '등록', function () { member(function (b) { profile(); mine().then(function (r) { var ok = r && r.agreed; if (!$('[data-mi-pop]', D.body)) pop(ok ? 'send' : 'send1', function () { send(!ok); }); }).catch(function (e) { said(b, e); }); }); }); sb.disabled = busy; h.appendChild(sb); return; }
       me('네, 등록할게요');
       ask('등록했어요! <b>' + until(S.done) + '</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.', 'joy');
-      var ce = line(true); ce.className += ' mfx-two'; ce.appendChild(btn('mfx-bub', '내 기록 보러 갈게요', function () { location.href = url('me=1'); })); ce.appendChild(btn('mfx-bub', '하나 더 써 볼게요', function () { EDIT = ''; reset(true); DONE = 0; SIG = []; draw(); W.scrollTo(0, 0); }));
+      var ce = line(true); ce.appendChild(btn('mfx-bub', '내 기록 보러 갈게요', function () { location.href = url('me=1'); })); ce.appendChild(btn('mfx-bub', '하나 더 써 볼게요', function () { EDIT = ''; reset(true); DONE = 0; SIG = []; draw(); W.scrollTo(0, 0); }));
     }
     function send(first) {   // first = 처음 등록할 때의 동의 창에서 `동의하고 등록`
       if (busy) return; busy = true; draw();
