@@ -648,21 +648,16 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 
 
 EV_HOOK = None
-EV_SIDES = (("same", "같은 쪽"), ("opp", "반대쪽"), ("said", "나온 의견"), ("flat", "알아 둘 일"))
 
 
 def evidence(inv, past_li):
-    """가상 투자자 전망의 근거 칸 — 세 덩어리: 투자법 조건(제목 없음) · 이슈(같은 쪽 · 반대쪽 · 나온 의견 · 알아 둘 일) · 지난 기록(12-30).
-    줄 = 재료 기록의 문장 그대로 + 날짜. 같은 쪽 · 반대쪽 = 글이 실제로 댄 줄, 나온 의견 = 누군가의 말 · 견해인 줄, 알아 둘 일 = 방향이 붙지 않은 사실."""
-    if EV_HOOK:   # 근거 줄마다 근거 풀이(펼침)를 붙인 꼴 — mock_write_alts.char_page 가 넣는다
+    """가상 투자자 전망의 근거 칸 — 전망과 같은 쪽 근거만(투자법 신호 + 글이 댄 재료) · 지난 기록(12-30 사용자). 반대쪽 재료는 전망 글 셋째 문단에 있다."""
+    if EV_HOOK:   # 줄을 누르면 팝업으로 풀이를 보여 주는 꼴 — mock_write_alts.char_page 가 넣는다
         return EV_HOOK(inv, past_li)
-
-    def rows(xs):
-        mark = {"up": ("is-up", "▲"), "dn": ("is-dn", "▼")}
-        return "".join(f'<li><em class="{mark[x["s"]][0] if x.get("s") in mark else ""}">{mark[x["s"]][1] if x.get("s") in mark else "·"}</em><span>{esc(x["t"])}</span><small>{x["d"]}</small></li>' for x in xs)
-    what = "".join(f'<div class="mf-ev-s">{lab}</div><ul class="mf-facts">{rows(inv["ev"][k])}</ul>' for k, lab in EV_SIDES if inv["ev"].get(k))
-    return (f'<p class="mf-ev-p">{esc(inv["trig_t"])}</p>'
-            f'<div class="mf-ev-h">이슈</div>{what}'
+    rows = [(inv["trig_t"], inv["trig_day"])] if (inv["trig_d"] == "up") == inv["up"] else []
+    rows += [(x["t"], x["d"]) for x in inv["ev"].get("same", [])]
+    li = "".join(f'<li><em class="">·</em><span>{esc(t)}</span><small>{d}</small></li>' for t, d in rows)
+    return (f'<ul class="mf-facts">{li}</ul>'
             f'<div class="mf-ev-h">지난 기록</div><p class="mf-ev-p">{esc(inv["rec"])}</p><ul class="mf-facts">{past_li}</ul>')
 
 

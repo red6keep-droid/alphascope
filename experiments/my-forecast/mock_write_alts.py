@@ -18,10 +18,6 @@ import sys
 import mock_my_forecast as M
 import design_kit as dk
 
-for _d in ("daily-report", "issue_store"):
-    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", _d))
-import hypo_pages as H  # noqa: E402  방향 아이콘(원인 카드와 같은 것)
-
 # 화살표가 여는 데이터 화면 = output/src/ 사본(12-03) — 원본 폴더(kr-market-report · daily-report · kr-stocks output)는 git 제외라 다른 PC 에 없다.
 # 사본 새로 = cp kr-market-report/output/kr_report_mock.html → src/kr_report.html · daily-report/output/daily_mock.html → src/daily.html · kr-stocks/output/000660 · 005930.html
 # 사본에 든 Firebase 웹 키는 지운다(커밋 훅 헌법 제11조 검사): sed -i '' -E 's/AIza[0-9A-Za-z_-]{30,}/KEY_REMOVED_IN_COPY/g' output/src/*.html
@@ -713,79 +709,50 @@ def types_page():
 
 
 CHAR_CSS = """<style>
-/* 근거 줄 = 증시 리포트 `왜 이런 움직임일까?` 카드의 줄 꼴(cause_card.factor): 회색 카드 하나 안에 줄마다 위 구분선 · 문장 아래 날짜 + 출처 라벨 · 묶음 제목 = 방향 아이콘 + 그 쪽 색 */
+/* 근거 줄 = 한 줄에 날짜 · 내용 · 끝 라벨, 자세한 내용이 있으면 화살표(누르면 팝업) — 12-30 사용자 */
 .mf-evx .mf-ev-box{margin:0;padding:4px 14px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;}
-.mf-evx .mf-ev-s{display:flex;align-items:center;gap:6px;margin:0;padding:10px 0;font-size:16px;line-height:24px;font-weight:700;color:#111;}
-.mf-evx .mf-ev-s.is-up{color:#D93025;}.mf-evx .mf-ev-s.is-dn{color:#1A73E8;}
-.mf-evx .mf-ev-it + .mf-ev-s{margin-top:14px;}
-.mf-evx .mf-ev-it{border-top:1px solid #E2E8F0;}
-.mf-evx .mf-ev-it:first-child{border-top:0;}
-.mf-evx .mfx-c{display:flex;align-items:center;gap:8px;margin:0;padding:10px 0;border:0;border-radius:0;background:none;cursor:default;}
+.mf-evx .mfx-c{display:flex;align-items:center;gap:8px;margin:0;padding:10px 0;border:0;border-top:1px solid #E2E8F0;border-radius:0;background:none;cursor:default;}
+.mf-evx .mf-ev-box > .mfx-c:first-child{border-top:0;}
 .mf-evx .mfx-c.has-go{cursor:pointer;}
 .mf-evx .mfx-c::after{display:none;}
-.mf-evx .mfx-c-b{flex:1;min-width:0;}
-.mf-evx .mfx-c-t{font-size:16px;line-height:24px;font-weight:400;}
-.mf-evx .mfx-c-n{margin:4px 0 0;color:#6B7280;}
-.mf-evx .mfx-c-n i{font-style:normal;font-size:11px;margin-right:4px;}
-.mf-evx .mfx-c-n i.u{color:#D93025;}.mf-evx .mfx-c-n i.d{color:#1A73E8;}
-.mf-evx .mfx-c-s{color:#6B7280;}
-.mf-evx .mfx-go{position:static;flex:none;width:20px;height:44px;margin:0;}
+.mf-evx .mfx-c-n{flex:none;width:38px;margin:0;color:#6B7280;}
+.mf-evx .mfx-c-t{flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:400;}
+.mf-evx .mfx-go{position:static;flex:none;width:20px;height:24px;margin:0;}
 .news-pop-body .mfx-y{padding-top:10px;}
 </style>"""
 
 
 def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
-    """가상 투자자 전망을 연 화면 — 근거 칸 세 덩어리(투자법 조건 = 제목 없음 · 이슈 · 지난 기록)의 줄마다 근거 풀이를 붙임(12-30 사용자: 근거 풀이 목업을 활용해 눈으로 보이게).
-    카드 · 펼친 모양 = 근거 풀이 유형 모음과 같은 것(whyUI) — 조건 = 선 그래프 + 문장(A) · 값이 바뀐 재료 = 막대(C) · 기사 · 공시 = 기사 풀이(F) · 지난 기록 = 막대. 풀이 자료 = char_samples.json 의 y 칸."""
+    """가상 투자자 전망을 연 화면 — 근거 칸 = 전망과 같은 쪽 근거만 한 카드에(투자법 신호 + 글이 댄 재료), 그 아래 지난 기록(12-30 사용자: 상승 전망이면 상승 쪽 근거만).
+    반대쪽 재료는 전망 글 셋째 문단에 있다. 풀이 자료 = char_samples.json 의 trig_y · rec_y 칸, 팝업 그림 = 근거 풀이(whyUI)."""
     why = {}
 
-    def text(side, day, lab, key, note=""):
-        """줄의 글 — 문장, 그 아래 (방향 표시) 날짜 + 출처 라벨, 덧붙일 말이 있으면 한 줄 더."""
-        mark = {"up": '<i class="u">▲</i>', "dn": '<i class="d">▼</i>'}.get(side, "")
-        return (f'<span class="mfx-c-b"><span class="mfx-c-t">{M.esc(key)}</span>'
-                f'<span class="mfx-c-n">{mark}{M.esc(day)}{" " if day else ""}{dk.pill(lab, "neutral", bare=True)}</span>'
-                + (f'<span class="mfx-c-s">{M.esc(note)}</span>' if note else "") + "</span>")
-
-    def card(side, day, lab, key, w):
-        """자세한 내용이 있는 줄 — 누르면 테마 팝업(data-news-pop)으로 보여 준다(12-30 사용자: 접는 방식 말고 팝업). 제목 = 그 줄 문장."""
+    def row(day, text, lab="", w=None):
+        """근거 한 줄 — 날짜 · 내용 · 끝 라벨. w(풀이)가 있으면 누를 때 테마 팝업(data-news-pop), 제목 = 그 줄 내용."""
+        inner = ((f'<span class="mfx-c-n">{M.esc(day)}</span>' if day else "") + f'<span class="mfx-c-t">{M.esc(text)}</span>'
+                 + (dk.pill(lab, "neutral", bare=True) if lab else ""))
+        if not w:
+            return f'<div class="mfx-c">{inner}</div>', ""
         w = dict(w)
         if w["kind"] == "line":
             w["html"], w["lead"] = why_line(w)
             del w["series"]
-        if day and w.get("src") == f"{day} 기준":   # 날짜는 줄에 이미 있음
-            del w["src"]
         k = str(len(why))
         why[k] = w
-        return (f'<div class="mf-ev-it"><button type="button" class="mfx-c has-go" data-news-pop="mf-ev-{k}">{text(side, day, lab, key)}<span class="mfx-go" aria-hidden="true"></span></button>'
-                f'<div data-news-pop-body="mf-ev-{k}" data-news-pop-title="{M.esc(key)}" data-why="{k}" hidden></div></div>')
-
-    def fact(x, mark):
-        """근거 줄 하나 — 펼쳐서 더 보여 줄 것(막대 · 값 표 · 다른 문장)이 있을 때만 팝업을 붙인다. 없으면 문장 + 날짜 · 라벨만(12-30 사용자: 열면 똑같은 내용이 나옴). mark = 방향이 섞인 묶음에서만 ▲▼."""
-        y, side = x["y"], x.get("s") if mark else None
-        if y["kind"] not in ("text", "article") or y.get("rows") or y.get("facts"):
-            return card(side, x["d"], x["k"], x["t"], y)
-        more = y.get("lead", "").replace(x["t"], "", 1).strip(" .").removesuffix("입니다")      # 문장 말고 더 있는 말(`12.17부터 여러 날 다뤄진 소식입니다`)
-        return f'<div class="mf-ev-it"><div class="mfx-c">{text(side, x["d"], x["k"], x["t"], more)}</div></div>'
-
-    def group(k, lab, xs):
-        """묶음 — 제목 앞 아이콘 · 색 = 그 묶음 줄들의 방향이 하나면 그 쪽, 섞였거나 없으면 중립."""
-        ds = {x.get("s") for x in xs}
-        d = ds.pop() if k in ("same", "opp") and len(ds) == 1 else None
-        icon = H.pop_icon({"up": "up", "dn": "down"}.get(d, "flat"))
-        return f'<div class="mf-ev-s{" is-" + d if d else ""}">{icon}{lab}</div>' + "".join(fact(x, not d) for x in xs)
+        return (f'<button type="button" class="mfx-c has-go" data-news-pop="mf-ev-{k}">{inner}<span class="mfx-go" aria-hidden="true"></span></button>',
+                f'<div data-news-pop-body="mf-ev-{k}" data-news-pop-title="{M.esc(text)}" data-why="{k}" hidden></div>')
 
     def evid(inv, past_li):
-        what = "".join(group(k, lab, inv["ev"][k]) for k, lab in M.EV_SIDES if inv["ev"].get(k))
-        day = re.match(r"[\d.]+", inv["trig_y"].get("src", ""))
+        rows = [row(inv["trig_day"], inv["trig_t"], "", inv["trig_y"])] if (inv["trig_d"] == "up") == inv["up"] else []   # 신호가 전망과 반대쪽이면 근거로 싣지 않음
+        rows += [row(x["d"], x["t"], x["k"]) for x in inv["ev"].get("same", [])]
+        rec = row("", f'{inv["pct"]}% 이상 {"상승" if inv["up"] else "하락"}, 10번 중 {inv["n"]}번', "", inv["rec_y"])
+        box = lambda rs: f'<div class="mf-ev-box">{"".join(r[0] for r in rs)}</div>' + "".join(r[1] for r in rs)   # noqa: E731
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
-        html_ = ('<div class="mfx mf-evx">'
-                 f'<div class="mf-ev-box">{card(None, day.group() if day else "", "투자법: " + inv["trig_n"], inv["trig_t"], inv["trig_y"])}</div>'
-                 f'<div class="mf-ev-h">이슈</div><div class="mf-ev-box">{what}</div>'
-                 f'<div class="mf-ev-h">지난 기록</div><div class="mf-ev-box">{card(None, "", "과거 기록", "과거 기록 10번 중 " + str(inv["n"]) + "번", {**inv["rec_y"], "lead": inv["rec"]})}</div></div>')
+        html_ = f'<div class="mfx mf-evx">{box(rows)}<div class="mf-ev-h">지난 기록</div>{box([rec])}</div>'
         js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
               "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));"
-              "h.previousElementSibling.addEventListener('click',function(){setTimeout(function(){document.querySelectorAll('.news-pop:not([hidden]) .mfx-y-chart *').forEach(function(x){if(x.scrollWidth>x.clientWidth+20&&/auto|scroll/.test(getComputedStyle(x).overflowX))x.scrollLeft=x.scrollWidth;});},0);});});})();</script>")   # 그래프는 가장 늦은 날부터 보이게
+              "document.querySelector('[data-news-pop=\"'+h.getAttribute('data-news-pop-body')+'\"]').addEventListener('click',function(){setTimeout(function(){document.querySelectorAll('.news-pop:not([hidden]) .mfx-y-chart *').forEach(function(x){if(x.scrollWidth>x.clientWidth+20&&/auto|scroll/.test(getComputedStyle(x).overflowX))x.scrollLeft=x.scrollWidth;});},0);});});})();</script>")   # 그래프는 가장 늦은 날부터 보이게
         return CSS + CHAR_CSS + html_ + js
 
     M.EV_HOOK = evid
