@@ -1,0 +1,89 @@
+name: Forecast redo (가상 투자자 전망 다시 내기 · 손으로)
+
+# 그날 마감 뒤 실행(mock-invest.yml)이 이미 지나간 날의 가상 투자자 전망을 다시 낸다 — 손으로만 돈다.
+# bots-state 의 forecast30/ 을 적어 준 커밋(그날 실행 직전)의 것으로 되돌린 뒤, 지금 종목 자료로 forecast_run.py --judge 를 돌리고 저장한다.
+# 되돌리기 전 기록은 bots-state 이력에 남는다(force 없음). 종목 자료의 날짜가 되돌린 상태의 마지막 날보다 새로워야 새 전망이 나온다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      market:
+        description: 시장(kr · us)
+        required: true
+        type: choice
+        options: [kr, us]
+      from:
+        description: bots-state 커밋(그날 실행 직전 — 이 커밋의 forecast30 에서 시작)
+        required: true
+        type: string
+      post:
+        description: 검사를 넘은 글을 서버에 올림(공개)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mock-invest
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: '1'
+  STATE: /tmp/bots/trial30
+  FCST: /tmp/bots/forecast30
+  MARKET: ${{ inputs.market }}
+  FROM: ${{ inputs.from }}
+  POST: ${{ inputs.post }}
+
+jobs:
+  redo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Load state (bots-state) · forecast30 되돌리기
+        env:
+          STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
+        run: |
+          [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음"; exit 1; }
+          echo "$FROM" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::커밋 꼴이 아님"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host state-repo\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/state_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+          git clone -q --depth 40 --branch bots-state state-repo:red6keep-droid/alphascope-state.git /tmp/bots
+          cd /tmp/bots
+          git cat-file -e "$FROM^{commit}" || { echo "::error::최근 40커밋 안에 그 커밋이 없음"; exit 1; }
+          git rm -rq --ignore-unmatch forecast30 && git checkout -q "$FROM" -- forecast30
+          echo "forecast30 ← $(git log -1 --format='%h %s' "$FROM")"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Forecast (AI 판단 갈래)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          BOARD_ADMIN_KEY: ${{ secrets.BOARD_ADMIN_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          pip install -q -r experiments/daily-report/requirements.txt "yfinance>=1.3.0,<2"
+          mkdir -p /tmp/qd
+          for m in kr us; do git fetch -q --depth 1 origin "quick-$m" && git archive FETCH_HEAD "$m" | tar -x -C /tmp/qd; done
+          bash experiments/mock-invest/fetch_facts.sh state-repo:red6keep-droid/alphascope-state.git /tmp/facts
+          git remote add state state-repo:red6keep-droid/alphascope-state.git 2>/dev/null || true
+          AI="--judge"; [ "$POST" = "true" ] || AI="--judge --no-post"
+          python experiments/my-forecast/forecast_run.py --data /tmp/qd --facts /tmp/facts --bots "$STATE" --state "$FCST" --market "$MARKET" $AI
+
+      - name: Save state (bots-state, 이력 남김)
+        run: |
+          cd /tmp/bots
+          git config user.name "alphascope-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A forecast30
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -q -m "bots forecast30 다시 내기 $MARKET $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -q origin HEAD:bots-state
+          echo "올림: bots-state forecast30"

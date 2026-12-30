@@ -5,7 +5,7 @@ name: Mock Invest (모의투자 정산 · 비공개)
 # 재료 = 공개 브랜치 quick-kr · quick-us 의 종목 파일 · 비공개 quick-records 의 한국 배당결정 공시 기록 · 재무와 이익 전망 등 저장값(fetch_facts.sh)(읽기만). 원/달러 = 우리 kr.json. AI 0 · 바깥 수집 0 · Blogger 0 · gh-pages 0.
 # 같은 30명의 보유 종목 지갑도 함께(hold_run.py — 시작 금액 · 투자법이 다르고 입금이 있음).
 # 결과 = 비공개 상태 저장소 bots-state 브랜치의 trial30/(모의투자) · hold30/(보유 종목) — 덧붙이기, 이력 남김(force 없음).
-# 이어서 같은 재료로 30명의 전망을 고르고 판정한다(my-forecast/forecast_run.py → forecast30/, 비공개 · AI 0). 바깥 요청 = 그날 뽑힌 대상과 지수의 10년 일봉만(야후, 한 시장에 많아야 몇 개).
+# 이어서 같은 재료로 30명의 전망을 고르고 판정한다(my-forecast/forecast_run.py → forecast30/ — 저장소 변수 FC_BOTS_AI · FC_BOTS_POST 를 켜면 AI 가 방향 · 글을 정하고 서버에 올림). 바깥 요청 = 그날 뽑힌 대상과 지수의 10년 일봉만(야후, 한 시장에 많아야 몇 개).
 # 시장마다 재료 날짜가 이미 정산한 날이면 재료를 받지 않고 끝난다. 시장을 시각으로 가리지 않는다 — 두 시장 다 보고 새 날짜만 정산.
 
 on:
@@ -32,7 +32,7 @@ jobs:
   settle:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
 
