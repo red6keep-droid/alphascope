@@ -86,9 +86,11 @@
   }
   function row(f, link) {
     var i = info(f);
-    return '<li class="mf-row' + (link ? ' is-fold' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
-      + '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (st(f) === 'hit' ? '' : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>'
-      + title(f, i, link) + win(f)
+    var hit = st(f) === 'hit', card = K.two && link && hit, rare = card && f.res.rare;   // 새 구성의 목록 = 맞힌 전망은 카드 바탕색 + 이름 줄에 점수 · 맞음 라벨(결과 상자 없음)
+    var tag = !card ? '' : (f.res.pts ? '<b class="mf-pt">+' + f.res.pts + '점</b>' : '') + '<span class="fc-hit">' + (rare ? K.pill.hit.replace('맞음', K.star + '맞음') : K.pill.hit) + '</span>';
+    return '<li class="mf-row' + (link ? ' is-fold' : '') + (card ? rare ? ' is-hit is-rare' : ' is-hit' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
+      + '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (hit ? tag : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>'
+      + title(f, i, link) + (card ? '' : win(f))
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
       + basis(f, i.name, !link) + thumbs(f)
       + (link ? '' : '<div class="fc-report"><button type="button" data-fc-report="' + esc(f.id) + '">신고</button></div>') + '</div></li>';
@@ -101,7 +103,7 @@
   function avatars() { X.until(function () { return W.NFBoard; }).then(function (b) { $$('[data-fc-ava]', R).forEach(function (i) { i.src = b.avatar({ nick: i.getAttribute('data-fc-ava') }); }); }, function () {}); }   // 그림을 고르지 않은 회원 = 댓글과 같은 그림
 
   /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 목록 = `투자자 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
-  var ALL = K.two ? '투자자 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
+  var ALL = K.two ? '투자자 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '" aria-label="전망 적기">' + K.pen + (K.two ? '전망' : '전망 적기') + '</a>';
   function go(q, t) { return '<a class="fc-go" href="' + url(q) + '">' + t + '<i aria-hidden="true"></i></a>'; }
 
   /* 종목 봉차트 — 관심 탭과 같은 작은 봉차트(NFCandle.mini). 옆으로 밀어 지난 구간, 누르면 그날 종가, 오른쪽 위 = 전체 화면 */
@@ -203,7 +205,7 @@
   function listView() {
     var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '기다리는 중'], ['done', '결과 나옴']], toTop = null;
     var bar = '<div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" role="tab" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
-    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span>' + (K.two ? '<div class="rt-tabs-wrap fc-top">' + bar + '<a class="fc-mine" href="' + url('me=1') + '">내 전망</a></div>' + X.tabs('data-r', RS, rs)
+    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span>' + (K.two ? '<div class="rt-tabs-wrap fc-top">' + bar + go('me=1', '내 전망') + '</div>' + X.tabs('data-r', RS, rs)
       : bar + '<div class="rt-sub">' + RS.map(function (r) { return '<button class="rt-subtab" type="button" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>') + wait() + FAB;
     if (K.two) toTop = X.stick($('.fc-top', R));
     function draw() {
@@ -253,12 +255,14 @@
     var g = LV[pid] || 0, s = score(done), hit = done.filter(function (f) { return f.res.state === 'hit'; }).length, P = 1, N = Math.ceil(all.length / PER), gh = gauge(g, s, 12);
     var two = K.two && me, card = '<div style="margin:16px 0 0;">' + fill(K.card, { N: done.length, H: hit, S: s, G: who.char || !gh ? '' : gh }) + '</div>';
     if (K.two && !done.length) card = '';   // 결과가 나온 전망이 없으면 맞힌 수 · 점수 카드를 두지 않는다
-    put('<div class="mf-me">' + face(who).replace(/^<span[^>]*>|<\/span>$/g, '') + '<b>' + esc(who.nick) + '</b>' + (who.char ? '' : '<a class="mf-gr is-big" href="' + url('label=1') + '">' + K.lvName[g] + '</a>') + (two ? go('', ALL) : '') + '</div>'
-      + (two ? '<div class="rt-tabs" role="tablist" style="margin-top:14px;">' + [['rec', '내 시나리오 기록'], ['habit', '내 전망 분석']].map(function (t) { return '<button class="rt-tab" type="button" role="tab" data-me-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '')
-      + '<div data-me-pane="rec">' + card + '<div class="mf-rec-top"></div><div data-fc-page></div></div>' + (two ? '<div data-me-pane="habit" hidden></div>' + FAB : ''));
+    var prof = face(who).replace(/^<span[^>]*>|<\/span>$/g, '') + '<b>' + esc(who.nick) + '</b>' + (who.char ? '' : '<a class="mf-gr is-big" href="' + url('label=1') + '">' + K.lvName[g] + '</a>');
+    if (two) { var tm = $('.pr-sticky .post-title-meta', D), old = tm && $('.fc-ttl', tm); if (old) old.remove(); if (tm) { tm.insertAdjacentHTML('afterbegin', '<span class="fc-ttl">' + prof + '</span>'); avatars(); } }   // 내 전망 = 별명 · 라벨은 제목 줄 오른쪽에
+    put((two ? '' : '<div class="mf-me">' + prof + '</div>')
+      + (two ? '<div class="fc-tabrow"><div class="rt-tabs" role="tablist">' + [['rec', '내 시나리오 기록'], ['habit', '내 전망 분석']].map(function (t) { return '<button class="rt-tab" type="button" role="tab" data-me-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + go('', ALL) + '</div>' : '')
+      + '<div data-me-pane="rec">' + (two ? '' : card) + '<div class="mf-rec-top"></div><div data-fc-page></div></div>' + (two ? '<div data-me-pane="habit" hidden></div>' + FAB : ''));
     function tab(k) {
       $$('[data-me-tab]', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.meTab === k); }); $$('[data-me-pane]', R).forEach(function (p) { p.hidden = p.dataset.mePane !== k; });
-      var p = $('[data-me-pane="habit"]', R); if (k === 'habit' && !p.firstChild) p.innerHTML = done.length ? W.NFHabit(all, K, X, function (f) { return info(f).name; }) : K.none.habit;
+      var p = $('[data-me-pane="habit"]', R); if (k === 'habit' && !p.firstChild) p.innerHTML = done.length ? card + W.NFHabit(all, K, X, function (f) { return info(f).name; }) : K.none.habit;   // 맞힌 수 · 점수 카드는 분석 탭 맨 위
       if (W.NFMidBlank) W.NFMidBlank();
     }
     if (two) { $$('[data-me-tab]', R).forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.meTab); history.replaceState(null, '', location.pathname + location.search + (b.dataset.meTab === 'habit' ? '#habit' : '')); }); }); tab(location.hash === '#habit' ? 'habit' : 'rec'); }
