@@ -32,11 +32,9 @@ KEY, TITLE = "scenario", "내가 생각한 전망 시나리오"
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "scenario_page.html")
 MOCK, PUB = "mock_myfc-live.html", "fc-pub/"
-MOCK_WRITE = "mock_myfc-live-write.html"   # 전망 글쓰기 대화가 바로 열리는 목업 — 위쪽 단추로 상승이 시안을 바꿔 본다
+MOCK_WRITE = "mock_myfc-live-write.html"   # 전망 글쓰기 대화가 바로 열리는 목업
 UPS = "../../comments/output/stickers/c_up_{}.webp"
-ASKERS = {"a": ("A안 (추천) 장면마다", {"base": "laptop", "hi": "byebye", "find": "news", "wow": "surprised", "joy": "middle"}), "b": ("B안 노트북", {"base": "laptop"}),
-          "c": ("C안 갸웃", {"base": "ponder"}), "d": ("D안 책", {"base": "book"})}   # 대화에서 묻는 상승이 — base = 늘 쓰는 그림, 나머지 = 그 장면에서만
-ASKER = "a"
+ASKER = {"base": "laptop", "hi": "byebye", "find": "news", "wow": "surprised", "joy": "middle"}   # 대화에서 묻는 상승이 — base = 늘 쓰는 그림, 나머지 = 그 장면에서만(12-30 확정)
 MOCK_EMPTY = "mock_myfc-live-empty.html"   # 내 전망의 처음 화면(쓴 전망 없음)이 바로 열리는 목업
 IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
@@ -189,25 +187,12 @@ def blank(name, mock):
     return my_assets(MYP.MY.empty_tab(t, s, (MYP.MY.MI_IMG if img.startswith("mi_") else MYP.MY.MY_IMG).format(img)), mock)
 
 
-def asker(v):
-    return {k: UPS.format(n) for k, n in ASKERS[v][1].items()}
-
-
 def fc_pop(key, title, char, lines, ok, small=""):
     """확인 창 — 가이드 `버튼 있는 알림창` 값: 폭 화면 − 64 · 안쪽 위아래 35 · 캐릭터 80 · 글자와 10 · 묶음 가운데(5 위로) · 점 목록은 왼쪽 · 버튼 높이 46."""
     lis = "".join(dk.dot_li(t, margin="0 0 8px") for t in lines)
     return (f'<div data-mi-pop="{key}" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">'
             f'<div class="fc-dlg"><div class="fc-dlg-h"><img src="{MYP.MY.STK.format(char)}" alt="" width="80" height="80"><span>{title}</span></div><ul>{lis}</ul>' + (f'<p class="fc-dlg-s">{small}</p>' if small else "")
             + f'<span class="cv-tbtns"><button class="cv-tno" type="button" data-mi-close="1">취소</button><button class="cv-tyes" type="button" data-mi-close="1">{ok}</button></span></div></div>')
-
-
-def write_alts():
-    """글쓰기 목업 위쪽의 시안 단추 — 누르면 그 상승이로 처음부터 다시."""
-    top = ('<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:10px;background:#111;">'
-           + "".join(f'<button type="button" data-up="{v}" style="margin:0;padding:6px 7px;border:1px solid #fff;border-radius:8px;background:none;color:#fff;font:inherit;font-size:12px;line-height:18px;cursor:pointer;">{n}</button>' for v, (n, _) in ASKERS.items()) + "</div>")
-    alts = json.dumps({v: asker(v) for v in ASKERS})
-    return top, ("<script>(function(){var A=%s,v=sessionStorage.getItem('fc-up')||'%s';window.NF_FC_K.asker=A[v];document.querySelectorAll('[data-up]').forEach(function(b){if(b.dataset.up===v){b.style.background='#fff';b.style.color='#111';}"
-                 "b.onclick=function(){sessionStorage.setItem('fc-up',b.dataset.up);location.reload();};});})();</script>" % (alts, ASKER))
 
 
 def kit(mock):
@@ -230,7 +215,7 @@ def kit(mock):
          "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
-         "asker": asker(ASKER), "myFace": [WR.my_face(g) for g in range(8)],
+         "asker": {k: UPS.format(n) for k, n in ASKER.items()}, "myFace": [WR.my_face(g) for g in range(8)],
          "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1"), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
                   "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
@@ -367,10 +352,8 @@ def main():
         n = mock_data(os.path.join(OUT, PUB))
         before, after = mock_board()
         page = body(True)
-        top, alt = write_alts()
-        cut = page.index("</script>", page.index("window.NF_FC_K=")) + len("</script>")
-        for name, go in ((MOCK, ""), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>' + top), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
-            path, pg = MYP.live_mock(go + before + (page[:cut] + alt + page[cut:] if name == MOCK_WRITE else page) + after, os.path.join(OUT, name), TITLE)
+        for name, go in ((MOCK, ""), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
+            path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
             pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
             with open(path, "w", encoding="utf-8") as f:
                 f.write(pg)
