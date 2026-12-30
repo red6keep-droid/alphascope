@@ -150,6 +150,9 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-exp{font-size:17px;line-height:32px;font-weight:400;color:#6B7280;white-space:pre;}
 .mf-past-li{position:relative;}.mf-past-li b{font-family:var(--num);}
 .mf-facts em{width:12px;text-align:center;}
+.mf-ev-h{margin:20px 0 6px;font-size:15px;line-height:22px;font-weight:700;color:#111;}.mf-fold summary+.mf-ev-h{margin-top:8px;}
+.mf-ev-s{margin:12px 0 0;font-size:13px;line-height:18px;font-weight:700;color:#6B7280;}.mf-ev-h+.mf-ev-s{margin-top:0;}
+.post-body .mf p.mf-ev-p{margin:0;font-size:15px;line-height:22px;color:#333;}
 .mf-big .mf-when{margin:0;}
 /* 그래프 = 관심 탭 두 칸씩과 같이 봉차트 그림만 */
 .mf-chart [data-candle]>div:not(:has(>canvas)){display:none !important;}
@@ -446,9 +449,12 @@ CONF_OF = {0: 2, 1: 3, 2: 2, 3: 1, 4: 2, 5: 1, 6: 3, 7: 3, 8: 2, 9: 1, 10: 2, 11
 
 def conf_line(f):
     """자신감 = 빨간 라벨(positive) · 이름 줄 오른쪽(12-02 사용자)."""
-    if f[0] in INV:   # 가상 투자자 = 자신감 라벨 없음(코드 규칙이 고른 전망)
-        return ""
-    c = CONF_OF[FC.index(f)]
+    if f[0] in INV:   # 가상 투자자 = AI 가 고르고 근거 줄로 확인한 자신감(12-30 — 옛 견본처럼 칸이 없으면 라벨 없음)
+        c = INV[f[0]].get("conf")
+        if not c:
+            return ""
+    else:
+        c = CONF_OF[FC.index(f)]
     return f'<span class="mf-conf">{dk.pill(CONF_NAME[c], CONF_KIND[c], bare=True)}</span>'
 
 
@@ -489,7 +495,14 @@ def bars_of(tgt):
     if not BARS:
         import pickle
         for m in ("kr", "us"):
-            BARS.update(pickle.load(open(os.path.join(HERE, "..", "..", "data", "store", "character", f"bars_{m}.pkl"), "rb")))
+            p = os.path.join(HERE, "..", "..", "data", "store", "character", f"bars_{m}.pkl")
+            if os.path.exists(p):
+                BARS.update(pickle.load(open(p, "rb")))
+        BARS.setdefault("", None)
+    if sym not in BARS:      # 일봉 캐시(깃 밖)가 없는 컴퓨터 — 그 종목만 받아 그림
+        import yfinance
+        df = yfinance.Ticker(sym).history(period="2y", auto_adjust=False)
+        BARS[sym] = df.rename(columns=str.lower) if len(df) else None
     df = BARS.get(sym)
     if df is None:
         return None
@@ -628,6 +641,21 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 })();</script>"""
 
 
+EV_SIDES = (("same", "같은 쪽"), ("opp", "반대쪽"), ("said", "나온 의견"), ("flat", "알아 둘 일"))
+
+
+def evidence(inv, past_li):
+    """가상 투자자 전망의 근거 칸 — 세 덩어리: 왜 오늘인가 · 무슨 일이 있었나(같은 쪽 · 반대쪽 · 나온 의견 · 알아 둘 일) · 지난 기록(12-30).
+    줄 = 재료 기록의 문장 그대로 + 날짜. 같은 쪽 · 반대쪽 = 글이 실제로 댄 줄, 나온 의견 = 누군가의 말 · 견해인 줄, 알아 둘 일 = 방향이 붙지 않은 사실."""
+    def rows(xs):
+        mark = {"up": ("is-up", "▲"), "dn": ("is-dn", "▼")}
+        return "".join(f'<li><em class="{mark[x["s"]][0] if x.get("s") in mark else ""}">{mark[x["s"]][1] if x.get("s") in mark else "·"}</em><span>{esc(x["t"])}</span><small>{x["d"]}</small></li>' for x in xs)
+    what = "".join(f'<div class="mf-ev-s">{lab}</div><ul class="mf-facts">{rows(inv["ev"][k])}</ul>' for k, lab in EV_SIDES if inv["ev"].get(k))
+    return (f'<div class="mf-ev-h">왜 오늘인가</div><p class="mf-ev-p">{esc(inv["trig"])}</p>'
+            f'<div class="mf-ev-h">무슨 일이 있었나</div>{what}'
+            f'<div class="mf-ev-h">지난 기록</div><p class="mf-ev-p">{esc(inv["rec"])}</p><ul class="mf-facts">{past_li}</ul>')
+
+
 def body_parts(f, full=False):
     """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 좋아요 · 싫어요."""
     name, tgt, up, pct, days, until, st, why = f
@@ -637,7 +665,7 @@ def body_parts(f, full=False):
     n = n10(tgt, up, pct, days)
     li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
     why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거</span>{dk.fold_btn()}</summary>'
-               f'<ul class="mf-facts">{li}</ul></details>')
+               + (evidence(inv, li) if inv and inv.get("ev") else f'<ul class="mf-facts">{li}</ul>') + '</details>')
     fs_btn = (f'<div class="mf-fsrow"><button type="button" class="mf-full" data-mf-full aria-label="{esc(tgt)} 그래프 전체 화면">{FS_ICON}</button></div>' if bars_of(tgt) else "")
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
             + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
@@ -1313,7 +1341,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
     open_page(FC[0], "전망을 연 화면", FC_CMTS)
-    open_page(next(f for f in FC if f[0] == "가위손원장"), "가상 투자자 전망을 연 화면")
+    open_page(next(f for f in FC if f[0] == "해운대파도"), "가상 투자자 전망을 연 화면")
     report_page()
     mine_page()   # 옛 적기 화면(write_page → mock_myfc_write.html)은 12-02 사용자 삭제 — 전망 글쓰기 과정(mock_write_alts.py D)만
     grade_page()
