@@ -158,6 +158,19 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 </style>"""
 
 
+# 확정 목업의 연 화면 꼴(M.OPEN_CSS · M.ONE_CSS)을 실제 화면에 맞추는 줄 — 실제 화면의 누름 값은 `down`, 제목 줄은 h1 .post-title-label
+OPEN_FIX = """<style>
+.mf-side-b[aria-pressed="true"][data-side="down"],.mf-side-b[aria-pressed="true"][data-side="down"] :is(.w,.n){color:#1A73E8;}
+.mf-side-b .n{font-family:var(--num);color:#6B7280;margin-left:0;}
+.mf-st-t{margin-left:auto;flex:none;font-size:14px;line-height:20px;}
+.post-title-label .mf-hd{vertical-align:middle;}
+.mf-fold.is-ev[hidden]{display:none;}
+.mf-ev-h{margin:14px 0 2px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
+.mf-ev-p{margin:0;padding:6px 0;font-size:16px;line-height:24px;color:#111;}
+.mf-facts li.mf-past-li{padding-left:0;}
+</style>"""
+
+
 def strip(css):
     """<style> 안의 설명 주석을 뺀다."""
     return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
@@ -275,6 +288,11 @@ def kit(mock):
          "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
+         # 전망을 연 화면 · 목록의 확정 목업 꼴(12-30) — 큰 방향 삼각형 · 근거 줄 출처 라벨 · 근거 칸 제목 · 생각 버튼 아이콘
+         "tri": dk.tri_span(True, 26).replace("▲", "%A%"), "triSmall": dk.tri_span(True, 16).replace("▲", "%A%"),
+         "srcPill": re.search(r"^<span[^>]*>(.*)</span>$", dk.pill_row(dk.pill("%T%", "neutral", bare=True))).group(1), "pillRow": dk.pill_row("%P%"),
+         "evHead": {"news": M.ev_head("news", "시나리오 근거"), "clock": M.ev_head("clock", "지난 기록")},
+         "sideIcon": {"up": dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C"), "down": dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")},
          "asker": {k: UPS.format(n) for k, n in ASKER.items()},
          "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
@@ -297,7 +315,7 @@ def body(mock=False):
     data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-win|cv-btns|cv-yes", l)).replace("<style>", "")
     joined = "".join(r.strip() for r in re.findall(r"[^{}<>]*\.sl-joined[^{}]*\{[^}]*\}", MYP.SL.CSS))   # 외곽선 하위 탭 꼴 = 종목 모아보기 그대로
-    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}{joined}</style>") + CSS
+    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}{joined}</style>") + CSS + strip(M.OPEN_CSS + M.ONE_CSS) + OPEN_FIX
     h = (f'{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
     return h if mock else fix(h)
 
@@ -319,7 +337,7 @@ def mock_data(dst):
         c = names.get((x["m"], x["name"].replace(" 업종", "")))
         if c:
             codes[x["full"]] = (x["m"], c, "sector")
-    pids, items = {}, []
+    pids, items, evs = {}, [], {}
     b36 = lambda n: "" if not n else b36(n // 36) + "0123456789abcdefghijklmnopqrstuvwxyz"[n % 36]  # noqa: E731
     rows = [(f, None) for f in M.FC] + [((M.ME, t, u, p, d, until, r, "예시로 넣은 지난 전망입니다."), wrote) for t, u, p, d, until, r, wrote in M.MINE_OLD]
     for i, (f, w) in enumerate(rows):
@@ -332,7 +350,13 @@ def mock_data(dst):
         m, code, kind = codes[tgt]
         x = {"id": f"{pid}-{b36(int(at.timestamp() * 1000))}", "pid": pid, "nick": nick, "kind": kind, "mkt": m, "code": code, "way": "up" if up else "down", "pct": pct, "days": days, "at": int(at.timestamp() * 1000), "rule": 1, "text": text}
         if nick in M.INV:
-            x.update(char=True, ava=M.INV[nick]["ava"], title=M.INV[nick]["title"])
+            inv = M.INV[nick]
+            x.update(char=True, ava=inv["ava"], title=inv["title"], **({"conf": inv["conf"]} if inv.get("conf") else {}))
+            if inv.get("ev"):      # 근거 파일(e/전망번호.json) — forecast_ai.evidence 와 같은 꼴
+                iso = lambda d: "2026-{:02d}-{:02d}".format(*map(int, d.split(".")))  # noqa: E731
+                rec = M.rec_short(inv)
+                evs[x["id"]] = {"v": 1, "same": [{"d": iso(e["d"]), "t": e["t"], "k": e["k"]} for e in M.same_side(inv)],
+                                **({"trig": {"d": iso(inv["trig_day"]), "t": inv["trig_t"]}} if (inv["trig_d"] == "up") == inv["up"] else {}), **({"rec": rec} if rec else {})}
         else:
             x.update(ava=M.mc.ava_of(nick), conf=M.CONF_OF.get(i, 2))
             why = [{"c": "", "s": l["s"], "t": l["t"], "d": "2026-{:02d}-{:02d}".format(*map(int, l["d"].split(".")))} for l in M.facts(tgt, up, many=i == 0)]
@@ -361,6 +385,8 @@ def mock_data(dst):
         with open(p, "w", encoding="utf-8") as fp:
             json.dump(o, fp, ensure_ascii=False, separators=(",", ":"))
     save("v1/fc/new.json", {"v": 1, "items": items[:100]})
+    for k, e in evs.items():
+        save(f"v1/fc/e/{k}.json", e)
     for pid in {x["pid"] for x in items}:
         me = [x for x in items if x["pid"] == pid]
         save(f"v1/fc/r/{pid}.json", {"v": 1, "n": {x["id"]: mock_counts(x) for x in me}})

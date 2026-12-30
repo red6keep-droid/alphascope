@@ -49,7 +49,7 @@
     return face(f) + '<a class="mf-nm" href="' + url('m=' + f.pid) + '">' + esc(f.nick) + '</a>' + lvIcon(f.pid);
   }
   function verdict(f) { return { hit: K.pill.hit, miss: K.pill.miss, none: K.pill.none }[st(f)] || ''; }
-  function conf(f) { return f.conf && !f.char ? '<span class="mf-conf">' + K.conf[f.conf] + '</span>' : ''; }
+  function conf(f) { return f.conf ? '<span class="mf-conf">' + K.conf[f.conf] + '</span>' : ''; }
   function price(f, i) {
     var r = i.row; if (!r || r.p == null) return ''; var c = r.r > 0 ? 'mf-up' : r.r < 0 ? 'mf-dn' : '';
     return '<span class="mf-px ' + c + '">' + X.money(f.mkt, r.p) + '</span>' + (r.r == null ? '' : '<span class="mf-pc ' + c + '"><i>' + (r.r > 0 ? '▲' : r.r < 0 ? '▼' : '') + '</i>' + Math.abs(r.r).toFixed(2) + '%</span>');
@@ -60,9 +60,10 @@
   function title(f, i, fold) {
     var run = st(f) === 'run';
     return '<div class="mf-t"><b>' + (i.row ? X.logo(f.code, i.row.lg, 22, 6) : '') + '<span class="mf-tn">' + esc(i.name) + '</span></b>' + price(f, i)
-      + (fold ? '<button type="button" class="mf-tog" data-fc-tog aria-expanded="false" aria-label="' + esc(i.name) + ' 전망 펼치기">' + K.fold + '</button>' : '') + '</div>'
-      + '<div class="mf-big"><span><span class="mf-dir ' + (up(f) ? 'mf-up' : 'mf-dn') + '">' + signed(f) + '</span><span class="mf-exp"> 이상 ' + word(f) + (run ? '이 예상됩니다' : '을 예상했습니다') + '</span></span>'
-      + '<span class="mf-when">' + until(f) + '까지 (' + MON[f.days] + '개월)</span></div>';
+      + (fold ? '<button type="button" class="mf-tog" data-fc-tog aria-expanded="false" aria-label="' + esc(i.name) + ' 전망 펼치기">' + K.fold + '</button>'
+        : '<span class="mf-st mf-st-t">' + (st(f) === 'hit' ? '' : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span>') + '</div>'
+      + '<div class="mf-big"><span><span class="mf-dir ' + (up(f) ? 'mf-up' : 'mf-dn') + '">' + fill(K.tri, { A: up(f) ? '▲' : '▼' }) + f.pct + '%</span><span class="mf-exp"> 이상 ' + word(f) + (run ? '이 예상됩니다' : '을 예상했습니다') + '</span></span>'
+      + '<span class="mf-when">' + MON[f.days] + '개월 (' + until(f) + ')</span></div>';
   }
   function win(f) {
     if (st(f) !== 'hit') return ''; var rare = f.res.rare;
@@ -74,22 +75,34 @@
     return (f.title ? '<div class="mf-ttl">' + esc(f.title) + '</div>' : '') + '<div class="mf-why ' + cls + '">' + esc(f.text) + '</div>';
   }
   function chartBox(f) { return /^g-/.test(f.code) ? '' : '<div data-fc-chart="' + f.mkt + '|' + esc(f.code) + '|' + f.kind + '|' + esc(info(f).name) + '"></div>'; }   // 펼칠 때 그린다. 우리 업종 묶음(g-…)은 종가 평균뿐이라 봉차트가 없다
-  function basis(f, name, open) {   /* 시나리오 근거 — 고른 이유(우리 기록의 글) + 맨 아래 과거 기록 */
-    var li = (f.why || []).map(function (w) { var u = w.s === 'up'; return '<li><em class="' + (u ? 'is-up' : 'is-dn') + '">' + (u ? '▲' : '▼') + '</em><span>' + esc(w.t) + '</span><small>' + X.md(w.d) + '</small></li>'; }).join('')
-      + (f.n == null ? '' : '<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, name) + '</span></li>');
-    return li && '<details class="mf-fold" data-acc="1"' + (open ? ' open' : '') + '><summary><span>시나리오 근거</span>' + K.fold + '</summary><ul class="mf-facts">' + li + '</ul></details>';
+  function pills(k) { return k ? ' ' + fill(K.pillRow, { P: k.split(' · ').map(function (x) { return fill(K.srcPill, { T: esc(x) }); }).join('') }) : ''; }
+  function fact(d, t, k) { return '<li>' + (d ? '<small>' + X.md(d) + '</small>' : '') + '<span>' + esc(t) + pills(k) + '</span></li>'; }
+  function evid(e) {   /* 가상 투자자 전망의 근거 — 전망과 같은 쪽만: 계기 · 글이 댄 재료 → 지난 기록(같은 신호를 따로 센 기록이 있을 때만) */
+    var li = (e.trig ? fact(e.trig.d, e.trig.t, '') : '') + (e.same || []).map(function (x) { return fact(x.d, x.t, x.k); }).join('');
+    return (li ? '<ul class="mf-facts">' + li + '</ul>' : '') + (e.rec ? '<div class="mf-ev-h">' + K.evHead.clock + '</div><p class="mf-ev-p">' + esc(e.rec) + '</p>' : '');
   }
-  function thumbs(f) {   /* 생각 버튼 둘(글쓴이와 같은 쪽 먼저) · 좋아요 · 싫어요 — 수와 내가 누른 것은 펼칠 때 채운다(counts) */
-    function side(d, w) { return '<button class="mf-side-b" type="button" data-side="' + (d ? 'up' : 'down') + '" aria-pressed="false"><i class="' + (d ? 'mf-up' : 'mf-dn') + '">' + (d ? '▲' : '▼') + '</i>' + w + ' ' + (d ? '상승' : '하락') + '이라고 생각해요<span></span></button>'; }
-    function lk(d) { return '<button class="cv-react" type="button" data-react="' + d + '" aria-label="' + (d === 'up' ? '좋아요' : '싫어요') + '">' + K.thumb[d] + '<span></span></button>'; }
-    return '<div class="mf-react comments" data-fc-react="' + esc(f.id) + '"><div class="mf-sides">' + side(up(f), '저도') + side(!up(f), '저는') + '</div><span class="mf-lk">' + lk('up') + lk('down') + '</span></div>';
+  function basis(f, name, open) {   /* 시나리오 근거 — 회원 = 고른 이유(우리 기록의 글) + 맨 아래 과거 기록 · 가상 투자자 = 근거 파일(e/전망번호.json, 펼칠 때 받음) */
+    var li = (f.why || []).map(function (w) { return fact(w.d, w.t, ''); }).join('')
+      + (f.n == null || f.char ? '' : '<li class="mf-past-li"><span>과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, name) + '</span></li>');
+    var box = f.char ? '<div data-fc-ev="' + esc(f.id) + '"></div>' : li && '<ul class="mf-facts">' + li + '</ul>';
+    return box && '<details class="mf-fold' + (f.char ? ' is-ev' : '') + '" data-acc="1"' + (open ? ' open' : '') + (f.char ? ' hidden' : '') + '><summary>' + K.evHead.news + K.fold + '</summary>' + box + '</details>';
+  }
+  function evids(root) {   /* 가상 투자자 전망의 근거 파일 — 없으면(옛 전망 · 못 올린 날) 근거 칸을 두지 않는다 */
+    $$('[data-fc-ev]', root).forEach(function (box) {
+      var id = box.getAttribute('data-fc-ev'); box.removeAttribute('data-fc-ev');
+      Q.once('E' + id, function () { return data('e/' + id + '.json'); }).then(function (e) { var h = e && evid(e); if (h) { box.innerHTML = h; box.parentNode.hidden = false; } }, function () {});
+    });
+  }
+  function thumbs(f) {   /* 생각 버튼 둘 — 아이콘 + `상승 17` · `하락 1`, 늘 상승이 왼쪽. 수와 내가 누른 것은 펼칠 때 채운다(counts) */
+    function side(d) { var w = d === up(f) ? '저도' : '저는', n = d ? '상승' : '하락'; return '<button class="mf-side-b" type="button" data-side="' + (d ? 'up' : 'down') + '" data-say="' + w + ' ' + n + '이라고 생각해요" aria-pressed="false" aria-label="' + w + ' ' + n + '이라고 생각해요">' + K.sideIcon[d ? 'up' : 'down'] + '<span class="w">' + n + '</span><span class="n"></span></button>'; }
+    return '<div class="mf-react comments" data-fc-react="' + esc(f.id) + '"><div class="mf-sides">' + side(true) + side(false) + '</div></div>';
   }
   function row(f, link) {
     var i = info(f);
     var hit = st(f) === 'hit', card = link && hit, rare = card && f.res.rare;   // 목록 = 맞힌 전망은 카드 바탕색 + 이름 줄에 점수 · 맞음 라벨(결과 상자 없음)
     var tag = !card ? '' : (f.res.pts ? '<b class="mf-pt">+' + f.res.pts + '점</b>' : '') + '<span class="fc-hit">' + (rare ? K.pill.hit.replace('맞음', K.star + '맞음') : K.pill.hit) + '</span>';
     return '<li class="mf-row' + (link ? ' is-fold' : '') + (card ? rare ? ' is-hit is-rare' : ' is-hit' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
-      + '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (hit ? tag : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>'
+      + (link ? '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (hit ? tag : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>' : '')
       + title(f, i, link) + (card ? '' : win(f))
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
       + basis(f, i.name, !link) + thumbs(f)
@@ -117,7 +130,7 @@
   // ---------------------------------------------------------------- 누르기 · 창
   R.addEventListener('click', function (e) {
     var t = e.target, g = t.closest('[data-fc-tog]'), rp = t.closest('[data-fc-report]'), h;
-    if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) { charts(li); counts(li); } return; }
+    if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) { charts(li); counts(li); evids(li); } return; }
     if (t.closest('.mf-react button')) { press(t.closest('.mf-react button')); return; }
     if (rp) { report(rp.getAttribute('data-fc-report')); return; }
     if (t.closest('a,button,[data-tip],.mf-candle,.mf-fold')) return;
@@ -137,8 +150,8 @@
     var n = NUM[id] || [], my = MY[id] || {};
     $$('[data-fc-react="' + id + '"]', R).forEach(function (box) {
       $$('button', box).forEach(function (b) {
-        var s = b.getAttribute('data-side'), d = s || b.getAttribute('data-react'), k = n[(s ? 0 : 2) + (d === 'up' ? 0 : 1)]; $('span', b).textContent = k == null ? '' : k;
-        if (s) b.setAttribute('aria-pressed', my.side === d); else { b.classList.toggle('is-on', my.v === d); b.setAttribute('aria-pressed', my.v === d); b.setAttribute('aria-label', (d === 'up' ? '좋아요' : '싫어요') + (k == null ? '' : ' ' + k)); }
+        var s = b.getAttribute('data-side'), d = s || b.getAttribute('data-react'), k = n[(s ? 0 : 2) + (d === 'up' ? 0 : 1)]; ($('.n', b) || $('span', b)).textContent = k == null ? '' : k;
+        if (s) { b.setAttribute('aria-pressed', my.side === d); b.setAttribute('aria-label', b.getAttribute('data-say') + (k == null ? '' : ' ' + k)); } else { b.classList.toggle('is-on', my.v === d); b.setAttribute('aria-pressed', my.v === d); b.setAttribute('aria-label', (d === 'up' ? '좋아요' : '싫어요') + (k == null ? '' : ' ' + k)); }
       });
     });
   }
@@ -211,8 +224,12 @@
       if (!f) { D.documentElement.classList.add('fc-gone'); put('<p class="fc-none">없거나 지워진 전망입니다.</p>'); return; }
       return Promise.all([data(tpath(f.mkt, f.code)).catch(function () { return null; }), lists(f.kind === 'stock' ? [f.mkt] : [])]).then(function (b) {
         var xs = merge(b[0] && b[0].items, function (x) { return x.mkt === f.mkt && x.code === f.code; }).filter(function (x) { return x.id !== id && st(x) === 'run'; });
-        var box = [['상승 쪽', 'mf-up', 'up'], ['하락 쪽', 'mf-dn', 'down']].map(function (s) { var g = xs.filter(function (x) { return x.way === s[2]; }); return g.length ? '<div class="mf-side ' + s[1] + '">' + s[0] + '<small>' + g.length + '건</small></div><ul class="mf-list is-cards">' + g.map(function (x) { return row(x, true); }).join('') + '</ul>' : ''; }).join('');
-        put('<ul class="mf-list">' + row(f, false) + '</ul>' + (box ? '<div class="mf-sec"><h2>' + esc(info(f).name) + '의 다른 전망</h2>' + box + '</div>' : '')); charts(R); counts($('.mf-row', R));   // 다른 전망은 목록과 같은 줄 — 펼칠 때 그래프 · 수를 받는다
+        xs.sort(function (x, y) { return (x.way === 'up' ? 0 : 1) - (y.way === 'up' ? 0 : 1); });   // 상승 쪽 먼저
+        var i = info(f), cnt = [['상승', 'mf-up', 'up'], ['하락', 'mf-dn', 'down']].map(function (s) { var k = xs.filter(function (x) { return x.way === s[2]; }).length; return k ? '<span class="' + s[1] + '">' + s[0] + ' ' + k + '건</span>' : ''; }).join('');
+        var sec = xs.length ? '<div class="mf-sec"><div class="mf-oc-h"><h2>' + (i.row ? X.logo(f.code, i.row.lg, 22, 6) : '') + esc(i.name) + '의 다른 전망</h2><span class="mf-oc-n">' + cnt + '</span></div><ul class="mf-ors">'
+          + xs.map(function (x) { return '<li class="mf-or" data-href="' + url('id=' + x.id) + '"><span class="mf-who">' + who(x) + '</span><span class="mf-or-b"><b class="' + (up(x) ? 'mf-up' : 'mf-dn') + '">' + fill(K.triSmall, { A: up(x) ? '▲' : '▼' }) + x.pct + '%</b> 이상 ' + word(x) + '</span></li>'; }).join('') + '</ul></div>' : '';
+        put('<ul class="mf-list is-open">' + row(f, false) + '</ul>' + sec); charts(R); counts($('.mf-row', R)); evids(R);
+        X.until(function () { return $('.post-title-label') || $('h3.post-title'); }).then(function (t) { t.innerHTML = '<span class="mf-hd">' + who(f) + conf(f) + '</span>'; avatars(); });   // 제목 줄 = 투자자(그림 · 별명 · 라벨 · 자신감)
       });
     }).catch(function () { put(X.retry('전망을 불러오지 못했습니다')); });
   }

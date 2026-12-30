@@ -82,7 +82,7 @@ def serve(key, day, name, en=""):
                 continue        # 가격 그 자체 · 묻는 글 · 종목을 고르는 글은 재료가 아니다(전망을 적는 화면의 이유 찾기와 같은 규칙)
             k = kind_of(ext["info"], labels)
             rows.append({"side": side, "cls": cls_of(labels, k), "kind": k, "sub": subject(ext["info"], labels), "layer": None if ext["own"] else next((x for x in ext["src"] if x in CM.LAYER_PILL.values()), "시장"),
-                         "d0": d["day"], "d1": d["day"], "when": when, "text": text, "core": bool(ext.get("core"))})
+                         "d0": d["day"], "d1": d["day"], "when": when, "text": text, "core": bool(ext.get("core")), "src": labels})
     trades = {}      # 같은 날 · 같은 쪽 · 같은 사람들의 지분 공시 여러 건은 한 줄(건수를 더한다)
     for r in rows:
         m = HOLD.match(r["text"]) if r["cls"] == "hard" and not r["layer"] else None

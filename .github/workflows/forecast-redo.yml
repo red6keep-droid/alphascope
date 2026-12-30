@@ -13,8 +13,8 @@ on:
         type: choice
         options: [kr, us]
       from:
-        description: bots-state 커밋(그날 실행 직전 — 이 커밋의 forecast30 에서 시작)
-        required: true
+        description: bots-state 커밋(그날 실행 직전 — 이 커밋의 forecast30 에서 시작). 비우면 되돌리지 않고 이미 올린 전망의 근거 파일만 다시 올림
+        required: false
         type: string
       post:
         description: 검사를 넘은 글을 서버에 올림(공개)
@@ -48,12 +48,13 @@ jobs:
           STATE_DEPLOY_KEY: ${{ secrets.STATE_DEPLOY_KEY }}
         run: |
           [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음"; exit 1; }
-          echo "$FROM" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::커밋 꼴이 아님"; exit 1; }
+          [ -z "$FROM" ] || echo "$FROM" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::커밋 꼴이 아님"; exit 1; }
           mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           printf 'Host state-repo\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/state_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
           git clone -q --depth 40 --branch bots-state state-repo:red6keep-droid/alphascope-state.git /tmp/bots
           cd /tmp/bots
+          [ -z "$FROM" ] && { echo "되돌리지 않음 — 근거 파일만"; exit 0; }
           git cat-file -e "$FROM^{commit}" || { echo "::error::최근 40커밋 안에 그 커밋이 없음"; exit 1; }
           git rm -rq --ignore-unmatch forecast30 && git checkout -q "$FROM" -- forecast30
           echo "forecast30 ← $(git log -1 --format='%h %s' "$FROM")"
@@ -75,6 +76,7 @@ jobs:
           for m in kr us; do git fetch -q --depth 1 origin "quick-$m" && git archive FETCH_HEAD "$m" | tar -x -C /tmp/qd; done
           bash experiments/mock-invest/fetch_facts.sh state-repo:red6keep-droid/alphascope-state.git /tmp/facts
           git remote add state state-repo:red6keep-droid/alphascope-state.git 2>/dev/null || true
+          if [ -z "$FROM" ]; then python experiments/my-forecast/forecast_ai.py --evidence "$FCST" --data /tmp/qd; exit 0; fi
           AI="--judge"; [ "$POST" = "true" ] || AI="--judge --no-post"
           python experiments/my-forecast/forecast_run.py --data /tmp/qd --facts /tmp/facts --bots "$STATE" --state "$FCST" --market "$MARKET" $AI
 

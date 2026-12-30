@@ -95,8 +95,75 @@ def body(f):
     return {"as": f["id"], "kind": kind, "mkt": f["mkt"], "code": f["code"], "way": WAY[f["dir"]], "pct": f["pct"], "days": f["days"], "conf": f["conf"], "title": f["title"], "text": f["text"]}
 
 
+def evidence(f):
+    """전망 화면의 `시나리오 근거` 칸에 싣는 줄 — 전망과 같은 쪽만: 계기(투자법 신호가 같은 쪽일 때) · 글이 댄 받침 줄 · 같은 신호의 지난 기록.
+    반대쪽 재료는 글 셋째 문단에 있다. 줄 = {d 날짜, t 내용, k 출처 라벨}."""
+    by = {g["n"]: g for g in f["mats"]["items"]}
+    side = WAY[f["dir"]]
+    line = lambda g: {"d": g["d1"], "t": g["text"], "k": " · ".join(g.get("src") or [])}  # noqa: E731
+    same = [by[n] for n in dict.fromkeys(f.get("support") or []) if n in by and by[n]["side"] == side]
+    out = {"v": 1, "same": [line(g) for g in same]}
+    if f.get("sig") == f["dir"]:
+        out["trig"] = {"d": f["day"], "t": "한 달에 한 번 정해 둔 점검일" if f.get("trig") == "check" else f"{f['way']} 조건이 새로 맞음"}
+    rec = f.get("rec") or {}
+    if rec.get("n") and rec.get("hit") is not None:
+        out["rec"] = f"같은 신호 {rec['n']}번 중 {rec['hit']}번 {f['pct']}% 이상 {f['dir']}"
+    return out
+
+
 def poster():
     from readers_fc import Api
     api = Api(os.environ.get("BOARD_API") or "https://api.newfact.app", os.environ["BOARD_ADMIN_KEY"])
     # 업종 펀드 전망은 화면에서 확인하기 전이라 올리지 않는다(기록만)
-    return lambda f: None if f.get("etf") else ((api.call("POST", "/v1/admin/forecast", body(f)) or {}).get("item") or {}).get("id")
+    def post(f):
+        if f.get("etf"):
+            return None
+        no = ((api.call("POST", "/v1/admin/forecast", body(f)) or {}).get("item") or {}).get("id")
+        if no:      # 근거 칸은 전망 줄과 따로 읽는 파일 — 못 올려도 전망은 올라간 것으로 둔다(화면은 근거 칸만 비운다)
+            try:
+                api.call("PUT", f"/v1/admin/forecast/file?p=v1/fc/e/{no}.json", evidence(f))
+            except Exception as e:  # noqa: BLE001
+                print(f"::warning::[forecast] {no} 근거 파일을 올리지 못함 — {str(e)[:160]}")
+        return no
+    return post
+
+
+def backfill(state, data):
+    """이미 올린 전망(기록 줄에 `posted`)의 근거 파일을 다시 올린다 → 올린 수. 재료 줄에 출처 라벨이 없는 옛 줄은 그날 재료를 다시 차려 같은 문장의 라벨을 붙인다.
+    python forecast_ai.py --evidence <forecast30 폴더> --data <종목 자료 폴더> (재료 장부 = 원격 state, BOARD_ADMIN_KEY)"""
+    import glob
+    import tempfile
+    import cause_market
+    import forecast_mats
+    import state_git
+    from readers_fc import Api
+    tmp = tempfile.mkdtemp(prefix="fc-ledger-")
+    cause_market.fetch_records(tmp)
+    state_git.ROOT = tmp
+    api, n = Api(os.environ.get("BOARD_API") or "https://api.newfact.app", os.environ["BOARD_ADMIN_KEY"]), 0
+    for path in sorted(glob.glob(os.path.join(state, "records", "*.jsonl"))):
+        for line in open(path, encoding="utf-8"):
+            f = json.loads(line)
+            if f.get("kind") != "전망" or not f.get("posted") or not f.get("mats"):
+                continue
+            if any("src" not in g for g in f["mats"]["items"]):
+                key = "kr" if f["code"] == "^KS11" else "us" if f["code"].startswith("^") else f["code"]
+                if f["mkt"] == "kr" and not f["code"].startswith("^"):
+                    with open(os.path.join(data, "kr", f["code"] + ".json"), encoding="utf-8") as fp:
+                        key = f["code"] + (".KQ" if json.load(fp).get("mk") == "KOSDAQ" else ".KS")
+                src = {g["text"]: g["src"] for g in forecast_mats.serve(key, f["day"], f["nm"], f.get("en") or "")["items"]}
+                for g in f["mats"]["items"]:
+                    g["src"] = src.get(g["text"]) or []
+            api.call("PUT", f"/v1/admin/forecast/file?p=v1/fc/e/{f['posted']}.json", evidence(f))
+            n += 1
+            print(f"[forecast] 근거 파일 {f['posted']} · {f['nm']}")
+    return n
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--evidence", required=True)
+    ap.add_argument("--data", required=True)
+    a = ap.parse_args()
+    print("[forecast] 근거 파일", backfill(a.evidence, a.data), "개")
