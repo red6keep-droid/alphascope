@@ -425,7 +425,7 @@ def title_line(f, fold=False):
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
     _, tgt, up, pct, days, until, st, _ = f
     exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
-    lg = dk.ticker_logo(SYMS[tgt], 35).replace("margin-right:6px;", "margin-right:11px;") if tgt in SYMS else ""
+    lg = "" if tgt not in SYMS else dk.ticker_logo(SYMS[tgt], 22) if fold else dk.ticker_logo(SYMS[tgt], 35).replace("margin-right:6px;", "margin-right:11px;")   # 목록 카드 = 22, 연 화면 = 홈 종목 줄과 같은 35(12-30 사용자)
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold
            else f'<span class="mf-st" style="margin-left:auto;flex:none;font-size:14px;line-height:20px;">{"" if st == "hit" else status(st)}<span class="mf-d">{written(f)}</span></span>')   # 연 화면 = 쓴 날짜를 이 줄 끝에
     return (f'<div class="mf-t"><b>{lg}<span class="mf-tn">{esc(tgt)}</span></b>{price_tag(tgt, INV.get(f[0]))}{tog}</div>'
@@ -743,7 +743,7 @@ def sides(seed, up):
     def b(d, word, k):
         tri = dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C") if d else dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")
         return (f'<button class="mf-side-b" type="button" data-side="{"up" if d else "dn"}" aria-pressed="false" aria-label="{word} {"상승" if d else "하락"}이라고 생각해요 {k}">{tri}'
-                f'<span class="w">{"상승" if d else "하락"}</span><span class="n">{k}</span></button>')
+                f'<span class="t"><span class="w">{"상승" if d else "하락"}</span><span class="n">{k}</span></span></button>')
     return f'<div class="mf-sides">{b(True, "저도" if up else "저는", same if up else other)}{b(False, "저는" if up else "저도", other if up else same)}</div>'
 
 
@@ -774,7 +774,8 @@ def other_block(tgt, fs):
 
 # 연 화면에만 — 제목 줄 = 투자자(그림 · 별명 · 라벨 · 자신감) · 글 제목 위 +20(12-30 사용자)
 ONE_CSS = """<style>
-.mf-react{margin-bottom:20px;}   /* 상승 · 하락 버튼 아래 +20(12-30 사용자) */
+.mf-react{padding-top:20px;margin-bottom:20px;}   /* 상승 · 하락 버튼 위 여백 +10(구분선과 버튼 사이 10 → 20) · 아래 +20(12-30 사용자) */
+.post-body .mf ul.mf-list.is-open{padding-top:1px !important;}   /* 제목 줄과 대상 줄 사이 −15(16 → 1, 12-30 사용자) */
 .mf-list .mf-row > .mf-t{margin-top:0;}.mf-ttl{margin-top:32px;}
 .mf-hd{display:flex;align-items:center;gap:7px;min-width:0;}
 .mf-hd .cm-avatar{flex:none;display:inline-flex;width:32px;height:32px;border-radius:50%;overflow:hidden;}
@@ -800,12 +801,15 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-row[data-href] .mf-exp{font-size:17px;line-height:31px;}
 @media (min-width:768px){.mf-row[data-href] .mf-exp{font-size:14px;line-height:30px;}}
 .mf-react{display:block;}
-.mf-sides{display:flex;flex-direction:row;justify-content:center;gap:32px;}   /* 가운데 · 누르는 자리 = 글자보다 좌우 16 넓고 높이 44(12-30 사용자) */
-.mf-side-b{gap:6px;min-height:44px;padding:0 16px;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}
+.mf-sides{display:flex;flex-direction:row;justify-content:center;gap:10px;}   /* 가운데 · 캡슐 외곽선 버튼 둘(12-30 사용자) */
+.mf-side-b{gap:6px;min-height:44px;padding:0 18px 0 10px;border:1px solid #E2E8F0;border-radius:999px;background:#fff;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}   /* 연한 외곽선 캡슐 · 높이 44 */
 .mf-side-b > span[aria-hidden]{width:26px !important;height:26px !important;margin:0;}.mf-side-b > span[aria-hidden] svg{width:14px;height:14px;}   /* 아이콘 22 → 26(20% 크게, 12-30 사용자) */
-.mf-side-b .w{position:relative;top:1px;color:inherit;font-family:inherit;margin:0;}   /* 글자꼴이 달라 한글이 숫자보다 1 위로 뜸 → 아이콘 · 글자 · 숫자 가운데를 맞춤 */
-.mf-side-b[aria-pressed="true"][data-side="up"],.mf-side-b[aria-pressed="true"][data-side="up"] :is(.w,.n){color:#D93025;}
-.mf-side-b[aria-pressed="true"][data-side="dn"],.mf-side-b[aria-pressed="true"][data-side="dn"] :is(.w,.n){color:#1A73E8;}
+.mf-side-b .t{display:inline-block;margin:0;font-family:inherit;line-height:22px;color:inherit;}   /* 글자와 수 = 한 줄 글(같은 밑줄에 놓임 — 따로 가운데 맞추면 글자꼴마다 높이가 달라 어긋남, 12-30 사용자) */
+.mf-side-b .w{color:inherit;font-family:inherit;margin:0;}
+.mf-side-b .n{margin-left:5px;}
+.mf-side-b[aria-pressed="true"][data-side="up"],.mf-side-b[aria-pressed="true"][data-side="up"] :is(.t,.w,.n){color:#D93025;}
+.mf-side-b[aria-pressed="true"][data-side="up"]{border-color:#F5B7B1;}.mf-side-b[aria-pressed="true"]:is([data-side="dn"],[data-side="down"]){border-color:#A9C9F8;}
+.mf-side-b[aria-pressed="true"]:is([data-side="dn"],[data-side="down"]),.mf-side-b[aria-pressed="true"]:is([data-side="dn"],[data-side="down"]) :is(.t,.w,.n){color:#1A73E8;}
 .mf-side-b:active{opacity:.6;}
 .mf-oc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;}
 .mf-sec .mf-oc-h h2{display:flex;align-items:center;margin:0;min-width:0;font-size:16px !important;line-height:24px !important;white-space:nowrap;}   /* 로고 + 글자 = 위 대상 이름 줄과 같은 크기 */
@@ -909,7 +913,7 @@ def open_page(me, name, cmts=None):
     """전망을 연 화면 — 아래에 같은 대상의 다른 전망(상승 쪽 먼저)을 한 줄씩 아래로. 하나도 없으면 영역 없음."""
     others = sorted((f for f in FC + MORE_SAMPLE if f[1] == me[1] and f is not me and f[6] == "run"), key=lambda f: not f[2])
     sec = other_block(me[1], others) if others else ""
-    body = OPEN_CSS + ONE_CSS + f'<ul class="mf-list">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS
+    body = OPEN_CSS + ONE_CSS + f'<ul class="mf-list is-open">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS
     frame(me[0], body, name, back="mock_myfc_list.html", cmts=cmts, title_html=f'<span class="mf-hd">{who(me[0])}{conf_line(me)}</span>')   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
 
 

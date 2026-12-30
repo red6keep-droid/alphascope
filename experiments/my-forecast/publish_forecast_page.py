@@ -160,8 +160,13 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 
 # 확정 목업의 연 화면 꼴(M.OPEN_CSS · M.ONE_CSS)을 실제 화면에 맞추는 줄 — 실제 화면의 누름 값은 `down`, 제목 줄은 h1 .post-title-label
 OPEN_FIX = """<style>
-.mf-side-b[aria-pressed="true"][data-side="down"],.mf-side-b[aria-pressed="true"][data-side="down"] :is(.w,.n){color:#1A73E8;}
-.mf-side-b .n{font-family:var(--num);color:#6B7280;margin-left:0;}
+.mf-side-b .n{font-family:var(--num);color:#6B7280;}
+.fc-wait{display:flex;justify-content:center;padding:72px 0;}
+.fc-wait span{position:relative;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);display:flex;align-items:center;justify-content:center;}
+.fc-wait span::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;border-top-color:#DD0000;border-right-color:#111;animation:fc-spin .9s linear infinite;}
+.fc-wait svg{width:30px;height:28px;display:block;}
+@keyframes fc-spin{to{transform:rotate(360deg);}}
+.mf-evx button.mfx-c{width:100%;font:inherit;text-align:left;color:inherit;-webkit-tap-highlight-color:transparent;}
 .mf-st-t{margin-left:auto;flex:none;font-size:14px;line-height:20px;}
 .post-title-label .mf-hd{vertical-align:middle;}
 .mf-fold.is-ev[hidden]{display:none;}
@@ -294,7 +299,8 @@ def kit(mock):
          "evHead": {"news": M.ev_head("news", "시나리오 근거"), "clock": M.ev_head("clock", "지난 기록")},
          "sideIcon": {"up": dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C"), "down": dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")},
          "asker": {k: UPS.format(n) for k, n in ASKER.items()},
-         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here), mock), "wait": empty("불러오는 중입니다"),
+         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here), mock), "wait": '<div class="fc-wait" role="status" aria-label="불러오는 중입니다"><span><svg viewBox="0 0 126 116" aria-hidden="true"><path d="M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z" fill="#111"/><path d="M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z" fill="#DD0000"/></svg></span></div>',   # 페이지 넘김 로딩 표시와 같은 꼴(흰 원 + 로고, 둘레가 돈다)
+         "popi": M.POP_ICO,
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
                   "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", [KEEP, "등록하시면 모두에게 공개됩니다."], "등록"),
                   "report": pop("report", "이 전망을<br>신고할까요?", "mid_explain", ["신고가 3번 쌓이면 자동으로 가려집니다."], "신고")},
@@ -315,7 +321,7 @@ def body(mock=False):
     data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-win|cv-btns|cv-yes", l)).replace("<style>", "")
     joined = "".join(r.strip() for r in re.findall(r"[^{}<>]*\.sl-joined[^{}]*\{[^}]*\}", MYP.SL.CSS))   # 외곽선 하위 탭 꼴 = 종목 모아보기 그대로
-    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}{joined}</style>") + CSS + strip(M.OPEN_CSS + M.ONE_CSS) + OPEN_FIX
+    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}{joined}</style>") + CSS + strip(M.OPEN_CSS + M.ONE_CSS + WR.CHAR_CSS) + OPEN_FIX
     h = (f'{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
     return h if mock else fix(h)
 
@@ -355,8 +361,10 @@ def mock_data(dst):
             if inv.get("ev"):      # 근거 파일(e/전망번호.json) — forecast_ai.evidence 와 같은 꼴
                 iso = lambda d: "2026-{:02d}-{:02d}".format(*map(int, d.split(".")))  # noqa: E731
                 rec = M.rec_short(inv)
-                evs[x["id"]] = {"v": 1, "same": [{"d": iso(e["d"]), "t": e["t"], "k": e["k"]} for e in M.same_side(inv)],
-                                **({"trig": {"d": iso(inv["trig_day"]), "t": inv["trig_t"]}} if (inv["trig_d"] == "up") == inv["up"] else {}), **({"rec": rec} if rec else {})}
+                y = lambda w: {k: w[k] for k in ("lead", "rows", "src") if w and w.get(k)} or None  # noqa: E731 — 실제 화면의 풀이 = 글 · 값 줄 · 기준(그래프는 목업에만)
+                evs[x["id"]] = {"v": 1, "same": [{"d": iso(e["d"]), "t": e["t"], "k": e["k"], **({"y": y(e.get("y"))} if y(e.get("y")) else {})} for e in M.same_side(inv)],
+                                **({"trig": {"d": iso(inv["trig_day"]), "t": inv["trig_t"], **({"y": y(inv.get("trig_y"))} if y(inv.get("trig_y")) else {})}} if (inv["trig_d"] == "up") == inv["up"] else {}),
+                                **({"rec": rec, **({"rec_y": y(inv.get("rec_y"))} if y(inv.get("rec_y")) else {})} if rec else {})}
         else:
             x.update(ava=M.mc.ava_of(nick), conf=M.CONF_OF.get(i, 2))
             why = [{"c": "", "s": l["s"], "t": l["t"], "d": "2026-{:02d}-{:02d}".format(*map(int, l["d"].split(".")))} for l in M.facts(tgt, up, many=i == 0)]

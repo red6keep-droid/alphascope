@@ -100,14 +100,21 @@ def evidence(f):
     반대쪽 재료는 글 셋째 문단에 있다. 줄 = {d 날짜, t 내용, k 출처 라벨}."""
     by = {g["n"]: g for g in f["mats"]["items"]}
     side = WAY[f["dir"]]
-    line = lambda g: {"d": g["d1"], "t": g["text"], "k": " · ".join(g.get("src") or [])}  # noqa: E731
+    md = lambda d: f"{int(d[5:7])}.{d[8:]}"  # noqa: E731
+
+    def line(g):
+        k = " · ".join(g.get("src") or [])
+        lead = g["text"].rstrip(".") + "." + (f" {md(g['d0'])}부터 여러 날 다뤄진 소식입니다." if g.get("d0") and g["d0"] != g["d1"] else "")
+        return {"d": g["d1"], "t": g["text"], "k": k, "y": {"lead": lead, "src": f"{md(g['d1'])} {k} 기준".replace("  ", " ")}}
     same = [by[n] for n in dict.fromkeys(f.get("support") or []) if n in by and by[n]["side"] == side]
     out = {"v": 1, "same": [line(g) for g in same]}
-    if f.get("sig") == f["dir"]:
-        out["trig"] = {"d": f["day"], "t": "한 달에 한 번 정해 둔 점검일" if f.get("trig") == "check" else f"{f['way']} 조건이 새로 맞음"}
+    if f.get("sig") == f["dir"]:      # 줄마다 y = 누르면 뜨는 풀이(글 · 값 줄 · 기준)
+        out["trig"] = {"d": f["day"], "t": "한 달에 한 번 정해 둔 점검일" if f.get("trig") == "check" else f"{f['way']} 조건이 새로 맞음",
+                       "y": {"lead": f["cond"].rstrip(".") + ".", "rows": [["그날 값", v] for v in f.get("now") or []], "src": f"{md(f['day'])} 종가 기준"}}
     rec = f.get("rec") or {}
     if rec.get("n") and rec.get("hit") is not None:
         out["rec"] = f"같은 신호 {rec['n']}번 중 {rec['hit']}번 {f['pct']}% 이상 {f['dir']}"
+        out["rec_y"] = {"lead": rec["sent"], "src": "지난 10년 일봉 기준"}
     return out
 
 
