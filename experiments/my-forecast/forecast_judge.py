@@ -1,6 +1,6 @@
 """가상 투자자 전망 — AI 가 방향 · 자신감 · 글을 정하는 지시문 채우기와 답 검사 (재료 = forecast_mats.serve, 기획 0절 `가상 투자자 전망을 다시 짬`).
 
-    python experiments/my-forecast/forecast_judge.py --check 전망.json 답.json     # 전망 = [{no, nm, price, day, trigger, view, items, rec}] · 답 = {번호: AI 답}
+    python experiments/my-forecast/forecast_judge.py --check 전망.json 답.json     # 전망 = [{no, who, tone, invest, nm, price, day, trigger, view, items, rec}] · 답 = {번호: AI 답}
 전망 줄의 rec = {"상승": {pct, n10, sent …}, "하락": {…}} — 두 방향의 폭 · 기록 문장을 코드가 미리 세어 두고, AI 가 고른 방향의 것을 쓴다.
 코드가 하는 일 = 재료 차림 · 받침 줄이 재료에 있고 같은 쪽인지 · 자신감이 받침에 못 미치면 내림 · 글의 수치가 재료에 있는지 · 쓰지 않는 말. 방향과 이유는 AI 가 정한다.
 운영에서 AI 를 부르는 곳은 아직 없다.
@@ -18,7 +18,7 @@ from forecast_text import numbers  # noqa: E402
 
 DAYS = 20
 LIMIT = {"title_max": 30, "text_max": 900, "sentences": [7, 15]}
-WORDS = r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|저는|제가|투자자입니다|추천|확실|무조건|반드시|보장|\((?:굳은 사실|소식|의견)"
+WORDS = r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|투자자입니다|추천|확실|무조건|반드시|보장|\((?:굳은 사실|소식|의견)"
 WAYS = ("상승", "하락")
 
 
@@ -26,7 +26,7 @@ def prompt(f):
     with open(os.path.join(HERE, "forecast_judge_prompt.txt"), encoding="utf-8") as fp:
         t = fp.read()
     rec = lambda w: (f["rec"].get(w) or {}).get("sent") or "(세지 못함 — 이 방향은 고르지 않음)"  # noqa: E731
-    return t.format(days=DAYS, nm=f["nm"], date=f"{int(f['day'][5:7])}월 {int(f['day'][8:])}일", price=f["price"], trigger=f["trigger"], view=f.get("view") or "(없음)",
+    return t.format(who=f.get("who") or "", tone=f.get("tone") or "담담한 말투", invest=f.get("invest") or "(없음)", days=DAYS, nm=f["nm"], date=f"{int(f['day'][5:7])}월 {int(f['day'][8:])}일", price=f["price"], trigger=f["trigger"], view=f.get("view") or "(없음)",
                     up=M.lines(f["items"], "up"), down=M.lines(f["items"], "down"), flat=M.lines(f["items"], "flat"), rec_up=rec("상승"), rec_down=rec("하락"))
 
 

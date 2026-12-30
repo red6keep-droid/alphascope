@@ -515,15 +515,17 @@ SYMS.update({x["target"]: x["sym"] for x in INV.values() if x["sym"]})
 
 
 def thumb(src, w=330, H=164):
-    """관심 탭 `네 칸` 작은 봉차트(stock_lists.js thumb)를 Python 으로 옮김 — 봉 칸 4 · 몸통 3 · 이동평균 20 · 60 · 격자 · 날짜(13봉마다). 높이 164 = 네 칸 칸의 그림 높이."""
-    SLOT, BW, AX = 4, 3, 16
+    """전망 줄의 작은 봉차트 — 봉 칸 · 몸통 · 보이는 봉 수는 종목 페이지 봉차트(candle_chart.js)와 같게(12-30 사용자: 너무 촘촘함 · 우리 봉차트와 같게):
+    봉 한 칸 7(DEF_SLOT) · 많아야 최근 60봉(VIEW.D — 넓은 화면은 칸이 넓어짐) · 몸통 = 칸의 0.7(홀수). 이동평균 20 · 60 · 격자 · 날짜(13봉마다) · 높이 164 는 그대로. 지난 구간은 옆으로 밀어 본다."""
+    SLOT, AX = max(7, w / 60), 16
+    BW = max(3, min(int(SLOT) - 2, int(SLOT * .7))); BW -= 1 - BW % 2
     h = H - AX
-    n = min(w // SLOT, len(src))
+    n = min(60, int(w // SLOT), len(src))
     off = len(src) - n
     v = src[off:]
     lo = min(b[3] for b in v); hi = max(b[2] for b in v); rg = (hi - lo) or 1
     Y = lambda p: round((5 + (h - 10) * (1 - (p - lo) / rg)) * 10) / 10
-    X = lambda i: i * SLOT + (SLOT - 1) / 2 + .5
+    X = lambda i: i * SLOT + SLOT / 2
     g, tx, STEP = "", "", 13
     for q in (1, 2, 3):
         g += f"M0 {round(h * q / 4) + .5}H{w}"
@@ -602,17 +604,17 @@ def price_tag(tgt, inv=None):
 FS_ICON = ('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
            '<path d="M10 2h4v4M14 2l-4 4M6 2H2v4M2 2l4 4M10 14h4v-4M14 14l-4-4M6 14H2v-4M2 14l4-4"/></svg>')   # 관심 탭 · 종목 봉차트 전체 화면과 같은 그림
 
-# 작은 봉차트(관심 탭 네 칸 thumb 과 같은 규칙) — 밀기 · 누르기 · 오른쪽 위 고정 가격 · 전체 화면(종목 페이지 봉차트 candle_chart.js)
+# 작은 봉차트(봉 칸 · 봉 수 = 종목 페이지 봉차트와 같게, 12-30) — 밀기 · 누르기 · 오른쪽 위 고정 가격 · 전체 화면(종목 페이지 봉차트 candle_chart.js)
 MFC_JS = """<script>(function(){
-var UP='#d93025',DN='#1a73e8',SLOT=4,BW=3,AX=16,H=164;
+var UP='#d93025',DN='#1a73e8',SLOT=7,BW=3,AX=16,H=164,MAXN=60;   /* 칸 7 · 많아야 60봉 = 종목 페이지 봉차트(candle_chart.js DEF_SLOT · VIEW.D)와 같게 */
 function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
 var ALL=[];
 [].forEach.call(document.querySelectorAll('[data-mfc]'),function(box){
  var D=JSON.parse(box.getAttribute('data-mfc')),src=D.b,pl=box.querySelector('.mfc-plot'),lab=box.querySelector('.mfc-p'),pan=0,sel=-1,pin=false,n=0,off=0,v=[];
  function price(b){return (D.dec?'$':'')+fmt(b[4],D.dec)+(D.dec?'':'원');}
- function draw(){var w=pl.clientWidth;if(!w)return;var h=H-AX;n=Math.min(Math.floor(w/SLOT),src.length);var mx=src.length-n;pan=Math.max(0,Math.min(pan,mx));off=src.length-n-pan;v=src.slice(off,off+n);
+ function draw(){var w=pl.clientWidth;if(!w)return;var h=H-AX;SLOT=Math.max(7,w/MAXN);BW=Math.max(3,Math.min(Math.floor(SLOT)-2,Math.floor(SLOT*.7)));if(BW%2===0)BW-=1;n=Math.min(MAXN,Math.floor(w/SLOT),src.length);var mx=src.length-n;pan=Math.max(0,Math.min(pan,mx));off=src.length-n-pan;v=src.slice(off,off+n);
   var lo=Infinity,hi=-Infinity;v.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2];});var rg=hi-lo||1;
-  function Y(p){return Math.round((5+(h-10)*(1-(p-lo)/rg))*10)/10;}function X(i){return i*SLOT+(SLOT-1)/2+.5;}
+  function Y(p){return Math.round((5+(h-10)*(1-(p-lo)/rg))*10)/10;}function X(i){return i*SLOT+SLOT/2;}
   var g='',tx='',o='',ST=13;for(var q=1;q<=3;q++){g+='M0 '+(Math.round(h*q/4)+.5)+'H'+w;}
   v.forEach(function(b,i){if((off+i)%ST)return;var x=Math.round(X(i))+.5;g+='M'+x+' 0V'+h;var pv=src[off+i-ST],ny=pv&&pv[0].slice(0,4)!==b[0].slice(0,4),lb=(ny?b[0].slice(2,4)+'/':'')+b[0].slice(5,7)+'/'+b[0].slice(8,10),ed=ny?22:14;
    if(x>ed&&x<w-ed)tx+='<text x="'+x+'" y="'+(h+12)+'" text-anchor="middle" font-size="10" fill="#6B7280"'+(ny?' font-weight="700"':'')+'>'+lb+'</text>';});
@@ -641,12 +643,16 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 })();</script>"""
 
 
+EV_HOOK = None
 EV_SIDES = (("same", "같은 쪽"), ("opp", "반대쪽"), ("said", "나온 의견"), ("flat", "알아 둘 일"))
 
 
 def evidence(inv, past_li):
     """가상 투자자 전망의 근거 칸 — 세 덩어리: 왜 오늘인가 · 무슨 일이 있었나(같은 쪽 · 반대쪽 · 나온 의견 · 알아 둘 일) · 지난 기록(12-30).
     줄 = 재료 기록의 문장 그대로 + 날짜. 같은 쪽 · 반대쪽 = 글이 실제로 댄 줄, 나온 의견 = 누군가의 말 · 견해인 줄, 알아 둘 일 = 방향이 붙지 않은 사실."""
+    if EV_HOOK:   # 근거 줄마다 근거 풀이(펼침)를 붙인 꼴 — mock_write_alts.char_page 가 넣는다
+        return EV_HOOK(inv, past_li)
+
     def rows(xs):
         mark = {"up": ("is-up", "▲"), "dn": ("is-dn", "▼")}
         return "".join(f'<li><em class="{mark[x["s"]][0] if x.get("s") in mark else ""}">{mark[x["s"]][1] if x.get("s") in mark else "·"}</em><span>{esc(x["t"])}</span><small>{x["d"]}</small></li>' for x in xs)
@@ -1341,7 +1347,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     list_page()
     open_page(FC[0], "전망을 연 화면", FC_CMTS)
-    open_page(next(f for f in FC if f[0] == "해운대파도"), "가상 투자자 전망을 연 화면")
+    # 가상 투자자 전망을 연 화면 = mock_write_alts.char_page(근거 줄마다 근거 풀이를 붙여 그림)
     report_page()
     mine_page()   # 옛 적기 화면(write_page → mock_myfc_write.html)은 12-02 사용자 삭제 — 전망 글쓰기 과정(mock_write_alts.py D)만
     grade_page()

@@ -707,6 +707,57 @@ def types_page():
     M.name_file = nf
 
 
+CHAR_CSS = """<style>
+.mf-evx .mfx-c{margin:8px 0 0;padding-left:14px;cursor:default;}
+.mf-evx .mfx-c::after{display:none;}
+.mf-evx .mfx-c-n i{font-style:normal;font-size:11px;margin-right:4px;}
+.mf-evx .mfx-c-n i.u{color:#D93025;}.mf-evx .mfx-c-n i.d{color:#1A73E8;}
+.mf-evx .mfx-c-t{font-size:16px;line-height:24px;}
+.mf-evx .mf-ev-s{margin:14px 0 0;}
+</style>"""
+
+
+def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
+    """가상 투자자 전망을 연 화면 — 근거 칸 세 덩어리(왜 오늘인가 · 무슨 일이 있었나 · 지난 기록)의 줄마다 근거 풀이를 붙임(12-30 사용자: 근거 풀이 목업을 활용해 눈으로 보이게).
+    카드 · 펼친 모양 = 근거 풀이 유형 모음과 같은 것(whyUI) — 조건 = 선 그래프 + 문장(A) · 값이 바뀐 재료 = 막대(C) · 기사 · 공시 = 기사 풀이(F) · 지난 기록 = 막대. 풀이 자료 = char_samples.json 의 y 칸."""
+    why = {}
+
+    def card(side, top, key, w, op=False):
+        w = dict(w)
+        if w["kind"] == "line":
+            w["html"], w["lead"] = why_line(w)
+            del w["series"]
+        k = str(len(why))
+        why[k] = w
+        mark = {"up": '<i class="u">▲</i>', "dn": '<i class="d">▼</i>'}.get(side, "")
+        return (f'<button type="button" class="mfx-c has-go{" is-open" if op else ""}" aria-pressed="false">'
+                f'<span class="mfx-c-n">{mark}{M.esc(top)}</span><span class="mfx-c-t">{M.esc(key)}</span>'
+                f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="{"true" if op else "false"}"></span></button>'
+                f'<div class="mfx-more" data-why="{k}"{"" if op else " hidden"}></div>')
+
+    def evid(inv, past_li):
+        trig = inv["trig"].split(" 조건:")[0]
+        what = "".join(f'<div class="mf-ev-s">{lab}</div>' + "".join(card(x.get("s"), f'{x["k"]} ({x["d"]})', x["t"], x["y"]) for x in inv["ev"][k])
+                       for k, lab in M.EV_SIDES if inv["ev"].get(k))
+        a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
+        c, d = JS.index("var NS="), JS.index("function side(")
+        html_ = ('<div class="mfx mf-evx">'
+                 f'<div class="mf-ev-h">왜 오늘인가</div>{card(None, "투자법의 조건", trig, inv["trig_y"], True)}'
+                 f'<div class="mf-ev-h">무슨 일이 있었나</div>{what}'
+                 f'<div class="mf-ev-h">지난 기록</div>{card(None, "지난 10년 기록", "과거 기록 10번 중 " + str(inv["n"]) + "번", {**inv["rec_y"], "lead": inv["rec"]}, True)}</div>')
+        js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
+              "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"
+              "c.addEventListener('click',function(){var o=h.hidden;h.hidden=!o;c.classList.toggle('is-open',o);g.setAttribute('aria-expanded',o);window.dispatchEvent(new Event('resize'));});});})();</script>")
+        return CSS + CHAR_CSS + html_ + js
+
+    M.EV_HOOK = evid
+    nf = M.name_file
+    if file:
+        M.name_file = lambda n: file if n == name else nf(n)
+    M.open_page(next(f for f in M.FC if f[0] == who), name)
+    M.EV_HOOK, M.name_file = None, nf
+
+
 def news_check_page():
     """기사 풀이 1번 규칙 자동 결과(12-03 밤 사용자: 손대지 않은 결과를 보고 F 를 둘지 정함) — news_check.json(build_news_check.py) 그대로.
     12-04 고침 다섯: 시황 결과 뺌 · 꼬리표 안 씀(두 문장 다 둠) · 숫자 든 사실 문장 · 문장에 그대로 있는 숫자만 · 뺀 사건과 까닭."""
@@ -770,6 +821,8 @@ if __name__ == "__main__":
     page("d", "전망 글쓰기", "전망 글쓰기 과정")
     types_page()
     news_check_page()
+    char_page("새벽수산시장")   # 종목 전망(봉차트 있음)
+    char_page("연필깎는쌤", "가상 투자자 전망을 연 화면 (지수)", "open-char-index")   # 지수 전망(조건 = 선 그래프)
 
 
 # ── 첫 장면 시안 셋(12-01 사용자: 첫 장면부터 차근차근, 주고받는 느낌) ──
