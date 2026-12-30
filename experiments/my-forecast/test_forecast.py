@@ -249,6 +249,50 @@ def test_why_file():
         assert [x["k"] for x in b["r"]] == [k["나"]] and [x["k"] for x in b["o"]] == [x["k"] for x in c["o"]] == [k["가"]] and "o" not in e, (b, c, e)
 
 
+def test_ai_branch():
+    import forecast_ai as A
+    import readers_fc as M
+    b = Board([1], DAY)
+    b.etf = {"XLK": 1}
+    assert [R.ledger_key(b, c) for c in ("^GSPC", "XLK", "BRK.B")] == ["us", "XLK", "BRK.B"]
+    kb = Board([1], DAY, "kr")
+    assert R.ledger_key(kb, "^KS11") == "kr" and R.ledger_key(kb, "005930") == "005930.KS"
+    it = lambda cls, side, layer=None: {"cls": cls, "side": side, "layer": layer}  # noqa: E731
+    assert R.mats_strength({"items": [it("hard", "up"), it("hard", "down", "업종"), it("news", "down"), it("view", "none")]}) == (1, 2)
+    # 반대 방향 = 모든 거래일 문장만
+    rec = R.past_record({"plain": True}, Hist().get("x"), None, R.DN, 5, None)
+    assert rec and rec["sent"].count("모든 거래일") == 1 and "조건" not in rec["sent"], rec
+    # AI 1회 + 걸리면 까닭을 붙여 1회 — 두 번 걸리면 싣지 않음
+    fj = {"who": "가", "tone": "t", "invest": "i", "nm": "AAA", "price": "100달러", "day": DAY, "trigger": "조건", "view": "v",
+          "items": [{"n": 1, "side": "up", "cls": "hard", "kind": "공시", "layer": None, "d0": DAY, "d1": DAY, "text": "공급계약 체결"}],
+          "rec": {R.UP: {"sent": "지난 10년 기록 문장입니다.", "pct": 5, "n10": 4}, R.DN: {"sent": "지난 10년 하락 기록 문장입니다.", "pct": 5, "n10": 3}}}
+    seen = []
+    def bad(p):
+        seen.append(p)
+        return {"dir": "옆", "conf": 2, "support": [1], "against": [], "title": "제목", "text": "글"}
+    out = A.ask(fj, bad)
+    assert not out["ok"] and out["tries"] == 2 and "검사에 걸린 까닭" in seen[1] and "검사에 걸린 까닭" not in seen[0], out
+    def boom(p):
+        raise RuntimeError("한도")
+    assert A.ask(fj, boom) == {"ok": False, "why": ["AI 실패: 한도"], "tries": 1}
+    # 기록 문장을 숫자 하나 틀리게 옮긴 글은 원래 문장으로 바로잡고, 풀어 쓴 글은 손대지 않는다
+    long = {**fj, "rec": {R.UP: {"sent": "지난 10년 동안 이 조건이 새로 맞은 때는 29번 있었고, 그 뒤 20거래일 안에 종가가 5% 이상 상승한 적이 있는 경우는 12번(41.4%)입니다. 조건과 상관없이 모든 거래일을 재면 이 비율은 49.3%입니다.", "pct": 5, "n10": 4}}}
+    sent = long["rec"][R.UP]["sent"]
+    g = {"dir": R.UP, "text": "첫 문단입니다.\n\n둘째 문단입니다.\n\n" + sent.replace("49.3", "49.4") + " 반대로 볼 재료도 있습니다."}
+    assert A.mend_record(long, g) and sent in g["text"] and "49.4" not in g["text"] and g["text"].endswith(" 반대로 볼 재료도 있습니다.") and g["text"].startswith("첫 문단입니다.\n\n둘째"), g
+    g = {"dir": R.UP, "text": "첫 문단입니다.\n\n둘째 문단입니다.\n\n지난 10년 기록을 보면 이 조건 뒤에 상승한 경우가 절반에 조금 못 미쳤습니다. 반대로 볼 재료도 있습니다."}
+    assert not A.mend_record(long, g) and not A.mend_record(long, {"dir": R.UP, "text": "가 " + sent})
+    f = {"id": "char-03", "code": "005930", "nm": "삼성전자", "mkt": "kr", "dir": R.DN, "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
+    assert A.body(f) == {"as": "char-03", "kind": "stock", "mkt": "kr", "code": "005930", "way": "down", "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
+    assert A.body({**f, "code": "^KS11"})["kind"] == "index"
+    # 가상 투자자 글의 기준일 = 올린 시각에 이미 끝난 마지막 장
+    at = int(dt.datetime(2026, 12, 1, 22, 0, tzinfo=dt.timezone.utc).timestamp() * 1000)       # 12-01 장이 끝난 뒤
+    row = lambda **k: {"id": "a-1", "pid": "a", "kind": "stock", "mkt": "us", "code": "AAA", "way": "up", "pct": 5, "days": 20, "at": at, "rule": 1, **k}  # noqa: E731
+    rows = [row(char=True), row(id="b-1", pid="b")]
+    based, _, _ = M.settle(rows, Board([100, 103, 106], "2026-12-02"), Hist())
+    assert [(r["id"], r["day"], r["close"]) for r in based] == [("a-1", "2026-12-01", 103), ("b-1", "2026-12-02", 106)], based
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

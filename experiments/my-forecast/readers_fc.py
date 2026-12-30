@@ -94,6 +94,8 @@ def settle(rows, board, hist, table=None, big=None):
                 r["mem"] = mem
         if "day" not in r:
             bd = base_day(m, r["at"])
+            if r.get("char"):       # 가상 투자자 글 = 조건이 맞은 날(올린 시각에 이미 끝난 마지막 장)의 종가가 기준 — 장이 끝난 뒤 그 종가를 보고 쓴다
+                bd = cal.prev_session(m, bd)
             if bd > board.day:
                 continue
             line = series(board, hist, {**r, "day": bd})

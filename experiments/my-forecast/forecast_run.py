@@ -1,6 +1,11 @@
-"""가상 투자자 30명의 전망 — 고르기 · 기록 세기 · 저장 · 판정 (AI 0, 기획 4-1a절 · 3-1절).
+"""가상 투자자 30명의 전망 — 고르기 · 기록 세기 · 저장 · 판정 (기획 4-1a절 · 3-1절).
 
-    python experiments/my-forecast/forecast_run.py --data DIR --facts DIR --bots DIR --state DIR --market kr|us [--bars DIR]
+    python experiments/my-forecast/forecast_run.py --data DIR --facts DIR --bots DIR --state DIR --market kr|us [--bars DIR] [--judge [--no-post]]
+
+두 갈래(RULE_V)
+  1 = --judge 없이: 투자법 신호가 곧 방향. AI 0 · 공개 0 — 기록만 쌓는다.
+  2 = --judge: 투자법 신호 · 점검일은 계기일 뿐, 방향 · 자신감 · 글은 AI 가 재료 장부(forecast_mats.serve)를 읽고 정한다(forecast_ai.judge_forecast). 자기 재료가 없는 대상은 싣지 않고,
+      하루 몫은 계기(조건이 새로 맞음 먼저 · 점검일 뒤) → 재료가 굳은 것부터 채운다. 검사를 넘은 글은 서버에 올린다(--no-post 면 올리지 않음). 재료 장부 = 원격 참조 state/* (부르는 쪽이 미리 받아 둔다).
 
 --data  = 간단 종목 파일 폴더(<DIR>/kr · <DIR>/us) · --facts = bot_facts 저장값 폴더 · --bots = 모의투자 상태 폴더(trial30 — wallets · universe · seen, 읽기만)
 --state = 전망 상태 폴더: state.json(사람마다 어제 고른 목록 · 매도 조건에 걸린 종목 · 신호 · 마지막으로 낸 날) · open.json(진행 중인 전망)
@@ -32,7 +37,8 @@ import strategy as T  # noqa: E402
 import tech_signals  # noqa: E402
 from bots_run import _append, _lines, _read, _write  # noqa: E402
 
-RULE_V = 1              # 고르기 · 판정 규칙이 바뀌면 올린다(전망 줄마다 적힘)
+RULE_V = 1              # 고르기 · 판정 규칙이 바뀌면 올린다(전망 줄마다 적힘). AI 가 방향을 정하는 갈래는 RULE_AI
+RULE_AI = 2
 REST, SAME, DAYS = 10, 20, 20
 PER_DAY, PER_MARKET = 5, 3
 STEPS, PICK_MAX = (3, 5, 7, 10, 15, 20, 30, 50), 6
@@ -266,6 +272,9 @@ def past_record(card, d, ix, way, start, now):
     years = "지난 10년" if len(win) >= BARS * .95 else f"일봉이 있는 지난 약 {max(1, round(len(win) / 252))}년"
     out = {"pct": p, "n10": n10, "base": round(base, 1), "days": len(win), "to": a.index[-1].date().isoformat()}
     tail = f"그 뒤 {DAYS}거래일 안에 종가가 {p}% 이상 {way}한 적이 있는"
+    if card.get("plain"):       # 투자법 신호와 반대 방향 — 조건의 지난 때가 없어 모든 거래일만
+        out["sent"] = f"{years} 모든 거래일을 재면, {tail} 날은 {base:.1f}%입니다."
+        return out
     if not card.get("rec"):
         out["sent"] = (f"이 조건은 {card['no_rec']} 지난 때를 따로 세지 못했습니다. 조건과 상관없이 {years} 모든 거래일을 재면, "
                        f"{tail} 날은 {base:.1f}%입니다.")
@@ -423,7 +432,7 @@ def verdict_of(f, board, line=None):
     """진행 중인 전망 하나 → 판정 줄 또는 None(아직). line = [(날짜, 종가)] 를 주면 그 줄로(회원 전망 — 간단 종목 파일에 없는 대상)."""
     line = line or closes(board, f["code"])
     by = dict(line)
-    out = {"kind": "판정", "no": f["no"], "day": board.day, "mkt": f["mkt"], "code": f["code"], "rule_v": f["rule_v"]}
+    out = {"kind": "판정", "no": f["no"], "day": board.day, "mkt": f["mkt"], "code": f["code"], "rule_v": f["rule_v"], **({"conf": f["conf"]} if f.get("conf") else {})}
     if f["day"] in by:
         far = 0.0
         for d, p in line:
@@ -446,7 +455,21 @@ def cap_usd(board, code, fx):
     return (board.value(code, "cap") or 0) / (fx if board.m == "kr" else 1) if not code.startswith("^") and code not in board.etf else 9e15
 
 
-def run(data, facts, bots, state, market, bars="", history=None):
+def ledger_key(board, code):
+    """재료 장부(cause_ledger)의 대상 열쇠 — 지수 = 시장 · 업종 펀드 = 업종 코드 · 한국 종목 = `005930.KS` 꼴 · 미국 종목 = 기호."""
+    if code.startswith("^"):
+        return board.m
+    return code if code in board.etf or board.m == "us" else symbol(board, code)
+
+
+def mats_strength(mats):
+    """차린 재료가 얼마나 굳은가(큰 것이 먼저) — (대상 자신의 굳은 사실 수, 대상 자신의 방향 붙은 재료 수)."""
+    own = [g for g in mats["items"] if not g["layer"] and g["side"] in ("up", "down")]
+    return sum(g["cls"] == "hard" for g in own), len(own)
+
+
+def run(data, facts, bots, state, market, bars="", history=None, judge=None, post=None, serve=None):
+    """judge = AI 판단(전망 후보 → {ok, dir, conf, title, text, …}) — 주면 갈래 2 · post = 서버에 올리기(전망 줄 → 전망 번호) · serve = 재료 차림(시험에서 바꿔 끼움)."""
     board = T.Board(data, market)
     day = board.day
     if not day or not cal.is_session(market, day):
@@ -506,8 +529,66 @@ def run(data, facts, bots, state, market, bars="", history=None):
     left = min(PER_MARKET, PER_DAY - sum(x["day"] == day for x in past))
     rested = lambda rid: not st["last"].get(rid) or cal.add_sessions(market, st["last"][rid], REST) <= day  # noqa: E731
     open_t = lambda c: target_open(market, c, st["target"].get(c), day)  # noqa: E731
-    made = []
-    for rid in sorted((r for r, s in sig.items() if s), key=lambda r: (st["last"].get(r, ""), hashlib.sha256((day + r).encode()).hexdigest())):
+    made, skipped = [], []
+    order = sorted((r for r, s in sig.items() if s), key=lambda r: (st["last"].get(r, ""), hashlib.sha256((day + r).encode()).hexdigest()))
+    if judge:       # 갈래 2 — 후보마다 재료를 차리고, 계기 · 재료가 굳은 차례로 AI 에게 묻는다
+        if serve is None:
+            import forecast_mats
+            serve = forecast_mats.serve
+        cands = []
+        for i, rid in enumerate(order):
+            if not rested(rid):
+                note[rid] = "쉬는 중"
+                continue
+            cand = sorted((x for x in sig[rid] if open_t(x[0])), key=lambda x: -cap_usd(board, x[0], fx))
+            if not cand:
+                note[rid] = "오늘 같은 지수를 다른 사람이 냄" if all(x[0].startswith("^") for x in sig[rid]) else "같은 대상을 다른 사람이 냄"
+                continue
+            code, way = cand[0]
+            file = target_file(board, code) or {}
+            nm = INDEX[market][1] if code.startswith("^") else f"미국 {F.taxonomy.SECTORS[code]} 업종 펀드({code})" if code in board.etf else file.get("n") or code
+            try:
+                mats = serve(ledger_key(board, code), day, INDEX[market][1] if code.startswith("^") else F.taxonomy.SECTORS[code] if code in board.etf else nm, file.get("en") or "")
+            except Exception as e:  # noqa: BLE001
+                note[rid] = f"재료 장부를 읽지 못함 — {type(e).__name__}"
+                continue
+            if not mats["own"]:
+                note[rid] = "자기 재료 없음 — 싣지 않음"
+                skipped.append({"id": rid, "code": code, "sig": way, "why": "자기 재료 없음", "items": len(mats["items"])})
+                continue
+            cands.append((cards[rid]["kind"] == "check", tuple(-v for v in mats_strength(mats)), i, rid, code, way, mats))
+        for _, _, _, rid, code, way, mats in sorted(cands, key=lambda c: c[:3]):
+            if left <= 0:
+                note[rid] = "하루 상한"
+                skipped.append({"id": rid, "code": code, "sig": way, "why": "하루 상한", "items": len(mats["items"])})
+                continue
+            if not open_t(code):
+                note[rid] = "같은 대상을 다른 사람이 냄"
+                continue
+            f = forecast(rid, who[rid], rules[rid], cards[rid], board, hist, code, way, both=True)
+            if isinstance(f, str):
+                note[rid] = f
+                continue
+            f["mats"] = {"from": mats["from"], "own": mats["own"], "items": mats["items"], "cut": len(mats["cut"])}
+            got = judge(f)
+            if not got.get("ok"):
+                note[rid] = "글을 싣지 못함 — " + " / ".join(got.get("why") or [])[:200]
+                skipped.append({"id": rid, "code": code, "sig": f["sig"], "why": "검사에 걸림 · AI 실패", "detail": got.get("why"), "model": got.get("model"), "items": len(mats["items"])})
+                continue
+            rec = f.pop("recs")[got["dir"]]
+            f.update(dir=got["dir"], pct=rec["pct"], n10=rec["n10"], rec=rec, rule_v=RULE_AI,
+                     **{k: got.get(k) for k in ("conf", "conf_ai", "support", "against", "note", "title", "text", "model", "tries", "prompt_v", "rec_mended") if k in got})
+            if post:
+                try:
+                    f["posted"] = post(f)
+                except Exception as e:  # noqa: BLE001
+                    f["post_err"] = str(e)[:200]
+                    print(f"::warning::[forecast] {f['no']} 서버에 올리지 못함 — {f['post_err']}")
+            made.append(f)
+            left -= 1
+            st["last"][rid] = st["target"][code] = day
+        order = []
+    for rid in order:
         if left <= 0:
             note[rid] = "하루 상한"
             continue
@@ -526,20 +607,22 @@ def run(data, facts, bots, state, market, bars="", history=None):
         left -= 1
         st["last"][rid] = st["target"][f["code"]] = day
 
-    lines.append({"kind": "하루", "day": day, "mkt": market, "rule_v": RULE_V, "signals": {k: v for k, v in sig.items() if v}, "note": note, "made": [f["no"] for f in made]})
+    lines.append({"kind": "하루", "day": day, "mkt": market, "rule_v": RULE_AI if judge else RULE_V, "signals": {k: v for k, v in sig.items() if v}, "note": note, "made": [f["no"] for f in made],
+                  **({"skipped": skipped} if judge else {})})
     lines += made
-    keep = ("no", "id", "mkt", "code", "dir", "pct", "n10", "day", "until", "close", "rule_v")
-    still += [{k: f[k] for k in keep} for f in made]
+    keep = ("no", "id", "mkt", "code", "dir", "pct", "n10", "day", "until", "close", "rule_v", "conf")
+    still += [{k: f[k] for k in keep if k in f} for f in made]
     st["done"][market] = day
     _append(os.path.join(state, "records", f"{day[:7]}.jsonl"), lines)
     _write(os.path.join(state, "open.json"), still)
     _write(os.path.join(state, "state.json"), st)
-    return {"day": day, "market": market, "신호": sum(len(v) for v in sig.values()), "신호 있는 사람": sum(bool(v) for v in sig.values()), "전망": [f"{f['name']} {f['nm']} {f['dir']} {f['pct']}% ({f['n10']}/10)" for f in made],
+    return {"day": day, "market": market, "신호": sum(len(v) for v in sig.values()), "신호 있는 사람": sum(bool(v) for v in sig.values()), "전망": [f"{f['name']} {f['nm']} {f['dir']} {f['pct']}% ({f['n10']}/10)" + (f" · 신호 {f['sig']} · 자신감 {f['conf']} · {'올림' if f.get('posted') else '안 올림'}" if judge else "") for f in made],
+            **({"싣지 않음": [f"{who[x['id']]} {x['code']} — {x['why']}" for x in skipped]} if judge else {}),
             "판정": sum(x["kind"] == "판정" for x in lines), "진행 중": len(still), "재료 없음": [who[k] for k, v in note.items() if v == "재료 없음"]}
 
 
-def forecast(rid, name, rule, card, board, hist, code, way):
-    """전망 줄 하나 — 못 만들면 까닭(글자)."""
+def forecast(rid, name, rule, card, board, hist, code, way, both=False):
+    """전망 줄 하나 — 못 만들면 까닭(글자). both = 두 방향의 폭 · 기록 문장을 모두 센다(recs) — 방향은 AI 가 정하고, 투자법 신호의 방향은 sig 에 남긴다. 신호와 반대 방향은 모든 거래일 비율만."""
     d = hist.get(symbol(board, code))
     if d is None:
         return "10년 일봉을 받지 못함"
@@ -572,7 +655,8 @@ def forecast(rid, name, rule, card, board, hist, code, way):
     return {"kind": "전망", "no": f"{board.day}-{board.m}-{rid[-2:]}", "id": rid, "name": name, "way": rule["name"], "mkt": board.m, "code": code, "nm": nm,
             "dir": way, "pct": rec["pct"], "n10": rec["n10"], "days": DAYS, "day": board.day, "until": cal.add_sessions(board.m, board.day, DAYS),
             "close": f["px"][-1], "price": price(board, code, f["px"][-1]), "cond": cond, "why": c["why"], "now": now, "same": same, "other": other,
-            "rec": rec, "rule_v": RULE_V}
+            "rec": rec, "rule_v": RULE_V,
+            **({"sig": way, "trig": "check" if card["kind"] == "check" else "cond", "etf": etf, "en": (f or {}).get("en") or "", "recs": {way: rec, **({OPP[way]: o} if (o := past_record({"plain": True}, d, None, OPP[way], 3 if is_index else 5, None)) else {})}} if both else {})}
 
 
 def main():
@@ -581,8 +665,24 @@ def main():
         ap.add_argument(f"--{k}", required=True)
     ap.add_argument("--market", required=True, choices=["kr", "us"])
     ap.add_argument("--bars", default="")
+    ap.add_argument("--judge", action="store_true", help="방향 · 자신감 · 글을 AI 가 정한다(갈래 2)")
+    ap.add_argument("--no-post", action="store_true", help="--judge 에서 서버에 올리지 않고 기록만")
     a = ap.parse_args()
-    print("[forecast]", json.dumps(run(a.data, a.facts, a.bots, a.state, a.market, a.bars), ensure_ascii=False))
+    judge = post = None
+    if a.judge:
+        import tempfile
+        import cause_market
+        import forecast_ai
+        import state_git
+        judge, post = forecast_ai.judge_forecast, None if a.no_post else forecast_ai.poster()
+        tmp = tempfile.mkdtemp(prefix="fc-ledger-")      # 재료 장부 = 상태 저장소의 기록 브랜치들(원격 `state`) — 얕게 받아 거기서 읽는다
+        try:
+            cause_market.fetch_records(tmp)
+            state_git.ROOT = tmp
+        except Exception as e:  # noqa: BLE001 — 장부를 못 받은 날은 전망을 새로 내지 않고(까닭이 기록에 남음) 판정만 한다
+            print(f"::warning::[forecast] 재료 장부를 받지 못함 — 새 전망 없이 판정만: {e!r}"[:300])
+            judge = lambda f: {"ok": False, "why": ["재료 장부를 받지 못함"]}  # noqa: E731
+    print("[forecast]", json.dumps(run(a.data, a.facts, a.bots, a.state, a.market, a.bars, judge=judge, post=post), ensure_ascii=False))
     return 0
 
 
