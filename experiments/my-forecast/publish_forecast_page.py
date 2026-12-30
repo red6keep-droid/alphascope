@@ -41,7 +41,7 @@ MOCK_EMPTY = "mock_myfc-live-empty.html"   # 내 전망의 처음 화면(쓴 전
 IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
 HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
-SEE = "동의하지 않아도 다른 회원의 전망은 그대로 볼 수 있습니다."
+SEE = '동의하지 않아도 전망을 읽을 수 있습니다. <a href="/p/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>'
 QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
 CSS = """<style>
 .fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
@@ -60,6 +60,37 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mfx-opts .mfx-bub{border:1px solid #CBD5E1;border-radius:4px 14px 14px 14px;background:#fff;font:inherit;font-size:16px;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mfx-opts .mfx-bub.is-on{border-color:#111;font-weight:700;}
 .mfx-opts .mfx-bub.mfx-keep{border-style:dashed;color:#6B7280;}
+.mfx-row .col.mfx-two{flex:1 1 0;max-width:none;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:6px;}
+.mfx-two .mfx-up,.mfx-two .mfx-dn{white-space:nowrap;}
+.mfx-chat .mfx-two .mfx-bub{display:block;align-content:center;width:100%;min-width:0;margin:0;padding:9px 8px;text-align:center;text-wrap:balance;}
+.mfx-chat *,.fc-dlg *{word-break:keep-all !important;overflow-wrap:break-word;}
+.mfx-two .mfx-bub small{text-wrap:balance;}
+.mfx-two .mfx-bub:last-child:nth-child(odd){grid-column:1/-1;}
+.mfx-row .col.mfx-full{flex:1 1 0;max-width:none;margin-right:14px;align-items:stretch;}
+.mfx-full>.mfx-bub{align-self:flex-start;}
+.mfx-chat .mfx-card{padding:14px 14px 16px;border-radius:10px;}
+.mfx-chat .mfx-card.is-up{background:#FFF7EE;border-color:#FEE6CA;}
+.mfx-chat .mfx-card.is-dn{background:#EFF6FF;border-color:#D6E8FE;}
+.mfx-chat .mfx-card.is-up ul.mfx-why{border-top-color:#FEE6CA;}
+.mfx-chat .mfx-card.is-dn ul.mfx-why{border-top-color:#D6E8FE;}
+.mfx-chat .mfx-card .mfx-why li{margin:6px 0 0;padding:0 0 0 9px;line-height:23px;}
+.mfx-chat .mfx-card .mfx-why li:first-child{margin-top:0;}
+.mfx-chat .mfx-card .mfx-why li::before{left:0;top:10px;}
+.mfx-chat .mfx-conf{gap:6px;}
+.mfx-chat .mfx-conf .mfx-cd{display:inline-flex;gap:3px;}
+.mfx-chat .mfx-conf b{margin:0;}
+.is-up .mfx-conf i{background:#FBD5CF;}.is-up .mfx-conf i.on{background:#D93025;}.is-up .mfx-conf b{color:#D93025;}
+.is-dn .mfx-conf i{background:#C9DEFB;}.is-dn .mfx-conf i.on{background:#1A73E8;}.is-dn .mfx-conf b{color:#1A73E8;}
+.mfx-chat .mfx-reg .mf-send{width:50%;margin:4px auto 0;}
+.fc-dlg{width:326px;max-width:100%;box-sizing:border-box;background:#fff;border:3px solid #111;border-radius:24px;padding:35px 32px;box-shadow:0 8px 24px rgba(0,0,0,.18);word-break:keep-all;}
+.fc-dlg-h{position:relative;top:-5px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:28px;font-weight:700;color:#111;}
+.fc-dlg-h img{flex:none;display:block;width:80px;height:80px;margin:0;object-fit:contain;}
+.fc-dlg ul{list-style:none;margin:11px 0 0;padding:0;font-size:16px;color:#333;}
+.fc-dlg li:last-child{margin-bottom:0 !important;}
+.fc-dlg .fc-dlg-s{margin:12px 0 0;font-size:14px;line-height:20px;color:#6B7280;}
+.fc-dlg .fc-dlg-s a{color:#7C3AED;}
+.fc-dlg .cv-tbtns{margin:36px 0 0;}
+.fc-dlg .cv-tbtns button{padding:11px 8px;border-width:1px;}
 .mfx-wait .col>:not(.mfx-dots){display:none !important;}
 .mfx-dots{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;height:42px;padding:0 15px;border-radius:4px 14px 14px 14px;background:#F1F5F9;}
 .mfx-dots i{width:7px;height:7px;border-radius:50%;background:#94A3B8;animation:mfxDot 1s ease-in-out infinite;}
@@ -162,6 +193,14 @@ def asker(v):
     return {k: UPS.format(n) for k, n in ASKERS[v][1].items()}
 
 
+def fc_pop(key, title, char, lines, ok, small=""):
+    """확인 창 — 가이드 `버튼 있는 알림창` 값: 폭 화면 − 64 · 안쪽 위아래 35 · 캐릭터 80 · 글자와 10 · 묶음 가운데(5 위로) · 점 목록은 왼쪽 · 버튼 높이 46."""
+    lis = "".join(dk.dot_li(t, margin="0 0 8px") for t in lines)
+    return (f'<div data-mi-pop="{key}" hidden style="position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain;touch-action:none;">'
+            f'<div class="fc-dlg"><div class="fc-dlg-h"><img src="{MYP.MY.STK.format(char)}" alt="" width="80" height="80"><span>{title}</span></div><ul>{lis}</ul>' + (f'<p class="fc-dlg-s">{small}</p>' if small else "")
+            + f'<span class="cv-tbtns"><button class="cv-tno" type="button" data-mi-close="1">취소</button><button class="cv-tyes" type="button" data-mi-close="1">{ok}</button></span></div></div>')
+
+
 def write_alts():
     """글쓰기 목업 위쪽의 시안 단추 — 누르면 그 상승이로 처음부터 다시."""
     top = ('<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:10px;background:#111;">'
@@ -177,14 +216,14 @@ def kit(mock):
     first = first.replace("mock_myfc_join.html", here + "?write=1")
     empty = lambda t: f'<p class="fc-none">{t}</p>'  # noqa: E731
     arrow = lambda path: f'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'  # noqa: E731
-    pop = MYP.MY.confirm_pop
+    pop = fc_pop
     clip = re.search(r"var CLIP='(.*?)';", WR.JS).group(1)
     k = {"here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "", "why": PUB if mock else "",
          "up": dk.UP, "down": dk.DOWN, "multi": dk.MULTI, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "tip": dk.tip("%T%"),
          "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
          "pill": {"hit": dk.pill("맞음", "good", bare=True), "miss": dk.pill("틀림", "area", bare=True), "none": dk.pill("판정 못 함", "neutral", bare=True)},
-         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME,
+         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME, "confIcon": [dk.soft_icon("t_defense", bg="#FEE6CA", ink="#D93025"), dk.soft_icon("t_defense", bg="#D6E8FE", ink="#1A73E8")],
          "star": M.STAR, "fold": dk.fold_btn(), "pen": M.PEN, "fs": M.FS_ICON, "small": M.SMALL_LINE, "smallWrite": M.SMALL_WRITE, "arrow": [arrow("M10 3 5 8l5 5"), arrow("M6 3l5 5-5 5")],
          "lvIcon": [M.grade_icon(g, 20) for g in range(8)], "lvName": [f'<span style="display:inline-flex;margin-right:4px;">{M.icon(g, 18)}</span>{n}' for g, n in enumerate(M.GRADES)],
          "gauge": gauges(), "card": record_card(), "label": label, "first": first,
@@ -194,12 +233,10 @@ def kit(mock):
          "asker": asker(ASKER), "myFace": [WR.my_face(g) for g in range(8)],
          "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1"), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
-                  "send": pop("send", "이 시나리오로 등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
-                  "send1": pop("send1", "이 시나리오로 등록할까요?", "up_walk", ["전망의 대상 · 방향 · 폭 · 기간 · 자신감 · 고른 이유 · 쓴 글 · 등록한 때와 판정 결과를 서버에 보관하고, 전망을 보여 주고 점수와 라벨을 매기는 데 씁니다.",
-                                                                    "전망과 판정 결과 · 점수 · 라벨은 별명 · 프로필 그림과 함께 누구나 볼 수 있습니다.", "올린 시나리오는 고치거나 지울 수 없고, 탈퇴하면 바로 지워집니다.", SEE], "동의하고 등록"),   # 처음 한 번 — 동의를 합친 등록 창
-                  "react1": pop("react1", "내 생각을 남길까요?", "up_walk", ["어느 전망에 어떤 버튼을 눌렀는지 서버에 보관하고, 버튼마다 합계를 보여 주는 데 씁니다.", "누가 눌렀는지는 다른 사람에게 보이지 않습니다.",
-                                                                "탈퇴하면 누가 눌렀는지는 바로 지워지고 합계만 남습니다.", SEE], "동의하고 누르기"),
-                  "report": pop("report", "이 전망을 신고할까요?", "mid_explain", ["신고가 3번 쌓인 전망은 자동으로 가려집니다."], "신고")},
+                  "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", ["고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
+                  "send1": pop("send1", "이 시나리오로<br>등록할까요?", "up_walk", ["전망과 판정 결과를 보관해 점수와 라벨을 매깁니다.", "프로필과 함께 모두에게 공개됩니다.", "고치거나 지울 수 없고, 탈퇴하면 바로 지워집니다."], "동의하고 등록", SEE),   # 처음 한 번 — 동의를 합친 등록 창
+                  "react1": pop("react1", "내 생각을<br>남길까요?", "up_walk", ["누른 버튼을 보관해 버튼마다 합계를 보여 줍니다.", "누가 눌렀는지는 보이지 않습니다.", "탈퇴하면 바로 지워지고 합계만 남습니다."], "동의하고 누르기", SEE),
+                  "report": pop("report", "이 전망을<br>신고할까요?", "mid_explain", ["신고가 3번 쌓이면 자동으로 가려집니다."], "신고")},
          "cal": {"off": {"kr": MC.KR_HOLIDAYS, "us": MC.US_HOLIDAYS}, "half": MC.US_HALF_DAYS, "exam": MC.KR_EXAM_DAYS}}
     if M.GRADES[1] != "신인 작가":
         sys.exit("[전망] 라벨 이름이 바뀜")

@@ -317,7 +317,7 @@
       var r = rows[i], mine = r.classList.contains('me'), bub = $('.mfx-bub', r), s = sig(r), next = function (ms) { SIG[i] = s; DONE = i + 1; follow(r); setTimeout(function () { play(rows, i + 1, run); }, ms); };
       r.hidden = false; if (r.contains(TA)) grow();
       if (mine || !bub || r.classList.contains('mfx-opts')) {
-        var opts = $$('.col>.mfx-bub', r); if (r.classList.contains('mfx-in') || opts.length > 1) { r.classList.add('mfx-st'); (opts.length > 1 ? opts : $$('.mf-chip,.mfx-att-btn,.mf-find,textarea,.mf-send', r)).forEach(function (x, k) { x.style.animationDelay = k * 90 + 'ms'; }); }
+        var opts = $$('.col>.mfx-bub', r); if (r.classList.contains('mfx-in') || opts.length !== 1) { r.classList.add('mfx-st'); (opts.length > 1 ? opts : $$('.mf-chip,.mfx-att-btn,.mf-find,textarea,.mf-send', r)).forEach(function (x, k) { x.style.animationDelay = k * 90 + 'ms'; }); }
         else r.classList.add('mfx-mine');
         return next(520);
       }
@@ -333,7 +333,7 @@
     /* 고르는 답 — 아직 안 골랐거나 다시 고르는 중(EDIT)이면 답 말풍선들, 아니면 고른 답 하나(누르면 다시 고름). true = 아직 답이 없어 여기서 멈춤 */
     function choice(key, has, cur, opts, pick, his) {   // his = 상승이가 내놓는 보기(왼쪽, 얼굴 없이) — 고르면 그때 내 캐릭터가 나와 답한다
       if (has && EDIT !== key) { me(cur, S.done ? '' : key); return false; }
-      var c = line(!his, his ? '' : has ? 'mfx-re' : ''); if (his) { c.parentNode.className += ' mfx-opts' + (has ? ' mfx-re' : ''); c.previousSibling.alt = ''; }
+      var c = line(!his, his ? '' : has ? 'mfx-re' : ''); if (his) { c.parentNode.className += ' mfx-opts' + (has ? ' mfx-re' : ''); c.previousSibling.alt = ''; } c.className += ' mfx-two';   // 보기 · 답 = 두 줄로 나란히, 홀수면 마지막 것이 한 줄 전체
       opts.forEach(function (o) { var b = btn('mfx-bub' + (o[2] ? ' mfx-opt' : '') + (has && o[3] ? ' is-on' : ''), o[1], function () { if (c.classList.contains('mfx-tap') || pick(o[0], 1) === false) return; tap(b, function () { pick(o[0]); EDIT = ''; draw(); }); }); c.appendChild(b); });
       if (has) c.appendChild(btn('mfx-bub mfx-keep', '그대로 둘게요', function () { EDIT = ''; draw(); }));
       return !has;
@@ -446,12 +446,12 @@
       var RC = [['그래도 과감하게 적어 본 게 멋져요.', '과거에 드물던 시나리오에 꽤 자신 있으시군요. 기대할게요.', '확신까지! 결과가 정말 궁금해지네요.'], ['솔직해서 좋아요. 동전은 던져 봐야 아니까요.', '좋아요, 지켜볼게요.', '동전 던지기에서 확신이라, 뭔가 보신 게 있군요.'], ['신중하시네요. 과거는 과거일 뿐이니까요.', '좋아요, 지켜볼게요.', '좋아요. 이번에도 과거와 같을지 같이 지켜봐요.']];
       var c = ask(RC[tier <= 2 ? 0 : tier === 3 ? 1 : 2][S.conf - 1] + '<br><b>이 시나리오로 등록할까요?</b>'), dots = ''; for (var i = 1; i <= 3; i++) dots += '<i class="' + (i <= S.conf ? 'on' : '') + '"></i>';
       var small = S.t.kind === 'stock' && BIG[S.t.mkt] && BIG[S.t.mkt].indexOf(S.t.code) < 0;
-      c.appendChild(el('div', 'mfx-card', '<p class="mfx-line">' + nm + josa(S.t.name, '은', '는') + ' ' + end() + '까지 ' + S.pct + '% 이상 <span class="' + (u ? 'u' : 'd') + '">' + dw + '</span>할 것 같습니다.</p><p class="mfx-past">과거 기록 <b>10번 중 ' + n + '번</b> — 지난 10년 동안 ' + MON[S.days] + '개월 안에 그렇게 된 횟수입니다</p>'
-        + '<p class="mfx-conf">자신감 ' + dots + '<b>' + ['살짝', '꽤', '확신'][S.conf - 1] + '</b></p><ul class="mfx-why">' + S.ch.map(function (x) { return '<li>' + esc(x.t) + '</li>'; }).join('') + '<li style="white-space:pre-line;">' + esc(S.txt.trim()) + '</li></ul>' + (small ? '<p class="mf-small" style="margin-top:8px;">' + K.smallWrite + '</p>' : '')));
-      if (!S.done) { h = inbox(); h.className = 'mfx-in'; var sb = btn('mf-send', '등록', function () { member(function (b) { mine().then(function (r) { var ok = r && r.agreed; if (!$('[data-mi-pop]', D.body)) pop(ok ? 'send' : 'send1', function () { send(!ok); }); }).catch(function (e) { said(b, e); }); }); }); sb.disabled = busy; h.appendChild(sb); return; }
+      c.className += ' mfx-full'; c.appendChild(el('div', 'mfx-card is-' + (u ? 'up' : 'dn'), '<p class="mfx-line">' + nm + josa(S.t.name, '은', '는') + ' ' + end() + '까지 ' + S.pct + '% 이상 <span class="' + (u ? 'u' : 'd') + '">' + dw + '</span>할 것 같습니다.</p><p class="mfx-past">과거 기록 <b>10번 중 ' + n + '번</b> — 지난 10년 동안 ' + MON[S.days] + '개월 안에 그렇게 된 횟수입니다</p>'
+        + '<p class="mfx-conf">' + K.confIcon[u ? 0 : 1] + '<span>자신감</span><span class="mfx-cd">' + dots + '</span><b>' + K.confName[S.conf] + '</b></p><ul class="mfx-why">' + S.ch.map(function (x) { return '<li>' + esc(x.t) + '</li>'; }).join('') + '<li style="white-space:pre-line;">' + esc(S.txt.trim()) + '</li></ul>' + (small ? '<p class="mf-small" style="margin-top:8px;">' + K.smallWrite + '</p>' : '')));
+      if (!S.done) { h = line(false); h.parentNode.className += ' mfx-opts mfx-reg'; h.previousSibling.alt = ''; h.className += ' mfx-full'; var sb = btn('mf-send', '등록', function () { member(function (b) { mine().then(function (r) { var ok = r && r.agreed; if (!$('[data-mi-pop]', D.body)) pop(ok ? 'send' : 'send1', function () { send(!ok); }); }).catch(function (e) { said(b, e); }); }); }); sb.disabled = busy; h.appendChild(sb); return; }
       me('네, 등록할게요');
       ask('등록했어요! <b>' + until(S.done) + '</b>에 결과를 알려 드릴게요.<br>그날까지 저도 같이 지켜볼게요.', 'joy');
-      var ce = line(true); ce.appendChild(btn('mfx-bub', '내 기록 보러 갈게요', function () { location.href = url('me=1'); })); ce.appendChild(btn('mfx-bub', '하나 더 써 볼게요', function () { EDIT = ''; reset(true); DONE = 0; SIG = []; draw(); W.scrollTo(0, 0); }));
+      var ce = line(true); ce.className += ' mfx-two'; ce.appendChild(btn('mfx-bub', '내 기록 보러 갈게요', function () { location.href = url('me=1'); })); ce.appendChild(btn('mfx-bub', '하나 더 써 볼게요', function () { EDIT = ''; reset(true); DONE = 0; SIG = []; draw(); W.scrollTo(0, 0); }));
     }
     function send(first) {   // first = 처음 등록할 때의 동의 창에서 `동의하고 등록`
       if (busy) return; busy = true; draw();
