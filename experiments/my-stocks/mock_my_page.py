@@ -1076,7 +1076,7 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 
 def fc_empty(write=None, see=None):
-    """see = 모두의 전망 주소 — 주면 큰 버튼 아래에 `다른 사람들의 전망 보기`, 그 아래 점선 없이 바로 그림 카드 구획.
+    """see = 투자자 전망 주소 — 주면 큰 버튼 아래에 `투자자 전망 보기`, 그 아래 점선 없이 바로 그림 카드 구획.
     write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(셋째 카드 · `누가 보나요` 둘째 문장)를 뺀다.
     로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 나침반 38)
@@ -1087,7 +1087,7 @@ def fc_empty(write=None, see=None):
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{write or FC + "mock_myfc_write-d.html"}"')
     if see:
-        btn += hero_link("다른 사람들의 전망 보기", f'href="{see}"')
+        btn += hero_link("투자자 전망 보기", f'href="{see}"')
     btn = btn.replace("width:60%;", "width:60%;min-width:220px;")   # 좁은 폰(360)에서도 `쓰기`가 끊기지 않게
     get = [None if write and i == 2 else x for i, x in enumerate(FC_GET)]
     asks = [(q, a.replace(" 성적표는 공개를 켜야 다른 회원에게 보입니다.", "") if write else a) for q, a in FC_ASK]

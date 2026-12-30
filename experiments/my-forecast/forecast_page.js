@@ -100,8 +100,8 @@
   }
   function avatars() { X.until(function () { return W.NFBoard; }).then(function (b) { $$('[data-fc-ava]', R).forEach(function (i) { i.src = b.avatar({ nick: i.getAttribute('data-fc-ava') }); }); }, function () {}); }   // 그림을 고르지 않은 회원 = 댓글과 같은 그림
 
-  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 목록 = `모두의 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
-  var ALL = K.two ? '모두의 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
+  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 목록 = `투자자 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
+  var ALL = K.two ? '투자자 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
   function go(q, t) { return '<a class="fc-go" href="' + url(q) + '">' + t + '<i aria-hidden="true"></i></a>'; }
 
   /* 종목 봉차트 — 관심 탭과 같은 작은 봉차트(NFCandle.mini). 옆으로 밀어 지난 구간, 누르면 그날 종가, 오른쪽 위 = 전체 화면 */
