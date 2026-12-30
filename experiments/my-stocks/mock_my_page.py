@@ -644,10 +644,11 @@ def fold_rows(rules):
             + "".join(row(i, *r) for i, r in enumerate(rules)) + '</div>')
 
 
-def cards_part(title, icon, items, img_fmt, prefix, sizes=None):
+def cards_part(title, icon, items, img_fmt, prefix, sizes=None, line=True):
     """그림 카드 구획 = 점선 위 구획 제목(앞 아이콘 36) + 그림 카드 줄 — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면.
-    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작)."""
-    head = big_head(title, None if icon.startswith("<") else icon, "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);",
+    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작) · line=False = 점선 없이, 제목 위 여백 64 → 44."""
+    head = big_head(title, None if icon.startswith("<") else icon,
+                    "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);" if line else "margin:44px 0 20px;",
                     icon=icon if icon.startswith("<") else None)
     return head + f'<div style="margin:0 0 8px;">{pic_cards(items, img_fmt, prefix, sizes)}</div>'
 
@@ -1075,7 +1076,7 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 
 def fc_empty(write=None, see=None):
-    """see = 모두의 전망 주소 — 주면 큰 버튼 아래에 `다른 사람들의 전망 보기`.
+    """see = 모두의 전망 주소 — 주면 큰 버튼 아래에 `다른 사람들의 전망 보기`, 그 아래 점선 없이 바로 그림 카드 구획.
     write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(셋째 카드 · `누가 보나요` 둘째 문장)를 뺀다.
     로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 나침반 38)
@@ -1094,7 +1095,7 @@ def fc_empty(write=None, see=None):
                       '전망 시나리오를 맞춰 가며<br>내 <span style="color:#EA580C;">투자 감각</span>을 키워 보세요!', btn,   # 보조 문장 강조 = `투자 감각` 주황(큰 제목 강조와 같은 색)
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", prop_icon("p_compass", 38),   # 제목 앞 = 나침반 소품, 다른 제목 아이콘(36)보다 5% 크게
-                          get, MY_IMG, "my_fc_get", FC_GET_SIZE)
+                          get, MY_IMG, "my_fc_get", FC_GET_SIZE, line=not see)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
             + qa_part("쓰기 전에 궁금한 것", asks)
             + '<div style="height:12px;"></div>')
