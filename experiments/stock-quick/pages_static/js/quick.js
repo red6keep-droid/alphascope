@@ -231,6 +231,7 @@
     var lastW = 0, again = function () { var w = root.clientWidth; if (w && w !== lastW) { lastW = w; requestAnimationFrame(function () { self.draw(); }); } };
     if (window.ResizeObserver) new ResizeObserver(again).observe(root);
     else window.addEventListener('resize', function () { self.draw(); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (root.clientWidth) self.draw(); });   // 글꼴이 늦게 뜨면 글자 폭이 달라진다 — 머리 줄 넘침(거래량이 `일` 버튼에 가림) · 가격 칸 폭을 다시 잰다
     window.addEventListener('resize', function () { if (self.full) requestAnimationFrame(function () { self.topBar(); self.draw(); }); });   // 폰을 돌리면 높이 · 가로 화면 배치 다시
   }
   Chart.prototype.build = function () {

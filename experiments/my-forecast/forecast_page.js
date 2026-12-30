@@ -110,7 +110,6 @@
         var bs = NC.unpack(d); if (!bs || bs.length < 20) return;
         box.innerHTML = '<div class="mf-candle">' + K.candle + '</div>'; var e = $('[data-fc-candle]', box);
         e.setAttribute('data-candle', JSON.stringify({ name: a[3], dec: m === 'us' || a[2] === 'index' ? 2 : 0, bars: bs, logo: r ? X.logo(c, r.lg, 24, 0) : '' })); W.__asCandleInit();
-        if (D.fonts && D.fonts.status !== 'loaded') D.fonts.ready.then(function () { NC.show(e, e.__c.unit); });   // 머리 줄 폭은 글꼴이 뜬 뒤에 다시 잰다
       }).catch(function () {});   // 그래프를 못 받으면 그 칸만 비운다
     });
   }
