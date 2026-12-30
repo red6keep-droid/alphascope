@@ -473,6 +473,31 @@ def conf_line(f):
 
 # 시나리오 근거 = 전망 글쓰기에서 고른 기록 속 사실(materials.json, 실제 기록 · 날짜). 예시 = 그 대상 재료 중 전망 방향과 같은 쪽 두 줄.
 # 재료가 없는 대상(작은 종목 · 업종 일부)은 근거 없이 시나리오만. 근거 줄 = 방향 ▲▼ + 사실 + 날짜(오른쪽)
+MAT_LABEL = {"밤사이 미국 증시": "증시 데이터", "한국 증시 흐름": "증시 데이터", "큰 흐름": "증시 데이터", "투자자 예탁금": "수급", "업계 경기": "경제 지표", "메모리 값": "경제 지표", "제품 값": "경제 지표",
+             "생산": "경제 지표", "판매": "경제 지표", "회사들 벌이": "실적", "업계로 오는 돈": "수급", "지난 분기 실적": "실적", "매출": "실적", "이익 예상": "증권사", "외국인": "수급",
+             "증권사 목표 주가": "증권사", "증권사 의견": "증권사", "증권사 평균 목표 주가": "증권사", "유명 인물 발언": "발언", "최근 1년": "증시 데이터", "최근 며칠": "증시 데이터", "평균 가격과 견주면": "증시 데이터"}
+
+
+def mat_label(n):
+    """materials.json 의 재료 이름 → 출처 라벨(원인 카드와 같은 아홉 가지 가운데). 표에 없으면 경제 발표 일정 = 경제 지표, 만기 = 증시 데이터, 그 밖(기사 이름) = 뉴스."""
+    return MAT_LABEL.get(n) or ("경제 지표" if n.endswith(("발표", "금리 결정")) and n[:2].isdigit() else "증시 데이터" if n.endswith("만기") else "뉴스")
+
+
+def src_pills(k):
+    """출처 라벨 — `증권사 · 방송` 처럼 둘이면 라벨 둘을 나란히."""
+    return dk.pill_row("".join(dk.pill(x, "neutral", bare=True) for x in k.split(" · ")))
+
+
+def same_side(inv):
+    """가상 투자자 전망의 같은 쪽 근거 — 글에 쓴 줄 먼저, 다음 같은 쪽의 다른 종류 재료(12-30 사용자: 뉴스 · 방송 · 공시 · 증권사 · 발언이 다 재료)."""
+    return inv["ev"].get("same", []) + inv["ev"].get("more", [])
+
+
+def fact_li(d, text, k):
+    """근거 한 줄 — 날짜 · 내용 · 바로 뒤 라벨(회원 전망과 가상 투자자 전망이 같은 꼴)."""
+    return f'<li><small>{d}</small><span>{esc(text)}{f" {src_pills(k)}" if k else ""}</span></li>'
+
+
 def facts(tgt, up, many=False):
     if many:
         out = []
@@ -482,9 +507,9 @@ def facts(tgt, up, many=False):
                     continue
                 for l in it["l"]:
                     if l["s"] == ("up" if up else "dn"):
-                        out.append(l)
+                        out.append({**l, "k": mat_label(it["n"])})
                     elif l.get("vu" if up else "vd"):
-                        out.append({"s": "up" if up else "dn", "t": l["vu" if up else "vd"], "d": l["d"]})
+                        out.append({"s": "up" if up else "dn", "t": l["vu" if up else "vd"], "d": l["d"], "k": mat_label(it["n"])})
         return out[:10]
     out = []
     for grp in MATS.get(tgt, []):
@@ -493,7 +518,7 @@ def facts(tgt, up, many=False):
                 continue
             for l in it["l"]:
                 if l["s"] == ("up" if up else "dn"):
-                    out.append(l)
+                    out.append({**l, "k": mat_label(it["n"])})
     return out[1:3] if len(out) > 2 else out[:2]
 
 
@@ -683,9 +708,9 @@ def evidence(inv, past_li):
     """가상 투자자 전망의 근거 칸 — 전망과 같은 쪽 근거만(투자법 신호 + 글이 댄 재료) · 지난 기록(12-30 사용자). 반대쪽 재료는 전망 글 셋째 문단에 있다."""
     if EV_HOOK:   # 줄을 누르면 팝업으로 풀이를 보여 주는 꼴 — mock_write_alts.char_page 가 넣는다
         return EV_HOOK(inv, past_li)
-    rows = [(inv["trig_t"], inv["trig_day"])] if (inv["trig_d"] == "up") == inv["up"] else []
-    rows += [(x["t"], x["d"]) for x in inv["ev"].get("same", [])]
-    li = "".join(f'<li><em class="">·</em><span>{esc(t)}</span><small>{d}</small></li>' for t, d in rows)
+    rows = [(inv["trig_t"], inv["trig_day"], "")] if (inv["trig_d"] == "up") == inv["up"] else []
+    rows += [(x["t"], x["d"], x["k"]) for x in same_side(inv)]
+    li = "".join(fact_li(d, t, k) for t, d, k in rows)
     rec = rec_short(inv)
     return (f'<ul class="mf-facts">{li}</ul>'
             + (f'<div class="mf-ev-h">{ev_head("clock", "지난 기록")}</div><p class="mf-ev-p">{esc(rec)}</p>' if rec else ""))
@@ -696,9 +721,9 @@ def body_parts(f, full=False):
     name, tgt, up, pct, days, until, st, why = f
     inv = INV.get(name)
     fs = [] if inv else facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
-    li = "".join(f'<li><em class="{"is-up" if l["s"] == "up" else "is-dn"}">{"▲" if l["s"] == "up" else "▼"}</em><span>{esc(l["t"])}</span><small>{l["d"]}</small></li>' for l in fs)
+    li = "".join(fact_li(l["d"], l["t"], l["k"]) for l in fs)
     n = n10(tgt, up, pct, days)
-    li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
+    li += f'<li class="mf-past-li"><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
     why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary>{ev_head("news", "시나리오 근거")}{dk.fold_btn()}</summary>'
                + (evidence(inv, li) if inv and inv.get("ev") else f'<ul class="mf-facts">{li}</ul>') + '</details>')
     fs_btn = ""   # 전체 화면 버튼은 봉차트 카드 안에 있다(12-30 — 줄 위 따로 버튼 뺌)
@@ -778,6 +803,10 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-sec .mf-oc-h h2 img{flex:none;vertical-align:0 !important;}
 .mf-oc-n{flex:none;margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;font-size:14px;line-height:20px;font-weight:700;}
 .mf .mf-ors{list-style:none;margin:6px 0 0;padding:0;}
+.mf-ors li + li{border-top:1px solid #E2E8F0;}   /* 줄 사이 가로 구분선(12-30 사용자) */
+.mf-facts li{align-items:baseline;gap:8px;padding:6px 0;border-top:0;font-size:16px;line-height:24px;color:#111;}   /* 회원 전망의 근거 줄 = 가상 투자자 전망과 같은 꼴 */
+.mf-facts small{width:38px;font-size:14px;line-height:20px;}
+.mf-facts li span span{flex:none;}
 .mf-or{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mf-or .mf-who{flex:1;min-width:0;}
 .mf-or-b{flex:none;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}

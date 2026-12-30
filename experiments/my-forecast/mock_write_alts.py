@@ -711,7 +711,7 @@ def types_page():
 CHAR_CSS = """<style>
 /* 근거 줄 = 날짜 · 내용 · 내용 바로 뒤 라벨(줄 사이 구분선 없음), 자세한 내용이 있으면 글 바로 뒤 팝업 창 아이콘(누르면 팝업) — 12-30 사용자 */
 .mf-evx .mf-ev-box{margin:0;}   /* 카드 아님(12-30 사용자) */
-.mf-evx .mfx-c{display:flex;align-items:center;gap:8px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;cursor:default;}
+.mf-evx .mfx-c{display:flex;align-items:baseline;gap:8px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;cursor:default;}
 .mf-evx .mfx-c.has-go{cursor:pointer;}
 .mf-evx .mfx-c::after{display:none;}
 .mf-evx .mfx-c-n{flex:none;width:38px;margin:0;color:#6B7280;}
@@ -729,7 +729,7 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
     def row(day, text, lab="", w=None):
         """근거 한 줄 — 날짜 · 내용 · 바로 뒤 라벨. w(풀이)가 있으면 누를 때 테마 팝업(data-news-pop), 제목 = 그 줄 내용."""
         inner = ((f'<span class="mfx-c-n">{M.esc(day)}</span>' if day else "") + f'<span class="mfx-c-t">{M.esc(text)}'
-                 + (f'<span style="display:inline-block;width:6px;"></span>{dk.pill(lab, "neutral", bare=True)}' if lab else "") + (M.POP_ICO if w else "") + "</span>")
+                 + (f' {M.src_pills(lab)}' if lab else "") + (M.POP_ICO if w else "") + "</span>")
         if not w:
             return f'<div class="mfx-c">{inner}</div>', ""
         w = dict(w)
@@ -743,7 +743,7 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
 
     def evid(inv, past_li):
         rows = [row(inv["trig_day"], inv["trig_t"], "", inv["trig_y"])] if (inv["trig_d"] == "up") == inv["up"] else []   # 신호가 전망과 반대쪽이면 근거로 싣지 않음
-        rows += [row(x["d"], x["t"], x["k"]) for x in inv["ev"].get("same", [])]
+        rows += [row(x["d"], x["t"], x["k"]) for x in M.same_side(inv)]
         rec = M.rec_short(inv)
         box = lambda rs: f'<div class="mf-ev-box">{"".join(r[0] for r in rs)}</div>' + "".join(r[1] for r in rs)   # noqa: E731
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
