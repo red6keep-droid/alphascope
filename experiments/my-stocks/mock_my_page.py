@@ -747,6 +747,12 @@ def hero_btn(label, attrs, margin="20px auto 0"):
             f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">{label}</a>')
 
 
+def hero_btn2(label, attrs):
+    """상단 판의 둘째 버튼 — 큰 주황 버튼 바로 아래(사이 12) · 같은 폭 60% · 흰 바탕 · 주황 테두리와 글자 · 높이 48(작은 주황 버튼과 같음) · 그림자 없음(12-30 사용자)."""
+    return (f'<a {attrs} role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:12px auto 0;'
+            f'font-size:16px;line-height:24px;padding:11px 12px;background:#fff;border-color:#F97316;color:#C2410C;text-decoration:none;">{label}</a>')
+
+
 def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, family="my_title",
               fade=26, title_top=-16, bleed_top=HERO_UP, sticky=False, key="data-my-hero", title_attr=""):
     """상단 판 = 가로 끝까지 그림(1672 × 941) → 그림 아래쪽이 sky 색 판으로 번져 이어짐 → 큰 제목(38 · 제목 글꼴) · 보조 문장(18 굵게) · 버튼 · 작은 한 줄.
@@ -1067,8 +1073,9 @@ FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다."   # �
 FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장(12-21 사용자 확정, 원본 my-stocks/src/my_fc_hero_3.png) · 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%
 
 
-def fc_empty(write=None):
-    """write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(셋째 카드 · `누가 보나요` 둘째 문장)를 뺀다.
+def fc_empty(write=None, see=None):
+    """see = 모두의 전망 주소 — 주면 큰 버튼 아래에 `다른 사람들의 전망 보기`.
+    write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(셋째 카드 · `누가 보나요` 둘째 문장)를 뺀다.
     로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 나침반 38)
     → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함 · 원 아이콘 연한 주황) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
@@ -1077,6 +1084,9 @@ def fc_empty(write=None):
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{write or FC + "mock_myfc_write-d.html"}"')
+    if see:
+        btn += hero_btn2("다른 사람들의 전망 보기", f'href="{see}"')
+    btn = btn.replace("width:60%;", "width:60%;min-width:220px;")   # 좁은 폰(360)에서도 `쓰기`가 끊기지 않고 두 버튼 폭이 같게
     get = [None if write and i == 2 else x for i, x in enumerate(FC_GET)]
     asks = [(q, a.replace(" 성적표는 공개를 켜야 다른 회원에게 보입니다.", "") if write else a) for q, a in FC_ASK]
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',

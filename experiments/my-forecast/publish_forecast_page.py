@@ -118,7 +118,6 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 @media (prefers-reduced-motion:reduce){.mfx-chat *{animation:none !important;transition:none !important;}}
 .fc-go{display:inline-flex;align-items:center;flex:none;min-height:32px;margin-left:auto;padding-right:3px;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:none;white-space:nowrap;}
 .fc-go i{width:6px;height:6px;margin-left:6px;border-top:1.5px solid #94A3B8;border-right:1.5px solid #94A3B8;transform:rotate(45deg);}
-.fc-go-row{display:flex;justify-content:center;margin:4px 0 12px;}.fc-go-row .fc-go{margin:0;min-height:44px;font-size:16px;line-height:24px;color:#111 !important;}
 .mf-me>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .fh{word-break:keep-all;padding:0 0 70px;}
 .fh-box{padding:14px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;}
@@ -265,7 +264,7 @@ def kit(mock):
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
          "asker": {k: UPS.format(n) for k, n in ASKER.items()},
-         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1"), mock), "wait": empty("불러오는 중입니다"),
+         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here if mock else None), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
                   "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", [KEEP, "등록하시면 모두에게 공개됩니다."], "등록"),
                   "send1": pop("send1", "이 시나리오로<br>등록할까요?", "up_walk", ["전망과 판정 결과를 보관해 점수와 라벨을 매깁니다.", KEEP, "등록하시면 프로필과 함께 모두에게 공개되고, 탈퇴하면 바로 지워집니다."], "동의하고 등록", SEE),   # 처음 한 번 — 동의를 합친 등록 창
