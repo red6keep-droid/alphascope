@@ -709,14 +709,14 @@ def types_page():
 
 
 CHAR_CSS = """<style>
-/* 근거 줄 = 날짜 · 내용 · 내용 바로 뒤 라벨(줄 사이 구분선 없음), 자세한 내용이 있으면 화살표(누르면 팝업) — 12-30 사용자 */
-.mf-evx .mf-ev-box{margin:0;padding:8px 14px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;}
+/* 근거 줄 = 날짜 · 내용 · 내용 바로 뒤 라벨(줄 사이 구분선 없음), 자세한 내용이 있으면 글 바로 뒤 팝업 창 아이콘(누르면 팝업) — 12-30 사용자 */
+.mf-evx .mf-ev-box{margin:0;}   /* 카드 아님(12-30 사용자) */
 .mf-evx .mfx-c{display:flex;align-items:center;gap:8px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;cursor:default;}
 .mf-evx .mfx-c.has-go{cursor:pointer;}
 .mf-evx .mfx-c::after{display:none;}
 .mf-evx .mfx-c-n{flex:none;width:38px;margin:0;color:#6B7280;}
 .mf-evx .mfx-c-t{flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:400;}
-.mf-evx .mfx-go{position:static;flex:none;width:20px;height:24px;margin:0;}
+.mf-evx .mf-popi{margin-left:6px;vertical-align:-3px;color:#6B7280;}
 .news-pop-body .mfx-y{padding-top:10px;}
 </style>"""
 
@@ -729,7 +729,7 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
     def row(day, text, lab="", w=None):
         """근거 한 줄 — 날짜 · 내용 · 바로 뒤 라벨. w(풀이)가 있으면 누를 때 테마 팝업(data-news-pop), 제목 = 그 줄 내용."""
         inner = ((f'<span class="mfx-c-n">{M.esc(day)}</span>' if day else "") + f'<span class="mfx-c-t">{M.esc(text)}'
-                 + (f'<span style="display:inline-block;width:6px;"></span>{dk.pill(lab, "neutral", bare=True)}' if lab else "") + "</span>")
+                 + (f'<span style="display:inline-block;width:6px;"></span>{dk.pill(lab, "neutral", bare=True)}' if lab else "") + (M.POP_ICO if w else "") + "</span>")
         if not w:
             return f'<div class="mfx-c">{inner}</div>', ""
         w = dict(w)
@@ -738,7 +738,7 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
             del w["series"]
         k = str(len(why))
         why[k] = w
-        return (f'<button type="button" class="mfx-c has-go" data-news-pop="mf-ev-{k}">{inner}<span class="mfx-go" aria-hidden="true"></span></button>',
+        return (f'<button type="button" class="mfx-c has-go" data-news-pop="mf-ev-{k}">{inner}</button>',
                 f'<div data-news-pop-body="mf-ev-{k}" data-news-pop-title="{M.esc(text)}" data-why="{k}" hidden></div>')
 
     def evid(inv, past_li):

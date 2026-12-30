@@ -421,14 +421,14 @@ def past_tip(f, n):
 
 
 def title_line(f, fold=False):
-    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `1개월 (1.28)`(12-30). `▲5%` 왼쪽 = 대상 이름 첫 글자(로고 22 + 6), 글자 크기 = OPEN_CSS.
+    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `1개월 (1.28)`(12-30). `▲5%` 왼쪽 = 로고 왼쪽 끝, 글자 크기 = OPEN_CSS.
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
     _, tgt, up, pct, days, until, st, _ = f
     exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold else "")
     return (f'<div class="mf-t"><b>{lg}<span class="mf-tn">{esc(tgt)}</span></b>{price_tag(tgt, INV.get(f[0]))}{tog}</div>'
-            f'<div class="mf-big{" has-lg" if lg else ""}"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{dk.tri_span(up, 26)}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
+            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{dk.tri_span(up, 26)}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
             f'<span class="mf-when">{term(days, until)}</span></div>')
 
 
@@ -660,6 +660,10 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 EV_HOOK = None
 
 
+POP_ICO = ('<svg aria-hidden="true" class="mf-popi" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
+           '<rect x="2" y="2" width="14" height="14" rx="2.5"/><path d="M2 5.8h14M9 8.2v5.4M6.3 10.9h5.4"/></svg>')   # 팝업이 뜬다는 표시 = 머리 줄이 있는 작은 창 + 더하기(12-30 사용자, 겹친 네모는 복사 아이콘처럼 보여 뺌)
+
+
 def ev_head(glyph, text):
     """근거 칸 제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 글자(12-30 사용자)."""
     return f'<span style="display:inline-flex;align-items:center;gap:6px;">{dk.soft_icon(glyph)}<span>{text}</span></span>'
@@ -712,7 +716,7 @@ def sides(seed, up):
     def b(d, word, k):
         tri = dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C") if d else dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")
         return (f'<button class="mf-side-b" type="button" data-side="{"up" if d else "dn"}" aria-pressed="false">{tri}'
-                f'{word} {"상승" if d else "하락"}이라고 생각해요<span class="n">{k}</span></button>')
+                f'<span class="w">{word} {"상승" if d else "하락"}이라고 생각해요</span><span class="n">{k}</span></button>')
     return f'<div class="mf-sides">{b(up, "저도", same)}{b(not up, "저는", other)}</div>'
 
 
@@ -725,11 +729,11 @@ MORE_SAMPLE = [
 ]
 
 
-def other_card(f, both):
-    """같은 대상의 다른 전망 카드 한 장 — 댓글 카드(cc-card)와 같은 꼴: 이름 줄 + 글. 폭 · 기간 · 과거 기록은 두지 않음(12-30 사용자). both = 양쪽이 다 있을 때만 어느 쪽인지 라벨."""
-    name, _, up, *_, why = f
-    side = dk.pill("상승 쪽" if up else "하락 쪽", "positive" if up else "negative", bare=True) if both else ""
-    return (f'<div class="cc-card mf-oc" data-href="mock_myfc_open.html"><div class="mf-who">{who(name)}{side}</div>'
+def other_card(f):
+    """같은 대상의 다른 전망 카드 한 장 — 댓글 카드(cc-card)와 같은 꼴: 이름 줄 + `▲5% 이상 상승이 예상됩니다` + 글. 기간 · 과거 기록은 두지 않음(12-30 사용자)."""
+    name, _, up, pct, *_, why = f
+    return (f'<div class="cc-card mf-oc" data-href="mock_myfc_open.html"><div class="mf-who">{who(name)}</div>'
+            f'<div class="mf-oc-b"><b class="{"mf-up" if up else "mf-dn"}">{dk.tri_span(up, 18)}{pct}%</b> 이상 {"상승" if up else "하락"}이 예상됩니다</div>'
             f'<p class="mf-oc-t">{esc(why)}</p></div>')
 
 
@@ -740,16 +744,18 @@ def other_block(tgt, fs):
     cnt = "".join(f'<span class="{cls}">{nm} {k}건</span>' for nm, cls, k in n)
     one = len(fs) == 1
     dots = "" if one else '<div class="cc-dots">' + "".join(f'<button class="cc-dot" type="button" aria-label="{i + 1}번째 전망"></button>' for i in range(len(fs))) + "</div>"
-    return (f'<div class="mf-sec"><div class="mf-oc-h"><h2>{esc(tgt)}의 다른 전망</h2><span class="mf-oc-n">{cnt}</span></div>'
-            f'<div data-cc class="{"cc-one" if one else ""}"><div class="cc-track">{"".join(other_card(f, len(n) > 1) for f in fs)}</div>{dots}</div></div>'
+    return (f'<div class="mf-sec"><div class="mf-oc-h"><h2>{dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""}{esc(tgt)}의 다른 전망</h2><span class="mf-oc-n">{cnt}</span></div>'
+            f'<div data-cc class="{"cc-one" if one else ""}"><div class="cc-track">{"".join(other_card(f) for f in fs)}</div>{dots}</div></div>'
             "<script>document.querySelectorAll('.mf-oc').forEach(function(c){c.addEventListener('click',function(e){if(!e.target.closest('a'))location.href=c.dataset.href;});});</script>")
 
 
+# 연 화면에만 — 이름 줄 아래 +20 · 글 제목 위 +20(12-30 사용자)
+ONE_CSS = "<style>.mf-list .mf-row > .mf-t{margin-top:30px;}.mf-ttl{margin-top:32px;}</style>"
 # 12-30 밤 사용자 고침 — 목업 두 화면(모아 보기 · 연 화면)에만 붙임. CSS 상수는 발행 코드도 가져다 써서 거기에 넣지 않는다.
 OPEN_CSS = """<style>
 .mf-conf > span{font-size:13px !important;}   /* 자신감 라벨 = 생각 버튼 글자 크기 */
-.mf-big.has-lg{padding-left:28px;}   /* 로고 22 + 6 = 대상 이름 첫 글자 */
-.mf-big{gap:0 8px;}
+body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아래 구분선 없음 = 발행 화면과 같게 */
+.mf-big{gap:0 8px;margin-top:9px;}   /* 왼쪽 끝 = 로고 왼쪽 끝 */
 .mf-exp{font-size:19px;line-height:35px;color:#333;}
 .mf-ttl{font-size:19px;line-height:35px;}
 .mf-ttl + .mf-why{margin-top:0;}
@@ -757,16 +763,21 @@ OPEN_CSS = """<style>
 @media (min-width:768px){.mf-exp,.mf-ttl,.mf-why.is-full,.mf-why.is-story{font-size:16px;}}
 .mf-react{display:block;}
 .mf-sides{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;}
-.mf-side-b{flex:1 1 240px;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;}
+.mf-side-b{flex:1 1 0;flex-wrap:wrap;justify-content:center;gap:4px 5px;min-height:44px;padding:8px 4px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;}
 .mf-side-b[aria-pressed="true"][data-side="up"]{border-color:#D93025;background:#FFF5F5;}
 .mf-side-b[aria-pressed="true"][data-side="dn"]{border-color:#1A73E8;background:#EFF6FF;}
+.mf-side-b .w{color:inherit;font-family:inherit;margin:0;white-space:nowrap;}
+@media (max-width:480px){.mf-side-b .w{order:3;flex:0 0 100%;text-align:center;}}   /* 폰 2열 = 위 아이콘 · 수, 아래 글 */
 .mf-side-b:active{opacity:.6;}
-.mf-oc-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
-.mf-sec .mf-oc-h h2{margin:0;min-width:0;}
-.mf-oc-n{flex:none;display:inline-flex;gap:8px;font-size:14px;line-height:20px;font-weight:700;}
+.mf-oc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;}
+.mf-sec .mf-oc-h h2{display:flex;align-items:center;margin:0;min-width:0;font-size:18px !important;line-height:26px !important;white-space:nowrap;}   /* 로고 + 글자 = 위 대상 이름 줄과 같은 크기 */
+.mf-sec .mf-oc-h h2 img{flex:none;vertical-align:0 !important;}
+.mf-oc-b{margin:8px 0 0;font-size:16px;line-height:24px;color:#333;}
+.mf-oc-b b{font-size:18px;}
+.mf-oc-n{flex:none;margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;font-size:14px;line-height:20px;font-weight:700;}
 .mf-sec .cc-track{margin-top:8px;}
 .mf-oc{cursor:pointer;}
-.mf-oc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0 0 !important;font-size:16px !important;line-height:24px !important;color:#333;word-break:keep-all;}
+.mf-oc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 0 !important;font-size:16px !important;line-height:24px !important;color:#333;word-break:keep-all;}
 </style>"""
 
 
@@ -849,15 +860,15 @@ def list_page():
     body = (OPEN_CSS + f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{"".join(row(f) for f in order)}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
             + TAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)
-    frame("내가 생각한 전망 시나리오", body, "모아 보기")
+    frame("투자자 전망", body, "모아 보기")
 
 
 def open_page(me, name, cmts=None):
     """전망을 연 화면 — 아래에 같은 대상의 다른 전망(상승 쪽 먼저)을 좌우로 미는 카드로. 하나도 없으면 영역 없음."""
     others = sorted((f for f in FC + MORE_SAMPLE if f[1] == me[1] and f is not me and f[6] == "run"), key=lambda f: not f[2])
     sec = other_block(me[1], others) if others else ""
-    body = OPEN_CSS + f'<ul class="mf-list">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS + (mc.CC_JS if sec and not cmts else "")   # 댓글이 있으면 add_comments 가 넣음
-    frame("내가 생각한 전망 시나리오", body, name, back="mock_myfc_list.html", cmts=cmts)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
+    body = OPEN_CSS + ONE_CSS + f'<ul class="mf-list">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS + (mc.CC_JS if sec and not cmts else "")   # 댓글이 있으면 add_comments 가 넣음
+    frame("투자자 전망", body, name, back="mock_myfc_list.html", cmts=cmts)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
 
 
 def write_page():
