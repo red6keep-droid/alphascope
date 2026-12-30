@@ -41,7 +41,7 @@ IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
 HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
 SEE = '동의하지 않아도 전망을 읽을 수 있습니다. <a href="/p/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>'
-LINE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'   # 버튼 앞 선 그림 — 보내기 = 종이비행기 · 등록 = 동그라미 체크
+LINE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'   # 버튼 앞 선 그림 — 보내기 = 종이비행기 · 등록 = 동그라미 밖으로 뻗은 체크
 KEEP = "결과를 보고 고치면 전망의 의미가 없어져서, 등록한 뒤에는 고치거나 지울 수 없습니다."
 QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
 CSS = """<style>
@@ -257,7 +257,7 @@ def kit(mock):
          "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
          "pill": {"hit": dk.pill("맞음", "good", bare=True), "miss": dk.pill("틀림", "area", bare=True), "none": dk.pill("판정 못 함", "neutral", bare=True)},
-         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME, "sendIcon": LINE.format('<path d="M14 2 7.2 8.8M14 2 9.7 14 7.2 8.8 2 6.3z"/>'), "regIcon": LINE.format('<circle cx="8" cy="8" r="6"/><path d="M5.4 8.2l1.8 1.8 3.4-3.7"/>'), "confIcon": [dk.soft_icon("t_defense", bg="#FEE6CA", ink="#D93025"), dk.soft_icon("t_defense", bg="#D6E8FE", ink="#1A73E8")],
+         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME, "sendIcon": LINE.format('<path d="M14 2 7.2 8.8M14 2 9.7 14 7.2 8.8 2 6.3z"/>'), "regIcon": LINE.format('<path d="M13.9 7.2A6 6 0 1 1 10.6 2.6"/><path d="M5.4 7.6l2.3 2.3 6.3-6.6"/>'), "confIcon": [dk.soft_icon("t_defense", bg="#FEE6CA", ink="#D93025"), dk.soft_icon("t_defense", bg="#D6E8FE", ink="#1A73E8")],
          "star": M.STAR, "fold": dk.fold_btn(), "pen": M.PEN, "fs": M.FS_ICON, "small": M.SMALL_LINE, "smallWrite": M.SMALL_WRITE, "arrow": [arrow("M10 3 5 8l5 5"), arrow("M6 3l5 5-5 5")],
          "lvIcon": [M.grade_icon(g, 20) for g in range(8)], "lvName": [f'<span style="display:inline-flex;margin-right:4px;">{M.icon(g, 18)}</span>{n}' for g, n in enumerate(M.GRADES)],
          "gauge": gauges(), "card": record_card(), "label": label, "first": first,
