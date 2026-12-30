@@ -748,9 +748,9 @@ def hero_btn(label, attrs, margin="20px auto 0"):
 
 
 def hero_link(label, attrs):
-    """상단 판의 큰 버튼 아래 텍스트 버튼 — 보유 종목 화면의 버튼 아래 줄과 같은 14 회색 글씨 + 오른쪽 꺾쇠 · 큰 버튼과 글자 사이 20 (12-30 사용자).
-    누르는 자리 = 높이 44(글자 20 + 위아래 12) — 그 12 를 위 여백 20 과 판 아래 여백 28 에서 뺀다."""
-    return (f'<a {attrs} role="button" style="display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:8px auto -12px;padding:12px 10px;'
+    """상단 판의 큰 버튼 아래 텍스트 버튼 — 보유 종목 화면의 버튼 아래 줄과 같은 14 회색 글씨 + 오른쪽 꺾쇠 · 큰 버튼과 글자 사이 30 (12-30 사용자).
+    누르는 자리 = 높이 44(글자 20 + 위아래 12) — 그 12 를 위 여백 30 과 판 아래 여백 28 에서 뺀다."""
+    return (f'<a {attrs} role="button" style="display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:18px auto -12px;padding:12px 10px;'
             f'font-size:14px;line-height:20px;font-weight:400;color:#6B7280;text-decoration:none;">{label}'
             '<span aria-hidden="true" style="flex:none;width:6px;height:6px;margin-left:-1px;border-top:1.5px solid #6B7280;border-right:1.5px solid #6B7280;transform:rotate(45deg);"></span></a>')
 
@@ -1069,7 +1069,6 @@ FC_ASK = (("주식을 잘 몰라도 쓸 수 있나요?", "기사와 데이터에
           ("쓴 시나리오는 누가 보나요?", "시나리오와 이유는 별명으로 공개됩니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."),
           ("쓴 뒤에 생각이 바뀌면 어떻게 하나요?", "쓴 시나리오는 고치거나 지울 수 없습니다. 생각이 바뀌면 새 시나리오를 씁니다."),
           ("하루에 몇 개까지 쓸 수 있나요?", "하루 3개까지 쓸 수 있습니다. 같은 대상 · 같은 기간은 결과가 나오기 전까지 1개만 씁니다."))
-FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다."   # 성적표 공개 문장은 바로 위 `누가 보나요` 답과 겹쳐 뺌
 
 
 FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장(12-21 사용자 확정, 원본 my-stocks/src/my_fc_hero_3.png) · 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%
@@ -1098,7 +1097,7 @@ def fc_empty(write=None, see=None):
                           get, MY_IMG, "my_fc_get", FC_GET_SIZE)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
             + qa_part("쓰기 전에 궁금한 것", asks)
-            + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
+            + '<div style="height:12px;"></div>')
 
 
 def fc_body(name):
