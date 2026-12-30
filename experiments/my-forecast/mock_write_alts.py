@@ -730,7 +730,7 @@ CHAR_CSS = """<style>
 .mf-evx .mfx-c-n i.u{color:#D93025;}.mf-evx .mfx-c-n i.d{color:#1A73E8;}
 .mf-evx .mfx-c-s{color:#6B7280;}
 .mf-evx .mfx-go{position:static;flex:none;width:20px;height:44px;margin:0;}
-.mf-evx .mfx-more{margin:0 0 12px;border:1px solid #E2E8F0;border-radius:8px;}
+.news-pop-body .mfx-y{padding-top:10px;}
 </style>"""
 
 
@@ -746,7 +746,8 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
                 f'<span class="mfx-c-n">{mark}{M.esc(day)}{" " if day else ""}{dk.pill(lab, "neutral", bare=True)}</span>'
                 + (f'<span class="mfx-c-s">{M.esc(note)}</span>' if note else "") + "</span>")
 
-    def card(side, day, lab, key, w, op=False):
+    def card(side, day, lab, key, w):
+        """자세한 내용이 있는 줄 — 누르면 테마 팝업(data-news-pop)으로 보여 준다(12-30 사용자: 접는 방식 말고 팝업). 제목 = 그 줄 문장."""
         w = dict(w)
         if w["kind"] == "line":
             w["html"], w["lead"] = why_line(w)
@@ -755,12 +756,11 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
             del w["src"]
         k = str(len(why))
         why[k] = w
-        return (f'<div class="mf-ev-it"><button type="button" class="mfx-c has-go{" is-open" if op else ""}" aria-expanded="{"true" if op else "false"}">{text(side, day, lab, key)}'
-                f'<span class="mfx-go is-fold" aria-hidden="true" aria-expanded="{"true" if op else "false"}"></span></button>'
-                f'<div class="mfx-more" data-why="{k}"{"" if op else " hidden"}></div></div>')
+        return (f'<div class="mf-ev-it"><button type="button" class="mfx-c has-go" data-news-pop="mf-ev-{k}">{text(side, day, lab, key)}<span class="mfx-go" aria-hidden="true"></span></button>'
+                f'<div data-news-pop-body="mf-ev-{k}" data-news-pop-title="{M.esc(key)}" data-why="{k}" hidden></div></div>')
 
     def fact(x, mark):
-        """근거 줄 하나 — 펼쳐서 더 보여 줄 것(막대 · 값 표 · 다른 문장)이 있을 때만 펼침을 붙인다. 없으면 문장 + 날짜 · 라벨만(12-30 사용자: 열면 똑같은 내용이 나옴). mark = 방향이 섞인 묶음에서만 ▲▼."""
+        """근거 줄 하나 — 펼쳐서 더 보여 줄 것(막대 · 값 표 · 다른 문장)이 있을 때만 팝업을 붙인다. 없으면 문장 + 날짜 · 라벨만(12-30 사용자: 열면 똑같은 내용이 나옴). mark = 방향이 섞인 묶음에서만 ▲▼."""
         y, side = x["y"], x.get("s") if mark else None
         if y["kind"] not in ("text", "article") or y.get("rows") or y.get("facts"):
             return card(side, x["d"], x["k"], x["t"], y)
@@ -780,12 +780,12 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
         html_ = ('<div class="mfx mf-evx">'
-                 f'<div class="mf-ev-box">{card(None, day.group() if day else "", "투자법: " + inv["trig_n"], inv["trig_t"], inv["trig_y"], True)}</div>'
+                 f'<div class="mf-ev-box">{card(None, day.group() if day else "", "투자법: " + inv["trig_n"], inv["trig_t"], inv["trig_y"])}</div>'
                  f'<div class="mf-ev-h">이슈</div><div class="mf-ev-box">{what}</div>'
-                 f'<div class="mf-ev-h">지난 기록</div><div class="mf-ev-box">{card(None, "", "과거 기록", "과거 기록 10번 중 " + str(inv["n"]) + "번", {**inv["rec_y"], "lead": inv["rec"]}, True)}</div></div>')
+                 f'<div class="mf-ev-h">지난 기록</div><div class="mf-ev-box">{card(None, "", "과거 기록", "과거 기록 10번 중 " + str(inv["n"]) + "번", {**inv["rec_y"], "lead": inv["rec"]})}</div></div>')
         js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
-              "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"
-              "c.addEventListener('click',function(){var o=h.hidden;h.hidden=!o;c.classList.toggle('is-open',o);c.setAttribute('aria-expanded',o);g.setAttribute('aria-expanded',o);window.dispatchEvent(new Event('resize'));});});})();</script>")
+              "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));"
+              "h.previousElementSibling.addEventListener('click',function(){setTimeout(function(){document.querySelectorAll('.news-pop:not([hidden]) .mfx-y-chart *').forEach(function(x){if(x.scrollWidth>x.clientWidth+20&&/auto|scroll/.test(getComputedStyle(x).overflowX))x.scrollLeft=x.scrollWidth;});},0);});});})();</script>")   # 그래프는 가장 늦은 날부터 보이게
         return CSS + CHAR_CSS + html_ + js
 
     M.EV_HOOK = evid
