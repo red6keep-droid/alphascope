@@ -101,28 +101,16 @@
   var ALL = '투자자 전망', FAB = '<a class="mf-fab" href="' + url('write=1') + '" aria-label="전망 적기">' + K.pen + '전망</a>';
   function go(q, t) { return '<a class="fc-go" href="' + url(q) + '">' + t + '<i aria-hidden="true"></i></a>'; }
 
-  /* 봉차트 — 종목은 종목 파일, 지수 · 업종 ETF 는 _bars/ 파일(collect_quick.side_bars). 관심 탭과 같은 작은 봉차트(NFCandle.mini). 옆으로 밀어 지난 구간, 누르면 그날 종가, 오른쪽 위 = 전체 화면 */
+  /* 봉차트 — 종목 페이지의 봉차트 카드 그대로(candle_chart.js: 가격 축 · 일 · 주 · 월 · 이동평균 · 전체 화면). 종목은 종목 파일, 지수 · 업종 ETF 는 _bars/ 파일(collect_quick.side_bars) */
   function charts(root) {
     $$('[data-fc-chart]', root).forEach(function (box) {
       if (box.__on || !box.offsetWidth) return; box.__on = 1;
-      var a = box.getAttribute('data-fc-chart').split('|'), m = a[0], c = a[1], r = Q.L[m] && Q.L[m].by[c], H = 164;
+      var a = box.getAttribute('data-fc-chart').split('|'), m = a[0], c = a[1], r = Q.L[m] && Q.L[m].by[c];
       Q.once('F' + m + c, function () { return Q.file(m, a[2] === 'stock' ? encodeURIComponent(c) + '.json' : '_bars/' + c.replace('^', '_') + '.json'); }).then(function (d) {
-        var bs = NC.unpack(d); if (!bs || bs.length < 5) return;
-        box.innerHTML = '<div class="mf-fsrow"><button type="button" class="mf-full" aria-label="' + esc(a[3]) + ' 그래프 전체 화면">' + K.fs + '</button></div><div class="mf-chart"><div class="mfc-plot"></div><span class="mfc-p" hidden></span></div>';
-        var pl = $('.mfc-plot', box), lab = $('.mfc-p', box), pan = 0, sel = -1, dr = null;
-        function n() { return Math.min(Math.floor(pl.clientWidth / 4), bs.length); }
-        function draw() {
-          var o = NC.mini(bs, pl.clientWidth, H, 'D', pan); if (!o) return; pan = o.pan;
-          var b = sel < 0 ? null : bs[bs.length - n() - pan + sel];
-          pl.innerHTML = b ? o.svg.replace('</svg>', '<path d="M' + (sel * 4 + 2.5) + ' 0V' + (H - 16) + '" stroke="#111" stroke-width="1"/></svg>') : o.svg;
-          lab.hidden = !b; if (b) lab.textContent = a[2] === 'index' ? b[4].toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : X.money(m, b[4]);   // 지수는 돈이 아니라 포인트
-        }
-        pl.addEventListener('pointerdown', function (e) { dr = { x: e.clientX, p: pan }; });
-        pl.addEventListener('pointermove', function (e) { if (!dr) return; var dx = e.clientX - dr.x; if (!dr.mv && Math.abs(dx) < 6) return; if (!dr.mv) { dr.mv = 1; try { pl.setPointerCapture(e.pointerId); } catch (x) {} } sel = -1; pan = dr.p + Math.round(dx / 4); draw(); });
-        pl.addEventListener('pointerup', function (e) { if (dr && !dr.mv) { var i = Math.floor((e.clientX - pl.getBoundingClientRect().left) / 4); sel = i < 0 || i >= n() || i === sel ? -1 : i; draw(); } dr = null; });
-        pl.addEventListener('pointercancel', function () { dr = null; });
-        $('.mf-full', box).addEventListener('click', function () { var e = NC.mount('data-fc-full', m + c, a[3], m === 'us' || a[2] === 'index' ? 2 : 0, bs, r ? X.logo(c, r.lg, 24, 0) : ''); if (e && e.__c) e.__c.toggleFull(); });
-        W.addEventListener('resize', draw); draw();
+        var bs = NC.unpack(d); if (!bs || bs.length < 20) return;
+        box.innerHTML = '<div class="mf-candle">' + K.candle + '</div>'; var e = $('[data-fc-candle]', box);
+        e.setAttribute('data-candle', JSON.stringify({ name: a[3], dec: m === 'us' || a[2] === 'index' ? 2 : 0, bars: bs, logo: r ? X.logo(c, r.lg, 24, 0) : '' })); W.__asCandleInit();
+        if (D.fonts && D.fonts.status !== 'loaded') D.fonts.ready.then(function () { NC.show(e, e.__c.unit); });   // 머리 줄 폭은 글꼴이 뜬 뒤에 다시 잰다
       }).catch(function () {});   // 그래프를 못 받으면 그 칸만 비운다
     });
   }
@@ -133,7 +121,7 @@
     if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) { charts(li); counts(li); } return; }
     if (t.closest('.mf-react button')) { press(t.closest('.mf-react button')); return; }
     if (rp) { report(rp.getAttribute('data-fc-report')); return; }
-    if (t.closest('a,button,[data-tip],.mf-chart,.mf-fold')) return;
+    if (t.closest('a,button,[data-tip],.mf-candle,.mf-fold')) return;
     h = t.closest('[data-href]'); if (h) location.href = h.getAttribute('data-href');
   });
   function pop(k, ok) {

@@ -47,7 +47,6 @@ CSS = """<style>
 .fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
 .fc-report{margin:14px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;text-align:right;}
 .fc-report button{min-height:32px;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size:14px;line-height:20px;color:#6B7280;cursor:pointer;}
-.mf .mfc-plot{touch-action:pan-y;}
 html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mf-facts li span{word-break:keep-all;}
 .mfx-chat>[hidden]{display:none !important;}
@@ -247,6 +246,15 @@ def habit_parts():
             "say": M.says("%S%"), "top": '<div style="margin:16px 0 14px;">' + M.cheer_bubble("%1%", "%2%", img="grade/mid_question.webp", alt="분석이") + "</div>"}
 
 
+def candle_shell():
+    """봉차트 카드의 빈 틀 — 목업 · 종목 페이지와 같은 candle_chart.card 에서 자료만 뺀 것. 자료는 forecast_page.js 의 charts 가 채운다."""
+    h = M.candle_chart.card("", [{"day": f"2026-01-{i:02d}", "close": 1} for i in range(1, 21)], title="")
+    h, n = re.subn(r'data-candle="[^"]*"', 'data-fc-candle="1"', h)
+    if n != 1:
+        sys.exit("[전망] 봉차트 카드 틀이 바뀜")
+    return h
+
+
 def kit(mock):
     here = MOCK if mock else f"/p/{KEY}.html"
     label, first = label_body()
@@ -261,7 +269,7 @@ def kit(mock):
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
          "pill": {"hit": dk.pill("맞음", "good", bare=True), "miss": dk.pill("틀림", "area", bare=True), "none": dk.pill("판정 못 함", "neutral", bare=True)},
          "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME, "sendIcon": LINE.format('<path d="M14 2 7.2 8.8M14 2 9.7 14 7.2 8.8 2 6.3z"/>'), "regIcon": LINE.format('<path d="M13.9 7.2A6 6 0 1 1 10.6 2.6"/><path d="M5.4 7.6l2.3 2.3 6.3-6.6"/>'), "confIcon": [dk.soft_icon("t_defense", bg="#FEE6CA", ink="#D93025"), dk.soft_icon("t_defense", bg="#D6E8FE", ink="#1A73E8")],
-         "star": M.STAR, "fold": dk.fold_btn(), "pen": M.PEN, "fs": M.FS_ICON, "small": M.SMALL_LINE, "smallWrite": M.SMALL_WRITE, "arrow": [arrow("M10 3 5 8l5 5"), arrow("M6 3l5 5-5 5")],
+         "star": M.STAR, "fold": dk.fold_btn(), "pen": M.PEN, "candle": candle_shell(), "small": M.SMALL_LINE, "smallWrite": M.SMALL_WRITE, "arrow": [arrow("M10 3 5 8l5 5"), arrow("M6 3l5 5-5 5")],
          "lvIcon": [M.grade_icon(g, 20) for g in range(8)], "lvName": [f'<span style="display:inline-flex;margin-right:4px;">{M.icon(g, 18)}</span>{n}' for g, n in enumerate(M.GRADES)],
          "gauge": gauges(), "card": record_card(), "label": label, "first": first,
          "cheer": [M.cheer_bubble(f'{M.GRADES[g + 1]}까지 <span style="color:#111;font-weight:700;">%L%점</span> 남았습니다.', "신인 작가 데뷔가 코앞입니다!" if g == 0 else "카메라를 들 날이 다가옵니다!") for g in (0, 1)],
