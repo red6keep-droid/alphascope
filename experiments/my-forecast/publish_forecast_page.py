@@ -32,6 +32,7 @@ KEY, TITLE = "scenario", "내가 생각한 전망 시나리오"
 OUT = os.path.join(HERE, "output")
 BODY = os.path.join(OUT, "scenario_page.html")
 MOCK, PUB = "mock_myfc-live.html", "fc-pub/"
+MOCK_EMPTY = "mock_myfc-live-empty.html"   # 내 전망의 처음 화면(쓴 전망 없음)이 바로 열리는 목업
 IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
 HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
@@ -280,7 +281,12 @@ def main():
     if a.mock:
         n = mock_data(os.path.join(OUT, PUB))
         before, after = mock_board()
-        path, _ = MYP.live_mock(before + body(True) + after, os.path.join(OUT, MOCK), TITLE)
+        page = body(True)
+        for name, go in ((MOCK, ""), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
+            path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
+            pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(pg)
         print("[전망] 목업", path, "· 예시 전망", n)
         return
     b = dk.safe_js(body())
