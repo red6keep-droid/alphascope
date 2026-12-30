@@ -469,7 +469,7 @@ MY_ON, MOVE_ON = True, False   # MY 페이지를 여는 날 · 다른 기기로 
 RANK_ON = True   # 모의투자 순위 참가(12-27 연 날 = 공고 · 시행) — 화면 스위치는 mock_invest.RANK_OPEN
 
 
-FC_DAY = ""   # 전망 시나리오를 여는 날(`2027년 n월 n일`) — 여는 날 적고 PAGES 의 privacy 를 forecast=True 로
+FC_DAY = "2026년 12월 30일"   # 전망 시나리오를 연 날(= 공고 · 시행)
 
 
 def privacy_v2(forecast=True, my=None, move=None, rank=None):
@@ -756,7 +756,7 @@ def board_page():
 
 
 BOARD_ON = True    # 11-29 밤 만듦 — 테마가 검색 제외(noindex) · 새 댓글은 ?board=1 로 켠 기기만(모두에게 여는 날 = 테마 BOARD_ALL)
-PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", lambda: privacy_v2(forecast=False)),   # 12-01 새 댓글 여는 날 = 다시 쓴 판(전망 시나리오 줄은 그 기능을 여는 날 forecast=True)
+PAGES = [("about", "Newfact 소개", about), ("privacy", "개인정보처리방침", privacy_v2),   # 12-01 새 댓글 여는 날 = 다시 쓴 판
          ("contact", "문의", contact),
          ("board-rules", "토론 운영 원칙", board_rules), ("terms", "이용약관", terms)]   # 이용약관 /p/terms.html = 12-01 발행   # 주소 /p/board-rules.html
 if BOARD_ON:
