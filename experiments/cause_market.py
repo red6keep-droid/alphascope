@@ -277,7 +277,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         elif kind == "증권사" and r.get("rec") == "eps":
             text, n = value_text(r, who(r)), 1
         elif kind == "증권사" and r.get("rec"):
-            text, n = r["text"].replace(" · ", ", ", 1), 1
+            text, n = (f"{who(r)} · " if r.get("layer") in ("대형주", "소속 종목") else "") + r["text"].replace(" · ", ", ", 1), 1   # 딸린 종목의 줄은 어느 회사 이야기인지 이름을 앞에 적는다
         elif kind == "증권사":
             text, n = (broker_text(r) if own(r) else f"{who(r)} · {broker_text(r)}"), 1
         elif kind in ("수급", "경제 지표", "증시 데이터", "실적"):

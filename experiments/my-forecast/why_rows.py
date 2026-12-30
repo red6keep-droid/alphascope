@@ -31,7 +31,8 @@ import sectors as S  # noqa: E402
 INDEX = {"kr": {"^KS11": "코스피", "^KQ11": "코스닥"}, "us": {"^GSPC": "S&P 500", "^IXIC": "나스닥"}}
 NEWS_N, FACT_N, KEEP_DAYS = 3, 5, 2       # 쪽마다 소식 제목 · 시장 카드의 팩트 수 · 지난 줄을 두는 날
 PRICE_TALK = re.compile(r"급락|급등|폭락|폭등|약세|강세|반등|특징주|신저가|신고가|최고가|최저가|52주|붕괴|거래 시작|\d+(\.\d+)?%\s?(하락|상승|↓|↑)|주가.{0,12}(하락|상승|반토막)|(하락|상승) (마감|출발)|(하락|상승)$")   # 가격 그 자체를 말하는 제목은 이유가 아니라 결과
-ASKING = re.compile(r"\?|까요?$|[는은]가$")      # 묻는 제목은 사실이 아니다
+ASKING = re.compile(r"\?|까요?$|[는은]가$|(인|한|을|할|된|던|른|운)가$|[가-힣]나$|(이유|전망|투자처|선택|주식|종목|것|점|의미|유통주|배당주|방산주|리티주)[은는]$")      # 묻는 제목은 사실이 아니다
+PICKING = re.compile(r"\bvs\b|또는 .+:|더 나은|단 하나의|\d+\s?(선|가지|개 종목)|TOP\s?\d|최고의 .{0,14}주(식)?|(매수|매도|보유|투자|추천|추가)할 |추천|유망주|알아야 할|기억해야 할|주목(받는|할|해야)|매수 적기|매도하라|매수하라|팔지 (않|말)|저평가|고평가|적정 가치|\d+년간 [\d,]+달러|규모 성장 전망|쏠린 관심|관심 집중|투자 전|일정 안내|지지선|저항선", re.I)   # 종목을 고르거나 견주거나 권하는 글 · 값이 싸다 비싸다는 글 · 시장 규모 광고는 일어난 일이 아니다
 MARKET_TALK = re.compile(r"코스피|코스닥|증시|주식시장|S&P|나스닥|뉴욕|월가|외국인|기관|개인 투자|수급|금리|연준|FOMC|한국은행|기준금리|국채|환율|원화|달러|물가|CPI|PCE|고용|실업|GDP|경기|성장률|수출|수입|관세|반도체|유가|원유|OPEC|전쟁|휴전|제재|셧다운|예탁금|신용융자|공매도|배당락|밸류업|상법|금투세|거래세")   # 시장 카드의 글 줄 가운데 시장 전체 이야기만
 FACT_CAT = {"수급": "큰손 움직임", "경제 지표": "시장 분위기", "증시 데이터": "시장 분위기", "증권사": "전문가 의견"}
 ALIAS = {"2차전지": ("2차전지", "배터리"), "원전 · 발전설비": ("발전", "원전"), "인쇄회로기판": ("기판",), "소재": ("소재",)}   # 업종 이름 → 카드의 업계 이름(다를 때만)
@@ -138,7 +139,7 @@ def news_titles(f, today):
         for x in xs:
             mo, d = map(int, x["tm"].split()[0].split("."))
             day = dt.date(today.year - ((mo, d) > (today.month, today.day)), mo, d)
-            if n < NEWS_N and x["t"] not in both and (today - day).days <= B.NEWS_DAYS and not PRICE_TALK.search(x["t"]) and not B.RECAP.search(x["t"]) and not ASKING.search(x["t"]):
+            if n < NEWS_N and x["t"] not in both and (today - day).days <= B.NEWS_DAYS and not PRICE_TALK.search(x["t"]) and not B.RECAP.search(x["t"]) and not ASKING.search(x["t"]) and not PICKING.search(x["t"]):
                 out.append((s, x["t"], day.isoformat(), x["w"].split(" · ", 1)[1] if " · " in x.get("w", "") else ""))
                 n += 1
     return out
