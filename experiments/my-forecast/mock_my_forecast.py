@@ -377,9 +377,8 @@ def grade_icon(g, w=18):
 
 
 def term(days, until):
-    """전망 기간 — `1개월 · 1월 28일`(12-30 사용자: `까지` 를 쓰지 않음)."""
-    m, d = until.split(".")
-    return f"{MONTH[days]}개월 · {int(m)}월 {int(d)}일"
+    """전망 기간 — `1개월 (1.28)`(12-30 사용자: 날짜는 점으로 · 괄호 · `까지` 를 쓰지 않음)."""
+    return f"{MONTH[days]}개월 ({until})"
 
 
 def grade_link(g, w=18):
@@ -422,14 +421,14 @@ def past_tip(f, n):
 
 
 def title_line(f, fold=False):
-    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `1개월 · 1월 28일`(12-30).
+    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `1개월 (1.28)`(12-30). `▲5%` 왼쪽 = 대상 이름 첫 글자(로고 22 + 6), 글자 크기 = OPEN_CSS.
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
     _, tgt, up, pct, days, until, st, _ = f
     exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
     lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold else "")
     return (f'<div class="mf-t"><b>{lg}<span class="mf-tn">{esc(tgt)}</span></b>{price_tag(tgt, INV.get(f[0]))}{tog}</div>'
-            f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
+            f'<div class="mf-big{" has-lg" if lg else ""}"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{dk.tri_span(up, 26)}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
             f'<span class="mf-when">{term(days, until)}</span></div>')
 
 
@@ -666,6 +665,15 @@ def ev_head(glyph, text):
     return f'<span style="display:inline-flex;align-items:center;gap:6px;">{dk.soft_icon(glyph)}<span>{text}</span></span>'
 
 
+def rec_short(inv):
+    """지난 기록 한 줄 — 이 신호가 나온 때를 따로 센 기록이 있을 때만. 없으면 ""(평소 비율만으로는 이 전망의 근거가 되지 않아 칸을 두지 않음, 12-30 사용자)."""
+    hit = dict(inv["rec_y"].get("rows") or []).get("신호가 나온 때")
+    if not hit:
+        return ""
+    a, b = re.findall(r"\d+", hit)
+    return f'같은 신호 {a}번 중 {b}번 {inv["pct"]}% 이상 {"상승" if inv["up"] else "하락"}'
+
+
 def evidence(inv, past_li):
     """가상 투자자 전망의 근거 칸 — 전망과 같은 쪽 근거만(투자법 신호 + 글이 댄 재료) · 지난 기록(12-30 사용자). 반대쪽 재료는 전망 글 셋째 문단에 있다."""
     if EV_HOOK:   # 줄을 누르면 팝업으로 풀이를 보여 주는 꼴 — mock_write_alts.char_page 가 넣는다
@@ -673,8 +681,9 @@ def evidence(inv, past_li):
     rows = [(inv["trig_t"], inv["trig_day"])] if (inv["trig_d"] == "up") == inv["up"] else []
     rows += [(x["t"], x["d"]) for x in inv["ev"].get("same", [])]
     li = "".join(f'<li><em class="">·</em><span>{esc(t)}</span><small>{d}</small></li>' for t, d in rows)
+    rec = rec_short(inv)
     return (f'<ul class="mf-facts">{li}</ul>'
-            f'<div class="mf-ev-h">{ev_head("clock", "지난 기록")}</div><p class="mf-ev-p">{esc(inv["rec"])}</p><ul class="mf-facts">{past_li}</ul>')
+            + (f'<div class="mf-ev-h">{ev_head("clock", "지난 기록")}</div><p class="mf-ev-p">{esc(rec)}</p>' if rec else ""))
 
 
 def body_parts(f, full=False):
@@ -707,13 +716,58 @@ def sides(seed, up):
     return f'<div class="mf-sides">{b(up, "저도", same)}{b(not up, "저는", other)}</div>'
 
 
-def mini(f):
-    name, tgt, up, pct, days, until, st, why = f
-    n = n10(tgt, up, pct, days)
-    return (f'<div class="mf-mini"><div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
-            f'<div class="mf-t"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>'
-            f'<div class="mf-when" style="position:relative;">{term(days, until)} · 과거 기록 10번 중 {n}번{dk.tip(past_tip(f, n))}</div>'
-            f'<div class="mf-why">{esc(why)}</div></div>')
+# 같은 대상의 다른 전망 예시 — 삼성전자 상승 쪽을 5건으로 채움(12-30 사용자 `5건이라고 샘플로`)
+MORE_SAMPLE = [
+    ("반도체곰", "삼성전자", True, 5, 20, "1.28", "run", "메모리 값이 계속 오르고 있어서 다음 실적도 좋을 것 같습니다. 새해 주문이 줄지 않는지만 확인하려고 합니다."),
+    ("느긋한개미", "삼성전자", True, 7, 40, "2.26", "run", "당장은 조용해도 두 달쯤 보면 실적이 주가에 담길 거라고 봐요."),
+    ("뉴스읽는저녁", "삼성전자", True, 5, 20, "1.28", "run", "새해 HBM 공급이 늘어난다는 기사가 이어지고 있어요."),
+    ("분할매수러", "삼성전자", True, 3, 20, "1.28", "run", "많이 내려온 자리라 조금씩 회복하는 쪽을 생각하고 있습니다."),
+]
+
+
+def other_card(f, both):
+    """같은 대상의 다른 전망 카드 한 장 — 댓글 카드(cc-card)와 같은 꼴: 이름 줄 + 글. 폭 · 기간 · 과거 기록은 두지 않음(12-30 사용자). both = 양쪽이 다 있을 때만 어느 쪽인지 라벨."""
+    name, _, up, *_, why = f
+    side = dk.pill("상승 쪽" if up else "하락 쪽", "positive" if up else "negative", bare=True) if both else ""
+    return (f'<div class="cc-card mf-oc" data-href="mock_myfc_open.html"><div class="mf-who">{who(name)}{side}</div>'
+            f'<p class="mf-oc-t">{esc(why)}</p></div>')
+
+
+def other_block(tgt, fs):
+    """`삼성전자의 다른 전망` 제목 + 오른쪽 끝 `상승 쪽 5건` → 좌우로 미는 카드 + 점(댓글 카드와 같은 CSS · JS)."""
+    n = [(nm, cls, sum(f[2] is u for f in fs)) for nm, cls, u in (("상승 쪽", "mf-up", True), ("하락 쪽", "mf-dn", False))]
+    n = [x for x in n if x[2]]
+    cnt = "".join(f'<span class="{cls}">{nm} {k}건</span>' for nm, cls, k in n)
+    one = len(fs) == 1
+    dots = "" if one else '<div class="cc-dots">' + "".join(f'<button class="cc-dot" type="button" aria-label="{i + 1}번째 전망"></button>' for i in range(len(fs))) + "</div>"
+    return (f'<div class="mf-sec"><div class="mf-oc-h"><h2>{esc(tgt)}의 다른 전망</h2><span class="mf-oc-n">{cnt}</span></div>'
+            f'<div data-cc class="{"cc-one" if one else ""}"><div class="cc-track">{"".join(other_card(f, len(n) > 1) for f in fs)}</div>{dots}</div></div>'
+            "<script>document.querySelectorAll('.mf-oc').forEach(function(c){c.addEventListener('click',function(e){if(!e.target.closest('a'))location.href=c.dataset.href;});});</script>")
+
+
+# 12-30 밤 사용자 고침 — 목업 두 화면(모아 보기 · 연 화면)에만 붙임. CSS 상수는 발행 코드도 가져다 써서 거기에 넣지 않는다.
+OPEN_CSS = """<style>
+.mf-conf > span{font-size:13px !important;}   /* 자신감 라벨 = 생각 버튼 글자 크기 */
+.mf-big.has-lg{padding-left:28px;}   /* 로고 22 + 6 = 대상 이름 첫 글자 */
+.mf-big{gap:0 8px;}
+.mf-exp{font-size:19px;line-height:35px;color:#333;}
+.mf-ttl{font-size:19px;line-height:35px;}
+.mf-ttl + .mf-why{margin-top:0;}
+.mf-why.is-full,.mf-why.is-story{font-size:19px;line-height:35px;}   /* 강좌 본문 = 폰 19 · PC 16, 행간 35 */
+@media (min-width:768px){.mf-exp,.mf-ttl,.mf-why.is-full,.mf-why.is-story{font-size:16px;}}
+.mf-react{display:block;}
+.mf-sides{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;}
+.mf-side-b{flex:1 1 240px;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;}
+.mf-side-b[aria-pressed="true"][data-side="up"]{border-color:#D93025;background:#FFF5F5;}
+.mf-side-b[aria-pressed="true"][data-side="dn"]{border-color:#1A73E8;background:#EFF6FF;}
+.mf-side-b:active{opacity:.6;}
+.mf-oc-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.mf-sec .mf-oc-h h2{margin:0;min-width:0;}
+.mf-oc-n{flex:none;display:inline-flex;gap:8px;font-size:14px;line-height:20px;font-weight:700;}
+.mf-sec .cc-track{margin-top:8px;}
+.mf-oc{cursor:pointer;}
+.mf-oc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0 0 !important;font-size:16px !important;line-height:24px !important;color:#333;word-break:keep-all;}
+</style>"""
 
 
 # 좋아요 · 싫어요 누름(목업) — 댓글 목업과 같은 꼴 · 같은 튀어 오름, 둘 중 하나만
@@ -792,19 +846,17 @@ def list_page():
     # 12-03 확정: 결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김
     sub = ('<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">기다리는 중</button>'
            '<button class="rt-subtab mf-res" type="button" data-r="done" aria-selected="false">결과 나옴</button></div>')
-    body = (f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{"".join(row(f) for f in order)}</ul>'
+    body = (OPEN_CSS + f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{"".join(row(f) for f in order)}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
             + TAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)
     frame("내가 생각한 전망 시나리오", body, "모아 보기")
 
 
 def open_page(me, name, cmts=None):
-    """전망을 연 화면 — 같은 대상의 다른 전망 = 상승 쪽 · 하락 쪽을 위아래로(12-29 확정). 한쪽만 있으면 그쪽만, 하나도 없으면 영역 없음."""
-    others = [f for f in FC if f[1] == me[1] and f is not me and f[6] == "run"]
-    boxes = "".join(f'<div class="mf-box"><div class="mf-side {cls}">{nm}<small>{len(fs)}건</small></div>{"".join(mini(f) for f in fs)}</div>'
-                    for nm, cls, fs in (("상승 쪽", "mf-up", [f for f in others if f[2]]), ("하락 쪽", "mf-dn", [f for f in others if not f[2]])) if fs)
-    sec = f'<div class="mf-sec"><h2>{esc(me[1])}의 다른 전망</h2>{boxes}</div>' if boxes else ""
-    body = f'<ul class="mf-list">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS
+    """전망을 연 화면 — 아래에 같은 대상의 다른 전망(상승 쪽 먼저)을 좌우로 미는 카드로. 하나도 없으면 영역 없음."""
+    others = sorted((f for f in FC + MORE_SAMPLE if f[1] == me[1] and f is not me and f[6] == "run"), key=lambda f: not f[2])
+    sec = other_block(me[1], others) if others else ""
+    body = OPEN_CSS + f'<ul class="mf-list">{row(me, link=False)}</ul>{sec}' + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS + (mc.CC_JS if sec and not cmts else "")   # 댓글이 있으면 add_comments 가 넣음
     frame("내가 생각한 전망 시나리오", body, name, back="mock_myfc_list.html", cmts=cmts)   # 12-02: 줄을 누르면 이 화면 · 댓글 달기
 
 

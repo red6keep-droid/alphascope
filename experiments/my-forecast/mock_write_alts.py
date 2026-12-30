@@ -744,11 +744,12 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
     def evid(inv, past_li):
         rows = [row(inv["trig_day"], inv["trig_t"], "", inv["trig_y"])] if (inv["trig_d"] == "up") == inv["up"] else []   # 신호가 전망과 반대쪽이면 근거로 싣지 않음
         rows += [row(x["d"], x["t"], x["k"]) for x in inv["ev"].get("same", [])]
-        rec = row("", f'{inv["pct"]}% 이상 {"상승" if inv["up"] else "하락"}, 10번 중 {inv["n"]}번', "", inv["rec_y"])
+        rec = M.rec_short(inv)
         box = lambda rs: f'<div class="mf-ev-box">{"".join(r[0] for r in rs)}</div>' + "".join(r[1] for r in rs)   # noqa: E731
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
-        html_ = f'<div class="mfx mf-evx">{box(rows)}<div class="mf-ev-h">{M.ev_head("clock", "지난 기록")}</div>{box([rec])}</div>'
+        past = f'<div class="mf-ev-h">{M.ev_head("clock", "지난 기록")}</div>{box([row("", rec, "", inv["rec_y"])])}' if rec else ""
+        html_ = f'<div class="mfx mf-evx">{box(rows)}{past}</div>'
         js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
               "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));"
               "document.querySelector('[data-news-pop=\"'+h.getAttribute('data-news-pop-body')+'\"]').addEventListener('click',function(){setTimeout(function(){document.querySelectorAll('.news-pop:not([hidden]) .mfx-y-chart *').forEach(function(x){if(x.scrollWidth>x.clientWidth+20&&/auto|scroll/.test(getComputedStyle(x).overflowX))x.scrollLeft=x.scrollWidth;});},0);});});})();</script>")   # 그래프는 가장 늦은 날부터 보이게
