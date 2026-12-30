@@ -41,6 +41,7 @@ IMG = "https://img.newfact.app/"
 INDEX = [("kr", "^KS11", "코스피"), ("kr", "^KQ11", "코스닥"), ("us", "^GSPC", "S&P 500"), ("us", "^IXIC", "나스닥")]
 HOT = {"kr": ["091160", "305720", "g-bio", "091180", "g-ship", "g-powergen", "g-construction", "091170"], "us": ["SMH", "XLK", "XLF", "XLE", "XLV", "XLC"]}   # 이름만 들어도 아는 분야만(12-01 확정)
 SEE = '동의하지 않아도 전망을 읽을 수 있습니다. <a href="/p/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>'
+LINE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'   # 버튼 앞 선 그림 — 보내기 = 종이비행기 · 등록 = 동그라미 체크
 KEEP = "결과를 보고 고치면 전망의 의미가 없어져서, 등록한 뒤에는 고치거나 지울 수 없습니다."
 QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
 CSS = """<style>
@@ -55,7 +56,9 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mfx-row:not(.me) img.av{width:52px;height:52px;margin:-4px 0 0;border:0;border-radius:0;background:none;object-fit:contain;}
 .mfx-row.mfx-opts{margin-top:-6px;}
 .mfx-in.mfx-left{margin:-6px 0 0 60px;}
-.mfx-chat .mfx-in .mf-send{width:50%;margin:12px auto 0;}
+.mfx-chat .mf-send{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;min-width:120px;padding:7px 14px;}
+.mfx-chat .mf-send svg{flex:none;display:block;width:18px;height:18px;}
+.mfx-chat .mfx-in .mf-send{margin:12px auto 0;}
 .mfx-row.mfx-opts img.av{height:1px;visibility:hidden;}
 .mfx-opts .mfx-bub{border:1px solid #CBD5E1;border-radius:4px 14px 14px 14px;background:#fff;font:inherit;font-size:16px;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mfx-opts .mfx-bub.is-on{border-color:#111;font-weight:700;}
@@ -63,9 +66,10 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mfx-row .col.mfx-two{flex:1 1 0;max-width:none;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:6px;}
 .mfx-two .mfx-up,.mfx-two .mfx-dn{white-space:nowrap;}
 .mfx-chat .mfx-two .mfx-bub{display:block;align-content:center;width:100%;min-width:0;margin:0;padding:9px 8px;text-align:center;text-wrap:balance;}
-.mfx-chat *,.fc-dlg *{word-break:keep-all !important;overflow-wrap:break-word;}
+.mfx-chat *,.fc-dlg *,.cv-toast .tt{word-break:keep-all !important;overflow-wrap:break-word;}
 .mfx-two .mfx-bub small{text-wrap:balance;}
-.mfx-two .mfx-bub:last-child:nth-child(odd){grid-column:1/-1;}
+.mfx-two:not(.mfx-three) .mfx-bub:last-child:nth-child(odd),.mfx-three .mfx-keep{grid-column:1/-1;}
+.mfx-row .col.mfx-three{grid-template-columns:1fr 1fr 1fr;}
 .mfx-row .col.mfx-full{flex:1 1 0;max-width:none;margin-right:14px;align-items:stretch;}
 .mfx-full>.mfx-bub{align-self:flex-start;}
 .mfx-chat .mfx-card{padding:14px 14px 16px;border-radius:10px;}
@@ -81,7 +85,7 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mfx-chat .mfx-conf b{margin:0;}
 .is-up .mfx-conf i{background:#FBD5CF;}.is-up .mfx-conf i.on{background:#D93025;}.is-up .mfx-conf b{color:#D93025;}
 .is-dn .mfx-conf i{background:#C9DEFB;}.is-dn .mfx-conf i.on{background:#1A73E8;}.is-dn .mfx-conf b{color:#1A73E8;}
-.mfx-chat .mfx-reg .mf-send{width:50%;margin:4px auto 0;}
+.mfx-chat .mfx-reg .mf-send{align-self:center;margin:4px auto 0;}
 .fc-dlg{width:326px;max-width:100%;box-sizing:border-box;background:#fff;border:3px solid #111;border-radius:24px;padding:35px 32px;box-shadow:0 8px 24px rgba(0,0,0,.18);word-break:keep-all;}
 .fc-dlg-h{position:relative;top:-5px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;line-height:28px;font-weight:700;color:#111;}
 .fc-dlg-h img{flex:none;display:block;width:80px;height:80px;margin:0;object-fit:contain;}
@@ -253,7 +257,7 @@ def kit(mock):
          "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
          "pill": {"hit": dk.pill("맞음", "good", bare=True), "miss": dk.pill("틀림", "area", bare=True), "none": dk.pill("판정 못 함", "neutral", bare=True)},
-         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME, "confIcon": [dk.soft_icon("t_defense", bg="#FEE6CA", ink="#D93025"), dk.soft_icon("t_defense", bg="#D6E8FE", ink="#1A73E8")],
+         "conf": {c: dk.pill(M.CONF_NAME[c], M.CONF_KIND[c], bare=True) for c in (1, 2, 3)}, "confName": M.CONF_NAME, "sendIcon": LINE.format('<path d="M14 2 7.2 8.8M14 2 9.7 14 7.2 8.8 2 6.3z"/>'), "regIcon": LINE.format('<circle cx="8" cy="8" r="6"/><path d="M5.4 8.2l1.8 1.8 3.4-3.7"/>'), "confIcon": [dk.soft_icon("t_defense", bg="#FEE6CA", ink="#D93025"), dk.soft_icon("t_defense", bg="#D6E8FE", ink="#1A73E8")],
          "star": M.STAR, "fold": dk.fold_btn(), "pen": M.PEN, "fs": M.FS_ICON, "small": M.SMALL_LINE, "smallWrite": M.SMALL_WRITE, "arrow": [arrow("M10 3 5 8l5 5"), arrow("M6 3l5 5-5 5")],
          "lvIcon": [M.grade_icon(g, 20) for g in range(8)], "lvName": [f'<span style="display:inline-flex;margin-right:4px;">{M.icon(g, 18)}</span>{n}' for g, n in enumerate(M.GRADES)],
          "gauge": gauges(), "card": record_card(), "label": label, "first": first,
