@@ -54,6 +54,8 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mfx-chat>[hidden]{display:none !important;}
 .mfx-row:not(.me) img.av{width:52px;height:52px;margin:-4px 0 0;border:0;border-radius:0;background:none;object-fit:contain;}
 .mfx-row.mfx-opts{margin-top:-6px;}
+.mfx-in.mfx-left{margin:-6px 0 0 60px;}
+.mfx-chat .mfx-in .mf-send{width:50%;margin:12px auto 0;}
 .mfx-row.mfx-opts img.av{height:1px;visibility:hidden;}
 .mfx-opts .mfx-bub{border:1px solid #CBD5E1;border-radius:4px 14px 14px 14px;background:#fff;font:inherit;font-size:16px;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mfx-opts .mfx-bub.is-on{border-color:#111;font-weight:700;}

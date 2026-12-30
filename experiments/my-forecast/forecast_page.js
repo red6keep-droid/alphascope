@@ -300,7 +300,7 @@
     function line(me, cls) { var r = el('div', 'mfx-row' + (me ? ' me' + (cls ? ' ' + cls : '') : '')), im = el('img', 'av'); im.src = me ? FACE || K.myFace[G] : K.asker[cls] || K.asker.base; im.alt = me ? '나' : '상승이'; var c = el('div', 'col'); r.appendChild(im); r.appendChild(c); CH.appendChild(r); return c; }
     function ask(h, mood) { var c = line(false, mood); c.appendChild(el('div', 'mfx-bub', h)); return c; }
     function me(h, key) { var c = line(true), b = key ? btn('mfx-bub', h, function () { EDIT = key; draw(); }) : el('div', 'mfx-bub', h); if (!key) b.style.cursor = 'default'; c.appendChild(b); return b; }
-    function inbox(ed) { var d = el('div', 'mfx-in mfx-right' + (ed ? ' mfx-re' : '')); CH.appendChild(d); return d; }
+    function inbox(ed, his) { var d = el('div', 'mfx-in ' + (his ? 'mfx-left' : 'mfx-right') + (ed ? ' mfx-re' : '')); CH.appendChild(d); return d; }
     /* 대화 모션 — 새로 생긴 줄만 차례로: 상승이 = 점 세 개 → 말풍선, 나 = 오른쪽에서, 고르는 답 = 하나씩. 이미 나온 줄 · 답을 고쳐 고르는 중에는 움직이지 않는다.
        DONE = 다 나온 줄 수, SIG = 그 줄들의 글(다시 그릴 때 어디부터 새 줄인지 견줌), RUN = 도는 차례의 번호(다시 그리면 앞의 것은 멈춤) */
     function sig(r) { return r.className + r.textContent; }
@@ -329,6 +329,7 @@
       var box = b.parentNode; if (box.classList.contains('mfx-tap')) return; if (STILL) return f();
       box.classList.add('mfx-tap'); b.classList.add('mfx-hit'); setTimeout(f, 300);
     }
+    /* 자리 — 상승이가 내놓는 보기(전망 거리 · 나라 · 시장 · 분야 · 종목 · 기간 · 폭)는 왼쪽, 내 말로 하는 답(이유 찾기 · 방향 · 자신감 · 글)은 오른쪽. 고른 뒤에는 모두 내 말로 오른쪽 */
     /* 고르는 답 — 아직 안 골랐거나 다시 고르는 중(EDIT)이면 답 말풍선들, 아니면 고른 답 하나(누르면 다시 고름). true = 아직 답이 없어 여기서 멈춤 */
     function choice(key, has, cur, opts, pick, his) {   // his = 상승이가 내놓는 보기(왼쪽, 얼굴 없이) — 고르면 그때 내 캐릭터가 나와 답한다
       if (has && EDIT !== key) { me(cur, S.done ? '' : key); return false; }
@@ -398,10 +399,10 @@
       if (choice('kind', !!S.kind, S.kind && KO[S.kind][0], ['index', 'sector', 'stock'].map(function (k) { return [k, KO[k][0] + '<small>' + KO[k][1] + '</small>', 1, k === S.kind]; }), function (k, test) { if (!test && k !== S.kind) { S.kind = k; S.nat = ''; S.t = null; reset(false); } }, true)) return;
       if (S.kind === 'sector') {
         ask('<b>어느 나라에서 뜨는 분야요?</b>');
-        if (choice('nat', !!S.nat, NATS[S.nat], ['kr', 'us'].map(function (k) { return [k, NATS[k], 0, k === S.nat]; }), function (k, test) { if (!test && k !== S.nat) { S.nat = k; S.t = null; reset(false); } })) return;
+        if (choice('nat', !!S.nat, NATS[S.nat], ['kr', 'us'].map(function (k) { return [k, NAT[k], 0, k === S.nat]; }), function (k, test) { if (!test && k !== S.nat) { S.nat = k; S.t = null; reset(false); } }, true)) return;
       }
       ask('<b>' + KO[S.kind][2] + '</b>'); var h;
-      if (!S.t || EDIT === 't') { h = inbox(!!S.t); pick(h); if (!S.t) return; h.appendChild(btn('mf-chip mfx-none mfx-keepc', '그대로 둘게요', function () { EDIT = ''; draw(); })); }
+      if (!S.t || EDIT === 't') { h = inbox(!!S.t, true); pick(h); if (!S.t) return; h.appendChild(btn('mf-chip mfx-none mfx-keepc', '그대로 둘게요', function () { EDIT = ''; draw(); })); }
       else me((S.t.lg ? '<span class="mfx-logo">' + X.logo(S.t.code, S.t.lg, 28, 6) + '</span>' : '') + '<b>' + esc(S.t.name) + '</b>' + josa(S.t.name, '을', '를') + ' 전망할게요.', S.done ? '' : 't');
       var nm = esc(S.t.name), tb = TB[S.t.mkt];
       var wy = WH[S.t.mkt + S.t.code]; if (!tb || !wy) { ask('과거 기록을 찾아보고 있어요.', 'find'); return; }
@@ -424,9 +425,9 @@
       if (choice('dir', !!S.dir, DL[S.dir], (gs ? [gs, ot] : ['up', 'down']).map(function (k) { return [k, DL[k], 0, k === S.dir]; }), function (k, test) { if (test) return; S.dir = k; if (S.days) fit(); })) return;
       var u = S.dir === 'up', dw = u ? '상승' : '하락', dc = u ? 'mfx-up' : 'mfx-dn';
       ask('<b>' + dw + '이 언제까지 이어질 것 같으세요?</b>');
-      if (choice('days', !!S.days, S.days && '<b>' + MON[S.days] + '개월 후(' + end() + ')</b>까지요.', [20, 40, 60].map(function (d) { return [d, MON[d] + '개월 후까지', 0, d === S.days]; }), function (d, test) { if (waiting(d)) { board().then(function (b) { b.say('같은 대상 · 같은 기간의 전망이 아직 결과를 기다리고 있습니다.'); }); return false; } if (test) return; S.days = d; fit(); })) return;
+      if (choice('days', !!S.days, S.days && '<b>' + MON[S.days] + '개월 후(' + end() + ')</b>까지요.', [20, 40, 60].map(function (d) { return [d, MON[d] + '개월 후까지', 0, d === S.days]; }), function (d, test) { if (waiting(d)) { board().then(function (b) { b.say('같은 대상 · 같은 기간의 전망이 아직 결과를 기다리고 있습니다.'); }); return false; } if (test) return; S.days = d; fit(); }, true)) return;
       ask(MON[S.days] + '개월 후까지군요.<br><b>그때까지 얼마나 ' + dw + '할 것 같으세요?</b>');
-      if (choice('pct', !!S.pct, '<b class="' + dc + '">' + S.pct + '% 이상</b>이요.', offer().map(function (p) { return [p, '<b class="' + dc + '">' + (u ? '+' : '−') + p + '% 이상</b><small>지난 10년 10번 중 ' + rate(p) + '번</small>', 1, p === S.pct]; }), function (p, test) { if (!test) S.pct = p; })) return;
+      if (choice('pct', !!S.pct, '<b class="' + dc + '">' + S.pct + '% 이상</b>이요.', offer().map(function (p) { return [p, '<b class="' + dc + '">' + (u ? '+' : '−') + p + '% 이상</b><small>지난 10년 10번 중 ' + rate(p) + '번</small>', 1, p === S.pct]; }), function (p, test) { if (!test) S.pct = p; }, true)) return;
       /* 과거 기록은 사실로만 말한다(앞날의 보장처럼 말하지 않는다) */
       var n = rate(S.pct), rec = '지난 10년 동안 <b>10번 중 ' + n + '번</b>', tier = n >= 9 ? 5 : n >= 7 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1, go = '<br><b>그럼 앞으로 어떤 이야기가 펼쳐질까요?</b>';
       ask(tier === 5 ? rec + ' 있던 일이에요.<br>지난 10년엔 자주 있던 일이지만, 이번에도 그럴지는 지나 봐야 알죠.' + go
