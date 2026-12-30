@@ -316,7 +316,7 @@
       if (run !== RUN || i >= rows.length || !CH.isConnected) return;
       var r = rows[i], mine = r.classList.contains('me'), bub = $('.mfx-bub', r), s = sig(r), next = function (ms) { SIG[i] = s; DONE = i + 1; follow(r); setTimeout(function () { play(rows, i + 1, run); }, ms); };
       r.hidden = false; if (r.contains(TA)) grow();
-      if (mine || !bub) {
+      if (mine || !bub || r.classList.contains('mfx-opts')) {
         var opts = $$('.col>.mfx-bub', r); if (r.classList.contains('mfx-in') || opts.length > 1) { r.classList.add('mfx-st'); (opts.length > 1 ? opts : $$('.mf-chip,.mfx-att-btn,.mf-find,textarea,.mf-send', r)).forEach(function (x, k) { x.style.animationDelay = k * 90 + 'ms'; }); }
         else r.classList.add('mfx-mine');
         return next(520);
@@ -330,9 +330,9 @@
       box.classList.add('mfx-tap'); b.classList.add('mfx-hit'); setTimeout(f, 300);
     }
     /* 고르는 답 — 아직 안 골랐거나 다시 고르는 중(EDIT)이면 답 말풍선들, 아니면 고른 답 하나(누르면 다시 고름). true = 아직 답이 없어 여기서 멈춤 */
-    function choice(key, has, cur, opts, pick) {
+    function choice(key, has, cur, opts, pick, his) {   // his = 상승이가 내놓는 보기(왼쪽, 얼굴 없이) — 고르면 그때 내 캐릭터가 나와 답한다
       if (has && EDIT !== key) { me(cur, S.done ? '' : key); return false; }
-      var c = line(true, has ? 'mfx-re' : '');
+      var c = line(!his, his ? '' : has ? 'mfx-re' : ''); if (his) { c.parentNode.className += ' mfx-opts' + (has ? ' mfx-re' : ''); c.previousSibling.alt = ''; }
       opts.forEach(function (o) { var b = btn('mfx-bub' + (o[2] ? ' mfx-opt' : '') + (has && o[3] ? ' is-on' : ''), o[1], function () { if (c.classList.contains('mfx-tap') || pick(o[0], 1) === false) return; tap(b, function () { pick(o[0]); EDIT = ''; draw(); }); }); c.appendChild(b); });
       if (has) c.appendChild(btn('mfx-bub mfx-keep', '그대로 둘게요', function () { EDIT = ''; draw(); }));
       return !has;
@@ -395,7 +395,7 @@
     function talk() {
       ask('안녕하세요, 작가님!<br><b>오늘의 시나리오 작성을 도와드릴까요?</b>', 'hi'); me('네, 도와주세요');
       ask('좋아요.<br><b>먼저 무엇을 전망할지 골라 주세요.</b>');
-      if (choice('kind', !!S.kind, S.kind && KO[S.kind][0], ['index', 'sector', 'stock'].map(function (k) { return [k, KO[k][0] + '<small>' + KO[k][1] + '</small>', 1, k === S.kind]; }), function (k, test) { if (!test && k !== S.kind) { S.kind = k; S.nat = ''; S.t = null; reset(false); } })) return;
+      if (choice('kind', !!S.kind, S.kind && KO[S.kind][0], ['index', 'sector', 'stock'].map(function (k) { return [k, KO[k][0] + '<small>' + KO[k][1] + '</small>', 1, k === S.kind]; }), function (k, test) { if (!test && k !== S.kind) { S.kind = k; S.nat = ''; S.t = null; reset(false); } }, true)) return;
       if (S.kind === 'sector') {
         ask('<b>어느 나라에서 뜨는 분야요?</b>');
         if (choice('nat', !!S.nat, NATS[S.nat], ['kr', 'us'].map(function (k) { return [k, NATS[k], 0, k === S.nat]; }), function (k, test) { if (!test && k !== S.nat) { S.nat = k; S.t = null; reset(false); } })) return;
