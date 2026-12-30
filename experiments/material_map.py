@@ -185,6 +185,63 @@ def disclosure_lines(row):
     return us_filing_lines(row.get("form"), row.get("title"))
 
 
+# ---------------------------------------------------------------- 미국 뉴스 분류(이슈 코드 18종 + 세부 주제) · 인물 발언 → 지도 줄
+# 이슈 코드는 굵어서 줄 여럿으로 갈린다(지도 4절 · 9-4). 세부 주제(영어 topic)가 줄 하나를 가리키면 그 줄, 아니면 코드의 후보 줄 전부.
+US_TOPIC_LINE = [   # 앞에서부터 처음 맞는 것. 가격 그 자체를 말한 주제 = B1(카드 · 전망 재료에 싣지 않는 줄)
+    (r"stock performance|stock price|price move|valuation|technical|market cap|52.week|all.time high", "B1"),
+    (r"analyst rating|price target|upgrade|downgrade", "C②"),
+    (r"earnings estimate|estimate revision", "C④"),
+    (r"guidance|earnings preview|outlook", "A1-2"),
+    (r"earnings|revenue|cash flow|margin|sales growth", "A1-1"),
+    (r"dividend|buyback|share repurchase|share buy", "A9-3"),
+    (r"stock offering|share offering|equity offering|dilution", "A9-1"),
+    (r"debt|bond offering|notes offering|credit facility", "A9-2"),
+    (r"executive|ceo|management change|leadership", "A11-1"),
+    (r"layoff|job cut|restructuring", "A13"),
+    (r"cyber|data breach|outage|recall|accident", "A14"),
+    (r"lawsuit|litigation|legal|settlement|investigation|probe", "A15-2"),
+    (r"drug approval|fda|clinical|trial result", "A7-1"),
+    (r"product|launch|technology|new service", "A6"),
+    (r"partnership|collaboration|alliance", "A4"),
+    (r"contract|order win|deal win|supply agreement", "A3"),
+    (r"institutional holding|13f|insider", "C⑪-1"),
+    (r"export control|tariff|antitrust|regulat|subsid|sanction", "B4"),
+    (r"capex|capital expenditure|data.?center|ai infrastructure|ai investment|ai spending|capacity|plant|factory|fleet expansion", "A5"),
+    (r"asset sale|divestiture", "A8-3 자산 매각"),
+    (r"index inclusion|index addition", "A23-1"),
+]
+US_ISSUE_LINES = {
+    "RATES_FED": ("B2-2", "B2-3", "B2-4", "B8-1"), "INFLATION": ("B2-1",), "GROWTH_JOBS": ("B2-1", "B2-5"), "TARIFF_TRADE": ("B4", "B8-2"),
+    "GEOPOLITICS": ("B7-1", "B7-2", "N4"), "OIL_ENERGY": ("B3-1",), "AI_CAPEX": ("B3-3", "B5-1", "A5"), "EARNINGS": ("A1-1", "A1-2", "C③"),
+    "CORP_EVENT": ("A8-1", "A8-2", "A9-3", "A11-1", "A16-3", "A3", "A6"), "REGULATION": ("B4", "A15-2"), "FISCAL_POLITICS": ("B10", "N5"),
+    "CREDIT_BANKS": ("C⑫", "N4", "A21"), "MARKET_STRUCTURE": ("B1", "N1", "N2", "N7", "A23-1", "C⑥", "C⑨"), "INVESTOR_CALLS": ("C⑪-2", "N9"),
+    "FX_GLOBAL": ("B2-4", "N6"), "CRYPTO": ("B3-1",), "REAL_ESTATE": ("B11",), "OTHER": (),
+}
+
+
+def us_news_lines(issue, topic=""):
+    """미국 뉴스 분류 한 줄(이슈 코드 · 세부 주제) → 줄 튜플. 세부 주제가 줄 하나를 가리키면 그 줄 하나, 아니면 이슈 코드의 후보 줄."""
+    t = str(topic or "").lower()
+    for pat, line in US_TOPIC_LINE:
+        if t and re.search(pat, t):
+            return (line,)
+    return US_ISSUE_LINES.get(issue or "", ())
+
+
+PEOPLE_LINE = {   # 인물 발언 기록의 말한 사람(speaker) → 줄. 표에 없는 사람은 줄을 붙이지 않는다
+    "fed": "B8-1", "timiraos": "B8-1", "powell": "B8-1",
+    "trump": "B8-2",
+    "bessent": "B8-3", "greer": "B8-3", "lutnick": "B8-3",
+    "cramer": "C⑪-2", "burry": "C⑪-2", "wood": "C⑪-2", "ackman": "C⑪-2", "buffett": "C⑪-2", "dalio": "C⑪-2",
+    "musk": "A22", "huang": "A22", "altman": "A22",   # 경영진 발언 — 자기 회사 · 자기 업계를 말한 것
+}
+
+
+def people_line(speaker):
+    """인물 발언 기록의 speaker 값 → 줄(없으면 None)."""
+    return PEOPLE_LINE.get(str(speaker or "").lower())
+
+
 # ---------------------------------------------------------------- 방향 (지도 8절 — 상식으로 붙인 라벨, 가격으로 검증한 값 아님)
 # 돌려주는 값 = (방향, 어떻게). 방향 = "▲" · "▼" · None.
 #   어떻게 = "이름"(종류 이름만으로) · "본값"(상식으로 둔 출발점 — 기사 · 방송에 반대 견해가 있으면 그 사건만 뒤집음)

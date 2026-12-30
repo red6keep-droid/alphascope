@@ -139,6 +139,76 @@ def filing_text(items):
     return out
 
 
+def won(v):
+    """원 금액 → `2,738억 원` · `1조 2,345억 원` · `5,000만 원`(억 아래는 만 원까지)."""
+    v = abs(float(v))
+    jo, eok = int(v // 1e12), int(round(v % 1e12 / 1e8))
+    if jo or eok:
+        return " ".join(x for x in (f"{jo:,}조" if jo else "", f"{eok:,}억" if eok else "") if x) + " 원"
+    return f"{int(round(v / 1e4)):,}만 원"
+
+
+KR_FILING_NAME = [   # 공시 이름(껍데기를 벗긴 것)에 든 말 → 풀어 쓴 이름. 앞에서부터 처음 맞는 것
+    ("단일판매ㆍ공급계약해지", "공급계약 해지"), ("단일판매ㆍ공급계약체결", "공급계약 체결"), ("단기차입금증가결정", "단기차입금 증가 결정"),
+    ("주식소각결정", "주식 소각 결정"), ("자기주식취득결정", "자기주식 취득 결정"), ("자기주식처분결정", "자기주식 처분 결정"),
+    ("자기주식취득결과보고서", "자기주식 취득을 마침"), ("자기주식처분결과보고서", "자기주식 처분을 마침"),
+    ("자기주식취득신탁계약체결결정", "자기주식 취득 신탁계약 체결 결정"), ("자기주식취득신탁계약해지결정", "자기주식 취득 신탁계약 해지 결정"),
+    ("유상증자결정", "유상증자 결정"), ("무상증자결정", "무상증자 결정"), ("전환사채권발행결정", "전환사채 발행 결정"), ("신주인수권부사채권발행결정", "신주인수권부사채 발행 결정"),
+    ("교환사채권발행결정", "교환사채 발행 결정"), ("회사합병결정", "회사 합병 결정"), ("회사분할결정", "회사 분할 결정"), ("주식교환ㆍ이전결정", "주식 교환 · 이전 결정"),
+    ("타법인주식및출자증권취득결정", "다른 회사 지분 취득 결정"), ("타법인주식및출자증권양수결정", "다른 회사 지분 양수 결정"), ("타법인주식및출자증권양도결정", "다른 회사 지분 양도 결정"),
+    ("증권신고서(채무증권)", "회사채 발행 신고"), ("불성실공시법인지정예고", "불성실공시법인 지정 예고"), ("불성실공시법인지정", "불성실공시법인 지정"), ("청약결과", "증자 · 주식 관련 사채 청약 결과"), ("타법인주식및출자증권처분결정", "다른 회사 지분 처분 결정"), ("타인에대한채무보증결정", "채무보증 결정"),
+    ("신규시설투자", "신규 시설 투자 결정"), ("유형자산취득결정", "유형자산 취득 결정"), ("유형자산처분결정", "유형자산 처분 결정"), ("현금ㆍ현물배당결정", "배당 결정"),
+    ("소송등의제기", "소송이 제기됨"), ("소송등의판결ㆍ결정", "소송 판결 · 결정"), ("중대재해발생", "중대재해 발생"), ("영업정지", "영업 정지"), ("생산중단", "생산 중단"),
+    ("횡령ㆍ배임", "횡령 · 배임 혐의 발생"), ("감자결정", "감자 결정"), ("최대주주변경", "최대주주 변경"), ("대표이사변경", "대표이사 변경"), ("금전대여결정", "금전 대여 결정"),
+]
+KR_HOLDER = [("최대주주등소유주식변동", "최대주주 쪽"), ("대량보유상황", "5% 이상 주주"), ("특정증권등소유상황", "임원 · 주요 주주")]
+KR_WAY = {"주주배정증자": "주주배정", "일반공모증자": "일반공모", "제3자배정증자": "제3자배정", "주주우선공모증자": "주주우선공모", "주주배정후실권주일반공모증자": "주주배정 뒤 일반공모"}
+
+
+def kr_filing_text(r):
+    """한국 공시 줄(cause_ledger.kr_disclosures) → 독자 문장. 공시 이름을 풀어 쓰고 원문 읽기 · 계약 기록의 값(계약금액 · 매출 대비 · 정정 앞뒤 금액 · 매수 · 매도 건수 · 배정 방식 · 배당금 · 제목의 괄호 내용)이 있으면 넣는다.
+    값이 없으면 풀어 쓴 이름만. 새 사실을 만들지 않는다 — 기록에 있는 칸만."""
+    import html
+    title = str(r.get("text") or "")
+    fix = bool(re.match(r"\s*\[[^\]]*정정", title))
+    t = re.sub(r"^(\s*\[[^\]]*\])+", "", title).strip()
+    sub = "자회사 · " if re.search(r"\((?:자|종속)회사의 ?주요경영사항\)", t) else ""
+    note = (re.search(r"\s\((.{6,})\)\s*$", t) or [None, ""])[1]   # 자유 문장 공시 제목 끝의 괄호 = 회사가 적은 내용
+    name = t.replace(" ", "")
+    name = m.group(1) if (m := re.match(r"주요사항보고서\((.*)\)", name)) else name   # 껍데기 이름을 벗긴다
+    doc, deal = r.get("doc") or {}, r.get("deal") or {}
+    num = lambda v: float(m.group().replace(",", "")) if (m := re.match(r"[\d,]{4,}(?:\.\d+)?", str(v or "").strip())) else None   # noqa: E731
+    if "단일판매ㆍ공급계약체결" in name:
+        b, a = doc.get("amount_before"), doc.get("amount_after")
+        if fix and b and a and b != a:
+            return f"{sub}공급계약 금액 정정: {won(b)} → {won(a)}"
+        if fix:
+            return f"{sub}공급계약 정정"
+        amt, pct = num(deal.get("amount")), re.fullmatch(r"[\d.]+", str(deal.get("sales_pct") or "").strip())
+        who = html.unescape(str(deal.get("party") or "")).strip(" -")
+        head = f"{who}와 공급계약 체결" if who and len(who) <= 30 and who[-1] not in "과와" else "공급계약 체결"
+        if who and head.startswith(who):
+            head = f"{who}{'과' if (ord(who[-1]) - 0xAC00) % 28 and '가' <= who[-1] <= '힣' else '와'} 공급계약 체결"
+        return sub + head + (f": 계약금액 {won(amt)}" + (f"(최근 매출의 {float(pct.group()):.1f}%)" if pct else "") if amt else "")
+    who = next((w for k, w in KR_HOLDER if k in name), None)
+    if who and (doc.get("buys") or doc.get("sells")) and not (doc.get("buys") and doc.get("sells")):
+        return f"{who} 주식 매수 {doc['buys']}건" if doc.get("buys") else f"{who} 주식 매도 {doc['sells']}건"
+    if "유상증자결정" in name and KR_WAY.get(doc.get("way")):
+        return f"{sub}유상증자 결정({KR_WAY[doc['way']]})"
+    if "현금ㆍ현물배당결정" in name and doc.get("dps") and doc.get("prev_dps"):
+        return f"{sub}배당 결정: 1주에 {doc['dps']:,.0f}원(앞 배당 {doc['prev_dps']:,.0f}원)"
+    if "중대재해발생" in name and (doc.get("dead") or doc.get("hurt")):
+        return "중대재해 발생: " + " · ".join(x for x in (f"사망 {doc['dead']:.0f}명" if doc.get("dead") else "", f"부상 {doc['hurt']:.0f}명" if doc.get("hurt") else "") if x)
+    if "채무보증결정" in name and doc.get("relation"):
+        return f"{sub}{doc['relation']}에 대한 채무보증 결정"
+    if doc.get("reader") and (note or doc.get("evidence")):   # 자유 문장 공시(투자판단 · 기타경영사항 · 판결) — 제목의 괄호 내용, 없으면 읽은 근거 문장
+        return sub + (note or re.sub(r"^당사는 (?:아래와 같이 )?", "", html.unescape(doc["evidence"]).strip())[:90])
+    plain = next((w for k, w in KR_FILING_NAME if k in name), None) or re.sub(r"\(.*", "", name).strip()
+    if isinstance(doc.get("amount"), (int, float)) and doc["amount"] and plain.startswith(("신규 시설", "유형자산")):
+        plain += f": {won(doc['amount'])}"
+    return sub + plain + ("(정정 공시)" if fix else "")
+
+
 def people_rows(rs, name, en, ko):
     """발언 줄 → 요인 줄. 싣는 것 = 방향이 있고 · 한국어 헤드라인이 있고 · 그 종목 이야기인 것(헤드라인에 회사 이름, 또는 붙은 종목이 하나이고 영어 제목에 회사 이름) · 주가를 말하는 글이 아닌 것.
     같은 사람 · 같은 날 · 같은 쪽은 가장 먼저 나온 한 줄."""

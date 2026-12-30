@@ -152,7 +152,7 @@ def brokers(sym, d0, d1, root=None):
 
 def people(sym, d0, d1, root=None):
     """인물 발언 기록 가운데 그 대상의 줄 — 종목 = 종목 칸에 있음 · 업종 = 업종 칸에 그 업종 · 시장(미국) = 종목도 업종도 붙지 않은 줄.
-    나온 때 = 기사가 나온 시각(published), 없으면 기록 날짜. n_sym = 그 글에 붙은 종목 수."""
+    나온 때 = 기사가 나온 시각(published), 없으면 기록 날짜. n_sym = 그 글에 붙은 종목 수. mline = 말한 사람으로 붙인 지도 줄(material_map.people_line)."""
     tg = target(sym)
     hit = {"종목": lambda r: sym in (r.get("symbols") or []),
            "업종": lambda r: any(x in (r.get("sectors") or []) for x in PEOPLE_SECTOR.get(sym, ())),
@@ -166,7 +166,7 @@ def people(sym, d0, d1, root=None):
             day = trade_day(at)
             if d0 <= day <= d1:
                 out.append({"kind": "발언", "sym": sym, "at": at, "day": day, "text": f"{r.get('speaker_ko')} · {r.get('title')}", "dir": DIR.get(r.get("direction")),
-                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "speaker": r.get("speaker_ko"), "n_sym": len(r.get("symbols") or []), "url": r.get("url"), "headline_ko": r.get("headline_ko")})
+                            "how": r.get("subtopic") or r.get("topic"), "id": f"people/{r['date']}/{r.get('id')}", "mline": mm.people_line(r.get("speaker")), "speaker": r.get("speaker_ko"), "n_sym": len(r.get("symbols") or []), "url": r.get("url"), "headline_ko": r.get("headline_ko")})
     return out
 
 
@@ -565,15 +565,20 @@ KR_STATE_MORE = {"bsi": ("경제 지표", "B3-2a", "업종"), "eps": ("증권사
 
 
 def states(key, d0, d1, root=None):
-    """종목 카드 판정 기록에서 판정 낱말이 바뀐 날 — 종목 = 그 종목의 줄(업계 줄은 layer `업종`) · 업종 = 소속 종목 하나의 업계 줄(업계 줄은 소속 종목이 모두 같다). 방향 = 판정 방향(지도 8절 다섯째 갈래)."""
+    """종목 카드 판정 기록에서 판정 낱말이 바뀐 날 — 종목 = 그 종목의 줄(업계 줄은 layer `업종`) · 업종 = 소속 종목 하나의 업계 줄(소속 종목의 업계 카드가 모두 같은 판정 키만 — 넓은 업종은 싣지 않는다). 방향 = 판정 방향(지도 8절 다섯째 갈래)."""
     tg = target(key)
     kr = tg["market"] == "kr"
     keys = {**STATE_KEYS, **KR_STATE_MORE} if kr else STATE_KEYS
     recs = [r for y in sorted({d0[:4], d1[:4]}) for r in state_git.jsonl((KR_RECORDS if kr else RADAR) + f"verdicts/{y}.jsonl", root)]
     have = {r.get("sym") for r in recs}
-    sym = key if tg["kind"] == "종목" else next((m for m in members(key) if m in have), None) if tg["kind"] == "업종" else None
+    mem = members(key) if tg["kind"] == "업종" else []
+    sym = key if tg["kind"] == "종목" else next((m for m in mem if m in have), None) if tg["kind"] == "업종" else None
     if not sym:
         return []
+    cards = {}   # 업종 = 판정 키마다 소속 종목들의 카드 이름 — 넓은 업종(산업재 · 기술)은 소속 종목의 업계가 서로 달라(조선 · 배터리 · 건설) 한 종목의 줄을 업종의 줄로 쓰지 못한다
+    for r in recs if mem else ():
+        if r.get("sym") in mem and str(r.get("id")).count("/") == 1:
+            cards.setdefault(str(r["id"]).split("/")[-1], set()).add(r.get("card"))
     out, last, basis = [], {}, None
     for _ in (1,):
         for r in recs:
@@ -585,7 +590,7 @@ def states(key, d0, d1, root=None):
                 last.pop(k)
             basis = r.get("label") if k == "revenue" else basis
             prev, last[k] = last.get(k), r.get("state")
-            if tg["kind"] == "업종" and layer != "업종":
+            if tg["kind"] == "업종" and (layer != "업종" or len(cards.get(k, ())) != 1):
                 continue
             at = (r.get("as_of") or r["date"]) if kr else _seen(r["date"])   # 한국 판정 = 장 마감 뒤 그날 값으로 적는다(as_of) · 미국 = 우리가 적은 아침
             day = trade_day(at, tg["market"])
@@ -618,6 +623,7 @@ def stock_values(key, d0, d1, root=None):
 
 def us_news(key, d0, d1, root=None):
     """미국 뉴스 분류 기록(빠른 분류 · 홈) 가운데 그 대상의 줄 — 종목 = 그 종목에 방향이 붙은 글 · 업종 = 범위가 업종이고 소속 종목에 방향이 붙은 글 · 시장 = 시장 방향이 붙은 글(범위가 종목 · 업종이어도).
+    지도 줄(mline · mlines) = 이슈 코드 + 세부 주제 대응표(material_map.us_news_lines).
     같은 거래일 · 같은 쪽에서 사실 줄의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 적은 사실 줄(fact)."""
     tg = target(key)
     mem = set(members(key)) if tg["kind"] == "업종" else set()
@@ -647,7 +653,8 @@ def us_news(key, d0, d1, root=None):
     out = []
     for g in _merge(items, tg["names"]):
         first = g[0]
-        out.append({"kind": "뉴스", "sym": key, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("issue"), "id": first["r"].get("url"), "rec": "미국 뉴스 분류",
+        ls = mm.us_news_lines(first["r"].get("issue"), first["r"].get("subtopic"))   # 지도 줄 — 세부 주제가 하나를 가리키면 mline, 아니면 후보만(mlines). 수집기가 붙인 줄(line)과 칸을 가른다 — 원인 카드의 고르기(cause_news_fit)는 line 만 본다
+        out.append({"kind": "뉴스", "sym": key, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("issue"), "id": first["r"].get("url"), "rec": "미국 뉴스 분류", "mline": ls[0] if len(ls) == 1 else None, "mlines": list(ls),
                     "scope": first["r"].get("scope"), "outlets": sorted({it["r"].get("source") for it in g if it["r"].get("source")}), "titles": len(g), "tickers": sorted({x.get("ticker") for it in g for x in it["r"].get("scores") or [] if x.get("ticker")}), "ats": [it["at"] for it in g],
                     "parts": [{"at": it["at"], "text": it["name"], "more": it["r"].get("detail"), "url": it["r"].get("url")} for it in g]})
     return out
@@ -674,21 +681,29 @@ def kr_brokers(key, d0, d1, root=None):
 
 
 def kr_disclosures(key, d0, d1, root=None):
-    """한국 공시(접수 줄 + 원문 읽기) 가운데 그 종목의 줄 — 방향 = 원문 읽기의 방향, 없으면 공시 이름 대응표(material_map.kr_title_dir). 접수 날짜만 안다."""
+    """한국 공시(접수 줄 + 원문 읽기) 가운데 그 종목의 줄 — 방향 = 원문 읽기의 방향, 없으면 공시 이름 대응표(material_map.kr_title_dir). 접수 날짜만 안다.
+    doc = 원문 읽기 기록 줄(읽은 칸 — 사고판 건수 · 배정 방식 · 정정 앞뒤 금액 · AI 가 읽은 근거 문장 …) · deal = 공급계약 기록 줄(상대 · 금액 · 매출 대비). 독자 문장은 cause_market.kr_filing_text 가 만든다."""
     tg = target(key)
     if tg["kind"] != "종목" or tg["market"] != "kr":
         return []
     code, docs, out, seen = key.split(".")[0], {}, [], set()
+    facts, deals = {}, {}
     for r in _rows(KR_FILINGS, d0, d1, root, name="disclosure_docs"):
-        if r.get("code") == code and r.get("dir") in ("▲", "▼"):
-            docs[r["id"]] = r["dir"]
+        if r.get("code") == code:
+            facts[r["id"]] = r
+            if r.get("dir") in ("▲", "▼"):
+                docs[r["id"]] = r["dir"]
+    for r in _rows(KR_FILINGS, d0, d1, root, name="contracts"):
+        if r.get("code") == code:
+            deals[r["id"]] = r
     for r in _rows(KR_FILINGS, d0, d1, root, name="disclosures"):
         day = trade_day(r.get("date"), "kr")
         if r.get("code") != code or r["id"] in seen or not day or not (d0 <= day <= d1):
             continue
         seen.add(r["id"])
         dr, how = (docs[r["id"]], "원문 읽기") if r["id"] in docs else mm.kr_title_dir(r.get("title") or "")
-        out.append({"kind": "공시", "sym": key, "at": r["date"], "day": day, "text": r.get("title") or "", "dir": dr if dr in ("▲", "▼") else None, "how": how, "id": r["id"], "rec": "kr", "filer": r.get("filer")})
+        out.append({"kind": "공시", "sym": key, "at": r["date"], "day": day, "text": r.get("title") or "", "dir": dr if dr in ("▲", "▼") else None, "how": how, "id": r["id"], "rec": "kr", "filer": r.get("filer"),
+                    "line": (ls[0] if len(ls := mm.kr_title_lines(r.get("title") or "")) == 1 and ls != mm.NOT_MATERIAL else None), "doc": facts.get(r["id"]), "deal": deals.get(r["id"])})
     return out
 
 
