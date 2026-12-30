@@ -735,9 +735,20 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
                 f'<span class="mfx-go is-fold" role="button" tabindex="0" aria-label="근거 자세히" aria-expanded="{"true" if op else "false"}"></span></button>'
                 f'<div class="mfx-more" data-why="{k}"{"" if op else " hidden"}></div>')
 
+    def fact(x):
+        """근거 줄 하나 — 펼쳐서 더 보여 줄 것(막대 · 값 표 · 다른 문장)이 있을 때만 펼침을 붙인다. 없으면 문장 + 출처만(12-30 사용자: 열면 똑같은 내용이 나옴)."""
+        y, top = x["y"], f'{x["k"]} ({x["d"]})'
+        more = y.get("lead", "").replace(x["t"], "", 1).strip(" .")      # 문장 말고 더 있는 말(`12.17부터 여러 날 다뤄진 소식입니다`)
+        if y["kind"] not in ("text", "article") or y.get("rows") or y.get("facts"):
+            return card(x.get("s"), top, x["t"], y)
+        mark = {"up": '<i class="u">▲</i>', "dn": '<i class="d">▼</i>'}.get(x.get("s"), "")
+        sub = " · ".join(v for v in (more.removesuffix("입니다"), y.get("src", "").split(" · ")[-1]) if v)
+        return (f'<div class="mfx-c"><span class="mfx-c-n">{mark}{M.esc(top)}</span><span class="mfx-c-t">{M.esc(x["t"])}</span>'
+                f'<span class="mfx-c-s">{M.esc(sub)}</span></div>')
+
     def evid(inv, past_li):
         trig = inv["trig"].split(" 조건:")[0]
-        what = "".join(f'<div class="mf-ev-s">{lab}</div>' + "".join(card(x.get("s"), f'{x["k"]} ({x["d"]})', x["t"], x["y"]) for x in inv["ev"][k])
+        what = "".join(f'<div class="mf-ev-s">{lab}</div>' + "".join(fact(x) for x in inv["ev"][k])
                        for k, lab in M.EV_SIDES if inv["ev"].get(k))
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
