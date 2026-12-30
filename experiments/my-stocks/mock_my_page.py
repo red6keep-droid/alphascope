@@ -697,7 +697,7 @@ def pic_cards(items, img_fmt, prefix, sizes=None):
     보유 종목 빈 화면 `등록하면 이런 걸 알 수 있어요` · 모의투자 시작 전 `이렇게 투자해요` 가 같이 쓴다(12-20 사용자 `동일하게`).
     그림 101(10% 작게) · 글 칸 왼쪽 여백 10 · 제목 · 설명은 낱말 단위 줄바꿈 = 블로그 전체 글자 단위 규칙(body * !important)의 예외(12-20 사용자).
     그림 = {prefix}_1 ~ n.webp(사용자 그림 한 장을 칸마다 자른 것, 흰 바탕), 아직 없으면 연한 바탕 + 스티커를 임시로.
-    sizes = 칸마다 그림 크기(px) — 칸은 101 그대로 두고 그림만 가운데에 줄인다(글 칸 폭이 카드마다 같게)."""
+    items 의 None = 그 카드는 싣지 않음(그림 번호는 그대로) · sizes = 칸마다 그림 크기(px) — 칸은 101 그대로 두고 그림만 가운데에 줄인다(글 칸 폭이 카드마다 같게)."""
     tint = ("#E8F3FF", "#FFF1E0", "#F1ECFF", "#E6F6EC")
     W = "word-break:keep-all!important;overflow-wrap:break-word!important;"
 
@@ -715,7 +715,7 @@ def pic_cards(items, img_fmt, prefix, sizes=None):
                    f'background:#fff;border:1px solid #E2E8F0;border-radius:12px;">{pic(i)}'
                    f'<span style="min-width:0;flex:1 1 auto;padding-left:10px;"><span style="display:block;font-size:19px;line-height:28px;font-weight:700;color:#0F172A;{W}">{esc(q)}</span>'
                    f'<span style="display:block;margin-top:2px;font-size:15px;line-height:22px;color:#333;white-space:normal;{W}">{esc(d)}</span></span></div>'
-                   for i, (q, d) in enumerate(items))
+                   for i, (q, d) in ((i, x) for i, x in enumerate(items) if x))
 
 
 TITLE_TTF = os.path.join(EXP, "market-commentary", "fonts", "GangwonEduPower.ttf")   # 상단 판 큰 제목 글꼴 = 강원교육튼튼(웹 · 무료 사용 허락)
@@ -1057,7 +1057,7 @@ FC_HOW = (("전망할 종목을 골라 보세요", "지수 · 업종 · 개별 �
           ("이유를 골라 담아 보세요", "오를 이유 · 내릴 이유를 기사와 데이터에서 미리 모아 보여 드립니다. 내 생각과 맞는 것을 고르면 시나리오가 됩니다."),
           ("맞았는지 저절로 알려 드려요", "정한 날까지 종가가 그 폭에 이르렀는지 확인해 기록에 남깁니다."))
 # 쓰기 전에 망설이는 것 — 정해진 규칙만 (전망 기획 3절 6 · 7 · 8 · 13번)
-FC_ASK = (("주식을 잘 몰라도 쓸 수 있나요?", "이유를 직접 글로 쓰지 않습니다. 기사와 데이터에서 모아 둔 상승 이유 · 하락 이유 가운데 내 생각과 맞는 것을 고르면 됩니다."),
+FC_ASK = (("주식을 잘 몰라도 쓸 수 있나요?", "기사와 데이터에서 모아 둔 상승 이유 · 하락 이유 가운데 내 생각과 맞는 것을 고르고, 내 생각을 한 줄만 적어도 됩니다."),
           ("쓴 시나리오는 누가 보나요?", "시나리오와 이유는 별명으로 공개됩니다. 성적표는 공개를 켜야 다른 회원에게 보입니다."),
           ("쓴 뒤에 생각이 바뀌면 어떻게 하나요?", "쓴 시나리오는 고치거나 지울 수 없습니다. 생각이 바뀌면 새 시나리오를 씁니다."),
           ("하루에 몇 개까지 쓸 수 있나요?", "하루 3개까지 쓸 수 있습니다. 같은 대상 · 같은 기간은 결과가 나오기 전까지 1개만 씁니다."))
@@ -1067,22 +1067,25 @@ FC_SEE_FOOT = "Google 계정으로 로그인하면 쓸 수 있습니다."   # �
 FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장(12-21 사용자 확정, 원본 my-stocks/src/my_fc_hero_3.png) · 판 색 = 그림 맨 아래 색을 흰색 쪽으로 83%
 
 
-def fc_empty():
-    """로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
+def fc_empty(write=None):
+    """write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(셋째 카드 · `누가 보나요` 둘째 문장)를 뺀다.
+    로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 나침반 38)
     → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함 · 원 아이콘 연한 주황) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
     보조 문장 = 맞춰 가며 투자 감각을 키운다(12-21 사용자 문구 그대로 — 다큐 · 영화 비유는 라벨 설명 없이 읽으면 어색해 뺌)."""
     img, sky = FC_HERO
     pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
-                   f'href="{FC}mock_myfc_write-d.html"')
+                   f'href="{write or FC + "mock_myfc_write-d.html"}"')
+    get = [None if write and i == 2 else x for i, x in enumerate(FC_GET)]
+    asks = [(q, a.replace(" 성적표는 공개를 켜야 다른 회원에게 보입니다.", "") if write else a) for q, a in FC_ASK]
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
                       '전망 시나리오를 맞춰 가며<br>내 <span style="color:#EA580C;">투자 감각</span>을 키워 보세요!', btn,   # 보조 문장 강조 = `투자 감각` 주황(큰 제목 강조와 같은 색)
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", prop_icon("p_compass", 38),   # 제목 앞 = 나침반 소품, 다른 제목 아이콘(36)보다 5% 크게
-                          FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE)
+                          get, MY_IMG, "my_fc_get", FC_GET_SIZE)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
-            + qa_part("쓰기 전에 궁금한 것", FC_ASK)
+            + qa_part("쓰기 전에 궁금한 것", asks)
             + foot_note(esc(FC_SEE_FOOT)) + '<div style="height:12px;"></div>')
 
 

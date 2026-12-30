@@ -9,6 +9,7 @@
 올리기 전에 라벨 그림(output/grade/)이 img.newfact.app/fc/ 에 있어야 한다(없으면 올리지 않고 멈춘다).
 """
 import argparse
+import base64
 import datetime as dt
 import json
 import os
@@ -103,6 +104,24 @@ def record_card():
     return dk.dcard(talk + '%G%', "neutral")
 
 
+NONE = {"run": ("아직 기다리는 전망이 없습니다", "전망을 적으면 여기에 모입니다", "my_empty_posts"),
+        "done": ("아직 결과가 나온 전망이 없습니다", "판정하는 날이 지나면 여기에 모입니다", "mi_empty_profit"),
+        "who": ("아직 올린 시나리오가 없습니다", "전망을 올리면 여기에 모입니다", "my_empty_posts")}   # 모아 보기 두 탭 · 다른 회원의 기록 — 빈 화면 공통 꼴(mock_my_page.empty_tab)
+
+
+def my_assets(h, mock):
+    """MY 목업(mock_my_page)의 그림 · 제목 글꼴 주소 → 이 페이지에서 읽는 주소. 발행은 그림 창고와 본문에 넣은 글꼴."""
+    if mock:
+        return h.replace('"img/', '"../../my-stocks/output/img/').replace("url('fonts/", "url('../../my-stocks/output/fonts/")
+    font = base64.b64encode(open(os.path.join(EXP, "my-stocks", "output", "fonts", "my_fc_title.woff"), "rb").read()).decode()
+    return h.replace('"img/', f'"{IMG}my/').replace("../../mock-invest/output/img/", IMG + "my/").replace("fonts/my_fc_title.woff", "data:font/woff;base64," + font)
+
+
+def blank(name, mock):
+    t, s, img = NONE[name]
+    return my_assets(MYP.MY.empty_tab(t, s, (MYP.MY.MI_IMG if img.startswith("mi_") else MYP.MY.MY_IMG).format(img)), mock)
+
+
 def kit(mock):
     here = MOCK if mock else f"/p/{KEY}.html"
     label, first = label_body()
@@ -124,7 +143,7 @@ def kit(mock):
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
          "asker": "grade/mid_question.webp", "myFace": [WR.my_face(g) for g in range(8)],
-         "none": {"run": empty("기다리는 전망이 아직 없습니다"), "done": empty("결과가 나온 전망이 아직 없습니다")}, "wait": empty("불러오는 중입니다"),
+         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1"), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
                   "send": pop("send", "이 시나리오로 등록할까요?", "up_walk", ["올린 시나리오는 고치거나 지울 수 없습니다.", "별명과 함께 모두에게 공개됩니다."], "등록"),
                   "send1": pop("send1", "이 시나리오로 등록할까요?", "up_walk", ["전망의 대상 · 방향 · 폭 · 기간 · 자신감 · 고른 이유 · 쓴 글 · 등록한 때와 판정 결과를 서버에 보관하고, 전망을 보여 주고 점수와 라벨을 매기는 데 씁니다.",
@@ -244,7 +263,7 @@ def mock_board():
 
 def missing_images(h):
     bad = []
-    for u in sorted(set(re.findall(re.escape(IMG) + r"fc/[\w.]+", h))):
+    for u in sorted(set(re.findall(re.escape(IMG) + r"(?:fc|my)/\w+\.\w+", h))):
         try:
             urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"User-Agent": "Newfact/1.0"}), timeout=20)
         except OSError:

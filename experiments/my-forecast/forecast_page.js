@@ -236,7 +236,7 @@
   function score(done) { return done.reduce(function (a, f) { return a + (f.res.pts || 0); }, 0); }
   function recordView(pid, me) {
     R.innerHTML = '<span data-no-share="1" hidden></span>' + head(me ? '내 시나리오 기록' : '시나리오 기록', url(), '모아 보기') + wait();
-    var empty = function () { put(K.first); };
+    var empty = function () { put(me ? K.intro : K.none.who); };   // 내 기록 = 처음 온 사람 소개 화면
     (me ? mine().then(function (r) { return r && (r.pid || (fresh()[0] || {}).pid); }) : Promise.resolve(pid)).then(function (p) {
       if (!p) return empty();
       return Promise.all([data('m/' + p + '.json'), mark()]).then(function (a) {
