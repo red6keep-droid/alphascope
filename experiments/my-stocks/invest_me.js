@@ -223,7 +223,7 @@ window.NFInvest = function (K, X) {
       load(); var a = again(), o = shelve(); if (a.left < 1) return; o.re[a.y] = (o.re[a.y] || 0) + 1;
       (S.pub ? srv('POST', '/again', {}) : Promise.resolve(null)).then(function (r) { if (begin(o, r)) location.reload(); }).catch(oops);
     },
-    pubOn: function () { srv('PUT', '', { agree: true }).then(function (r) { if (begin(shelve(), r)) location.reload(); }).catch(oops); },
+    pubOn: function () { srv('PUT', '', {}).then(function (r) { if (begin(shelve(), r)) location.reload(); }).catch(oops); },
     carry: function () { srv('GET', '?book=1').then(function (r) { if (!begin(shelve(), r)) throw 0; adopt(r); location.reload(); }).catch(oops); },
     pubOff: function () { srv('DELETE', '').then(function () { load(); delete S.pub; if (save(S)) location.reload(); }).catch(oops); },
     fill: function () { var t = [].filter.call(D.querySelectorAll('.rt-tab'), function (b) { return b.textContent.trim() === '거래'; })[0]; if (t) t.click(); }

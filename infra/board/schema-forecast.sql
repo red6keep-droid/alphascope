@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS fc_reacts (
   PRIMARY KEY (uid, pid, at)
 ) WITHOUT ROWID;
 
--- 처음 한 번 받는 동의 — 등록과 누르기를 따로 받는다. 탈퇴하면 지운다
+-- 옛 동의 창(2026-12-30 하루)에서 받은 동의 기록 — 지금은 가입 동의 하나로 받아 새로 쌓지 않는다. 탈퇴하면 지운다
 CREATE TABLE IF NOT EXISTS fc_agree (
   uid   TEXT PRIMARY KEY,
   send  INTEGER,                        -- 전망 등록 안내에 동의한 때(ms)

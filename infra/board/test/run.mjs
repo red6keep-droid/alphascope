@@ -490,7 +490,6 @@ const dump = async () => { const out = []; for (let a = ""; ;) { const r = (awai
 await T("로그인 없이", 401, async () => st(await iv("GET", "")));
 await T("별명 없이 켜기", 403, async () => st(await iv("PUT", "", "iv0", { agree: true })));
 await nick("iv1", "순위하나"); await nick("iv2", "순위둘");
-await T("안내 동의 없이 켜기", 403, async () => st(await iv("PUT", "", "iv1", {})));
 await T("켜기 전 주문", 409, async () => st(await iv("POST", "/order", "iv1", buyA)));
 await T("켜기 = 1회차 · 다시 시작 2번 남음", "true/1/2", async () => { const b = (await iv("PUT", "", "iv1", { agree: true })).body; return `${b.on}/${b.run}/${b.left}`; });
 await T("두 번 켜기", 409, async () => st(await iv("PUT", "", "iv1", { agree: true })));
@@ -673,19 +672,16 @@ await T("가려도 · 받아 가도 수 파일은 그대로", "0,0,0,1", async (
 await T("누른 사람 탈퇴 = 수는 남고 누름 줄은 지움", "0,0,0,1/0", async () => { await call("DELETE", "/v1/me", { uid: "fp3" }); await nick("fp3", "누름이셋"); return `${await cnt(p1.id)}/${Object.keys((await seen("fp3", p1.id)).reacts).length}`; });
 await T("글쓴이 탈퇴 = 수 파일도 지움 · 더 못 누름", "404/404", async () => { await call("DELETE", "/v1/me", { uid: "fp1" }); return `${(await file(`v1/fc/r/${p1.pid}.json`)).status}/${st(await press("fp2", p1.id, { v: "up" }))}`; });
 
-// ── 처음 한 번 받는 동의(12-30) ─────────
+// ── 따로 받는 동의 없음 — 가입 동의 하나로 등록 · 누르기 · 순위 참가(12-30) ─────────
 group = "전망 동의";
 for (const u of ["fg1", "fg2"]) await nick(u, "동의" + u.slice(2));
 clock += DAY;
 const mineOf = async (u) => (await call("GET", "/v1/forecast", { uid: u })).body;
-await T("동의 없이 등록 = 막힘 · 하루 수 그대로 · 전망 없음", "403/agree-fc/false/3/null", async () => { const r = await fc("fg1", { code: "AMD", agree: undefined }), m = await mineOf("fg1"); return `${r.status}/${r.body.error}/${m.agreed}/${m.left}/${m.pid}`; });
-await T("true 가 아닌 값은 동의가 아님", "403/403", async () => `${st(await fc("fg1", { code: "AMD", agree: 1 }))}/${st(await fc("fg1", { code: "AMD", agree: "true" }))}`);
 let h1;
-await T("동의하고 등록 → 다음부터는 안 물음", "201/true/201", async () => { const r = await fc("fg1", { code: "AMD" }); h1 = r.body.item; const m = await mineOf("fg1"); tick(); return `${r.status}/${m.agreed}/${st(await fc("fg1", { code: "AAPL", agree: undefined }))}`; });
-await T("동의 없이 누름 = 막힘 · 하루 수 그대로", "403/agree-fc/false/true", async () => { const n = async () => (await call("GET", "/v1/me", { uid: "fg2" })).body.left.reacts, a = await n(), r = await press("fg2", h1.id, { v: "up", agree: undefined }); return `${r.status}/${r.body.error}/${(await seen("fg2", h1.id)).agreed}/${a === (await n())}`; });
-await T("동의하고 누름 → 다음부터 · 취소는 안 물음", "200/true/200/200", async () => { const r = await press("fg2", h1.id, { v: "up" }); return `${r.status}/${(await seen("fg2", h1.id)).agreed}/${st(await press("fg2", h1.id, { side: "up", agree: undefined }))}/${st(await press("fg2", h1.id, { v: null, agree: undefined }))}`; });
-await T("누르기 동의는 등록 동의가 아님", "false/403", async () => `${(await mineOf("fg2")).agreed}/${st(await fc("fg2", { code: "AMD", agree: undefined }))}`);
-await T("탈퇴하면 동의도 지움", "false/403", async () => { await call("DELETE", "/v1/me", { uid: "fg2" }); await nick("fg2", "동의다시"); return `${(await seen("fg2", h1.id)).agreed}/${st(await press("fg2", h1.id, { v: "up", agree: undefined }))}`; });
+await T("agree 없이 등록됨", "201/2", async () => { const r = await fc("fg1", { code: "AMD", agree: undefined }); h1 = r.body.item; tick(); return `${r.status}/${(await mineOf("fg1")).left}`; });
+await T("agree 없이 누름", "200", async () => st(await press("fg2", h1.id, { v: "up", agree: undefined })));
+await T("가입 동의 전에는 등록 · 누르기 모두 agree", "agree/agree", async () => `${(await call("POST", "/v1/forecast", { uid: "fg9", raw: true, body: { ...FC0 } })).body.error}/${(await call("POST", "/v1/forecast/react", { uid: "fg9", raw: true, body: { id: h1.id, v: "up" } })).body.error}`);
+await T("agree 없이 순위 참가", "true", async () => { await nick("fg3", "동의삼"); return String((await iv("PUT", "", "fg3", {})).body.on); });
 
 // ── 탈퇴하면 판정 장부에서도 바로 지움(12-30) ─────────
 group = "전망 탈퇴";

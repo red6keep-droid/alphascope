@@ -556,7 +556,6 @@ async function investStart(env, uid, now, b, again) {
   await needMember(env, uid, now);
   const r = await investRow(env, uid);
   if (again ? !(r && r.on_) : r && r.on_) fail(409, "state", again ? "순위에 참가하고 있지 않습니다." : "이미 순위에 참가하고 있습니다.");
-  if (!again && b.agree !== true) fail(403, "agree-invest", "안내한 내용에 동의가 필요합니다.");
   const start = kstIso(now), y = start.slice(0, 4);
   if (r && investLeft(r, now) < 1) fail(429, "again", `다시 시작은 해마다 ${INVEST_AGAIN}번입니다.`);
   await env.DB.batch([
@@ -727,13 +726,6 @@ async function fcWhy(env, mkt, code, keys) {
     return { c: x.c, s: x.s, t: x.t, d: x.d };
   }));
 }
-// 처음 한 번 받는 동의 — k = send(전망 등록) | react(생각 버튼 · 좋아요 · 싫어요). 이미 했으면 그대로 지나가고, 안 했으면 요청의 agree 가 true 여야 한다
-async function fcAgree(env, uid, now, k, yes) {
-  const r = await env.FC.prepare("SELECT send, react FROM fc_agree WHERE uid = ?").bind(uid).first();
-  if (r && r[k]) return;
-  if (yes !== true) fail(403, "agree-fc", "안내한 내용에 동의가 필요합니다.");
-  await env.FC.prepare(`INSERT INTO fc_agree (uid, ${k}) VALUES (?1, ?2) ON CONFLICT(uid) DO UPDATE SET ${k} = ?2`).bind(uid, now).run();
-}
 async function fcCreate(env, uid, now, b, char) {
   if (uid === env.OWNER_UID) fail(403, "owner", "운영자 계정으로는 전망을 올릴 수 없습니다.");
   if (!char && env.FC_OPEN !== "1") fail(403, "closed", "아직 전망을 올릴 수 없습니다.");
@@ -759,7 +751,6 @@ async function fcCreate(env, uid, now, b, char) {
       if (same.some((r) => !done.has(fcId(pid, r.at)))) fail(409, "same", "같은 대상 · 같은 기간의 전망이 아직 결과를 기다리고 있습니다.");
     }
   }
-  if (!char) await fcAgree(env, uid, now, "send", b.agree);
   // 하루 수 · 20초와 전망 줄을 한 묶음으로 — 동시에 두 번 들어와도 조건이 다시 걸리고, 조건에 걸리면 전망 줄도 안 들어간다
   const row = { pid, at: now, kind, mkt, code: b.code, way, pct, days, conf, title, text, why, hidden: 0, rule: FC_RULE };
   const [up] = await env.FC.batch([
@@ -777,16 +768,15 @@ async function fcCreate(env, uid, now, b, char) {
   await fcAdd(env, item, now);
   return { item, left: char ? undefined : Math.max(0, FC_DAILY - up.results[0].n) };
 }
-// 내 전망 번호(회원 파일 주소) · 오늘 남은 수 · 등록 동의를 했나. 전망 목록은 주지 않는다 — 화면은 회원 파일을 읽는다
+// 내 전망 번호(회원 파일 주소) · 오늘 남은 수. 전망 목록은 주지 않는다 — 화면은 회원 파일을 읽는다
 async function fcMine(env, uid, now) {
-  const [u, a] = await env.FC.batch([env.FC.prepare("SELECT pid, day, n FROM fc_users WHERE uid = ?").bind(uid), env.FC.prepare("SELECT send FROM fc_agree WHERE uid = ?").bind(uid)]);
-  const r = u.results[0];
-  return { open: env.FC_OPEN === "1", agreed: !!(a.results[0] && a.results[0].send), pid: r ? r.pid : null, left: r && r.day === kstDay(now) ? Math.max(0, FC_DAILY - r.n) : FC_DAILY };
+  const r = await env.FC.prepare("SELECT pid, day, n FROM fc_users WHERE uid = ?").bind(uid).first();
+  return { open: env.FC_OPEN === "1", pid: r ? r.pid : null, left: r && r.day === kstDay(now) ? Math.max(0, FC_DAILY - r.n) : FC_DAILY };
 }
 // 탈퇴 = 전망 줄 · 회원 줄 · 회원 파일을 지운다(보관 없음). 대상 파일 · 모아 보기에 남은 줄은 fc_stale 에 적어 나눠 지우고,
 // 번호만 fc_gone 에 남겨 하루 한 번 실행이 그 번호의 기록 · 파일을 지우게 한다
 async function fcLeave(env, uid, now) {
-  await env.FC.batch([env.FC.prepare("DELETE FROM fc_reacts WHERE uid = ?").bind(uid), env.FC.prepare("DELETE FROM fc_agree WHERE uid = ?").bind(uid)]);   // 누가 눌렀는지만 지운다 — 수는 댓글처럼 남는다
+  await env.FC.batch([env.FC.prepare("DELETE FROM fc_reacts WHERE uid = ?").bind(uid), env.FC.prepare("DELETE FROM fc_agree WHERE uid = ?").bind(uid)]);   // 누가 눌렀는지만 지운다 — 수는 댓글처럼 남는다. fc_agree = 옛 동의 창(2026-12-30 하루)에서 받은 줄, 새로 쌓지 않는다
   const r = await env.FC.prepare("SELECT pid FROM fc_users WHERE uid = ?").bind(uid).first();
   if (!r) return;
   await env.FC.batch([
@@ -881,7 +871,6 @@ async function fcReact(env, uid, now, b) {
   const old = (await env.FC.prepare("SELECT side, v FROM fc_reacts WHERE uid = ? AND pid = ? AND at = ?").bind(uid, f.pid, f.at).first()) || { side: null, v: null };
   const same = () => fail(409, "same", to ? "이미 눌렀습니다." : "누른 적이 없습니다.");
   if (old[k] === to) same();
-  if (to) await fcAgree(env, uid, now, "react", b.agree);
   if (to) await takeReact(env, uid, now, "생각 버튼 · 좋아요 · 싫어요는");
   const d = (x) => (to === x ? 1 : 0) - (old[k] === x ? 1 : 0), [a, z] = k === "side" ? ["su", "sd"] : ["lk", "dk"], next = { ...old, [k]: to };
   // 수와 누름 줄을 한 묶음으로 — 동시에 두 번 들어오면 앞에서 읽은 줄과 달라져 둘 다 안 바뀐다
@@ -902,16 +891,15 @@ async function fcReact(env, uid, now, b) {
   const c = n.results[0];
   return { id: b.id, side: next.side, v: next.v, n: [c.su, c.sd, c.lk, c.dk] };
 }
-// 화면에 있는 전망 중 내가 누른 것(?ids=번호,번호) + 내 전망 번호(내 것은 화면이 막는다) + 누르기 동의를 했나
+// 화면에 있는 전망 중 내가 누른 것(?ids=번호,번호) + 내 전망 번호(내 것은 화면이 막는다)
 async function fcReacts(env, uid, ids) {
   const k = ids.split(",").slice(0, FC_IDS).map((id) => FC_ID_RE.exec(id)).filter(Boolean).map((m) => [m[1], parseInt(m[2], 36)]);
-  const [me, rows, ag] = await env.FC.batch([
+  const [me, rows] = await env.FC.batch([
     env.FC.prepare("SELECT pid FROM fc_users WHERE uid = ?").bind(uid),
     env.FC.prepare(`SELECT r.pid, r.at, r.side, r.v, f.su, f.sd, f.lk, f.dk FROM json_each(?2) j JOIN fc_reacts r ON r.uid = ?1 AND r.pid = json_extract(j.value, '$[0]') AND r.at = json_extract(j.value, '$[1]')
       JOIN fc f ON f.pid = r.pid AND f.at = r.at`).bind(uid, JSON.stringify(k)),
-    env.FC.prepare("SELECT react FROM fc_agree WHERE uid = ?").bind(uid),
   ]);
-  return { pid: me.results.length ? me.results[0].pid : null, agreed: !!(ag.results[0] && ag.results[0].react), reacts: Object.fromEntries(rows.results.map((r) => [fcId(r.pid, r.at), { side: r.side, v: r.v, n: [r.su, r.sd, r.lk, r.dk] }])) };
+  return { pid: me.results.length ? me.results[0].pid : null, reacts: Object.fromEntries(rows.results.map((r) => [fcId(r.pid, r.at), { side: r.side, v: r.v, n: [r.su, r.sd, r.lk, r.dk] }])) };
 }
 // 운영 현황 `가려진 글` · `확인할 신고`에 댓글과 나란히 실을 줄(kind = forecast). 확인할 신고는 신고 줄마다 하나
 async function fcForAdmin(env, rows, reps) {
