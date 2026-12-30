@@ -100,8 +100,8 @@
   }
   function avatars() { X.until(function () { return W.NFBoard; }).then(function (b) { $$('[data-fc-ava]', R).forEach(function (i) { i.src = b.avatar({ nick: i.getAttribute('data-fc-ava') }); }); }, function () {}); }   // 그림을 고르지 않은 회원 = 댓글과 같은 그림
 
-  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 전망 = `개인 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
-  var ALL = K.two ? '개인 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
+  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 목록 = `모두의 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
+  var ALL = K.two ? '모두의 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
   function go(q, t) { return '<a class="fc-go" href="' + url(q) + '">' + t + '<i aria-hidden="true"></i></a>'; }
 
   /* 종목 봉차트 — 관심 탭과 같은 작은 봉차트(NFCandle.mini). 옆으로 밀어 지난 구간, 누르면 그날 종가, 오른쪽 위 = 전체 화면 */
@@ -201,16 +201,18 @@
 
   // ---------------------------------------------------------------- 모아 보기
   function listView() {
-    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [];
-    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span><div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run">기다리는 중</button><button class="rt-subtab mf-res" type="button" data-r="done">결과 나옴</button>' + (K.two ? go('me=1', '내 전망') : '') + '</div>' + wait() + FAB;
+    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '기다리는 중'], ['done', '결과 나옴']], toTop = null;
+    var bar = '<div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" role="tab" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span>' + (K.two ? '<div class="rt-tabs-wrap fc-top">' + bar + '<a class="fc-mine" href="' + url('me=1') + '">내 전망</a></div>' + X.tabs('data-r', RS, rs)
+      : bar + '<div class="rt-sub">' + RS.map(function (r) { return '<button class="rt-subtab" type="button" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>') + wait() + FAB;
+    if (K.two) toTop = X.stick($('.fc-top', R));
     function draw() {
-      $$('.mf-tab', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === kd); }); $$('.mf-res', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.r === rs); });
+      $$('.mf-tab', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === kd); }); $$('[data-r]', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.r === rs); });
       if (!all.ok) return;
       var xs = all.filter(function (f) { return f.kind === kd && (st(f) === 'run') === (rs === 'run'); });
-      put(xs.length ? '<ul class="mf-list">' + xs.map(function (f) { return row(f, true); }).join('') + '</ul>' : K.none[rs]);
+      put(xs.length ? '<ul class="mf-list' + (K.two ? ' is-cards' : '') + '">' + xs.map(function (f) { return row(f, true); }).join('') + '</ul>' : K.none[rs]);
     }
-    $$('.mf-tab', R).forEach(function (b) { b.addEventListener('click', function () { kd = b.dataset.k; draw(); }); }); $$('.mf-res', R).forEach(function (b) { b.addEventListener('click', function () { rs = b.dataset.r; draw(); }); }); draw();
+    $$('.mf-tab', R).forEach(function (b) { b.addEventListener('click', function () { kd = b.dataset.k; draw(); if (toTop) toTop(); }); }); $$('[data-r]', R).forEach(function (b) { b.addEventListener('click', function () { rs = b.dataset.r; draw(); }); }); draw();
     Promise.all([data('new.json'), mark()]).then(function (a) {
       all = merge(a[0] && a[0].items, function () { return true; }); all.ok = 1;
       return lists(['kr', 'us'].filter(function (m) { return all.some(function (f) { return f.mkt === m && f.kind === 'stock'; }); }));

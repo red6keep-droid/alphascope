@@ -147,6 +147,10 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .fh-pr-r b{flex:none;width:36px;text-align:right;font-family:var(--num);}
 .fh-pr-r.is-cmp b{font-weight:400;}
 .fh-tr{flex:1;height:8px;border-radius:3px;background:#F1F5F9;overflow:hidden;}.fh-tr i{display:block;height:8px;border-radius:3px;}
+.post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
+.fc-mine{flex:none;display:inline-flex;align-items:center;height:32px;box-sizing:border-box;margin-bottom:6px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font-size:14px;line-height:20px;font-weight:700;color:#111 !important;text-decoration:none;white-space:nowrap;}
+.post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
+.is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
 [data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
 </style>"""
@@ -281,7 +285,8 @@ def body(mock=False):
     js = [open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("settle.js", os.path.join(EXP, "mock-invest")), ("forecast_habit.js", HERE), ("forecast_page.js", HERE))]
     data = json.dumps(kit(mock), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-win|cv-btns|cv-yes", l)).replace("<style>", "")
-    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}</style>") + CSS
+    joined = "".join(r.strip() for r in re.findall(r"[^{}<>]*\.sl-joined[^{}]*\{[^}]*\}", MYP.SL.CSS))   # 외곽선 하위 탭 꼴 = 종목 모아보기 그대로
+    css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}{joined}</style>") + CSS
     h = (f'{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
     return h if mock else fix(h)
 

@@ -80,6 +80,12 @@ window.NFKit = function (K) {
   X.tabs = function (at, xs, on, content) {   /* 붙은 알약 탭 줄 — content = 위에 카드가 낀 콘텐츠 탭(크게) */
     return '<div class="seg-row sl-joined' + (content ? ' sl-content' : '') + '" role="tablist" style="margin:12px 0 12px;">' + xs.map(function (x) { return '<button class="seg" type="button" role="tab" ' + at + '="' + x[0] + '" aria-selected="' + (String(x[0]) === String(on)) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   };
+  X.stick = function (wrap) {   /* 스크립트가 그린 1단 탭 줄(.rt-tabs-wrap)을 테마 탭과 같게 — 제목 줄 바로 밑에 고정, 붙으면(data-stuck) 선을 화면 끝까지. 돌려준 함수 = 탭을 바꾼 뒤 부르면, 붙어 있을 때 새 내용 맨 위로 */
+    function top() { var h = document.querySelector('.pr-sticky'), t = h ? Math.round(h.getBoundingClientRect().height) : 0; wrap.style.top = t + 'px'; return t; }
+    function stuck() { wrap.toggleAttribute('data-stuck', window.scrollY > 0 && wrap.getBoundingClientRect().top <= (parseFloat(wrap.style.top) || 0) + 0.5); }
+    setTimeout(top, 0); window.addEventListener('load', top); window.addEventListener('resize', function () { top(); stuck(); }); window.addEventListener('scroll', stuck, { passive: true });
+    return function () { var t = top(), n = wrap.nextElementSibling; if (n && wrap.hasAttribute('data-stuck')) window.scrollTo(0, Math.max(0, n.getBoundingClientRect().top + window.pageYOffset - t - wrap.offsetHeight - 14)); };
+  };
   X.titleWho = function (tag, face, name) {   /* 고정 제목 줄 글자 자리 = 얼굴 그림(32) + 이름. 처음 부를 때 칸을 만들고 그 칸을 돌려준다(제목 줄이 없으면 null) */
     var D = document, h = D.querySelector('.pr-sticky'), l = h && (h.querySelector('.post-title-label') || h.querySelector('.post-title')); if (!l) return null;
     var w = h.querySelector('[data-my-who]');

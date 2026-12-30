@@ -3502,7 +3502,7 @@ body:has(.cc-banner) .pr-sticky{border-bottom:0;margin-bottom:0;box-shadow:-14px
 .cv-btns{display:flex;justify-content:flex-end;gap:8px;margin:24px 0 0;}   
 .cv-btns button{flex:none;margin:0;padding:6px 16px;border-radius:8px;font:inherit;font-size:15px;line-height:22px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .cv-yes{background:#fff;border:1px solid #111;color:#111;}
-</style><style>
+.sl-joined{display:flex;gap:0 !important;padding:0 !important;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;}.sl-joined::-webkit-scrollbar{display:none;}.sl-joined .seg{flex:1 0 auto;padding:6px 14px;border:1px solid #E2E8F0;border-radius:0;background:#fff;color:#4B5563;font-weight:400;text-align:center;}.sl-joined .seg+.seg{border-left:0;}.sl-joined .seg:first-child{border-radius:7px 0 0 7px;}.sl-joined .seg:last-child{border-radius:0 7px 7px 0;}.sl-joined .seg:only-child{border-radius:7px;}.sl-joined .seg[aria-selected="true"]{background:#fff;color:#111;font-weight:700;box-shadow:inset 0 0 0 1px #111;}</style><style>
 .fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
 .fc-report{margin:14px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;text-align:right;}
 .fc-report button{min-height:32px;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size:14px;line-height:20px;color:#6B7280;cursor:pointer;}
@@ -3606,6 +3606,10 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .fh-pr-r b{flex:none;width:36px;text-align:right;font-family:var(--num);}
 .fh-pr-r.is-cmp b{font-weight:400;}
 .fh-tr{flex:1;height:8px;border-radius:3px;background:#F1F5F9;overflow:hidden;}.fh-tr i{display:block;height:8px;border-radius:3px;}
+.post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
+.fc-mine{flex:none;display:inline-flex;align-items:center;height:32px;box-sizing:border-box;margin-bottom:6px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font-size:14px;line-height:20px;font-weight:700;color:#111 !important;text-decoration:none;white-space:nowrap;}
+.post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
+.is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
 [data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
 </style><div class="mf" data-design="2"><div id="nf-fc"></div></div>
@@ -3694,6 +3698,12 @@ window.NFKit = function (K) {
   X.sw = function (at, xs, on, lab) {   /* 알약 스위치 — xs = [[값, 이름]], at = 누르기에 쓰는 속성 */ return '<div class="mkt-tabs seg-row" role="tablist" aria-label="' + lab + '">' + xs.map(function (x) { return '<button class="seg" type="button" ' + at + '="' + x[0] + '" aria-selected="' + (String(on) === String(x[0])) + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
   X.tabs = function (at, xs, on, content) {   /* 붙은 알약 탭 줄 — content = 위에 카드가 낀 콘텐츠 탭(크게) */
     return '<div class="seg-row sl-joined' + (content ? ' sl-content' : '') + '" role="tablist" style="margin:12px 0 12px;">' + xs.map(function (x) { return '<button class="seg" type="button" role="tab" ' + at + '="' + x[0] + '" aria-selected="' + (String(x[0]) === String(on)) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  };
+  X.stick = function (wrap) {   /* 스크립트가 그린 1단 탭 줄(.rt-tabs-wrap)을 테마 탭과 같게 — 제목 줄 바로 밑에 고정, 붙으면(data-stuck) 선을 화면 끝까지. 돌려준 함수 = 탭을 바꾼 뒤 부르면, 붙어 있을 때 새 내용 맨 위로 */
+    function top() { var h = document.querySelector('.pr-sticky'), t = h ? Math.round(h.getBoundingClientRect().height) : 0; wrap.style.top = t + 'px'; return t; }
+    function stuck() { wrap.toggleAttribute('data-stuck', window.scrollY > 0 && wrap.getBoundingClientRect().top <= (parseFloat(wrap.style.top) || 0) + 0.5); }
+    setTimeout(top, 0); window.addEventListener('load', top); window.addEventListener('resize', function () { top(); stuck(); }); window.addEventListener('scroll', stuck, { passive: true });
+    return function () { var t = top(), n = wrap.nextElementSibling; if (n && wrap.hasAttribute('data-stuck')) window.scrollTo(0, Math.max(0, n.getBoundingClientRect().top + window.pageYOffset - t - wrap.offsetHeight - 14)); };
   };
   X.titleWho = function (tag, face, name) {   /* 고정 제목 줄 글자 자리 = 얼굴 그림(32) + 이름. 처음 부를 때 칸을 만들고 그 칸을 돌려준다(제목 줄이 없으면 null) */
     var D = document, h = D.querySelector('.pr-sticky'), l = h && (h.querySelector('.post-title-label') || h.querySelector('.post-title')); if (!l) return null;
@@ -4810,8 +4820,8 @@ window.NFHabit = function (all, K, X, name) {
   }
   function avatars() { X.until(function () { return W.NFBoard; }).then(function (b) { $$('[data-fc-ava]', R).forEach(function (i) { i.src = b.avatar({ nick: i.getAttribute('data-fc-ava') }); }); }, function () {}); }   // 그림을 고르지 않은 회원 = 댓글과 같은 그림
 
-  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 전망 = `개인 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
-  var ALL = K.two ? '개인 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
+  /* 새 구성(K.two — 확정 전에는 목업에서만): 모두의 목록 = `모두의 전망`, 내 화면 = `내 전망`(탭 둘 = 내 시나리오 기록 · 내 전망 분석) */
+  var ALL = K.two ? '모두의 전망' : '모아 보기', FAB = '<a class="mf-fab" href="' + url('write=1') + '">' + K.pen + '전망 적기</a>';
   function go(q, t) { return '<a class="fc-go" href="' + url(q) + '">' + t + '<i aria-hidden="true"></i></a>'; }
 
   /* 종목 봉차트 — 관심 탭과 같은 작은 봉차트(NFCandle.mini). 옆으로 밀어 지난 구간, 누르면 그날 종가, 오른쪽 위 = 전체 화면 */
@@ -4911,16 +4921,18 @@ window.NFHabit = function (all, K, X, name) {
 
   // ---------------------------------------------------------------- 모아 보기
   function listView() {
-    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [];
-    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span><div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run">기다리는 중</button><button class="rt-subtab mf-res" type="button" data-r="done">결과 나옴</button>' + (K.two ? go('me=1', '내 전망') : '') + '</div>' + wait() + FAB;
+    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '기다리는 중'], ['done', '결과 나옴']], toTop = null;
+    var bar = '<div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" role="tab" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+    R.innerHTML = '<span data-nf-board-off' + (K.two ? ' data-head-title="' + ALL + '"' : '') + ' hidden></span>' + (K.two ? '<div class="rt-tabs-wrap fc-top">' + bar + '<a class="fc-mine" href="' + url('me=1') + '">내 전망</a></div>' + X.tabs('data-r', RS, rs)
+      : bar + '<div class="rt-sub">' + RS.map(function (r) { return '<button class="rt-subtab" type="button" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>') + wait() + FAB;
+    if (K.two) toTop = X.stick($('.fc-top', R));
     function draw() {
-      $$('.mf-tab', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === kd); }); $$('.mf-res', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.r === rs); });
+      $$('.mf-tab', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === kd); }); $$('[data-r]', R).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.r === rs); });
       if (!all.ok) return;
       var xs = all.filter(function (f) { return f.kind === kd && (st(f) === 'run') === (rs === 'run'); });
-      put(xs.length ? '<ul class="mf-list">' + xs.map(function (f) { return row(f, true); }).join('') + '</ul>' : K.none[rs]);
+      put(xs.length ? '<ul class="mf-list' + (K.two ? ' is-cards' : '') + '">' + xs.map(function (f) { return row(f, true); }).join('') + '</ul>' : K.none[rs]);
     }
-    $$('.mf-tab', R).forEach(function (b) { b.addEventListener('click', function () { kd = b.dataset.k; draw(); }); }); $$('.mf-res', R).forEach(function (b) { b.addEventListener('click', function () { rs = b.dataset.r; draw(); }); }); draw();
+    $$('.mf-tab', R).forEach(function (b) { b.addEventListener('click', function () { kd = b.dataset.k; draw(); if (toTop) toTop(); }); }); $$('[data-r]', R).forEach(function (b) { b.addEventListener('click', function () { rs = b.dataset.r; draw(); }); }); draw();
     Promise.all([data('new.json'), mark()]).then(function (a) {
       all = merge(a[0] && a[0].items, function () { return true; }); all.ok = 1;
       return lists(['kr', 'us'].filter(function (m) { return all.some(function (f) { return f.mkt === m && f.kind === 'stock'; }); }));
