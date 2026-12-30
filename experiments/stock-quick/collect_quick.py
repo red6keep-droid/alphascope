@@ -310,6 +310,26 @@ def carry(d, names, prev, out):
     return sum(1 for n in names if n + ".html" in got)
 
 
+def side_bars(bars_all, active, out):
+    """지수 · 업종 ETF 봉 자료 → <시장>/_bars/<코드>.json (^ → _) — 전망 화면(my-forecast/forecast_page.js)의 봉차트가 읽는다. 이미 받은 일봉만 쓴다. {시장: 쓴 수}."""
+    sys.path.append(os.path.join(EXP, "my-forecast"))
+    import sectors
+    index = {"us": {"^GSPC": "S&P 500", "^IXIC": "나스닥"}, "kr": {"^KS11": "코스피", "^KQ11": "코스닥"}}
+    n = {}
+    for d in active:
+        os.makedirs(os.path.join(out, d, "_bars"), exist_ok=True)
+        for code, name in {**index[d], **sectors.ETF[d]}.items():
+            etf_kr = d == "kr" and code[0] != "^"
+            dec = 0 if etf_kr else 2
+            rows = CC.rows(bars_all.get(code + ".KS" if etf_kr else code), dec)
+            cb = CP.pack(rows, dec)
+            if cb:
+                n[d] = n.get(d, 0) + 1
+                with open(os.path.join(out, d, "_bars", code.replace("^", "_") + ".json"), "w", encoding="utf-8") as f:
+                    json.dump({"s": code, "n": name, "d": rows[-1][0], "cb": cb}, f, ensure_ascii=False, separators=(",", ":"))
+    return n
+
+
 def main():
     load_env()
     ap = argparse.ArgumentParser()
@@ -409,6 +429,11 @@ def main():
                          "dd": [(datetime.date.fromisoformat(x) - d0).days for x in dates], "px": [r4(x) for x in c]}
     for d in active:   # 쉬는 시장의 bench.json 은 옮겨 온 것 그대로
         json.dump(bench, open(os.path.join(out, d, "bench.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+    try:
+        print(f"[quick] 지수 · 업종 봉 자료 {side_bars(bars_all, active, out)}")
+    except Exception as e:  # noqa: BLE001 — 전망 화면의 그래프만 비고 종목 자료는 그대로 나간다
+        print(f"::warning::[quick] 지수 · 업종 봉 자료 실패: {e!r}")
 
     # 덧붙일 것 — 실적일 · 기사 · 공시
     earn = FU.earnings(cache, set(us_syms), first_key("FINNHUB_API_KEY")) if us_syms else {}

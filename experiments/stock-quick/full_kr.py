@@ -46,7 +46,7 @@ DART_MINUTES = int(os.environ.get("QUICK_DART_MINUTES") or 20)   # 매출 · 손
 # 받기는 새벽 실행(quick-dart.yml → dart_fill.py)이 하고 같은 quick-state 에 남긴다. QUICK_DART_FETCH=0 = 받지 않음
 DART_FETCH = os.environ.get("QUICK_DART_FETCH", "1") != "0"
 DETAIL_FIELDS = ("analysts", "eps")
-MARKET = sorted({K.BENCH, K.KOSDAQ, *K.SECTOR_ETF_LIST})
+MARKET = sorted({K.BENCH, K.KOSDAQ, "117460.KS", *K.SECTOR_ETF_LIST})   # 117460 = 에너지화학 — 전망 화면의 업종 봉차트(collect_quick.side_bars)
 
 
 def _links():

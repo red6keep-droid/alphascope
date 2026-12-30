@@ -49,7 +49,7 @@ R = RP.R
 LATE_DAY = None   # 그날 다른 종목의 마지막 일봉 날짜 — collect_quick 이 넣는다. 이보다 이른 종목 = 늦음 상자
 WHEN = "아침 9시 무렵"            # 간단 정보 미국 = quick-data 08:20 KST(이어 붙이기) · 끝 08:48 쯤. 정식 미국 페이지는 아침 7시 30분
 WHEN_KR = "오후 5시 무렵"         # 간단 정보 한국 = 한국 종목(15:50) 뒤 이어 붙이기 · 끝 16:36 쯤. 정식 한국 페이지는 오후 4시 30분
-MARKET = sorted({U.BENCH, "^VIX", "SMH", "^GSPC", *__import__("collect").SECTOR_ETFS})
+MARKET = sorted({U.BENCH, "^VIX", "SMH", "^GSPC", "^IXIC", *__import__("collect").SECTOR_ETFS})
 BUDGET = {"detail": 90, "sec": 100, "hist": 100}   # 한 번 실행에 새로 받는 종목 수 상한 — 첫 주에 나눠 채우고, 그 뒤는 주기만큼만 (기획 6-6 `요일 나눔`)
 DETAIL_FIELDS = ("analysts", "eps", "short", "company")   # 옵션(시장 예상 흔들림)은 매일이어야 뜻이 있어 뺀다 (6-6)
 RETRY_EMPTY = 30   # 한 번도 값이 없던 칸이 비어 오면 30일 뒤 다시 (빈 값은 detail_cache 에 남지 않아 매번 다시 부르게 된다). 전에 값이 있던 칸은 이 조건에 안 걸려 원래 주기대로

@@ -49,7 +49,6 @@ CSS = """<style>
 .fc-report button{min-height:32px;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size:14px;line-height:20px;color:#6B7280;cursor:pointer;}
 .mf .mfc-plot{touch-action:pan-y;}
 html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
-.mf-mini[data-href]{cursor:pointer;}
 .mf-facts li span{word-break:keep-all;}
 .mfx-chat>[hidden]{display:none !important;}
 .mfx-row:not(.me) img.av{width:52px;height:52px;margin:-4px 0 0;border:0;border-radius:0;background:none;object-fit:contain;}
@@ -148,11 +147,8 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .fh-pr-r.is-cmp b{font-weight:400;}
 .fh-tr{flex:1;height:8px;border-radius:3px;background:#F1F5F9;overflow:hidden;}.fh-tr i{display:block;height:8px;border-radius:3px;}
 .post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
-.fc-tabrow{display:flex;align-items:center;gap:8px;}.fc-tabrow>.rt-tabs{flex:1 1 0;min-width:0;}
-.fc-ttl{display:inline-flex;align-items:center;gap:6px;min-width:0;}.fc-ttl>img{flex:none;width:28px;height:28px;border-radius:50%;}
-.fc-ttl>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:22px;font-weight:700;color:#111;}
-.post-title-meta:has(>.fc-ttl){flex:0 1 auto;min-width:0;}.post-title:has(.fc-ttl) .post-title-text{flex:none;white-space:nowrap;}
-@media (max-width:389px){.fc-tabrow .rt-tab{padding-left:6px;padding-right:6px;}}
+.fc-ttl{gap:8px !important;font-size:18px;line-height:26px;}.fc-ttl>img{flex:none;width:32px;height:32px;border-radius:50%;}.fc-ttl>.mf-gr{flex:none;}
+@media (max-width:389px){.fc-me .rt-tab{padding-left:6px;padding-right:6px;}}
 .is-cards>.mf-row.is-hit{border-color:#BBF7D0;background:#F0FDF4;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
 .fc-hit>span{background:#fff !important;}.is-rare .fc-hit>span{color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
