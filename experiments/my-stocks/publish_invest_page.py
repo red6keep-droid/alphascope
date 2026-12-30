@@ -43,6 +43,9 @@ NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매�
         ("report", "아직 투자 분석이 없습니다", "거래가 쌓이면 여기에 정리됩니다")]
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 # 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
+# 가상 투자자의 두 지갑 아이콘 — 자산 카드 이름 앞 · 제목 줄의 지갑 바꾸기 버튼 앞. 모의투자 = 메뉴의 모의투자 그림(상승 그래프), 보유 자산 = 사람
+WALLET_ICON = lambda g: (f'<svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '  # noqa: E731
+                         f'style="display:inline-block;vertical-align:-3px;margin-right:5px;">{dk.ICON_GLYPHS[g]}</svg>')
 WHO_SAY = [MP.WHO_TIP, "· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다."]
 RANK_SAY = f'<div style="padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">가상의 인물이 가상의 금액으로 매매한 성적입니다.</div>'
 BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `손익`에 따로 적습니다.\n"
@@ -113,7 +116,7 @@ def kit(mock, two=None):
     shell = ('<span data-lead="1" hidden></span><span data-title-back="%BACK%" data-title-back-label="순위" data-head-title="%NAME%" hidden></span>'
              + "".join(dk.section(n, pane(i), tab=n, one_line=True) for i, n in ((0, "자산"), (1, "거래"), (2, "손익"), ("r", "투자분석"), (3, "투자자"), (4, "투자법"))))
     my, _ = MYP.kit(mock)
-    k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk", "blank", "pill", "plus", "box", "bell", "popFix", "sched")}, "icon": {"cal": my["icon"]["cal"]},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
+    k = {**{x: my[x] for x in ("card", "dcard", "efold", "wcol", "tip", "foldCard", "fold", "fee", "tax", "feeTip", "mainInk", "blank", "pill", "plus", "box", "bell", "popFix", "sched")}, "icon": {"cal": my["icon"]["cal"], "inv": WALLET_ICON("trend"), "hold": WALLET_ICON("person")},   # hold_kit.js 가 쓰는 것 = MY 와 같은 값
          **{x: my[x] for x in ("cmp", "barUp", "barDn", "series", "chartTitle", "say", "sayImg", "q", "qi", "mkBtn", "mkOn", "mkOff")}, "repWords": REP_WORDS, "repWordsWho": REP_WORDS_WHO,   # my_report.js(투자분석, MY 와 같은 것)가 쓰는 것
          "whoSay": WHO_SAY, "rankSay": RANK_SAY, "basisTip": BASIS_TIP, "paidTip": PAID_TIP, "divTip": DIV_TIP, 
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",

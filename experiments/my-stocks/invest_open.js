@@ -113,6 +113,7 @@
       }).join(''));
     }
     var CARD = { total: n.equity, base: HOLD ? w.put : w.seed, cash: n.krw + n.usd * w.fx, loan: n.loan, spent: HOLD ? 0 : w.cost.fee + w.cost.fx + w.cost.tax + (w.cost.interest || 0), taxed: w.cost.tax > 0 };
+    if (!me) { CARD.name = HOLD ? '보유 자산' : '모의투자 자산'; CARD.icon = K.icon[HOLD ? 'hold' : 'inv']; }   // 가상 투자자는 지갑이 둘 — 카드 이름과 아이콘으로 어느 지갑인지 알린다(제목 줄 버튼과 같은 아이콘)
     function draw() {
       report();
       if (me) { box(3).innerHTML = me.setting(); }
@@ -187,7 +188,7 @@
     .then(function (x) {
       if (!ME) {
         if (id && x[0].hold) ready(function () {   // 두 지갑 — 제목 줄 전체 메뉴 앞 버튼이 다른 지갑을 연다(보던 탭 그대로)
-          var b = X.titleBtn(X.textBtn(HOLD ? '모의투자' : '보유종목')); if (b) b.onclick = function () { var t = R.querySelector('.rt-tab[aria-selected="true"]') || D.querySelector('.rt-tab[aria-selected="true"]'); location.replace(K.here + '?n=' + id + (HOLD ? '' : '&w=hold') + (t ? '#tab-' + encodeURIComponent(t.textContent.trim()) : '')); };
+          var b = X.titleBtn(X.textBtn(HOLD ? '모의투자' : '보유자산')); if (b) b.insertAdjacentHTML('afterbegin', K.icon[HOLD ? 'inv' : 'hold']); if (b) b.onclick = function () { var t = R.querySelector('.rt-tab[aria-selected="true"]') || D.querySelector('.rt-tab[aria-selected="true"]'); location.replace(K.here + '?n=' + id + (HOLD ? '' : '&w=hold') + (t ? '#tab-' + encodeURIComponent(t.textContent.trim()) : '')); };
         });
         if (id) return void whoView(x[0], x[1]);
         var none = { rows: [], rets: {} }, mine = IV.pub();   // 독자 순위를 못 받아도 가상 투자자 순위는 그대로
