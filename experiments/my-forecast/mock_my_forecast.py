@@ -710,15 +710,14 @@ def body_parts(f, full=False):
 
 
 def sides(seed, up):
-    """생각 버튼 둘 — 글쓴이와 같은 쪽 `저도 ○○이라고 생각해요` 먼저 · 다른 쪽 `저는 ○○이라고 생각해요`. 앞 = 상승 · 하락 아이콘(원인 카드와 같은 원 22).
-    12-30 사용자: 손 모양(좋아요 · 싫어요) 대신 상승 · 하락 아이콘 — 같은 뜻의 버튼이 두 벌이 되지 않게 손 버튼은 뺌."""
+    """생각 버튼 둘 — 아이콘 + `상승 17` · `하락 1`, 테두리 없이 가운데(12-30 사용자 시안 A). 늘 상승이 왼쪽. 앞 = 상승 · 하락 아이콘(원인 카드와 같은 원 22)."""
     h = sum(ord(ch) * (i + 1) for i, ch in enumerate(seed))
     same, other = 3 + h % 17, h % 6
     def b(d, word, k):
         tri = dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C") if d else dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")
-        return (f'<button class="mf-side-b" type="button" data-side="{"up" if d else "dn"}" aria-pressed="false">{tri}'
-                f'<span class="w">{word} {"상승" if d else "하락"}이라고 생각해요</span><span class="n">{k}</span></button>')
-    return f'<div class="mf-sides">{b(up, "저도", same)}{b(not up, "저는", other)}</div>'
+        return (f'<button class="mf-side-b" type="button" data-side="{"up" if d else "dn"}" aria-pressed="false" aria-label="{word} {"상승" if d else "하락"}이라고 생각해요 {k}">{tri}'
+                f'<span class="w">{"상승" if d else "하락"}</span><span class="n">{k}</span></button>')
+    return f'<div class="mf-sides">{b(True, "저도" if up else "저는", same if up else other)}{b(False, "저는" if up else "저도", other if up else same)}</div>'
 
 
 # 같은 대상의 다른 전망 예시 — 삼성전자 상승 쪽을 5건으로 채움(12-30 사용자 `5건이라고 샘플로`)
@@ -759,7 +758,7 @@ ONE_CSS = """<style>
 </style>"""
 # 12-30 밤 사용자 고침 — 목업 두 화면(모아 보기 · 연 화면)에만 붙임. CSS 상수는 발행 코드도 가져다 써서 거기에 넣지 않는다.
 OPEN_CSS = """<style>
-.mf-conf > span{font-size:13px !important;}   /* 자신감 라벨 = 생각 버튼 글자 크기 */
+.mf-conf > span{font-size:13px !important;}
 body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아래 구분선 없음 = 발행 화면과 같게 */
 .mf-big{gap:0 8px;margin-top:9px;}   /* 왼쪽 끝 = 로고 왼쪽 끝 */
 .mf-exp{font-size:19px;line-height:35px;color:#333;}
@@ -768,12 +767,11 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-why.is-full,.mf-why.is-story{font-size:19px;line-height:35px;}   /* 강좌 본문 = 폰 19 · PC 16, 행간 35 */
 @media (min-width:768px){.mf-exp,.mf-ttl,.mf-why.is-full,.mf-why.is-story{font-size:16px;}}
 .mf-react{display:block;}
-.mf-sides{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;}
-.mf-side-b{flex:1 1 0;flex-wrap:wrap;justify-content:center;gap:4px 5px;min-height:44px;padding:8px 4px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;}
-.mf-side-b[aria-pressed="true"][data-side="up"]{border-color:#D93025;background:#FFF5F5;}
-.mf-side-b[aria-pressed="true"][data-side="dn"]{border-color:#1A73E8;background:#EFF6FF;}
-.mf-side-b .w{color:inherit;font-family:inherit;margin:0;white-space:nowrap;}
-@media (max-width:480px){.mf-side-b .w{order:3;flex:0 0 100%;text-align:center;}}   /* 폰 2열 = 위 아이콘 · 수, 아래 글 */
+.mf-sides{display:flex;flex-direction:row;justify-content:center;gap:32px;}   /* 가운데 · 누르는 자리 = 글자보다 좌우 16 넓고 높이 44(12-30 사용자) */
+.mf-side-b{gap:6px;min-height:44px;padding:0 16px;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}
+.mf-side-b .w{color:inherit;font-family:inherit;margin:0;}
+.mf-side-b[aria-pressed="true"][data-side="up"],.mf-side-b[aria-pressed="true"][data-side="up"] .n{color:#D93025;}
+.mf-side-b[aria-pressed="true"][data-side="dn"],.mf-side-b[aria-pressed="true"][data-side="dn"] .n{color:#1A73E8;}
 .mf-side-b:active{opacity:.6;}
 .mf-oc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;}
 .mf-sec .mf-oc-h h2{display:flex;align-items:center;margin:0;min-width:0;font-size:18px !important;line-height:26px !important;white-space:nowrap;}   /* 로고 + 글자 = 위 대상 이름 줄과 같은 크기 */
