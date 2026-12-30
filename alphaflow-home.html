@@ -15,6 +15,10 @@
 
 /* 숫자 글꼴 = Inter 하나. 'AS Num' 은 숫자 · 숫자 기호에만 걸리는 Inter(unicode-range) —
    글꼴 목록 맨 앞에 두면 한글은 뒤 글꼴 그대로, 숫자만 Inter. 리포트 본문 인라인 글꼴(-apple-system …)도 아래 규칙으로 같은 목록을 받는다 */
+/* Inter 가 오기 전의 숫자 = 기기 글꼴을 Inter 숫자 폭에 맞춰(size-adjust) 그린다 — 폭이 13% 좁은 기본 글꼴로 그렸다가 바뀌면 문단 줄 수가 늘어 아래가 밀린다.
+   이름 · 굵기 범위 · 글자 범위가 아래 Inter 규칙과 똑같아야 한다: 똑같으면 나중에 적은 Inter 가 이기고, 굵기 범위가 다르면 Inter 가 와도 이 글꼴에 머문다 */
+@font-face { font-family: 'AS Num'; font-style: normal; font-weight: 100 900; src: local('Arial'), local('ArialMT'), local('Roboto'), local('Roboto-Regular'); size-adjust: 108%;
+  unicode-range: U+0030-0039, U+0025, U+002B-002E, U+003A, U+0024, U+2212; }
 @font-face { font-family: 'AS Num'; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2) format('woff2');
   unicode-range: U+0030-0039, U+0025, U+002B-002E, U+003A, U+0024, U+2212; }
