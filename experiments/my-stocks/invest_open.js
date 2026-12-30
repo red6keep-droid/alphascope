@@ -113,7 +113,7 @@
       }).join(''));
     }
     var CARD = { total: n.equity, base: HOLD ? w.put : w.seed, cash: n.krw + n.usd * w.fx, loan: n.loan, spent: HOLD ? 0 : w.cost.fee + w.cost.fx + w.cost.tax + (w.cost.interest || 0), taxed: w.cost.tax > 0 };
-    if (!me && !HOLD) CARD.name = '모의투자 자산';   // 가상 투자자는 지갑이 둘 — 모의투자 지갑만 카드 이름으로 알린다(개인 자산 지갑은 총 자산)
+    if (!me && !HOLD) { CARD.name = '모의투자 자산'; CARD.icon = K.icon.inv; }   // 가상 투자자는 지갑이 둘 — 모의투자 지갑만 카드 이름과 과녁 그림으로 알린다(개인 자산 지갑은 총 자산)
     function draw() {
       report();
       if (me) { box(3).innerHTML = me.setting(); }
