@@ -160,6 +160,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-chart [data-candle]{min-height:0 !important;}
 /* 12-02 줄 아래 — 종목 그래프 · 시나리오 · 근거(접기) · 좋아요 · 싫어요 */
 .mf-chart{position:relative;box-sizing:border-box;margin:14px 0 0;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;width:0;min-width:100%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;}
+.mf-candle{margin:14px 0 0;}
 .mfc-plot{width:100%;height:164px;}
 .mfc-plot svg{max-width:none;}
 .mfc-p{position:absolute;right:12px;top:10px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.92);font-family:var(--num);font-size:13px;line-height:19px;font-weight:700;color:#111;pointer-events:none;}
@@ -577,15 +578,17 @@ def dec_of(tgt):
 
 
 def chart(tgt):
-    """12-02 사용자: 관심 탭 `네 칸` 작은 봉차트 — 브라우저가 줄 폭에 맞춰 그리고(MFC_JS) 옆으로 밀어 지난 구간을 본다.
+    """전망 줄의 그래프 = 종목 페이지 봉차트 카드 그대로(12-30). 아래 두 줄은 옛 작은 봉차트(thumb · MFC_JS) 설명 — 코드는 남아 있으나 쓰지 않는다.
     누르면 그날에 검은 세로선 · 밀거나 누르는 동안 오른쪽 위에 가격만(고정 자리). 날짜 = 블로그 숫자 중 가장 작은 10px(세로축 숫자와 같게)."""
     b = bars_of(tgt)
     if not b:
         return ""
-    d = {"name": tgt, "dec": dec_of(tgt), "b": candle_chart.rows(b, dec_of(tgt))}
-    data = html.escape(json.dumps(d, ensure_ascii=False, separators=(",", ":")), quote=True)
-    return (f'<div class="mf-chart" data-mfc="{data}"><div class="mfc-plot">{thumb(d["b"])}</div>'
-            '<span class="mfc-p" hidden></span></div>')
+    inv = next((x for x in INV.values() if x["target"] == tgt), None)
+    if inv:   # 견본 글을 쓴 날까지만(그 뒤 봉이 있으면 글 위 가격과 그래프 끝 값이 달라짐)
+        m, d = inv["wrote"].split(".")
+        b = [x for x in b if x["day"][5:] <= f"{int(m):02d}-{int(d):02d}" or x["day"][:4] < b[-1]["day"][:4]] or b
+    # 12-30 사용자 `종목 페이지 봉차트를 통째로` — 종목 페이지와 같은 봉차트 카드(candle_chart.card: 가격 축 · 일 · 주 · 월 · 이동평균 · 전체 화면). 제목 줄은 뺌(전망 줄이 제목).
+    return f'<div class="mf-candle">{candle_chart.card(tgt, b, dec_of(tgt), title="")}</div>'
 
 
 def price_tag(tgt, inv=None):
@@ -672,7 +675,7 @@ def body_parts(f, full=False):
     li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
     why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거</span>{dk.fold_btn()}</summary>'
                + (evidence(inv, li) if inv and inv.get("ev") else f'<ul class="mf-facts">{li}</ul>') + '</details>')
-    fs_btn = (f'<div class="mf-fsrow"><button type="button" class="mf-full" data-mf-full aria-label="{esc(tgt)} 그래프 전체 화면">{FS_ICON}</button></div>' if bars_of(tgt) else "")
+    fs_btn = ""   # 전체 화면 버튼은 봉차트 카드 안에 있다(12-30 — 줄 위 따로 버튼 뺌)
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
             + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
             + f'<div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
