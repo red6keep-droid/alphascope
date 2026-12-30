@@ -156,8 +156,11 @@ def pub_pops():
 
 # 한 사람 화면(html.inv-who = invest_open.js)만 — 제목 줄 · 탭 줄의 흰 바탕을 실제 칸으로 화면 끝까지(테마의 border-image 는 아이폰에서 옆을 못 덮는 때가 있다),
 # 투자법 탭 소제목 = 강좌 소제목과 같은 크기 · 행간(테마는 h2 에만 폰 20/26 · PC 26/45 · 아이콘 1.44배를 주는데 여기 소제목은 h2 가 아니라서 직접 준다),
+# 맨 위 두 줄 = 여는 동안 아래가 밀리지 않게: 탭이 만들어지기 전 쌓인 탭 제목 · 칸을 숨기고 자산이 오기 전 화면 높이만큼 자리를 잡음(html.inv-ready = invest_open.js 가 load 때 붙이는 예비),
 # 스크롤할 때 제목 줄 아래 선 없음, 투자자 · 투자법 탭은 맨 위 그림이 탭 줄 선에 바로 붙음(선도 그림 너비 · 투자법에 하위 탭이 있으면 빼고)
 WHO_CSS = """
+html:not(.inv-ready) .post-body:not(:has(.rt-tabs-wrap)) #nf-inv:has(>h2[data-tab])>*{display:none !important;}
+html:not(.inv-ready) .post-body:not(:has(.rt-tabs-wrap)) #nf-inv:has(>h2[data-tab]),.post-body .rt-panel:has([data-inv="0"]:empty){min-height:100vh;}
 html.inv-who .pr-sticky,html.inv-who .post-body .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}
 html.inv-who.nf-scrolled .pr-sticky{border-image:linear-gradient(var(--bg,#fff),var(--bg,#fff)) fill 0 / 0 / 0 100vmax;}
 html.inv-who .post-body .rt-tabs-wrap:not([data-stuck]){background-size:calc(100% - 28px) 2px;background-position:center bottom;}
@@ -221,6 +224,9 @@ def me_kit(mock, here):
     return json.loads(out)
 
 
+WAIT = '<div style="min-height:100vh;margin-top:10px;"></div>'   # 순위가 오기 전 빈자리 = 화면 높이(아래 버튼 · 하단이 밀리지 않게), 위 여백 = 순위 화면과 같은 10. invest_open.js 도 같은 값
+
+
 def body(mock=False, two=None):
     js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
@@ -230,7 +236,7 @@ def body(mock=False, two=None):
            + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     css += MI.BAR_CSS + f"<style>{MYP.POP_CSS.replace("#nf-my", "#nf-inv")}{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], fix=None if mock else lambda h: MYP.assets(h, False)) + f"<script>\n{js['invest_open.js']}\n</script>"
-    return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv"></div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
+    return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv">{WAIT}</div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
 
 def main():

@@ -167,8 +167,9 @@
   function fetchT(us) { return us.reduce(function (p, u) { return p.catch(function () { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }); }, Promise.reject()); }
 
   function ready(f) { if (D.readyState === 'complete') f(); else window.addEventListener('load', function () { setTimeout(f, 0); }); }   // 테마가 제목 줄을 만든 뒤
+  window.addEventListener('load', function () { D.documentElement.classList.add('inv-ready'); });   // 탭이 만들어지지 않아도 숨긴 칸(WHO_CSS)을 푼다
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
-  R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:60vh;"></div>';
+  R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:100vh;margin-top:10px;"></div>';
   if (ME && MINE && IV.from()) return;   // 종목 페이지에서 온 독자 — 시작한 뒤 그 종목으로 돌아간다
   if (ME) {
     D.title = '모의투자 - Newfact';

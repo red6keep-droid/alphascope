@@ -28,6 +28,10 @@ FIRST_TAB = 1   # 처음 열리는 탭 = 오늘 움직임 (관심 종목이 없�
 
 # 묶음 줄 = 홈 `테마 종목` 아래 줄(#watch-tabs) 모양 — alphaflow-home.html `.home-cards #watch-tabs` 를 옮긴 것. 기준일 = 제목 줄(.post-title-meta) 공유 버튼 앞
 CSS = ("<style>[data-sl-panel][hidden]{display:none !important;}"
+       # 여는 동안 아래가 밀리지 않게 — 테마가 탭을 만들기 전에는 쌓인 탭 제목 · 칸을 숨기고, 목록이 오기 전([data-sl-wait])에는 화면 높이만큼 자리를 잡는다.
+       # html.sl-ready(stock_lists.js 가 load 때 붙임) = 탭이 만들어지지 않아도 목록은 보이게
+       "html:not(.sl-ready) .post-body:not(:has(.rt-tabs-wrap)) :is(h2[data-tab],#sl-watch,#sl-move,#sl-theme,#sl-sector,#sl-cap,#sl-etf){display:none;}"
+       "html:not(.sl-ready) .post-body:not(:has(.rt-tabs-wrap)),.post-body .rt-panel:has([data-sl-wait]){min-height:100vh;}"
        ".sl-joined{display:flex;gap:0 !important;padding:0 !important;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;}.sl-joined::-webkit-scrollbar{display:none;}"
        ".sl-joined .seg{flex:1 0 auto;padding:6px 14px;border:1px solid #E2E8F0;border-radius:0;background:#fff;color:#4B5563;font-weight:400;text-align:center;}"
        ".sl-joined .seg+.seg{border-left:0;}.sl-joined .seg:first-child{border-radius:7px 0 0 7px;}.sl-joined .seg:last-child{border-radius:0 7px 7px 0;}"
@@ -237,7 +241,7 @@ def body(local="", links=""):
     candle = open(os.path.join(EXP, "candle_chart.js"), encoding="utf-8").read()
     if "</script" in candle:
         sys.exit("candle_chart.js 안에 </script — 본문이 끊긴다")
-    wait = '<p style="font-size:15px;line-height:24px;color:#6B7280;margin:12px 0;padding-left:6px;">불러오는 중…</p>'
+    wait = '<p data-sl-wait="1" style="font-size:15px;line-height:24px;color:#6B7280;margin:12px 0;padding-left:6px;">불러오는 중…</p>'
     # 탭 해시가 없으면 오늘 움직임 탭으로 — 테마 탭 장치(글 끝에서 돈다)보다 먼저 주소를 고친다
     # 이 나라 관심 종목(브라우저 as-watch)이 있으면 관심 탭(0), 없으면 오늘 움직임(FIRST_TAB) — 기획 9-4 (2026-11-19 관심 종목 적용)
     pre = ("<script>if(!/#tab-/.test(location.hash))try{var q=(new URLSearchParams(location.search).get('m')||'').toLowerCase(),k;"

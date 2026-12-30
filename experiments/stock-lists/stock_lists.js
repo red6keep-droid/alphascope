@@ -14,6 +14,7 @@
   'use strict';
   var root = document.getElementById('as-lists');
   if (!root) return;
+  window.addEventListener('load', function () { document.documentElement.classList.add('sl-ready'); });   // 여는 동안 숨긴 칸(본문 CSS)을 푼다 — 탭이 만들어지지 않은 때의 예비
   var PAGES = 'https://alpha-scope.pages.dev/';
   var CDN = 'https://cdn.jsdelivr.net/gh/red6keep-droid/alphascope@';
   var RAW = 'https://raw.githubusercontent.com/red6keep-droid/alphascope/';

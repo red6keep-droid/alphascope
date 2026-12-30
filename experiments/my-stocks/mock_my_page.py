@@ -760,7 +760,7 @@ def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, f
     # PC 테마는 글 속 글꼴을 모두 본문 글꼴로 바꾼다(!important, build_theme.py) — 큰 제목만 제목 글꼴 그대로
     fk = f'[style*="{family}"]'
     font_css += f"<style>html .post-body {fk * 4}{{font-family:'{family}','Noto Sans KR',sans-serif !important;}}</style>"
-    cover = (f'<style>body:has([{key}]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
+    cover = (f'<style>html.nf-head-wait body:has([{key}]) .post>.post-title{{margin-bottom:0;}}body:has([{key}]) .pr-sticky{{border-bottom:0;margin-bottom:0;box-shadow:-{side}px 0 0 var(--surface,#fff),{side}px 0 0 var(--surface,#fff);}}</style>'
              if sticky else "")
     return (font_css + cover + f'<div {key}="1" data-bleed="1" style="margin:{f"-{bleed_top}px" if bleed_top else "0"} -{side}px{" 0" if bleed_top else ""};">'
             f'<div style="position:relative;"><img src="{(img_fmt or MY_IMG).format(img)}" alt="" width="1672" height="941" '
