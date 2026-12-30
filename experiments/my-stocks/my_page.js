@@ -347,20 +347,27 @@
 
   /* ───────── 로그인 · 제목 줄 · 내가 쓴 글 ───────── */
   var ME = null, USER = null;
+  /* 마지막에 본 내 별명 · 그림(이 브라우저, as-me) — 내 정보가 서버에서 오기 전에 먼저 보인다. 로그인해 둔 기기 · 같은 계정일 때만, 로그아웃하면 지운다. u = 계정 · n = 별명 · s = 그림 주소 · o = 운영자 */
+  var SEEN = null, SHOWN = ''; try { if (flag('as-signed')) SEEN = JSON.parse(localStorage.getItem('as-me') || 'null'); } catch (e) {}
+  function keep() {
+    var s = ME && (ME.owner ? { u: USER.uid, o: 1 } : ME.nick ? { u: USER.uid, n: ME.nick, s: W.NFBoard.avatar(ME) } : null); if (USER && !ME) return;   // 내 정보를 못 받았으면 본 것 그대로
+    SEEN = s; try { if (s) localStorage.setItem('as-me', JSON.stringify(s)); else localStorage.removeItem('as-me'); } catch (e) {}
+  }
   function signIn() { return until(function () { return W.NFAuth; }).then(function (a) { return a.login(); }).then(function (u) { return who(u); }).catch(function (e) { var m = String((e && (e.code || e.message)) || ''); if (!/popup-closed|cancelled-popup/.test(m)) toast(/popup-blocked/.test(m) ? '로그인 창이 막혔습니다. 팝업 차단을 풀고 다시 눌러 주세요' : '로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요'); throw e; }); }
-  function who(u) { USER = u || null; ME = null; if (!u) { signed(); return Promise.resolve(); } title(); settings();   // 로그인한 것은 바로 보인다 — 별명 · 그림은 내 정보가 오면
-    return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) ME = m; }).catch(function () {}).then(function () { if (USER === u) signed(); }); }
-  function face(z) { return ME && !ME.owner && ME.nick && W.NFBoard ? '<img src="' + esc(W.NFBoard.avatar(ME)) + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;object-fit:cover;background:#F1F5F9;">' : '<span style="flex:none;display:flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:#F1F5F9;color:' + NOTE + ';"><svg viewBox="0 0 24 24" width="' + Math.round(z * .62) + '" height="' + Math.round(z * .62) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + K.icon.my + '</svg></span>'; }
-  function nick() { return ME && ME.owner ? 'Newfact 운영자' : (ME && ME.nick) || '내 계정'; }
+  function who(u) { USER = u || null; ME = null; if (!u) { keep(); signed(); return Promise.resolve(); } if (SEEN && SEEN.u !== u.uid) SEEN = null; title(); settings();   // 로그인한 것은 바로 보인다 — 별명 · 그림은 내 정보가 오면
+    return until(function () { return W.NFBoard && W.NFBoard.me && W.NFBoard; }).then(function (b) { return b.me(); }).then(function (m) { if (USER === u) { ME = m; keep(); } }).catch(function () {}).then(function () { if (USER === u) signed(); }); }
+  function face(z) { var s = ME ? !ME.owner && ME.nick && W.NFBoard && W.NFBoard.avatar(ME) : SEEN && SEEN.s; return s ? '<img src="' + esc(s) + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;width:' + z + 'px;height:' + z + 'px;border-radius:50%;object-fit:cover;background:#F1F5F9;">' : '<span style="flex:none;display:flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:50%;background:#F1F5F9;color:' + NOTE + ';"><svg viewBox="0 0 24 24" width="' + Math.round(z * .62) + '" height="' + Math.round(z * .62) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + K.icon.my + '</svg></span>'; }
+  function nick() { var m = ME || (SEEN && { owner: SEEN.o, nick: SEEN.n }); return m && m.owner ? 'Newfact 운영자' : (m && m.nick) || '내 계정'; }
   function outBtn() {   // 설정 제목 줄 오른쪽 `로그아웃` — 전체 메뉴 버튼 앞, 같은 테두리 · 같은 높이 36
     var h = $('.pr-sticky'), o = $('[data-my-out]'); if (!h || !USER) { if (o) o.remove(); return; } if (o) return;
     o = X.textBtn('로그아웃'); o.setAttribute('data-my-out', ''); o.setAttribute('data-act', 'logout'); X.titleBtn(o);
   }
   function title() {
     if (V === 'set') outBtn();
-    if (V) return; var h = $('.pr-sticky'), old = h && $('[data-my-who]', h), w = X.titleWho('button', face(32), USER ? nick() : '로그인'); if (!w || old) return;
+    if (V) return; var h = $('.pr-sticky'), old = h && $('[data-my-who]', h), f = face(32), n = USER || SEEN ? nick() : '로그인'; if (old && SHOWN === f + n) return;   // 같은 그림을 다시 넣으면 깜빡인다
+    var w = X.titleWho('button', f, n); if (!w) return; SHOWN = f + n; if (old) return;
     if (!$('.menu-set')) { var g = D.createElement('a'); g.className = 'pr-back'; g.href = url('set'); g.setAttribute('aria-label', '설정'); g.style.marginRight = '6px'; g.innerHTML = K.icon.gear; X.titleBtn(g); }   // 알림 · 설정은 전체 메뉴에 있다 — 메뉴에 아직 없는 테마에서만 설정을 여기에 둔다
-    w.onclick = function () { if (!USER) signIn().catch(function () {}); else location.href = url('set'); };
+    w.onclick = function () { if (!USER && !SEEN) signIn().catch(function () {}); else location.href = url('set'); };
   }
   function signed() { title(); posts(); settings(); if (V === 'move') move(MV); }
   function posts() {
@@ -389,7 +396,7 @@
     if (k === 'login') signIn().catch(function () {});
     else if (k === 'prof') W.NFBoard.editProfile(); else if (k === 'leave') W.NFBoard.leave(); else if (k === 'ops') { if (W.NFAuth.ops) W.NFAuth.ops(); } else pop(k);
   }
-  function wipe() { ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-home-mkt', 'as-alert-seen-us', 'as-alert-seen-kr', GK].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { Object.keys(sessionStorage).forEach(function (k) { if (!k.indexOf(NK)) sessionStorage.removeItem(k); }); } catch (e) {} location.replace(url('')); }
+  function wipe() { ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-home-mkt', 'as-alert-seen-us', 'as-alert-seen-kr', 'as-me', GK].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { Object.keys(sessionStorage).forEach(function (k) { if (!k.indexOf(NK)) sessionStorage.removeItem(k); }); } catch (e) {} location.replace(url('')); }
 
   /* ───────── 알림 — 이번 주 주요 일정(토 · 일에는 다음 주) ───────── */
   function alertPage() {
@@ -484,10 +491,13 @@
   if (V === '') { posts(); (function w(n) { if (!watchEmpty() && n) setTimeout(function () { w(n - 1); }, 200); })(100); }
   W.addEventListener('nf-me', function () { if (USER) who(USER); });   // 프로필을 저장한 뒤(board.js) — 고른 그림 · 별명을 바로 보인다
   function late() {
+    var was = flag('as-signed'); if (!was) keep();   // 여는 사이 로그인이 풀렸으면 먼저 보인 별명 · 그림도 거둔다
     title();
-    var was = flag('as-signed');   // 로그인 신호는 늘 듣는다(다른 곳에서 로그인해도 따라 바뀌게) · 로그인 도구는 로그인해 둔 기기에서만 부른다
+    // 로그인 신호는 늘 듣는다(다른 곳에서 로그인해도 따라 바뀌게) · 로그인 도구는 로그인해 둔 기기에서만 부른다
     until(function () { return W.NFAuth; }).then(function (a) { a.onChange(function (u) { if ((u && u.uid) !== (USER && USER.uid)) who(u); }); if (was) return a.ready().then(function () { return who(a.user()); }); }).catch(function () { signed(); });
     if (V === 'move' && sp.get('r') === '1') $('[data-mv-recv]').focus();
   }
+  if (!flag('as-signed')) keep();   // 다른 화면에서 로그아웃했으면 남은 기억을 지운다
+  if (SEEN) { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', title); else title(); }   // 제목 줄이 생기자마자 — 그림 · 스크립트를 다 받을 때까지 기다리지 않는다
   if (D.readyState === 'complete') late(); else W.addEventListener('load', function () { setTimeout(late, 0); });
 })();

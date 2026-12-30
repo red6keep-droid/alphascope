@@ -5278,7 +5278,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           }
           function setUser(u) {
             user = u || null;
-            flag('as-signed', !!user);
+            flag('as-signed', !!user); if (!user) flag('as-me', false);   /* as-me = MY 화면이 기억한 별명 · 그림(my_page.js) */
             flag('as-admin', !!user && user.uid === CFG.owner);
             showRow();
             if (btn && pic) { pic.innerHTML = ''; if (user) { pic.appendChild(face(user)); nm.textContent = user.uid === CFG.owner ? 'Newfact 운영자' : (user.displayName || '내 계정'); btn.setAttribute('aria-label', '내 계정'); } else { pic.innerHTML = ICON; nm.textContent = '로그인'; btn.setAttribute('aria-label', '로그인'); } }
