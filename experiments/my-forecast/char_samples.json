@@ -335,8 +335,26 @@
      "k": "뉴스",
      "y": {
       "kind": "text",
-      "lead": "삼성전자 4분기 실적 전망.",
-      "src": "12.29 기준"
+      "news": [
+       [
+        "삼성전자, 4Q 영업익 127조 '사상 최대' 전망…내년 매출 1천조 눈앞",
+        "12.29 07:50",
+        "뉴스",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4451597"
+       ],
+       [
+        "교보證 “삼성전자, 눈높이 낮춰도 역대 최대 실적…목표주가 50만원”",
+        "12.29 08:28",
+        "뉴스",
+        "https://www.etoday.co.kr/news/view/2666130"
+       ],
+       [
+        "교보證 \"삼성전자, 내년 영업익 591兆 전망…목표가 50만원 유지\"",
+        "12.29 08:47",
+        "뉴스",
+        "https://www.newsis.com/view/NISX20261229_0003926930"
+       ]
+      ]
      }
     },
     {
@@ -346,8 +364,20 @@
      "k": "뉴스",
      "y": {
       "kind": "text",
-      "lead": "삼성전자 새해 HBM 매출 1위.",
-      "src": "12.28 기준"
+      "news": [
+       [
+        "\"삼성전자, 새해 HBM 매출 1위\"",
+        "12.25 18:55",
+        "뉴스",
+        "https://zdnet.co.kr/view/?no=20261225180934"
+       ],
+       [
+        "삼성, HBM 공급 다각화…\"내년 시장 점유율 1위 될 것\"",
+        "12.27 17:19",
+        "뉴스",
+        "https://www.hankyung.com/article/2026122741071"
+       ]
+      ]
      }
     },
     {
@@ -356,9 +386,16 @@
      "d": "12.29",
      "k": "뉴스",
      "y": {
-      "kind": "article",
-      "lead": "삼성 SK 낸드 전환투자. 12.17부터 여러 날 다뤄진 소식입니다.",
-      "src": "12.29 기사 기준"
+      "kind": "text",
+      "lead": "삼성전자는 중국 시안 공장의 생산 체제를 200단 낸드에서 286단 9세대 낸드로 전환하고 있습니다.",
+      "news": [
+       [
+        "삼성·SK, 새해도 낸드 '전환투자' 집중…국내 팹 설비 도입 논의",
+        "12.29 14:10",
+        "뉴스",
+        "https://zdnet.co.kr/view/?no=20261229101708"
+       ]
+      ]
      }
     }
    ],
@@ -483,19 +520,88 @@
      "s": "up",
      "t": "KB증권, 2028년까지 메모리 공급 부족",
      "d": "12.22",
-     "k": "증권사 · 방송"
+     "k": "증권사",
+     "y": {
+      "kind": "text",
+      "news": [
+       [
+        "KB증권 \"삼성전자, 내년 HBM 1위 탈환…2028년까지 메모리 공급 부족\"",
+        "12.22 07:26",
+        "뉴스",
+        "https://www.etoday.co.kr/news/view/2663695"
+       ],
+       [
+        "\"삼성전자, 내년 HBM 시장 1위 전망…SK하이닉스 앞지른다\"",
+        "12.22 07:45",
+        "뉴스",
+        "https://www.edaily.co.kr/News/Read?newsId=02505926645681144&mediaCodeNo=257"
+       ],
+       [
+        "KB證 \"삼전, 내년 HBM 주도권 탈환…SK하닉 추월 전망\"",
+        "12.22 07:58",
+        "뉴스",
+        "https://www.newsis.com/view/NISX20261222_0003918499"
+       ],
+       [
+        "삼성전자, 내년 SK하이닉스 앞선다?…KB證. HBM 시장 점유율 역전 전망",
+        "12.22 15:29",
+        "뉴스",
+        "https://www.fnnews.com/news/202612221507260670"
+       ]
+      ]
+     }
     },
     {
      "s": "up",
      "t": "DS증권, 내년 역대 최대 이익 전망",
      "d": "12.17",
-     "k": "증권사"
+     "k": "증권사",
+     "y": {
+      "kind": "text",
+      "news": [
+       [
+        "DS證 “삼성전자, 메모리 가격 하락 우려 과도⋯내년 역대 최대 이익·주주환원 기대”",
+        "12.17 07:33",
+        "뉴스",
+        "https://www.etoday.co.kr/news/view/2661925"
+       ],
+       [
+        "DS證 \"삼성전자, 내년 역대 최대 영업익 전망…목표가 53만원 유지\"",
+        "12.17 08:14",
+        "뉴스",
+        "https://www.newsis.com/view/NISX20261217_0003912381"
+       ]
+      ]
+     }
     },
     {
      "s": "up",
      "t": "올해 D램 시장 1위 탈환 전망",
      "d": "12.18",
-     "k": "뉴스"
+     "k": "뉴스",
+     "y": {
+      "kind": "text",
+      "news": [
+       [
+        "삼성전자, 올해 D램 시장 1위 탈환 전망…SK하이닉스와 10%p 격차",
+        "12.18 13:34",
+        "뉴스",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4450337"
+       ],
+       [
+        "삼성전자, 연간 D램 1위 탈환 전망…中 레드테크 약진",
+        "12.18 14:41",
+        "뉴스",
+        "https://www.edaily.co.kr/News/Read?newsId=03175046645679832&mediaCodeNo=257"
+       ],
+       [
+        "왕좌로 돌아온 삼성전자, 'D램 1위' 전망…범용·HBM '쌍끌이'",
+        "12.18 14:52",
+        "뉴스",
+        "https://www.bloter.net/news/articleView.html?idxno=681816"
+       ]
+      ]
+     }
     }
    ]
   },
@@ -2115,8 +2221,18 @@
      "k": "수급",
      "y": {
       "kind": "text",
-      "lead": "헤지펀드, 나스닥100 선물을 순매수에서 순매도로 전환.",
-      "src": "12.24 기준"
+      "lead": "헤지펀드가 나스닥100 선물을 산 계약보다 판 계약이 더 많아졌습니다.",
+      "rows": [
+       [
+        "12.16 기준",
+        "순매수 6,566계약"
+       ],
+       [
+        "12.21 기준",
+        "순매도 9,957계약"
+       ]
+      ],
+      "src": "미국 상품선물거래위원회(CFTC) · 12.24 확인"
      }
     },
     {
@@ -2126,8 +2242,22 @@
      "k": "수급",
      "y": {
       "kind": "text",
-      "lead": "헤지펀드, S&P 500 선물 순매도를 113.4% 늘림.",
-      "src": "12.24 기준"
+      "lead": "헤지펀드의 S&P 500 선물 순매도가 두 배 넘게 늘었습니다.",
+      "rows": [
+       [
+        "12.16 기준",
+        "순매도 176,284계약"
+       ],
+       [
+        "12.21 기준",
+        "순매도 376,183계약"
+       ],
+       [
+        "바뀐 크기",
+        "▲113.4%"
+       ]
+      ],
+      "src": "미국 상품선물거래위원회(CFTC) · 12.24 확인"
      }
     }
    ],
@@ -2322,19 +2452,76 @@
      "s": "dn",
      "t": "댈러스 제조업지수 6.8 → -1.9로 하락",
      "d": "12.28",
-     "k": "경제 지표"
+     "k": "경제 지표",
+     "y": {
+      "kind": "text",
+      "lead": "미국 텍사스 지역 제조업 경기를 묻는 설문 지수가 0 아래로 내려왔습니다.",
+      "rows": [
+       [
+        "11월",
+        "6.8"
+       ],
+       [
+        "12월",
+        "-1.9"
+       ]
+      ],
+      "note": "0보다 낮으면 나빠졌다고 답한 회사가 나아졌다고 답한 회사보다 많다는 뜻입니다.",
+      "src": "댈러스 연방준비은행"
+     }
     },
     {
      "s": "dn",
      "t": "연준 1월 · 3월 추가 금리 인상 전망",
      "d": "12.24",
-     "k": "뉴스 · 방송"
+     "k": "뉴스 · 방송",
+     "y": {
+      "kind": "text",
+      "news": [
+       [
+        "연준 1월 및 3월 추가 금리 인상 전망",
+        "12.24 07:11",
+        "방송",
+        "https://www.youtube.com/watch?v=QHhe0HktKD0"
+       ],
+       [
+        "연준 금리 인상 전망 및 물가 상승에 따른 단기 채권 ETF 수요 증가",
+        "12.24 09:15",
+        "뉴스",
+        "https://finnhub.io/api/news?id=cca0ded129d06e0b7198830937692736528202a4946b3243c038403f53766768"
+       ],
+       [
+        "미국 인플레이션 및 연준 금리 인상 전망",
+        "12.24 20:51",
+        "방송",
+        "https://www.youtube.com/watch?v=ZviSpbsUqqc"
+       ],
+       [
+        "2027년 연준 금리 인상 전망",
+        "12.24 21:35",
+        "방송",
+        "https://www.youtube.com/watch?v=2NJuKQBcviw"
+       ]
+      ]
+     }
     },
     {
      "s": "dn",
      "t": "트럼프, 연준 적대적 위협",
      "d": "12.29",
-     "k": "발언"
+     "k": "발언",
+     "y": {
+      "kind": "text",
+      "lead": "트럼프가 연준을 미국의 ‘가장 크고 가장 위험한 적’이라고 말했습니다.",
+      "news": [
+       [
+        "Trump says Federal Reserve is the 'biggest and most dangerous enemy' of the US",
+        "12.29 08:40",
+        "뉴스",
+        "https://news.google.com/rss/articles/CBMinAFBVV95cUxPSW9VWDRaVjBWaTlZeVZTd0tEaFJvaXVmdkI4X2hRenlaQzYzTHR2Z2IyYU5RaFN4N1RxanZmRUtUMkpGSzlVVXp1V2ZYV2syVXZJTEtZSFZVT0NYd3BWN2VlUGRLN2xqb3VyVGZ0ekhhR0Vha2tBTkNONUFYQnBfZHI4T2U2NzhWTkNkeW5rcW1wNFI2QVNhVmpUODHSAaIBQVVfeXFMTXprS1FCQUxHV0w4c2hjUkpvN2pDb0Q0UG93eVVSTEVPdDVMMG50OWQ1VC1GRVZWYk1mMlQyeUdKS0dVYm9kS3JZZVdoT20wVGpRUTZoUnJneFJYVV9yQ2hHUGFoQnJRek9fSHN0SlhZY3NWM1VoNEVRY0dNMmxiNE9OcFFjcndZWm82Y3dXbDVlOTJlUjh3N193THRRZzFtcTV3?oc=5"
+       ]
+      ]
+     }
     }
    ]
   },

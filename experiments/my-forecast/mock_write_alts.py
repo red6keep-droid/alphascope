@@ -225,6 +225,7 @@ function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el
    r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])+(w.unit||'')));box.appendChild(r);});
   if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));if(w.lg&&w.lg.push){var lg=el('div','mfx-y-lgd'),cs=el('span','cs');w.lg.forEach(function(x){var c=el('span','c'),q=el('i');q.style.background=x[0];c.appendChild(q);c.appendChild(document.createTextNode(x[1]));cs.appendChild(c);});lg.appendChild(cs);if(w.lgu)lg.appendChild(el('span','u','단위 : '+w.lgu));box.appendChild(lg);}else if(w.lg)box.appendChild(el('p','mfx-y-lg',w.lg));}
  if(w.kind==='steps'){if(w.st)box.appendChild(el('p','mfx-y-ttl',w.st));var ol=el('ol','mfx-y-steps');w.steps.forEach(function(x){var li=el('li',x[2]?'is-on '+(w.side||'dn'):'');li.appendChild(el('b','',x[0]));li.appendChild(el('span','',x[1]));if(x[2])li.appendChild(el('em','','지금'));ol.appendChild(li);});box.appendChild(ol);}
+ if(w.news){box.appendChild(el('p','mfx-y-ttl','이 일을 다룬 소식'));w.news.forEach(function(x){var d=el('div','mfx-y-n'),s=el('small');d.appendChild(el('p','',x[0]));s.appendChild(el('span','',x[1]));s.appendChild(el('i','',x[2]));var a=el('a','','원문');a.href=x[3];a.target='_blank';a.rel='noopener';s.appendChild(a);d.appendChild(s);box.appendChild(d);});}
  var dl=el('dl','mfx-y-rows');(w.rows||[]).forEach(function(r){var d=el('div');d.appendChild(el('dt','',r[0]));d.appendChild(el('dd','',r[1]));dl.appendChild(d);});box.appendChild(dl);
  if(w.note)box.appendChild(mk(w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
 function side(k){if(SIDE[k])return SIDE[k];var m=D.m[S.t]||[],r='';m.forEach(function(c){c.i.forEach(function(it){it.l.forEach(function(x){if((it.h?it.n:x.t)===k)r=x.s;});});});return r;}
@@ -718,18 +719,23 @@ CHAR_CSS = """<style>
 .mf-evx .mfx-c-t{flex:1;min-width:0;font-size:16px;line-height:24px;font-weight:400;}
 .mf-evx .mf-popi{margin-left:6px;vertical-align:-3px;color:#6B7280;}
 .news-pop-body .mfx-y{padding-top:10px;}
+.mfx-y-lead + .mfx-y-ttl{margin-top:16px;}
+.mfx-y-n{padding:8px 0;}
+.mfx-y-n p{margin:0 !important;font-size:16px;line-height:24px;color:#111;}
+.mfx-y-n small{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;line-height:20px;color:#6B7280;}
+.mfx-y-n small i{font-style:normal;font-size:12px;line-height:16px;padding:0 4px;border:1px solid #CBD5E1;border-radius:3px;}
+.mfx-y-n small a{color:#6B7280;text-decoration:underline;text-underline-offset:3px;}
 </style>"""
 
 
-def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
-    """가상 투자자 전망을 연 화면 — 근거 칸 = 전망과 같은 쪽 근거만 한 카드에(투자법 신호 + 글이 댄 재료), 그 아래 지난 기록(12-30 사용자: 상승 전망이면 상승 쪽 근거만).
-    반대쪽 재료는 전망 글 셋째 문단에 있다. 풀이 자료 = char_samples.json 의 trig_y · rec_y 칸, 팝업 그림 = 근거 풀이(whyUI)."""
+def ev_rows():
+    """근거 줄 그리는 것 한 벌 — (row, box, wrap). 가상 투자자 전망 · 회원 전망이 같이 쓴다. 줄마다 풀이(w)가 있으면 누를 때 팝업."""
     why = {}
 
     def row(day, text, lab="", w=None):
         """근거 한 줄 — 날짜 · 내용 · 바로 뒤 라벨. w(풀이)가 있으면 누를 때 테마 팝업(data-news-pop), 제목 = 그 줄 내용."""
         inner = ((f'<span class="mfx-c-n">{M.esc(day)}</span>' if day else "") + f'<span class="mfx-c-t">{M.esc(text)}'
-                 + (f' {M.src_pills(lab)}' if lab else "") + (M.POP_ICO if w else "") + "</span>")
+                 + (f' <span style="display:inline-block;white-space:nowrap;">{M.src_pills(lab)}{M.POP_ICO if w else ""}</span>' if lab else M.POP_ICO if w else "") + "</span>")   # 아이콘만 다음 줄로 떨어지지 않게 라벨과 한 덩이
         if not w:
             return f'<div class="mfx-c">{inner}</div>', ""
         w = dict(w)
@@ -741,19 +747,43 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
         return (f'<button type="button" class="mfx-c has-go" data-news-pop="mf-ev-{k}">{inner}</button>',
                 f'<div data-news-pop-body="mf-ev-{k}" data-news-pop-title="{M.esc(text)}" data-why="{k}" hidden></div>')
 
-    def evid(inv, past_li):
-        rows = [row(inv["trig_day"], inv["trig_t"], "", inv["trig_y"])] if (inv["trig_d"] == "up") == inv["up"] else []   # 신호가 전망과 반대쪽이면 근거로 싣지 않음
-        rows += [row(x["d"], x["t"], x["k"]) for x in M.same_side(inv)]
-        rec = M.rec_short(inv)
-        box = lambda rs: f'<div class="mf-ev-box">{"".join(r[0] for r in rs)}</div>' + "".join(r[1] for r in rs)   # noqa: E731
+    def box(rs):
+        return f'<div class="mf-ev-box">{"".join(r[0] for r in rs)}</div>' + "".join(r[1] for r in rs)
+
+    def wrap(inner):
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
-        past = f'<div class="mf-ev-h">{M.ev_head("clock", "지난 기록")}</div>{box([row("", rec, "", inv["rec_y"])])}' if rec else ""
-        html_ = f'<div class="mfx mf-evx">{box(rows)}{past}</div>'
+        html_ = f'<div class="mfx mf-evx">{inner}</div>'
         js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
               "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));"
               "document.querySelector('[data-news-pop=\"'+h.getAttribute('data-news-pop-body')+'\"]').addEventListener('click',function(){setTimeout(function(){document.querySelectorAll('.news-pop:not([hidden]) .mfx-y-chart *').forEach(function(x){if(x.scrollWidth>x.clientWidth+20&&/auto|scroll/.test(getComputedStyle(x).overflowX))x.scrollLeft=x.scrollWidth;});},0);});});})();</script>")   # 그래프는 가장 늦은 날부터 보이게
         return CSS + CHAR_CSS + html_ + js
+    return row, box, wrap
+
+
+def fact_page():
+    """회원 전망(SK하이닉스)을 연 화면 — 근거 줄을 누르면 그 줄의 실제 값 · 기준이 팝업으로(12-30 사용자). 풀이 자료 = fact_pops.json(12-02 기준 값, 손으로 확인해 적음)."""
+    pops = json.load(open(os.path.join(M.HERE, "fact_pops.json"), encoding="utf-8"))
+
+    def hook(fs, past):
+        row, box, wrap = ev_rows()
+        return wrap(box([row(l["d"], l["t"], l["k"], pops.get(l["t"])) for l in fs]) + f'<ul class="mf-facts">{past}</ul>')
+
+    M.FACT_HOOK = hook
+    M.open_page(M.FC[0], "전망을 연 화면", M.FC_CMTS)
+    M.FACT_HOOK = None
+
+
+def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
+    """가상 투자자 전망을 연 화면 — 근거 칸 = 전망과 같은 쪽 근거만 한 카드에(투자법 신호 + 글이 댄 재료), 그 아래 지난 기록(12-30 사용자: 상승 전망이면 상승 쪽 근거만).
+    반대쪽 재료는 전망 글 셋째 문단에 있다. 풀이 자료 = char_samples.json 의 trig_y · rec_y 칸, 팝업 그림 = 근거 풀이(whyUI)."""
+    def evid(inv, past_li):
+        row, box, wrap = ev_rows()
+        rows = [row(inv["trig_day"], inv["trig_t"], "", inv["trig_y"])] if (inv["trig_d"] == "up") == inv["up"] else []   # 신호가 전망과 반대쪽이면 근거로 싣지 않음
+        rows += [row(x["d"], x["t"], x["k"], x.get("y")) for x in M.same_side(inv)]
+        rec = M.rec_short(inv)
+        past = f'<div class="mf-ev-h">{M.ev_head("clock", "지난 기록")}</div>{box([row("", rec, "", inv["rec_y"])])}' if rec else ""
+        return wrap(box(rows) + past)
 
     M.EV_HOOK = evid
     nf = M.name_file
@@ -826,6 +856,7 @@ if __name__ == "__main__":
     page("d", "전망 글쓰기", "전망 글쓰기 과정")
     types_page()
     news_check_page()
+    fact_page()   # 회원 전망(SK하이닉스) — mock_my_forecast 가 그린 것 위에 팝업까지 다시 그림
     char_page("새벽수산시장")   # 종목 전망(봉차트 있음)
     char_page("연필깎는쌤", "가상 투자자 전망을 연 화면 (지수)", "open-char-index")   # 지수 전망(조건 = 선 그래프)
 

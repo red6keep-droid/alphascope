@@ -684,6 +684,7 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 
 
 EV_HOOK = None
+FACT_HOOK = None   # 회원 전망을 연 화면의 근거 칸(줄마다 팝업) — mock_write_alts.fact_page 가 넣는다
 
 
 POP_ICO = ('<svg aria-hidden="true" class="mf-popi" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'
@@ -723,9 +724,10 @@ def body_parts(f, full=False):
     fs = [] if inv else facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
     li = "".join(fact_li(l["d"], l["t"], l["k"]) for l in fs)
     n = n10(tgt, up, pct, days)
-    li += f'<li class="mf-past-li"><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
+    past = f'<li class="mf-past-li"><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
+    li += past
     why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary>{ev_head("news", "시나리오 근거")}{dk.fold_btn()}</summary>'
-               + (evidence(inv, li) if inv and inv.get("ev") else f'<ul class="mf-facts">{li}</ul>') + '</details>')
+               + (evidence(inv, li) if inv and inv.get("ev") else FACT_HOOK(fs, past) if full and FACT_HOOK else f'<ul class="mf-facts">{li}</ul>') + '</details>')
     fs_btn = ""   # 전체 화면 버튼은 봉차트 카드 안에 있다(12-30 — 줄 위 따로 버튼 뺌)
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
             + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
@@ -772,6 +774,7 @@ def other_block(tgt, fs):
 
 # 연 화면에만 — 제목 줄 = 투자자(그림 · 별명 · 라벨 · 자신감) · 글 제목 위 +20(12-30 사용자)
 ONE_CSS = """<style>
+.mf-react{margin-bottom:20px;}   /* 상승 · 하락 버튼 아래 +20(12-30 사용자) */
 .mf-list .mf-row > .mf-t{margin-top:0;}.mf-ttl{margin-top:32px;}
 .mf-hd{display:flex;align-items:center;gap:7px;min-width:0;}
 .mf-hd .cm-avatar{flex:none;display:inline-flex;width:32px;height:32px;border-radius:50%;overflow:hidden;}
@@ -794,7 +797,8 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-react{display:block;}
 .mf-sides{display:flex;flex-direction:row;justify-content:center;gap:32px;}   /* 가운데 · 누르는 자리 = 글자보다 좌우 16 넓고 높이 44(12-30 사용자) */
 .mf-side-b{gap:6px;min-height:44px;padding:0 16px;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}
-.mf-side-b .w{color:inherit;font-family:inherit;margin:0;}
+.mf-side-b > span[aria-hidden]{width:26px !important;height:26px !important;margin:0;}.mf-side-b > span[aria-hidden] svg{width:14px;height:14px;}   /* 아이콘 22 → 26(20% 크게, 12-30 사용자) */
+.mf-side-b .w{position:relative;top:1px;color:inherit;font-family:inherit;margin:0;}   /* 글자꼴이 달라 한글이 숫자보다 1 위로 뜸 → 아이콘 · 글자 · 숫자 가운데를 맞춤 */
 .mf-side-b[aria-pressed="true"][data-side="up"],.mf-side-b[aria-pressed="true"][data-side="up"] :is(.w,.n){color:#D93025;}
 .mf-side-b[aria-pressed="true"][data-side="dn"],.mf-side-b[aria-pressed="true"][data-side="dn"] :is(.w,.n){color:#1A73E8;}
 .mf-side-b:active{opacity:.6;}
@@ -803,7 +807,7 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-sec .mf-oc-h h2 img{flex:none;vertical-align:0 !important;}
 .mf-oc-n{flex:none;margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;font-size:14px;line-height:20px;font-weight:700;}
 .mf .mf-ors{list-style:none;margin:6px 0 0;padding:0;}
-.mf-ors li + li{border-top:1px solid #E2E8F0;}   /* 줄 사이 가로 구분선(12-30 사용자) */
+.mf-ors li{border-top:1px solid #E2E8F0;}   /* 첫 줄 위 · 줄 사이 가로 구분선(12-30 사용자) */
 .mf-facts li{align-items:baseline;gap:8px;padding:6px 0;border-top:0;font-size:16px;line-height:24px;color:#111;}   /* 회원 전망의 근거 줄 = 가상 투자자 전망과 같은 꼴 */
 .mf-facts small{width:38px;font-size:14px;line-height:20px;}
 .mf-facts li span span{flex:none;}
