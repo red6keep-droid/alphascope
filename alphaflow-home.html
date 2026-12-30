@@ -1126,6 +1126,8 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
     <div class="eb-viewport"><div class="eb-track" data-hook="event-slides"></div></div>
     <div class="eb-dots" data-hook="event-dots"></div>
   </section>
+  <!-- PC = 시황 배너 · 일정 띠를 그리기 전에 한 칸(.pc-hero)으로 — 나중에 감싸면 아래 카드가 밀린다. 폭이 바뀔 때 풀고 감싸기는 pc-layout.js -->
+  <script>(function () { if (!window.matchMedia || !window.matchMedia('(min-width: 901px)').matches) return; var c = document.getElementById('cm-banner'), e = document.getElementById('event-banner'), h = document.createElement('div'); h.className = 'pc-hero'; c.parentNode.insertBefore(h, c); h.appendChild(c); h.appendChild(e); })();</script>
   <section class="briefing" aria-labelledby="briefing-title">
     <!-- 홈 맨 위 '미국 증시 데일리 브리핑 — 날짜' 줄은 두지 않는다 — 리포트 제목마다 발행 날짜 -->
     <div class="briefing-body">

@@ -903,9 +903,14 @@ __PC_LAYOUT_CSS__
     <b:class cond='data:view.isArchive' name='archive-view'/>
     <b:class cond='data:view.isLabelSearch' name='label-view'/>
     <b:class cond='true' name='pc-menu-right'/>
+    <b:comment>PC 배치 표시를 처음부터 — 메뉴 스크립트(페이지 맨 끝)가 붙이면 다 그린 뒤 배치가 통째로 바뀌어 밀린다. 블로거 레이아웃 편집 화면은 뺀다</b:comment>
+    <b:class cond='!data:view.isLayoutMode' name='has-bar'/>
     <b:class cond='!(data:view.isHomepage or (data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;))' name='no-dashboard'/>
     <b:attr cond='data:view.isHomepage' name='data-home-mkt' value='us'/>
     <b:attr cond='data:view.isPage and data:view.title == &quot;__KR_HOME_TITLE__&quot;' name='data-home-mkt' value='kr'/>
+
+    <!-- PC 세로 스크롤바 폭(sbw)을 그리기 전에 — 값은 pc-layout.js 가 다시 맞춘다 -->
+    <script>(function () { if (!window.matchMedia || !window.matchMedia('(min-width: 901px)').matches) return; var t = document.createElement('div'); t.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow:scroll'; document.body.appendChild(t); document.documentElement.style.setProperty('--sbw', (t.offsetWidth - t.clientWidth) + 'px'); document.body.removeChild(t); })();</script>
 
     <!-- 폰 상세 페이지 = 로고 줄 없이 연다(위 CSS nf-head-wait). 제목 줄 스크립트가 끝나면 떼고, 그 스크립트가 멈춰도 load 때 떼어 로고 줄 · 메뉴가 돌아온다 -->
     <script>(function () { var d = document.documentElement; if (!document.body.classList.contains('item-view') || !window.matchMedia) return; if (!window.matchMedia('(max-width: 680px)').matches) return; d.classList.add('nf-head-wait'); window.addEventListener('load', function () { d.classList.remove('nf-head-wait'); }); })();</script>

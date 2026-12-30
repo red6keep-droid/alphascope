@@ -312,7 +312,7 @@
   var meIcons = ['.menu-alert', '.menu-set', '.menu-out'].map(function (s) { return menu.querySelector(s); }).filter(Boolean);   /* 알림 · 설정 · 로그아웃 */
   if (me) me.parentNode.insertBefore(mark, me);
   /* 홈 시황 배너 + 뉴스 띠 = PC 격자에서 한 칸 — 감싸기(.pc-hero), 900 이하로 돌아오면 풀어 원래 자리(폰 · 태블릿 규칙이 `.home-cards > .cm-wide` 를 쓴다) */
-  var hc = document.querySelector('.home-cards'), cw = document.getElementById('cm-banner'), eb = document.getElementById('event-banner'), hero = null;
+  var hc = document.querySelector('.home-cards'), cw = document.getElementById('cm-banner'), eb = document.getElementById('event-banner'), hero = cw && cw.closest('.pc-hero');   /* PC 로 열면 배너 바로 뒤 스크립트(alphaflow-home.html)가 먼저 감싸 둔다 */
   function heroPlace() {
     if (!hc || !cw || cw.parentNode !== hc && !hero) return;
     if (pc.matches) {
