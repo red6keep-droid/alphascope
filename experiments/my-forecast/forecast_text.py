@@ -76,7 +76,8 @@ def check_text(f, title, text):
     why += turned(f, rest)
     if not any(set(numbers(x)) & set(numbers(rest.split("\n\n")[-1])) for x in f["other"] if numbers(x)) and f["other"]:
         why.append("셋째 문단에 반대로 볼 수치가 없음")
-    if f["nm"].split("(")[0].split(" ")[0] not in title:
+    head = f["nm"].split("(")[0].split(" ")       # 업종 펀드(`미국 기술 업종 펀드(XLK)`)는 이름이 길어 업종 이름이나 코드만 있어도 된다
+    if head[0] not in title and not ("(" in f["nm"] and (head[1] in title or f["code"] in title)):
         why.append("제목에 대상 이름이 없음")
     return why
 
