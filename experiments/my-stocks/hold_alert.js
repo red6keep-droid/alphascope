@@ -47,19 +47,25 @@ window.NFHoldAlert = function (K, X, HD, S) {
     return h ? '<div data-top-alerts style="margin:0 0 10px;' + K.box + 'padding-top:6px;padding-bottom:6px;">' + h + '</div>' : '';
   }
   function favMs(m) { var ms = order().filter(function (o) { return S.H().h.some(function (x) { return x.m === o; }); }); return [m].concat(m === ms[0] ? ['kr', 'us'].filter(function (o) { return ms.indexOf(o) < 0; }) : []); }   // 관심 투자자 거래를 싣는 탭 = 그 시장 탭, 보유 종목이 없는 시장의 거래는 첫 탭에
-  function akey(m) { return S.H().h.filter(function (x) { return x.m === m; }).map(function (x) { return alerts(x).map(function (a) { return x.t + a[0]; }).join('+'); }).filter(Boolean).concat(eventKeys(m), S.fav ? S.fav.keys(favMs(m)) : []).join(','); }
-  function seenKey(m) { try { return localStorage.getItem(S.seen + m); } catch (e) { return ''; } }
-  /* 사흘 앞 일정이 있거나 관심 투자자가 그날 거래했으면 종을 누르지 않아도 그 글 줄만 펼쳐 둔다 — 종을 눌러 끄면 닫히고, 그날 것은 다시 저절로 펼치지 않는다 */
-  function soon(m) { return eventKeys(m).length || (S.fav && S.fav.keys(favMs(m)).length) || S.H().h.some(function (x) { return x.m === m && alerts(x).some(function (a) { return a[2]; }); }); }
-  function favOpen(m) { return BELL[m] == null ? !!(soon(m) && seenKey(m) !== akey(m)) : BELL[m]; }
+  /* 본 것 = 알림 하나마다 따로 이 브라우저에 적는다(뉴스가 새로 붙어도 이미 본 일정은 본 것으로 남게).
+     종을 누르면 그 탭의 알림 전부, 저절로 펼쳐진 일정은 화면에 나온 것만으로 본 것 — 다음에 열 때는 닫혀 있고 숫자에도 안 든다. 지금 화면의 열림 · 숫자는 처음 읽은 기록(SEEN)으로 정해 보는 도중에 닫히지 않는다 */
+  var SEEN = {};
+  function groups(m) { return S.H().h.filter(function (x) { return x.m === m; }).map(function (x) { return alerts(x).map(function (a) { return { k: x.t + a[0], soon: !!a[2] }; }); }).concat(eventKeys(m).concat(S.fav ? S.fav.keys(favMs(m)) : []).map(function (k) { return [{ k: k, soon: true }]; })).filter(function (g) { return g.length; }); }   // 묶음 하나 = 종 숫자 1(종목 하나 · 일정 하나)
+  function stored(m) { var v = ''; try { v = localStorage.getItem(S.seen + m) || ''; } catch (e) {} try { var j = JSON.parse(v); return Array.isArray(j) ? j : []; } catch (e) { return v.split(/[,+]/).filter(Boolean); } }   // 목록이 아니면 쉼표로 이어 적던 앞 꼴
+  function save(m, ks) { try { localStorage.setItem(S.seen + m, JSON.stringify(ks)); } catch (e) {} }
+  function fresh(m) { var o = SEEN[m] || (SEEN[m] = stored(m)); return function (a) { return o.indexOf(a.k) < 0; }; }
+  function flat(m) { return [].concat.apply([], groups(m)); }
+  /* 사흘 앞 일정이나 관심 투자자의 예정 주문 가운데 아직 안 본 것이 있으면 종을 누르지 않아도 그 글 줄만 펼쳐 둔다 */
+  function favOpen(m) { return BELL[m] == null ? flat(m).filter(fresh(m)).some(function (a) { return a.soon; }) : BELL[m]; }
   function shown(x) { var a = alerts(x); return BELL[x.m] == null && favOpen(x.m) ? a.filter(function (i) { return i[2]; }) : a; }
   function bell(m) {
-    var k = akey(m); if (!k) return '';
-    var seen = seenKey(m);
-    var h = K.bell.replace(/__N__/g, k.split(',').length).replace('__ON__', favOpen(m));
-    return seen === k ? h.replace(/<b>.*?<\/b>/, '') : h;
+    var g = groups(m); if (!g.length) return '';
+    var n = g.filter(function (i) { return i.some(fresh(m)); }).length, on = favOpen(m);
+    if (on && BELL[m] == null) { var o = stored(m), add = flat(m).filter(function (a) { return a.soon && o.indexOf(a.k) < 0; }).map(function (a) { return a.k; }); if (add.length) save(m, o.concat(add)); }
+    var h = K.bell.replace(/__N__/g, n || g.length).replace('__ON__', on);
+    return n ? h : h.replace(/<b>.*?<\/b>/, '');
   }
-  function toggle(m) { BELL[m] = !favOpen(m); try { localStorage.setItem(S.seen + m, akey(m)); } catch (e) {} }
+  function toggle(m) { BELL[m] = !favOpen(m); SEEN[m] = flat(m).map(function (a) { return a.k; }); save(m, SEEN[m]); }
   function load() { return schedule().then(function (s) { SCH = s; }); }
   return { dday: dday, earn: earn, SOON: SOON, dn: dn, mdw: mdw, popBody: popBody, schedule: schedule, load: load, shown: shown, open: favOpen, bell: bell, top: topBox, toggle: toggle };
 };
