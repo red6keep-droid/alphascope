@@ -31,6 +31,7 @@ QUICK_INLINE = ("import shutil, subprocess, sys, tempfile, os; src = 'experiment
 
 # (묶음 이름, 명령) — 명령은 저장소 맨 위에서 돈다
 JOBS = [
+    ("내 전망 · 투자자 전망", ["experiments/my-forecast/publish_forecast_page.py", "--mock"]),
     ("전체 메뉴", ["experiments/home-split/mock_menu_tidy.py"]),
     ("오늘의 Newfact 날짜별 페이지", ["experiments/news-posts/mock_kr_facts_page.py"]),
     ("오늘의 Newfact 미국 날짜별 페이지", ["experiments/news-posts/mock_us_facts_page.py"]),   # 팝업 다섯 줄 = --state 없으면 홈 news.json 줄 · 사실 한 줄   # 발행 = publish_kr_facts_page.py(같은 build) · --past 없으면 `어제 n건` 만 빠짐

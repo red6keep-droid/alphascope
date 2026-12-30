@@ -259,7 +259,7 @@ def kit(mock):
     arrow = lambda path: f'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'  # noqa: E731
     pop = fc_pop
     clip = re.search(r"var CLIP='(.*?)';", WR.JS).group(1)
-    k = {"two": mock, "habit": habit_parts(), "here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "", "why": PUB if mock else "",
+    k = {"habit": habit_parts(), "here": here, "data": PUB if mock else "https://board.newfact.app/", "n10": PUB if mock else "", "why": PUB if mock else "",
          "up": dk.UP, "down": dk.DOWN, "multi": dk.MULTI, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "badge": dk.BADGE_COLORS, "tip": dk.tip("%T%"),
          "face": M.AV if mock else IMG + "board/avatars/", "people": M.CHAR_PAGE if mock else "/p/investors.html", "crown": M.mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"'),
          "index": {c: n for _, c, n in INDEX}, "indexOrder": [[m, c] for m, c, _ in INDEX], "sector": {"us": S.ETF["us"], "kr": {**S.ETF["kr"], **S.GROUP}}, "hot": HOT, "quick": QUICK, "pickMax": M.PICK_MAX,
@@ -272,7 +272,7 @@ def kit(mock):
          "whyFace": {"up": "../../comments/output/stickers/c_up_tablet.webp", "dn": "../../comments/output/stickers/c_down_middle.webp"}, "clip": clip,
          "thumb": {"up": M.mc.UP_ICON, "down": M.mc.DOWN_ICON},
          "asker": {k: UPS.format(n) for k, n in ASKER.items()},
-         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here if mock else None), mock), "wait": empty("불러오는 중입니다"),
+         "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here), mock), "wait": empty("불러오는 중입니다"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
                   "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", [KEEP, "등록하시면 모두에게 공개됩니다."], "등록"),
                   "report": pop("report", "이 전망을<br>신고할까요?", "mid_explain", ["신고가 3번 쌓이면 자동으로 가려집니다."], "신고")},

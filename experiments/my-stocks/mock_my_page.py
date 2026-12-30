@@ -1077,7 +1077,7 @@ FC_HERO = ("my_fc_hero_3", "#E2EADD")   # 상단 판 그림 = 들판 위 첫 장
 
 def fc_empty(write=None, see=None):
     """see = 투자자 전망 주소 — 주면 큰 버튼 아래에 `투자자 전망 보기`, 그 아래 점선 없이 바로 그림 카드 구획.
-    write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(셋째 카드 · `누가 보나요` 둘째 문장)를 뺀다.
+    write = 발행 페이지(my-forecast/publish_forecast_page.py)의 글쓰기 주소 — 주면 아직 열지 않은 성적표 이야기(`누가 보나요` 둘째 문장)를 뺀다.
     로그인 안 함 · 아직 쓴 시나리오 없음 — 보유 종목 빈 화면 · 모의투자 시작 전과 같은 차례:
     상단 판(들판 위 첫 장 그림 · 큰 제목 · 보조 문장 · `내 전망 시나리오 쓰기`, 버튼 아래 작은 줄 없음) → 그림 카드 `쓰면 이런 게 좋아요`(앞 나침반 38)
     → 걸음 줄 `이렇게 써 보세요`(앞 메모 아이콘 · 제목 아래 여백 15 더함 · 원 아이콘 연한 주황) → 회색 판 묻고 답하기 `쓰기 전에 궁금한 것`(앞 물음표 아이콘). 구획마다 꼴을 달리한다(12-21 사용자).
@@ -1089,13 +1089,12 @@ def fc_empty(write=None, see=None):
     if see:
         btn += hero_link("투자자 전망 보기", f'href="{see}"')
     btn = btn.replace("width:60%;", "width:60%;min-width:220px;")   # 좁은 폰(360)에서도 `쓰기`가 끊기지 않게
-    get = [None if write and i == 2 else x for i, x in enumerate(FC_GET)]
     asks = [(q, a.replace(" 성적표는 공개를 켜야 다른 회원에게 보입니다.", "") if write else a) for q, a in FC_ASK]
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
                       '전망 시나리오를 맞춰 가며<br>내 <span style="color:#EA580C;">투자 감각</span>을 키워 보세요!', btn,   # 보조 문장 강조 = `투자 감각` 주황(큰 제목 강조와 같은 색)
                       family="my_fc_title", bleed_top=0, sticky=True)
             + cards_part("쓰면 이런 게 좋아요", prop_icon("p_compass", 38),   # 제목 앞 = 나침반 소품, 다른 제목 아이콘(36)보다 5% 크게
-                          get, MY_IMG, "my_fc_get", FC_GET_SIZE, line=not see)
+                          FC_GET, MY_IMG, "my_fc_get", FC_GET_SIZE, line=not see)
             + steps_part("전망 시나리오 이렇게 써 보세요", "memo", FC_HOW, FC_HOW_ICON, 14 + 15, STEP_TINT)
             + qa_part("쓰기 전에 궁금한 것", asks)
             + '<div style="height:12px;"></div>')
