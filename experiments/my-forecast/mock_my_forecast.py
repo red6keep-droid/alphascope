@@ -770,8 +770,8 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-sides{display:flex;flex-direction:row;justify-content:center;gap:32px;}   /* 가운데 · 누르는 자리 = 글자보다 좌우 16 넓고 높이 44(12-30 사용자) */
 .mf-side-b{gap:6px;min-height:44px;padding:0 16px;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}
 .mf-side-b .w{color:inherit;font-family:inherit;margin:0;}
-.mf-side-b[aria-pressed="true"][data-side="up"],.mf-side-b[aria-pressed="true"][data-side="up"] .n{color:#D93025;}
-.mf-side-b[aria-pressed="true"][data-side="dn"],.mf-side-b[aria-pressed="true"][data-side="dn"] .n{color:#1A73E8;}
+.mf-side-b[aria-pressed="true"][data-side="up"],.mf-side-b[aria-pressed="true"][data-side="up"] :is(.w,.n){color:#D93025;}
+.mf-side-b[aria-pressed="true"][data-side="dn"],.mf-side-b[aria-pressed="true"][data-side="dn"] :is(.w,.n){color:#1A73E8;}
 .mf-side-b:active{opacity:.6;}
 .mf-oc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;}
 .mf-sec .mf-oc-h h2{display:flex;align-items:center;margin:0;min-width:0;font-size:18px !important;line-height:26px !important;white-space:nowrap;}   /* 로고 + 글자 = 위 대상 이름 줄과 같은 크기 */
