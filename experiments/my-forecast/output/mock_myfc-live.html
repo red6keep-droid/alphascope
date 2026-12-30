@@ -2752,6 +2752,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .cc-one .cc-card{flex-basis:100%;}
 .cc-head{display:flex;align-items:center;gap:7px;min-height:24px;}
 .cc-head .cm-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;}
+.cc-head .cm-avatar{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;overflow:hidden;}   /* 토론방 맨 위 카드는 .comments 밖이라 테마의 그림 값(24 원)을 못 받음 → 그림이 줄 위쪽에 붙음. 여기서 같은 값을 준다 */
+.cc-head .cm-avatar img{display:block;width:24px;height:24px;transform:scale(1.06);}
+.cc-head .cm-avatar.is-owner{background:#fff;border:1px solid #E2E8F0;box-sizing:border-box;}
 .cc-date{margin-left:auto;flex:none;font-family:var(--num);font-size:12px;line-height:18px;color:#7A7A7A;font-variant-numeric:normal;}
 .cc-title{margin:8px 0 0;font-size:16px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cc-new{display:inline-block;margin:0 5px 0 0;padding:0 5px;border-radius:4px;background:#DD0000;color:#fff;font-family:var(--num);font-size:11px;line-height:17px;font-weight:700;vertical-align:2px;}
