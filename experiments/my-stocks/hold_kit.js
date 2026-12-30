@@ -74,7 +74,7 @@ window.NFHold = function (K, X, NC, R, S) {
   function hit(x, j) {   // 찾은 종목 한 줄(누르면 data-pick = 시장 + 코드)
     return '<button type="button" data-pick="' + x.m + esc(x.t) + '" style="display:flex;align-items:center;width:100%;padding:10px 12px;background:#fff;border:0;' + (j ? 'border-top:1px solid #F1F5F9;' : '') + 'text-align:left;cursor:pointer;font:inherit;font-size:16px;line-height:24px;color:#111;">' + logo(x, 22, 6) + '<b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(name(x)) + '</b><span style="flex:none;margin-left:auto;padding-left:10px;font-size:14px;color:' + NOTE + ';">' + (x.m === 'us' ? '미국' : '한국') + ' · ' + esc(x.t) + '</span></button>';
   }
-  /* 맨 위 카드 + 비중 막대 — 총 자산(주식 + 현금) → 평가 손익(보유 종목의 매수 금액 대비) · 매수 금액 → 나라별 → 현금. MY · 모의투자 · 가상 투자자의 두 지갑이 모두 같은 꼴 · o {total 지금 금액, cash, loan, fresh 아직 주문 전, name · icon 카드 이름과 그 앞 아이콘(가상 투자자의 두 지갑을 가르는 말 — 없으면 총 자산)} = 모의투자 쪽(현금이 지갑에서 옴). fresh = 주황 카드 · 빨간 금액, 비중 막대 없음 */
+  /* 맨 위 카드 + 비중 막대 — 총 자산(주식 + 현금) → 평가 손익(보유 종목의 매수 금액 대비) · 매수 금액 → 나라별 → 현금. MY · 모의투자 · 가상 투자자의 두 지갑이 모두 같은 꼴 · o {total 지금 금액, cash, loan, fresh 아직 주문 전, name 카드 이름(가상 투자자의 모의투자 지갑 = 모의투자 자산 — 없으면 총 자산)} = 모의투자 쪽(현금이 지갑에서 옴). fresh = 주황 카드 · 빨간 금액, 비중 막대 없음 */
   function grand(o) {
     var P = priced(), T = { us: [0, 0, 0], kr: [0, 0, 0] };
     P.forEach(function (x) { var t = T[x.m]; t[0] += krw(x.m, x.q * x.a); t[1] += krw(x.m, x.q * row(x).p); t[2]++; });
@@ -95,7 +95,7 @@ window.NFHold = function (K, X, NC, R, S) {
     h += (h ? rule : '') + main('현금', wonH(cash, 15));   // 현금 = 맨 아래. 비중은 바로 아래 막대에 있어 적지 않는다
     if (o && o.loan) h += cell('빌린 금액', wonH(o.loan, 15));
     // 이름이 길어(모의투자 자산) 좁은 화면에서 금액이 한 줄에 안 들어가면 금액이 아랫줄 오른쪽으로 내려간다 — 카드 밖으로 밀리지 않게
-    var top = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">' + (o && o.name ? (o.icon || '') + o.name : '총 자산') + '</span><span style="display:inline-flex;align-items:center;white-space:nowrap;margin-left:auto;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (df > 0 || fresh ? UP : df < 0 ? DN : '#111') + ';">' + wonH(all, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
+    var top = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;"><span style="font-size:17px;line-height:24px;font-weight:700;color:#111;white-space:nowrap;padding-left:3px;">' + (o && o.name || '총 자산') + '</span><span style="display:inline-flex;align-items:center;white-space:nowrap;margin-left:auto;"><span style="font-size:21px;line-height:28px;font-weight:800;color:' + (df > 0 || fresh ? UP : df < 0 ? DN : '#111') + ';">' + wonH(all, 21, 4) + '</span>' + K.efold[kind] + '</span></div>';
     var card = '<div data-cards="1">' + K.dcard[kind].replace('%T%', function () { return '<details data-acc="1" data-grand="1"' + (flag(GK) ? '' : ' open') + '><summary style="list-style:none;cursor:pointer;display:block;">' + top + '</summary><div style="' + RG + 'column-gap:5px;margin:6px 0 0;">' + h + '</div></details>'; }) + '</div>';
     return card + (fresh ? '' : weight(T.us[1], T.kr[1], cash));
   }
