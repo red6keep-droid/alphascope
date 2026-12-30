@@ -81,11 +81,11 @@
     var li = (e.trig ? fact(e.trig.d, e.trig.t, '') : '') + (e.same || []).map(function (x) { return fact(x.d, x.t, x.k); }).join('');
     return (li ? '<ul class="mf-facts">' + li + '</ul>' : '') + (e.rec ? '<div class="mf-ev-h">' + K.evHead.clock + '</div><p class="mf-ev-p">' + esc(e.rec) + '</p>' : '');
   }
-  function basis(f, name, open) {   /* 시나리오 근거 — 회원 = 고른 이유(우리 기록의 글) + 맨 아래 과거 기록 · 가상 투자자 = 근거 파일(e/전망번호.json, 펼칠 때 받음) */
+  function basis(f, name) {   /* 시나리오 근거(연 화면에만) — 회원 = 고른 이유(우리 기록의 글) + 맨 아래 과거 기록 · 가상 투자자 = 근거 파일(e/전망번호.json, 펼칠 때 받음) */
     var li = (f.why || []).map(function (w) { return fact(w.d, w.t, ''); }).join('')
       + (f.n == null || f.char ? '' : '<li class="mf-past-li"><span>과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, name) + '</span></li>');
     var box = f.char ? '<div data-fc-ev="' + esc(f.id) + '"></div>' : li && '<ul class="mf-facts">' + li + '</ul>';
-    return box && '<details class="mf-fold' + (f.char ? ' is-ev' : '') + '" data-acc="1"' + (open ? ' open' : '') + (f.char ? ' hidden' : '') + '><summary>' + K.evHead.news + K.fold + '</summary>' + box + '</details>';
+    return box && '<details class="mf-fold' + (f.char ? ' is-ev' : '') + '" data-acc="1" open' + (f.char ? ' hidden' : '') + '><summary>' + K.evHead.news + K.fold + '</summary>' + box + '</details>';
   }
   function evids(root) {   /* 가상 투자자 전망의 근거 파일 — 없으면(옛 전망 · 못 올린 날) 근거 칸을 두지 않는다 */
     $$('[data-fc-ev]', root).forEach(function (box) {
@@ -105,7 +105,7 @@
       + (link ? '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (hit ? tag : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>' : '')
       + title(f, i, link) + (card ? '' : win(f))
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
-      + basis(f, i.name, !link) + thumbs(f)
+      + (link ? '' : basis(f, i.name)) + thumbs(f)
       + (link ? '' : '<div class="fc-report"><button type="button" data-fc-report="' + esc(f.id) + '">신고</button></div>') + '</div></li>';
   }
   function avatars() { X.until(function () { return W.NFBoard; }).then(function (b) { $$('[data-fc-ava]').forEach(function (i) { i.src = b.avatar({ nick: i.getAttribute('data-fc-ava') }); }); }, function () {}); }   // 그림을 고르지 않은 회원 = 댓글과 같은 그림
@@ -130,7 +130,7 @@
   // ---------------------------------------------------------------- 누르기 · 창
   R.addEventListener('click', function (e) {
     var t = e.target, g = t.closest('[data-fc-tog]'), rp = t.closest('[data-fc-report]'), h;
-    if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) { charts(li); counts(li); evids(li); } return; }
+    if (g) { var li = g.closest('.mf-row'), shut = li.classList.toggle('is-fold'); g.setAttribute('aria-expanded', !shut); g.setAttribute('aria-label', g.getAttribute('aria-label').replace(shut ? '접기' : '펼치기', shut ? '펼치기' : '접기')); if (!shut) { charts(li); counts(li); } return; }
     if (t.closest('.mf-react button')) { press(t.closest('.mf-react button')); return; }
     if (rp) { report(rp.getAttribute('data-fc-report')); return; }
     if (t.closest('a,button,[data-tip],.mf-candle,.mf-fold')) return;

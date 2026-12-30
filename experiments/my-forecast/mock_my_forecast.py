@@ -718,7 +718,7 @@ def evidence(inv, past_li):
 
 
 def body_parts(f, full=False):
-    """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 상승 · 하락 생각 버튼."""
+    """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(연 화면에만, 12-30 사용자) → 상승 · 하락 생각 버튼."""
     name, tgt, up, pct, days, until, st, why = f
     inv = INV.get(name)
     fs = [] if inv else facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
@@ -726,8 +726,8 @@ def body_parts(f, full=False):
     n = n10(tgt, up, pct, days)
     past = f'<li class="mf-past-li"><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
     li += past
-    why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary>{ev_head("news", "시나리오 근거")}{dk.fold_btn()}</summary>'
-               + (evidence(inv, li) if inv and inv.get("ev") else FACT_HOOK(fs, past) if full and FACT_HOOK else f'<ul class="mf-facts">{li}</ul>') + '</details>')
+    why_box = (f'<details class="mf-fold" data-acc="1" open><summary>{ev_head("news", "시나리오 근거")}{dk.fold_btn()}</summary>'
+               + (evidence(inv, li) if inv and inv.get("ev") else FACT_HOOK(fs, past) if FACT_HOOK else f'<ul class="mf-facts">{li}</ul>') + '</details>') if full else ""
     fs_btn = ""   # 전체 화면 버튼은 봉차트 카드 안에 있다(12-30 — 줄 위 따로 버튼 뺌)
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
             + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
@@ -794,6 +794,11 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-ttl + .mf-why{margin-top:0;}
 .mf-why.is-full,.mf-why.is-story{font-size:19px;line-height:35px;}   /* 강좌 본문 = 폰 19 · PC 16, 행간 35 */
 @media (min-width:768px){.mf-exp,.mf-ttl,.mf-why.is-full,.mf-why.is-story{font-size:16px;}}
+/* 목록 줄만 두 단계 작게 — `▲5%` 26 → 20, `이상 상승이 예상됩니다` 폰 19 → 17 · PC 16 → 14. 연 화면은 그대로(12-30 사용자) */
+.mf-row[data-href] .mf-big .mf-dir{font-size:20px;line-height:26px;}
+.mf-row[data-href] .mf-big .mf-dir [data-tri]{font-size:%TRI%px !important;}
+.mf-row[data-href] .mf-exp{font-size:17px;line-height:31px;}
+@media (min-width:768px){.mf-row[data-href] .mf-exp{font-size:14px;line-height:30px;}}
 .mf-react{display:block;}
 .mf-sides{display:flex;flex-direction:row;justify-content:center;gap:32px;}   /* 가운데 · 누르는 자리 = 글자보다 좌우 16 넓고 높이 44(12-30 사용자) */
 .mf-side-b{gap:6px;min-height:44px;padding:0 16px;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}
@@ -815,7 +820,7 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-or .mf-who{flex:1;min-width:0;}
 .mf-or-b{flex:none;font-size:15px;line-height:22px;color:#333;white-space:nowrap;}
 .mf-or-b b{font-size:16px;}
-</style>"""
+</style>""".replace("%TRI%", str(dk.tri_px(20)))
 
 
 # 좋아요 · 싫어요 누름(목업) — 댓글 목업과 같은 꼴 · 같은 튀어 오름, 둘 중 하나만
