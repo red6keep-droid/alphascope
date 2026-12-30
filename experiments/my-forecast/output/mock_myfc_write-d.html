@@ -2450,7 +2450,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
 .mf-who .mf-nm{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111;text-decoration:none;}
 .mf-who .mf-st{margin-left:auto;flex:none;}
 .mf-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;}
-.mf-t b{font-size:18px;line-height:26px;font-weight:700;color:#111;}
+.mf-t b{font-size:16px;line-height:24px;font-weight:700;color:#111;}   /* 로고 35 · 사이 11 · 종목명 16/24 = 홈 화면 종목 줄(.home-cards)과 같게(12-30 사용자) */
 .mf-dir{font-size:16px;line-height:24px;font-weight:700;}
 .mf-up{color:#D93025;}.mf-dn{color:#1A73E8;}
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
@@ -2873,6 +2873,7 @@ function whyUI(t){var w=D.why[t],box=el('div','mfx-y');if(!w){box.appendChild(el
    r.appendChild(el('span','',b[0]));r.appendChild(tr);r.appendChild(el('em','',num(b[1])+(w.unit||'')));box.appendChild(r);});
   if(w.line)box.appendChild(el('p','mfx-y-lg','점선 = '+w.line[1]));if(w.lg&&w.lg.push){var lg=el('div','mfx-y-lgd'),cs=el('span','cs');w.lg.forEach(function(x){var c=el('span','c'),q=el('i');q.style.background=x[0];c.appendChild(q);c.appendChild(document.createTextNode(x[1]));cs.appendChild(c);});lg.appendChild(cs);if(w.lgu)lg.appendChild(el('span','u','단위 : '+w.lgu));box.appendChild(lg);}else if(w.lg)box.appendChild(el('p','mfx-y-lg',w.lg));}
  if(w.kind==='steps'){if(w.st)box.appendChild(el('p','mfx-y-ttl',w.st));var ol=el('ol','mfx-y-steps');w.steps.forEach(function(x){var li=el('li',x[2]?'is-on '+(w.side||'dn'):'');li.appendChild(el('b','',x[0]));li.appendChild(el('span','',x[1]));if(x[2])li.appendChild(el('em','','지금'));ol.appendChild(li);});box.appendChild(ol);}
+ if(w.news){box.appendChild(el('p','mfx-y-ttl','이 일을 다룬 소식'));w.news.forEach(function(x){var d=el('div','mfx-y-n'),s=el('small');d.appendChild(el('p','',x[0]));s.appendChild(el('span','',x[1]));s.appendChild(el('i','',x[2]));var a=el('a','','원문');a.href=x[3];a.target='_blank';a.rel='noopener';s.appendChild(a);d.appendChild(s);box.appendChild(d);});}
  var dl=el('dl','mfx-y-rows');(w.rows||[]).forEach(function(r){var d=el('div');d.appendChild(el('dt','',r[0]));d.appendChild(el('dd','',r[1]));dl.appendChild(d);});box.appendChild(dl);
  if(w.note)box.appendChild(mk(w.note.replace(/`/g,'')));if(w.src)box.appendChild(el('p','mfx-y-src',w.src));return box;}
 function side(k){if(SIDE[k])return SIDE[k];var m=D.m[S.t]||[],r='';m.forEach(function(c){c.i.forEach(function(it){it.l.forEach(function(x){if((it.h?it.n:x.t)===k)r=x.s;});});});return r;}

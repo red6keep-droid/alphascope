@@ -136,7 +136,7 @@ CSS = """<style>""" + GRADE_ICON_CSS + """
 .mf-who .mf-nm{display:inline-flex;align-items:center;gap:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111;text-decoration:none;}
 .mf-who .mf-st{margin-left:auto;flex:none;}
 .mf-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;}
-.mf-t b{font-size:18px;line-height:26px;font-weight:700;color:#111;}
+.mf-t b{font-size:16px;line-height:24px;font-weight:700;color:#111;}   /* 로고 35 · 사이 11 · 종목명 16/24 = 홈 화면 종목 줄(.home-cards)과 같게(12-30 사용자) */
 .mf-dir{font-size:16px;line-height:24px;font-weight:700;}
 .mf-up{color:#D93025;}.mf-dn{color:#1A73E8;}
 .mf-when{margin:2px 0 0;font-family:var(--num);font-size:14px;line-height:20px;color:#6B7280;}
@@ -425,7 +425,7 @@ def title_line(f, fold=False):
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
     _, tgt, up, pct, days, until, st, _ = f
     exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
-    lg = dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""
+    lg = dk.ticker_logo(SYMS[tgt], 35).replace("margin-right:6px;", "margin-right:11px;") if tgt in SYMS else ""
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold
            else f'<span class="mf-st" style="margin-left:auto;flex:none;font-size:14px;line-height:20px;">{"" if st == "hit" else status(st)}<span class="mf-d">{written(f)}</span></span>')   # 연 화면 = 쓴 날짜를 이 줄 끝에
     return (f'<div class="mf-t"><b>{lg}<span class="mf-tn">{esc(tgt)}</span></b>{price_tag(tgt, INV.get(f[0]))}{tog}</div>'
@@ -767,7 +767,7 @@ def other_block(tgt, fs):
     """`SK하이닉스의 다른 전망` 제목 + 오른쪽 끝 `상승 2건 하락 2건` → 아래로 한 줄씩(12-30 사용자: 바로 아래 댓글이 미는 카드라 같은 카드로 하지 않음)."""
     n = [(nm, cls, sum(f[2] is u for f in fs)) for nm, cls, u in (("상승", "mf-up", True), ("하락", "mf-dn", False))]
     cnt = "".join(f'<span class="{cls}">{nm} {k}건</span>' for nm, cls, k in n if k)
-    return (f'<div class="mf-sec"><div class="mf-oc-h"><h2>{dk.ticker_logo(SYMS[tgt], 22) if tgt in SYMS else ""}{esc(tgt)}의 다른 전망</h2><span class="mf-oc-n">{cnt}</span></div>'
+    return (f'<div class="mf-sec"><div class="mf-oc-h"><h2>{dk.ticker_logo(SYMS[tgt], 35).replace("margin-right:6px;", "margin-right:11px;") if tgt in SYMS else ""}{esc(tgt)}의 다른 전망</h2><span class="mf-oc-n">{cnt}</span></div>'
             f'<ul class="mf-ors">{"".join(other_row(f) for f in fs)}</ul></div>'
             "<script>document.querySelectorAll('.mf-or').forEach(function(c){c.addEventListener('click',function(e){if(!e.target.closest('a'))location.href=c.dataset.href;});});</script>")
 
@@ -803,7 +803,7 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-side-b[aria-pressed="true"][data-side="dn"],.mf-side-b[aria-pressed="true"][data-side="dn"] :is(.w,.n){color:#1A73E8;}
 .mf-side-b:active{opacity:.6;}
 .mf-oc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;}
-.mf-sec .mf-oc-h h2{display:flex;align-items:center;margin:0;min-width:0;font-size:18px !important;line-height:26px !important;white-space:nowrap;}   /* 로고 + 글자 = 위 대상 이름 줄과 같은 크기 */
+.mf-sec .mf-oc-h h2{display:flex;align-items:center;margin:0;min-width:0;font-size:16px !important;line-height:24px !important;white-space:nowrap;}   /* 로고 + 글자 = 위 대상 이름 줄과 같은 크기 */
 .mf-sec .mf-oc-h h2 img{flex:none;vertical-align:0 !important;}
 .mf-oc-n{flex:none;margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;font-size:14px;line-height:20px;font-weight:700;}
 .mf .mf-ors{list-style:none;margin:6px 0 0;padding:0;}

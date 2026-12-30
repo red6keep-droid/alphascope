@@ -59,7 +59,7 @@
   }
   function title(f, i, fold) {
     var run = st(f) === 'run';
-    return '<div class="mf-t"><b>' + (i.row ? X.logo(f.code, i.row.lg, 22, 6) : '') + '<span class="mf-tn">' + esc(i.name) + '</span></b>' + price(f, i)
+    return '<div class="mf-t"><b>' + (i.row ? X.logo(f.code, i.row.lg, 35, 11) : '') + '<span class="mf-tn">' + esc(i.name) + '</span></b>' + price(f, i)
       + (fold ? '<button type="button" class="mf-tog" data-fc-tog aria-expanded="false" aria-label="' + esc(i.name) + ' 전망 펼치기">' + K.fold + '</button>'
         : '<span class="mf-st mf-st-t">' + (st(f) === 'hit' ? '' : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span>') + '</div>'
       + '<div class="mf-big"><span><span class="mf-dir ' + (up(f) ? 'mf-up' : 'mf-dn') + '">' + fill(K.tri, { A: up(f) ? '▲' : '▼' }) + f.pct + '%</span><span class="mf-exp"> 이상 ' + word(f) + (run ? '이 예상됩니다' : '을 예상했습니다') + '</span></span>'
@@ -226,7 +226,7 @@
         var xs = merge(b[0] && b[0].items, function (x) { return x.mkt === f.mkt && x.code === f.code; }).filter(function (x) { return x.id !== id && st(x) === 'run'; });
         xs.sort(function (x, y) { return (x.way === 'up' ? 0 : 1) - (y.way === 'up' ? 0 : 1); });   // 상승 쪽 먼저
         var i = info(f), cnt = [['상승', 'mf-up', 'up'], ['하락', 'mf-dn', 'down']].map(function (s) { var k = xs.filter(function (x) { return x.way === s[2]; }).length; return k ? '<span class="' + s[1] + '">' + s[0] + ' ' + k + '건</span>' : ''; }).join('');
-        var sec = xs.length ? '<div class="mf-sec"><div class="mf-oc-h"><h2>' + (i.row ? X.logo(f.code, i.row.lg, 22, 6) : '') + esc(i.name) + '의 다른 전망</h2><span class="mf-oc-n">' + cnt + '</span></div><ul class="mf-ors">'
+        var sec = xs.length ? '<div class="mf-sec"><div class="mf-oc-h"><h2>' + (i.row ? X.logo(f.code, i.row.lg, 35, 11) : '') + esc(i.name) + '의 다른 전망</h2><span class="mf-oc-n">' + cnt + '</span></div><ul class="mf-ors">'
           + xs.map(function (x) { return '<li class="mf-or" data-href="' + url('id=' + x.id) + '"><span class="mf-who">' + who(x) + '</span><span class="mf-or-b"><b class="' + (up(x) ? 'mf-up' : 'mf-dn') + '">' + fill(K.triSmall, { A: up(x) ? '▲' : '▼' }) + x.pct + '%</b> 이상 ' + word(x) + '</span></li>'; }).join('') + '</ul></div>' : '';
         put('<ul class="mf-list is-open">' + row(f, false) + '</ul>' + sec); charts(R); counts($('.mf-row', R)); evids(R);
         X.until(function () { return $('.post-title-label') || $('h3.post-title'); }).then(function (t) { t.innerHTML = '<span class="mf-hd">' + who(f) + conf(f) + '</span>'; avatars(); });   // 제목 줄 = 투자자(그림 · 별명 · 라벨 · 자신감)

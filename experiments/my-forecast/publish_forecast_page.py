@@ -45,7 +45,7 @@ KEEP = "결과를 보고 고치면 전망의 의미가 없어져서, 등록한 �
 QUICK = [("kr", "005930"), ("kr", "000660"), ("us", "NVDA")]
 CSS = """<style>
 .fc-none{margin:0;padding:44px 6px;text-align:center;font-size:16px;line-height:24px;color:#6B7280;}
-.fc-report{margin:14px 0 0;padding:10px 0 0;border-top:1px solid #E2E8F0;text-align:right;}
+.fc-report{margin:0;padding:0;text-align:right;}   /* 생각 버튼 아래 구분선 없음(12-30 사용자) */
 .fc-report button{min-height:32px;margin:0;padding:4px 2px;border:0;background:none;font:inherit;font-size:14px;line-height:20px;color:#6B7280;cursor:pointer;}
 html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mf-facts li span{word-break:keep-all;}
