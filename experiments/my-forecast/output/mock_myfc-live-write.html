@@ -3508,7 +3508,7 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mf-facts li span{word-break:keep-all;}
 .mfx-chat>[hidden]{display:none !important;}
 .mfx-row:not(.me) img.av{width:52px;height:52px;margin:-4px 0 0;border:0;border-radius:0;background:none;object-fit:contain;}
-.mfx-chat .mfx-row.mfx-opts{margin-top:-6px !important;}
+.mfx-row.mfx-opts{margin-top:-6px;}
 .mfx-row.mfx-opts img.av{height:1px;visibility:hidden;}
 .mfx-opts .mfx-bub{border:1px solid #CBD5E1;border-radius:4px 14px 14px 14px;background:#fff;font:inherit;font-size:16px;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mfx-opts .mfx-bub.is-on{border-color:#111;font-weight:700;}
@@ -3519,7 +3519,7 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .mfx-dots i:nth-child(2){animation-delay:.15s;}
 .mfx-dots i:nth-child(3){animation-delay:.3s;}
 .mfx-wait img.av{animation:mfxPop .32s cubic-bezier(.3,1.5,.5,1) both;}
-.mfx-say .col>*{transform-origin:0 0;animation:mfxPop .32s cubic-bezier(.3,1.4,.5,1) both;}
+.mfx-said .col>*{transform-origin:0 0;animation:mfxPop .32s cubic-bezier(.3,1.4,.5,1) both;}
 .mfx-mine img.av,.mfx-mine .col>*{transform-origin:100% 0;animation:mfxMine .34s cubic-bezier(.3,1.4,.5,1) both;}
 .mfx-st .mfx-bub,.mfx-st .mf-chip,.mfx-st .mfx-att-btn,.mfx-st .mf-find,.mfx-st textarea,.mfx-st .mf-send{animation:mfxUp .3s ease-out both;}
 .mfx-tap>*{pointer-events:none;}
@@ -4854,7 +4854,7 @@ window.NFKit = function (K) {
         return next(520);
       }
       r.classList.add('mfx-wait'); bub.insertAdjacentHTML('beforebegin', '<span class="mfx-dots" role="status" aria-label="입력 중"><i></i><i></i><i></i></span>'); follow(r);
-      setTimeout(function () { if (run !== RUN) return; $('.mfx-dots', r).remove(); r.classList.remove('mfx-wait'); r.classList.add('mfx-say'); next(380); }, Math.min(1100, 520 + bub.textContent.length * 9));
+      setTimeout(function () { if (run !== RUN) return; $('.mfx-dots', r).remove(); r.classList.remove('mfx-wait'); r.classList.add('mfx-said'); next(380); }, Math.min(1100, 520 + bub.textContent.length * 9));
     }
     function follow(r) { var bar = D.querySelector('.as-tabbar'), low = W.innerHeight - (bar ? bar.offsetHeight : 0) - 24, b = r.getBoundingClientRect().bottom; if (b > low) W.scrollBy({ top: b - low, behavior: STILL ? 'auto' : 'smooth' }); }
     function tap(b, f) {   /* 누른 답 — 눌린 답은 톡 튀고 나머지는 사라진 뒤 다음으로 */

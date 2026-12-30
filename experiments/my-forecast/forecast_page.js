@@ -322,7 +322,7 @@
         return next(520);
       }
       r.classList.add('mfx-wait'); bub.insertAdjacentHTML('beforebegin', '<span class="mfx-dots" role="status" aria-label="입력 중"><i></i><i></i><i></i></span>'); follow(r);
-      setTimeout(function () { if (run !== RUN) return; $('.mfx-dots', r).remove(); r.classList.remove('mfx-wait'); r.classList.add('mfx-say'); next(380); }, Math.min(1100, 520 + bub.textContent.length * 9));
+      setTimeout(function () { if (run !== RUN) return; $('.mfx-dots', r).remove(); r.classList.remove('mfx-wait'); r.classList.add('mfx-said'); next(380); }, Math.min(1100, 520 + bub.textContent.length * 9));
     }
     function follow(r) { var bar = D.querySelector('.as-tabbar'), low = W.innerHeight - (bar ? bar.offsetHeight : 0) - 24, b = r.getBoundingClientRect().bottom; if (b > low) W.scrollBy({ top: b - low, behavior: STILL ? 'auto' : 'smooth' }); }
     function tap(b, f) {   /* 누른 답 — 눌린 답은 톡 튀고 나머지는 사라진 뒤 다음으로 */
