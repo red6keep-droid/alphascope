@@ -1394,6 +1394,14 @@ body.item-view .post-body [data-report-stamp].has-share .title-share { width: 31
 body.item-view .post-body [data-report-stamp].has-share .title-share svg { width: 19px; height: 19px; }
 body.item-view .post-title-meta .post-title-basis { font-size: 13px; line-height: 19px; font-weight: 400; letter-spacing: 0; color: #6B7280; white-space: nowrap; }   /* 시황 해설 기준 날짜 = 제목 줄 오른쪽 · 공유 버튼 앞, 13/19 = 기준 상자 글씨 */
 body.detail-nav .navbar { display: none; }
+/* 폰 상세 페이지를 여는 동안(html.nf-head-wait = 맨 앞 스크립트가 붙이고, 제목 줄이 다 만들어지면 뗀다) — 로고 줄을 처음부터 숨기고
+   제목을 완성된 제목 줄(.pr-sticky 61)과 같은 크기 · 자리로 잡아 본문이 밀리지 않게 한다. 위아래 여백 = .pr-sticky 와 같게(기본 −10 · 14, 탭 글 −26 · 0) */
+@media (max-width: 680px) {
+  html.nf-head-wait .navbar { display: none; }
+  html.nf-head-wait .post > .post-title { display: block; box-sizing: border-box; height: 61px; margin: -10px 0 14px; padding: 14px 0 15px 48px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.nf-head-wait .post:has([data-headline]) > .post-title { margin-bottom: 0; }
+  html.nf-head-wait .post:has(h2[data-tab]) > .post-title { margin-top: -26px; margin-bottom: 0; }
+}
 body.detail-nav .pr-sticky .nav-toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; padding: 0; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--gray-600); }   /* 글 보기: 로고 줄은 스크롤되어 사라지고 제목 줄(.pr-sticky)만 맨 위에 고정 */
 .pr-sticky { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 4px 0 12px; background: var(--surface, #fff); border-bottom: 1px solid transparent; }
 .pr-sticky .post-title { margin: 0; min-width: 0; }
@@ -2361,6 +2369,9 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
     <b:class cond='!(data:view.isHomepage or (data:view.isPage and data:view.title == &quot;한국 증시 · 종목 주가&quot;))' name='no-dashboard'/>
     <b:attr cond='data:view.isHomepage' name='data-home-mkt' value='us'/>
     <b:attr cond='data:view.isPage and data:view.title == &quot;한국 증시 · 종목 주가&quot;' name='data-home-mkt' value='kr'/>
+
+    <!-- 폰 상세 페이지 = 로고 줄 없이 연다(위 CSS nf-head-wait). 제목 줄 스크립트가 끝나면 떼고, 그 스크립트가 멈춰도 load 때 떼어 로고 줄 · 메뉴가 돌아온다 -->
+    <script>(function () { var d = document.documentElement; if (!document.body.classList.contains('item-view') || !window.matchMedia) return; if (!window.matchMedia('(max-width: 680px)').matches) return; d.classList.add('nf-head-wait'); window.addEventListener('load', function () { d.classList.remove('nf-head-wait'); }); })();</script>
 
     <!-- =================================================================
          navbar
@@ -7293,7 +7304,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         'use strict';
         var head = document.querySelector('body.item-view .pr-sticky, body.label-view .pr-sticky');   /* 라벨 목록도 같은 머리 줄(위 글 목록 블록) */
         var toggle = document.querySelector('.navbar .nav-toggle'), menu = document.getElementById('primary-menu');
-        if (!head || !toggle || !menu || !window.matchMedia) return;
+        function ready() { document.documentElement.classList.remove('nf-head-wait'); }   /* 여는 동안의 임시 제목 줄(build_theme) 끝 */
+        if (!head || !toggle || !menu || !window.matchMedia) { ready(); return; }
         var tHome = { p: toggle.parentNode, n: toggle.nextSibling }, mHome = { p: menu.parentNode, n: menu.nextSibling };
         var mq = window.matchMedia('(max-width: 680px)');
         function apply() {
@@ -7308,6 +7320,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           }
         }
         apply();
+        ready();
         if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
       })();
 

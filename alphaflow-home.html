@@ -5346,7 +5346,8 @@ window.asTitleBack = function (ev, fallback) {
   'use strict';
   var head = document.querySelector('body.item-view .pr-sticky, body.label-view .pr-sticky');   /* 라벨 목록도 같은 머리 줄(위 글 목록 블록) */
   var toggle = document.querySelector('.navbar .nav-toggle'), menu = document.getElementById('primary-menu');
-  if (!head || !toggle || !menu || !window.matchMedia) return;
+  function ready() { document.documentElement.classList.remove('nf-head-wait'); }   /* 여는 동안의 임시 제목 줄(build_theme) 끝 */
+  if (!head || !toggle || !menu || !window.matchMedia) { ready(); return; }
   var tHome = { p: toggle.parentNode, n: toggle.nextSibling }, mHome = { p: menu.parentNode, n: menu.nextSibling };
   var mq = window.matchMedia('(max-width: 680px)');
   function apply() {
@@ -5361,6 +5362,7 @@ window.asTitleBack = function (ev, fallback) {
     }
   }
   apply();
+  ready();
   if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
 })();
 
