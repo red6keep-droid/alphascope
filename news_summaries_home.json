@@ -1815,7 +1815,7 @@
  },
  "415144002905": {
   "lines": [
-   "FDA, 2026년 희귀질환 신약 절반 최초 치료제 승인"
+   "2026년 미국 식품의약국(FDA) 희귀질환 승인 약물의 절반가량이 최초 치료제"
   ],
   "tags": [
    {
@@ -1827,9 +1827,10 @@
     "stage": "done"
    }
   ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-30T12:46:57.134911+00:00",
-  "n_src": 900
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:47.733820+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "e3fba8dc62d4": {
   "lines": [
@@ -2055,5 +2056,264 @@
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-30T12:47:58.756455+00:00",
   "n_src": 900
+ },
+ "ab8c53c2acaa": {
+  "lines": [
+   "스냅, 아동 소셜미디어 이용 관련 주 검찰총장들과 5억 달러 규모 합의",
+   "스냅, 38개 주와 지역 등에 8년 분할 방식으로 3억 5000만 달러 지급 예정",
+   "네바다주와 별도 합의 금액 포함"
+  ],
+  "tags": [
+   null,
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:43.059083+00:00",
+  "n_src": 900
+ },
+ "ba768e69fb81": {
+  "lines": [
+   "예측 시장 거래자들, 연방준비제도 2027년 금리 경로 전망 혼조",
+   "칼시 플랫폼에서 2027년 금리 2번 인상 확률 3분의 1 미만 집계 (예상)",
+   "25 베이시스 포인트 1번 인상 확률 26% 및 75 베이시스 포인트 인상 확률 21% 기록"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "uncertain",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "uncertain",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:43.059083+00:00",
+  "n_src": 900
+ },
+ "31e540940553": {
+  "lines": [
+   "연방준비제도, 12월 8일부터 9일까지 진행된 회의록 수요일 공개",
+   "연방공개시장위원회 회의 참석자 대부분 추가 금리 인상 필요성 시사",
+   "일부 위원들 50 베이시스 포인트 금리 인상 가능성 언급"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "RATES_FED",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:43.059083+00:00",
+  "n_src": 900
+ },
+ "579d154e21aa": {
+  "lines": [
+   "알파벳의 제미나이 AI 모델 관련 해킹 발생",
+   "알파벳의 미국 증권거래위원회 서류 제출",
+   "해커의 직원 자격 증명 악용을 통한 코드 탈취"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "GOOGL"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "GOOGL"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "GOOGL"
+    ],
+    "sector": "XLC",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:45.133439+00:00",
+  "n_src": 900
+ },
+ "f07c92ddfa3b": {
+  "lines": [
+   "9월 25일 컬럼비아대학교 학생의 취업 박람회 참석",
+   "아마존 소프트웨어 엔지니어링 인턴십 예정"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "AMZN"
+    ],
+    "sector": "XLY",
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:45.133439+00:00",
+  "n_src": 900
+ },
+ "a1addab6e67b": {
+  "lines": [
+   "2026년 외식업체 파산 신청 건수 790건 기록",
+   "2025년 대비 2026년 외식업체 파산 20% 증가",
+   "2026년 상반기 미국 내 영구 폐쇄된 외식업체 매장 약 7,600개소"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:46.761054+00:00",
+  "n_src": 900
+ },
+ "7fe35834fc6c": {
+  "lines": [
+   "미국 정부의 쿠바 대상 공습 단행",
+   "2026년 3월 출범한 미국 주도 연합체 실드 오브 더 아메리카스"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:46.761054+00:00",
+  "n_src": 900
+ },
+ "516b5f09ab1b": {
+  "lines": [
+   "미국 군대의 하바나 해군 조선소 공습"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:46.761054+00:00",
+  "n_src": 900
+ },
+ "ba4bf42cb096": {
+  "lines": [
+   "일론 머스크의 스페이스X 주가 압박 관련 뉴욕타임스 보도 반박"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "uncertain",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-30T21:46:47.733820+00:00",
+  "n_src": 361
  }
 }

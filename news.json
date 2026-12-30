@@ -1,37 +1,11 @@
 {
-  "updated_at": "2026-12-30 12:47:58 UTC",
+  "updated_at": "2026-12-30 21:46:47 UTC",
   "items": [
     {
-      "title": "Trump's Cuba strikes raise stakes for Rubio in 2028",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/trump-cuba-rubio-vance-2028-republican-megadonors.html",
-      "published": "2026-12-30 12:00:01",
-      "title_ko": "트럼프의 쿠바 타격, 2028년 루비오의 판돈 높여",
-      "summary_ko": "도널드 트럼프의 마가 운동 분열 속에서 밴스 부통령의 여론조사 선두 폭 축소",
-      "lines": [
-        "트럼프, 마라라고서 쿠바 군사 타격 정당화",
-        "루비오, 2028 대선 출마 권유받는 공화당 거액 기부자 3명 접촉"
-      ]
-    },
-    {
-      "title": "After years of waiting, some rare disease patients got first treatments this year",
-      "title_ko": "오랜 기다림 끝에, 일부 희귀 질환 환자들 올해 첫 치료제 받아",
-      "summary_ko": "클로드 데스크톱 프라이버시 반발, 앤트로픽의 안전성 강조 시험대에 올려",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/some-rare-disease-patients-got-first-approved-treatments-this-year.html",
-      "published": "2026-12-30 11:00:02",
-      "tag": "규제 · 산업정책",
-      "bundle": 2,
-      "lines": [
-        "오랜 기다림 끝에, 일부 희귀 질환 환자들 올해 첫 치료제 받아",
-        "클로드 데스크톱 프라이버시 반발, 앤트로픽의 안전성 강조 시험대에 올려"
-      ]
-    },
-    {
-      "title": "Treasury yields edge higher ahead of Fed minutes, as traders weigh a January hike",
+      "title": "Short-term Treasury yields inch lower as investors assess Fed minutes",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/30/us-treasurys-bonds-yields.html",
-      "published": "2026-12-30 10:15:02",
+      "published": "2026-12-30 21:17:47",
       "title_ko": "연준 의사록 앞두고 국채 금리 소폭 상승… 트레이더들은 1월 금리 인상 저울질",
       "summary_ko": "투자자들이 연방준비제도의 12월 회의 의사록 대기 중",
       "lines": [
@@ -41,124 +15,157 @@
       ]
     },
     {
-      "title": "From diamonds to wine, luxury investments are in a downturn — but 'emotional dividends' are paying out",
+      "title": "Snap agrees to pay up to $500 million in settlement with state AGs over child social media use",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/luxury-collectibles-investment-emotional-yield.html",
-      "published": "2026-12-30 10:13:40",
-      "title_ko": "다이아몬드부터 와인까지 럭셔리 투자 침체기… 그러나 감정적 배당은 지급 중",
-      "summary_ko": "소유의 즐거움이 수익률 격차를 설명하는 요인으로 작용",
+      "link": "https://www.cnbc.com/2026/12/30/snap-to-pay-up-to-500-million-in-settlement-child-social-media-use.html",
+      "published": "2026-12-30 21:02:40",
+      "title_ko": "스냅, 아동 소셜미디어 이용 관련 주 법무장관들과의 합의로 최대 5억 달러 지급 합의",
+      "summary_ko": "메타의 주 법무장관 연합과의 역사적인 합의 이후 4개월 만에 스냅도 38개 주 법무장관 연합과의 소송을 합의함",
       "lines": [
-        "다이애나비 드레스 720만 달러에 낙찰",
-        "시계 1390만 달러에 낙찰",
-        "반 고흐 미술품 1억 9000만 달러에 낙찰"
+        "스냅, 아동 소셜미디어 이용 관련 주 검찰총장들과 5억 달러 규모 합의",
+        "스냅, 38개 주와 지역 등에 8년 분할 방식으로 3억 5000만 달러 지급 예정",
+        "네바다주와 별도 합의 금액 포함"
       ]
     },
     {
-      "title": "미 의회 AI 기업 수장 청문회",
-      "title_ko": "미 의회 AI 기업 수장 청문회",
-      "summary_ko": "민주당이 내년 2월 AI 기업 수장들을 청문회에 소환해 규제 강화에 나선",
-      "source": "매경TV 뉴스",
-      "link": "https://www.youtube.com/watch?v=gOlBgYxarPI",
-      "published": "2026-12-30 07:57:55",
+      "title": "연준 의사록 매파적 평가 및 금리 전망",
+      "title_ko": "연준 의사록 매파적 평가 및 금리 전망",
+      "summary_ko": "연준 의사록이 매우 매파적이며 에너지와 관세 등이 인플레이션을 자극하고 있다고 평가함",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=KkDxLOXtttc",
+      "published": "2026-12-30 21:01:59",
       "kind": "media",
-      "tag": "규제 · 산업정책",
+      "tag": "금리 · 연준",
       "direction": "negative",
       "n_channels": 3,
       "lines": [
-        "미국 하원 상임위원장 29일 청문회 개최 예고",
-        "일론 머스크와 샘 올트먼, 마크 저커버그 등 5명 내년 2월 하원 청문회 출석 예정",
-        "매경TV 뉴스 진행자 발언 : 트럼프 행정부의 규제 완화 기조 속 미국의 AI 규제 수위를 가늠할 시험대가 될 것으로 봄"
+        "연방준비제도 2026년 금리 2차례 인상",
+        "리처드 피셔 발언 : 최근 공개된 연준 의사록은 매우 매파적인 성격",
+        "리처드 피셔 발언 : 에너지 가격과 관세 및 AI 데이터센터 구축 비용을 인플레이션 요인으로 인용"
       ]
     },
     {
-      "title": "Asian bank cyberattacks led to $20 million in unauthorized transfers. Customers could face longer waits",
+      "title": "Prediction market traders are split on rate outlook for 2027",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/asia-bank-cyberattacks-transfer-delays.html",
-      "published": "2026-12-30 07:50:23",
-      "title_ko": "아시아 은행 사이버 공격으로 2천만 달러 무단 이체 발생… 고객 대기 시간 길어질 수도",
-      "summary_ko": "네 차례의 공격 발생으로 2027년 고객 한도 축소 및 대기 시간 증가 예상",
+      "link": "https://www.cnbc.com/2026/12/30/prediction-market-traders-are-split-on-rate-outlook-for-2027.html",
+      "published": "2026-12-30 19:47:49",
+      "title_ko": "예측 시장 트레이더들, 2027년 금리 전망 놓고 엇갈려",
+      "summary_ko": "트레이더들은 내년에 연준이 금리를 정확히 25, 50, 75베이시스포인트 인상할 확률을 비슷한 수준으로 보고 있음",
       "lines": [
-        "아시아 은행 4곳 사이버 공격으로 2000만 달러 부정 송금 발생",
-        "메이뱅크 138명 고객 계좌 싱가포르달러 기준 22만 7000달러 환불 예정"
+        "예측 시장 거래자들, 연방준비제도 2027년 금리 경로 전망 혼조",
+        "칼시 플랫폼에서 2027년 금리 2번 인상 확률 3분의 1 미만 집계 (예상)",
+        "25 베이시스 포인트 1번 인상 확률 26% 및 75 베이시스 포인트 인상 확률 21% 기록"
       ]
     },
     {
-      "title": "The boldest bitcoin predictions for 2027 are in — from $25,000 to $150,000",
+      "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/bitcoin-price-predictions-2027.html",
-      "published": "2026-12-30 06:44:35",
-      "title_ko": "2027년 비트코인 대담한 전망들… 2만 5천 달러에서 15만 달러까지",
-      "summary_ko": "보안 우려와 거시경제 요인으로 인해 2026년 최고가 경신 무산"
-    },
-    {
-      "title": "Oracle lines up to $15.7 billion from Broadcom for OpenAI chips, report says",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html",
-      "published": "2026-12-30 06:23:11",
-      "title_ko": "오라클, 오픈아이 칩 위해 브로드컴과 최대 157억 달러 규모 협의",
-      "summary_ko": "오라클이 칩을 구매해 오픈AI에 임대하는 방안 검토",
+      "link": "https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html",
+      "published": "2026-12-30 19:43:41",
+      "title_ko": "연준 인사들, 추가 금리 인상 시사… 일부는 더 큰 폭 인상에도 열려 있어, 의사록 공개",
+      "summary_ko": "연방준비제도는 수요일에 12월 8일부터 9일까지 열린 회의의 의사록을 공개함",
       "lines": [
-        "오라클 브로드컴으로부터 최대 157억 달러 조달 추진",
-        "오라클 고정 연이율 5.5퍼센트로 자금 인출 가능"
+        "연방준비제도, 12월 8일부터 9일까지 진행된 회의록 수요일 공개",
+        "연방공개시장위원회 회의 참석자 대부분 추가 금리 인상 필요성 시사",
+        "일부 위원들 50 베이시스 포인트 금리 인상 가능성 언급"
       ]
     },
     {
-      "title": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
+      "title": "Elon Musk disputes a New York Times article that's pressuring SpaceX stock",
+      "title_ko": "일론 머스크, 스페이스X 주가 압박하는 뉴욕타임스 기사 반박",
+      "summary_ko": "트럼프, 쿠바 정권 교체 압박 위해 베네수엘라 원유 활용하는 방식",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/china-stock-slump-ai-2027.html",
-      "published": "2026-12-30 04:51:27",
-      "title_ko": "중국 증시, 2022년 이후 최악의 해 향해 가는 중… 2027년 전망은",
-      "summary_ko": "MSCI 중국 지수 연간 22.2퍼센트 하락 기록",
+      "link": "https://www.cnbc.com/investingclub/2026/12/30/elon-musk-disputes-a-new-york-times-article-thats-pressuring-spacex-stock.html",
+      "published": "2026-12-30 19:43:26",
+      "tag": "그 밖",
+      "bundle": 3,
       "lines": [
-        "MSCI 중국 지수 연간 22.2퍼센트 하락 기록",
-        "중국 CSI 300 지수 15.51퍼센트 하락"
+        "일론 머스크, 스페이스X 주가 압박하는 뉴욕타임스 기사 반박",
+        "트럼프, 쿠바 정권 교체 압박 위해 베네수엘라 원유 활용하는 방식",
+        "오랜 기다림 끝에, 일부 희귀 질환 환자들 올해 첫 치료제 받아"
       ]
     },
     {
-      "title": "미국의 쿠바 공습과 지정학 리스크",
-      "title_ko": "미국의 쿠바 공습과 지정학 리스크",
-      "summary_ko": "미국의 쿠바 공습으로 지정학적 긴장이 고조되었으나 직접적인 경제 영향은 제한적임",
-      "source": "KB증권 모닝미팅",
-      "link": "https://www.youtube.com/watch?v=6EO26MxbMuo",
-      "published": "2026-12-29 23:47:21",
+      "title": "Google says the Gemini hack was material. It hasn’t said why",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/30/google-says-the-gemini-hack-was-material-it-hasnt-said-why.html",
+      "published": "2026-12-30 18:24:15",
+      "title_ko": "구글, 제미니 해킹이 중요하다고 밝혀… 이유는 공개 안 해",
+      "summary_ko": "제미니 모델과 관련된 해킹을 공개하면서 알파벳은 SEC 경로를 선택함",
+      "lines": [
+        "알파벳의 제미나이 AI 모델 관련 해킹 발생",
+        "알파벳의 미국 증권거래위원회 서류 제출",
+        "해커의 직원 자격 증명 악용을 통한 코드 탈취"
+      ]
+    },
+    {
+      "title": "In-person career fairs in the age of AI: Why college kids will wait hours to talk to a human",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/make-it/2026/12/30/gen-z-college-career-fairs.html",
+      "published": "2026-12-30 18:14:38",
+      "title_ko": "AI 시대의 대면 취업 박람회: 대학생들이 인간과 대화하기 위해 몇 시간씩 기다리는 이유",
+      "summary_ko": "인턴십과 신입 일자리를 놓고 경쟁하는 대학생들이 대면 취업 박람회에서 사람과 직접 대화하기 위해 긴 줄을 서고 있음",
+      "lines": [
+        "9월 25일 컬럼비아대학교 학생의 취업 박람회 참석",
+        "아마존 소프트웨어 엔지니어링 인턴십 예정"
+      ]
+    },
+    {
+      "title": "Restaurant bankruptcies hit record high in 2026",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/30/restaurant-bankruptcies-2026.html",
+      "published": "2026-12-30 17:39:28",
+      "title_ko": "2026년 레스토랑 파산 역대 최고 기록",
+      "summary_ko": "2026년 외식업체 파산 신청 건수 790건 기록",
+      "lines": [
+        "2026년 외식업체 파산 신청 건수 790건 기록",
+        "2025년 대비 2026년 외식업체 파산 20% 증가",
+        "2026년 상반기 미국 내 영구 폐쇄된 외식업체 매장 약 7,600개소"
+      ]
+    },
+    {
+      "title": "미국의 쿠바 군사 타격",
+      "title_ko": "미국의 쿠바 군사 타격",
+      "summary_ko": "쿠바 타격은 임박한 위협 대응이 아니라 취약한 현지 정권을 압박하기 위한 시도로 봄",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=bzvXi7TdqUE",
+      "published": "2026-12-30 17:24:39",
       "kind": "media",
       "tag": "지정학",
       "direction": "neutral",
       "n_channels": 3,
       "lines": [
-        "미국 12월 28일 쿠바 공습 단행",
-        "KB증권 연구원 발언 : 중국과 러시아의 서방구 진출 차단 목적",
-        "KB증권 연구원 발언 : 쿠바 경제 비중이 낮아 직접적 금융시장 영향 제한적",
-        "KB증권 연구원 발언 : 지정학적 리스크 상시화로 글로벌 공급망 변동성 확대 우려"
+        "로이터통신 보도 및 공공 기록에 따르면 이란이나 쿠바로부터의 임박한 위협은 확인되지 않음",
+        "베니토 후아레스 발언 : 정전과 식량 부족으로 취약해진 쿠바 지도부를 압박해 양보를 얻어내려는 의도에서 비롯된 타격으로 봄",
+        "베니토 후아레스 발언 : 외교적 해결 가능성은 낮으며 추가 압박 조치나 최악의 경우 전면 침공 및 점령 시나리오로 이어질"
       ]
     },
     {
-      "title": "반도체 수출 통제 영향",
-      "title_ko": "반도체 수출 통제 영향",
-      "summary_ko": "수출 통제법이 엔비디아를 넘어 메모리 반도체 수요까지 타격을 주는 흐름",
-      "source": "MTN 투자뉴스7",
-      "link": "https://www.youtube.com/watch?v=Zxt_As5RsM8",
-      "published": "2026-12-29 22:48:31",
+      "title": "미국 의회 주요 AI 기업 대표 청문회 소환",
+      "title_ko": "미국 의회 주요 AI 기업 대표 청문회 소환",
+      "summary_ko": "미국 하우스 에너지앤드커머스 위원회가 2월 주요 AI 기업 대표들과 일론 머스크의 청문회 출석을 발표함",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=KS6tdGjyk-g",
+      "published": "2026-12-30 17:20:59",
       "kind": "media",
       "tag": "규제 · 산업정책",
       "direction": "negative",
       "n_channels": 3,
       "lines": [
-        "1분기 범용 디램 가격 상승폭 둔화 및 낸드 수요 위축 전망",
-        "MTN 진행자 발언 : 중국 기업의 GPU 구매 제한이 메모리 반도체 수요 감소로 이어지는 구조적 타격"
+        "앤트로픽 다리오 아모데이, 알파벳 순다르 피차이, 메타 마크 저커버그, 오픈AI 샘 알트먼, 스페이스X 일론 머스크 2월 9일",
+        "하우스 에너지앤드커머스 위원회 프랭크 팰론 발언 : 미국 국민이 AI에 대한 명확한 규칙과 강력한 집행 가능 가드레일을"
       ]
     },
     {
-      "title": "Anthropic ends Claude data collection test from desktops after privacy backlash",
+      "title": "Trump says patience with 'Cuban dictatorship is not unlimited' as UN chief condemns American strikes",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/29/anthropic-claude-desktop-fraud-test-privacy-backlash.html",
-      "published": "2026-12-29 22:24:58",
-      "title_ko": "앤트로픽, 프라이버시 반발 속 데스크톱에서의 클로드 데이터 수집 테스트 종료",
-      "summary_ko": "대상 요금제 사용자 10% 미만 대상 기기 데이터 수집 진행",
+      "link": "https://www.cnbc.com/2026/12/30/us-cuba-attack-trump-un.html",
+      "published": "2026-12-30 16:39:00",
+      "title_ko": "유엔 사무총장이 미국 공습 규탄하는 가운데 트럼프, 쿠바 독재에 대한 인내심 무한정 아니라고 밝혀",
+      "summary_ko": "유엔 사무총장의 미국 공습 규탄 발언 속에서 트럼프는 자유로운 쿠바를 보기를 원한다고 언급함",
       "lines": [
-        "앤트로픽, 프라이버시 비판 속 클로드 데스크톱 데이터 수집 테스트 종료",
-        "테스트 대상은 12월 15~27일 무료·프로·맥스·울트라 계정 10% 미만",
-        "앤트로픽, 수집된 데이터 삭제 및 향후 테스트 투명성 강화 약속"
+        "미국 정부의 쿠바 대상 공습 단행",
+        "2026년 3월 출범한 미국 주도 연합체 실드 오브 더 아메리카스"
       ]
     }
   ]
