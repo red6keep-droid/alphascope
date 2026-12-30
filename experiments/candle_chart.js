@@ -1,8 +1,8 @@
 /* AlphaScope 봉차트 — 페이지 안에서 직접 그리는 실제 차트.
    [data-candle] 요소마다 하나. 자료 = data-candle 속성의 JSON {name, dec, bars:[[날짜,시,고,저,종,거래량],...], avg?:{price,label}}.
-   새 수집 · AI 0 — 페이지를 만들 때 이미 받은 일봉을 넣고, 주 · 월 · 분기 · 년봉과 지표는 브라우저가 계산한다.
+   새 수집 · AI 0 — 페이지를 만들 때 이미 받은 일봉을 넣고, 주 · 월봉과 지표는 브라우저가 계산한다.
  (A6 B1 B3 B5 B6 B10 B11 C1 C3 C4 D3 D5 D6 D8 D11 D12):
-     일 → 주 → 월 → 분기 → 년 순환 · 이동평균 범례(5 20 60 120, 숫자 = 선 색) + 닫기 · 일반/로그 축 · 보합 봉 회색 십자 · 최고 · 최저(현재가 대비 %) ·
+     일 → 주 → 월 순환 · 이동평균 범례(5 20 60 120, 숫자 = 선 색) + 닫기 · 일반/로그 축 · 보합 봉 회색 십자 · 최고 · 최저(현재가 대비 %) ·
      최신으로 버튼 · 세로 격자 · 거래량 범례 + 닫기 · 거래량 눈금 · 날짜 축(MM/DD, 달이 바뀌면 `N월` 굵게) ·
      머리 = 현재가 · 전날 대비 금액 · % · 오늘 거래량 · 시가 · 고가 · 저가 · 종가 · 누르면 위 · 아래 날짜 칸 · 이동평균 값 표 · 그날 거래량.
    매수 · 매도 같은 판단 말은 그리지 않는다(지표 교차 표시 없음). 테마로 옮길 수 있게 한 번만 돈다. */
@@ -11,21 +11,18 @@
   window.__asCandle = 1;
   var VIO = '#6D28D9', UP = '#d93025', DN = '#1a73e8', UPL = '#F2A9A3', DNL = '#9DC2F2', FLAT = '#9CA3AF', GRID = '#ECF0F5', NOTE = '#6B7280', INK = '#111';
   var MA_COL = { 5: '#5BB450', 20: '#E5534B', 60: '#F08C2E', 120: '#9B59D0', 200: '#E879A6' };   // 네이버와 같은 색
-  var UNITS = ['D', 'W', 'M', 'Q', 'Y'], UNIT_KO = { D: '일', W: '주', M: '월', Q: '분기', Y: '년' };
+  var UNITS = ['D', 'W', 'M'], UNIT_KO = { D: '일', W: '주', M: '월' };
   var MBG_LIFT = 15;   // MACD 배경만 가격 칸 위(TOPS)보다 15 위에서 시작 — 이동평균 범례 줄과 배경 사이 틈 30 → 15, 그래프 자리는 그대로
   var GRID_BG = 'rgba(30,58,95,0.068)';   // MACD 배경 위 격자 = 반투명 짙은 색 — 빨강 · 파랑 어느 배경에서도 배경보다 조금 짙게 (흰 바탕에선 GRID 와 거의 같음)
   var MBG_UP = '#FBEBD9', MBG_DN = '#EFF6FF';   // MACD 를 고르면 배경도 — MACD선(12 · 26)이 0 위 = 키움 강세색(#FAE6DE)을 밝게 하고 테마 주황(#F97316) · 노랑(#FFFF00)을 조금 섞은 옅은 살구색, 아래 = 차트 읽기 하락 쪽 바탕(chart_talk TONE · design_kit.CARD_DIR)과 같은 옅은 파랑. 막대(MACD − 시그널)와 따로 바뀐다
   var PKEY = 'as-chart';   // 전체 화면 지표 설정을 이 브라우저에 저장 — {ma:{5:…}, maOn, boll, lower}
   function prefLoad() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); return o && typeof o === 'object' && o.ma ? o : null; } catch (e) { return null; } }
-  var VIEW = { D: 60, W: 52, M: 36, Q: 24, Y: 15 }, MIN_SLOT = 5.6, DEF_SLOT = 7.2, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(7 → 5.6, 12-10 축소 20% 더 · 몸통 3) · DEF_SLOT = 처음 열 때 봉 한 칸(몸통 5 가 되는 가장 좁은 칸 7.15 보다 조금 넓게 — 7 이면 몸통이 3 으로 떨어진다. 마우스 · 손가락으로 줄여야 5.6 까지) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
+  var VIEW = { D: 60, W: 52, M: 36 }, MIN_SLOT = 5.6, DEF_SLOT = 7.2, AXIS_W = 66, FS = 13, TOPS = 22, XH = 22;   // MIN_SLOT = 봉 한 칸 최소 폭(7 → 5.6, 12-10 축소 20% 더 · 몸통 3) · DEF_SLOT = 처음 열 때 봉 한 칸(몸통 5 가 되는 가장 좁은 칸 7.15 보다 조금 넓게 — 7 이면 몸통이 3 으로 떨어진다. 마우스 · 손가락으로 줄여야 5.6 까지) · TOPS = 위 띠(범례 · 축 방식 · 위 날짜 칸)
 
-  function qkey(s) { return s.slice(0, 4) + 'Q' + (Math.floor((+s.slice(5, 7) - 1) / 3) + 1); }
   function agg(d, u) {
     if (u === 'D') return d;
     var out = [], cur = null, key = function (s) {
       if (u === 'M') return s.slice(0, 7);
-      if (u === 'Q') return qkey(s);
-      if (u === 'Y') return s.slice(0, 4);
       var t = new Date(s + 'T00:00:00Z'), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w); return t.toISOString().slice(0, 10);
     };
     d.forEach(function (b) {
@@ -130,8 +127,8 @@
   Chart.prototype.maxN = function () { return Math.max(this.minN(), Math.floor((this.root.clientWidth - (this.axisW || AXIS_W)) / MIN_SLOT)); };
   Chart.prototype.topBar = function () {
     var self = this, t = this.btns; t.innerHTML = '';
-    // 일 → 주 → 월 → 분기 → 년 → 일 한 버튼
-    var cyc = btn(UNIT_KO[this.unit], false); cyc.style.minWidth = '44px'; cyc.style.borderColor = '#94A3B8';   // 늘 무언가 골라져 있는 버튼 = 테두리만 살짝 진하게 cyc.setAttribute('aria-label', '일봉 \u00B7 주봉 \u00B7 월봉 \u00B7 분기봉 \u00B7 년봉 바꾸기');
+    // 일 → 주 → 월 → 일 한 버튼
+    var cyc = btn(UNIT_KO[this.unit], false); cyc.style.minWidth = '44px'; cyc.style.borderColor = '#94A3B8';   // 늘 무언가 골라져 있는 버튼 = 테두리만 살짝 진하게 cyc.setAttribute('aria-label', '일봉 \u00B7 주봉 \u00B7 월봉 바꾸기');
     cyc.onclick = function () { self.unit = UNITS[(UNITS.indexOf(self.unit) + 1) % UNITS.length]; self.build(); self.draw(); }; t.appendChild(cyc);
     var IB = 'font:inherit;width:32px;height:30px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
     if (this.full) {   // 지표 = 글자 대신 아이콘 버튼(조절 막대 셋), 열려 있으면 검은 바탕
@@ -265,8 +262,6 @@
     }, { passive: false });
   };
   Chart.prototype.dateText = function (s, full) {
-    if (this.unit === 'Y') return s.slice(0, 4) + '년';
-    if (this.unit === 'Q') return s.slice(0, 4) + '년 ' + qkey(s).slice(5) + '분기';
     if (this.unit === 'M') return s.slice(0, 4) + '-' + s.slice(5, 7);
     if (this.unit === 'W') { var x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10) + ' 주'; }
     return full ? s : s.slice(5).replace('-', '/');
