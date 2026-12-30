@@ -43,8 +43,8 @@ NONE = [("trade", "아직 주문한 기록이 없습니다", "주문하면 매�
         ("report", "아직 투자 분석이 없습니다", "거래가 쌓이면 여기에 정리됩니다")]
 # 거래 이유 줄 숫자의 단위 — 기록의 값 이름 끝 글자로 찾는다
 # 가상의 인물 · 가상의 금액이라는 안내 — 순위 = 목록 아래 한 줄, 자산 = `종가 기준` 툴팁 첫 줄(모의투자 · 보유종목). 이 페이지에 꼭 있어야 하는 말(모의투자 기획 법 검토)
-# 가상 투자자의 모의투자 지갑 자산 카드 이름 뒤 그림 = 과녁(그림 자산 대장 소품 p_target)
-INV_ICON = '<img src="https://img.newfact.app/study/p_target.webp" alt="" width="24" height="24" style="display:inline-block;width:24px;height:24px;vertical-align:-6px;margin-left:5px;">'
+# 가상 투자자의 모의투자 지갑 자산 카드 이름 뒤 그림 = 과녁(그림 자산 대장 소품 p_target) · 좁은 화면(374 이하)에서는 숨김 — 금액이 아랫줄로 내려가지 않게(.inv-ic, 아래 style)
+INV_ICON = '<img src="https://img.newfact.app/study/p_target.webp" alt="" class="inv-ic" width="24" height="24" style="width:24px;height:24px;vertical-align:-4px;margin-left:3px;">'
 WHO_SAY = [MP.WHO_TIP, "· Newfact 가상 투자자 : 가상의 인물입니다. 인물의 형편에 맞춘 가상의 금액으로 매매하며, 실제 계좌나 거래가 아닙니다."]
 RANK_SAY = f'<div style="padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">가상의 인물이 가상의 금액으로 매매한 성적입니다.</div>'
 BASIS_TIP = ("· 상승추세 : 종가가 200일 평균선보다 위에 있습니다.\n· 하락추세 : 종가가 200일 평균선보다 아래에 있습니다.\n· 수익률 : 평균 매수가 대비입니다. 수수료 · 세금은 `손익`에 따로 적습니다.\n"
@@ -235,7 +235,7 @@ def body(mock=False, two=None):
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
-           + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
+           + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}@media(max-width:374px){{#nf-inv .inv-ic{{display:none;}}}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     css += MI.BAR_CSS + f"<style>{MYP.POP_CSS.replace("#nf-my", "#nf-inv")}{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], fix=None if mock else lambda h: MYP.assets(h, False)) + f"<script>\n{js['invest_open.js']}\n</script>"
     return f'{css}<span data-no-share="1" hidden></span>{dk.WRAP_OPEN}<div id="nf-inv">{WAIT}</div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
