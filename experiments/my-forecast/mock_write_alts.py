@@ -709,10 +709,9 @@ def types_page():
 
 
 CHAR_CSS = """<style>
-/* 근거 줄 = 한 줄에 날짜 · 내용 · 끝 라벨, 자세한 내용이 있으면 화살표(누르면 팝업) — 12-30 사용자 */
-.mf-evx .mf-ev-box{margin:0;padding:4px 14px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;}
-.mf-evx .mfx-c{display:flex;align-items:center;gap:8px;margin:0;padding:10px 0;border:0;border-top:1px solid #E2E8F0;border-radius:0;background:none;cursor:default;}
-.mf-evx .mf-ev-box > .mfx-c:first-child{border-top:0;}
+/* 근거 줄 = 날짜 · 내용 · 내용 바로 뒤 라벨(줄 사이 구분선 없음), 자세한 내용이 있으면 화살표(누르면 팝업) — 12-30 사용자 */
+.mf-evx .mf-ev-box{margin:0;padding:8px 14px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;}
+.mf-evx .mfx-c{display:flex;align-items:center;gap:8px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;cursor:default;}
 .mf-evx .mfx-c.has-go{cursor:pointer;}
 .mf-evx .mfx-c::after{display:none;}
 .mf-evx .mfx-c-n{flex:none;width:38px;margin:0;color:#6B7280;}
@@ -728,9 +727,9 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
     why = {}
 
     def row(day, text, lab="", w=None):
-        """근거 한 줄 — 날짜 · 내용 · 끝 라벨. w(풀이)가 있으면 누를 때 테마 팝업(data-news-pop), 제목 = 그 줄 내용."""
-        inner = ((f'<span class="mfx-c-n">{M.esc(day)}</span>' if day else "") + f'<span class="mfx-c-t">{M.esc(text)}</span>'
-                 + (dk.pill(lab, "neutral", bare=True) if lab else ""))
+        """근거 한 줄 — 날짜 · 내용 · 바로 뒤 라벨. w(풀이)가 있으면 누를 때 테마 팝업(data-news-pop), 제목 = 그 줄 내용."""
+        inner = ((f'<span class="mfx-c-n">{M.esc(day)}</span>' if day else "") + f'<span class="mfx-c-t">{M.esc(text)}'
+                 + (f'<span style="display:inline-block;width:6px;"></span>{dk.pill(lab, "neutral", bare=True)}' if lab else "") + "</span>")
         if not w:
             return f'<div class="mfx-c">{inner}</div>', ""
         w = dict(w)
@@ -749,7 +748,7 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
         box = lambda rs: f'<div class="mf-ev-box">{"".join(r[0] for r in rs)}</div>' + "".join(r[1] for r in rs)   # noqa: E731
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
-        html_ = f'<div class="mfx mf-evx">{box(rows)}<div class="mf-ev-h">지난 기록</div>{box([rec])}</div>'
+        html_ = f'<div class="mfx mf-evx">{box(rows)}<div class="mf-ev-h">{M.ev_head("clock", "지난 기록")}</div>{box([rec])}</div>'
         js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
               "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));"
               "document.querySelector('[data-news-pop=\"'+h.getAttribute('data-news-pop-body')+'\"]').addEventListener('click',function(){setTimeout(function(){document.querySelectorAll('.news-pop:not([hidden]) .mfx-y-chart *').forEach(function(x){if(x.scrollWidth>x.clientWidth+20&&/auto|scroll/.test(getComputedStyle(x).overflowX))x.scrollLeft=x.scrollWidth;});},0);});});})();</script>")   # 그래프는 가장 늦은 날부터 보이게

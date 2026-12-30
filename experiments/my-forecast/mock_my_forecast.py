@@ -376,6 +376,17 @@ def grade_icon(g, w=18):
             f'<span data-tip="{tip}" tabindex="0" role="button" aria-label="{GRADES[g]} — 8단계 중 {g + 1}단계" class="gi-tap">{icon(g, w)}</span></span>')
 
 
+def term(days, until):
+    """전망 기간 — `1개월 · 1월 28일`(12-30 사용자: `까지` 를 쓰지 않음)."""
+    m, d = until.split(".")
+    return f"{MONTH[days]}개월 · {int(m)}월 {int(d)}일"
+
+
+def grade_link(g, w=18):
+    """별명 옆 등급 아이콘 — 누르면 라벨 설명 화면(12-30 사용자: 팝업 말고 페이지). 발행 코드는 아직 grade_icon(툴팁)을 쓴다."""
+    return (f'<span class="mf-gi"><a class="gi-link" href="mock_myfc_grade.html" aria-label="{GRADES[g]} — 라벨 설명 보기" style="display:inline-flex;align-items:center;text-decoration:none;">{icon(g, w)}</a></span>')
+
+
 def who(name):
     av = INV[name]["ava"] if name in INV else mc.ava_of(name)
     img = f'<span class="cm-avatar"><img src="{AV}{av}.webp" alt="" width="24" height="24"></span>'
@@ -383,7 +394,7 @@ def who(name):
         crown = mc.CROWN.replace('width="14" height="14"', 'width="18" height="18"')
         return f'{img}<a class="mf-nm" href="{CHAR_PAGE}#{name}">{esc(name)}{crown}</a>'
     href = "mock_myfc_mine.html"   # 별명을 누르면 그 사람 기록(목업 = 내 기록 화면 하나)
-    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a>{grade_icon(GRADE_OF.get(name, 0), 20)}'
+    return f'{img}<a class="mf-nm" href="{href}">{esc(name)}</a>{grade_link(GRADE_OF.get(name, 0), 20)}'
 
 
 def status(st):
@@ -411,7 +422,7 @@ def past_tip(f, n):
 
 
 def title_line(f, fold=False):
-    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `12.30까지 (1개월)`.
+    """12-02 사용자: 대상 줄(로고 + 이름 + 현재가 · 등락) → 줄 바꿔 `+5%` 만 24px · `이상 상승이 예상됩니다` 는 17px 한 글꼴 · 그 오른쪽에 `1개월 · 1월 28일`(12-30).
     12-02 밤: 목록 줄은 접어 둠 — 이름 줄 오른쪽 = 접기 버튼(펼치면 지금 모양)."""
     _, tgt, up, pct, days, until, st, _ = f
     exp = (f'{"상승" if up else "하락"}이 예상됩니다' if st == "run" else f'{"상승" if up else "하락"}을 예상했습니다')   # 12-03: 결과 나온 줄 = 지난 말
@@ -419,7 +430,7 @@ def title_line(f, fold=False):
     tog = (f'<button type="button" class="mf-tog" data-mf-tog aria-expanded="false" aria-label="{esc(tgt)} 전망 펼치기">{dk.fold_btn()}</button>' if fold else "")
     return (f'<div class="mf-t"><b>{lg}<span class="mf-tn">{esc(tgt)}</span></b>{price_tag(tgt, INV.get(f[0]))}{tog}</div>'
             f'<div class="mf-big"><span><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}%</span><span class="mf-exp"> 이상 {exp}</span></span>'
-            f'<span class="mf-when">{until}까지 ({MONTH[days]}개월)</span></div>')
+            f'<span class="mf-when">{term(days, until)}</span></div>')
 
 
 def win_box(f, n):
@@ -650,6 +661,11 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 EV_HOOK = None
 
 
+def ev_head(glyph, text):
+    """근거 칸 제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 글자(12-30 사용자)."""
+    return f'<span style="display:inline-flex;align-items:center;gap:6px;">{dk.soft_icon(glyph)}<span>{text}</span></span>'
+
+
 def evidence(inv, past_li):
     """가상 투자자 전망의 근거 칸 — 전망과 같은 쪽 근거만(투자법 신호 + 글이 댄 재료) · 지난 기록(12-30 사용자). 반대쪽 재료는 전망 글 셋째 문단에 있다."""
     if EV_HOOK:   # 줄을 누르면 팝업으로 풀이를 보여 주는 꼴 — mock_write_alts.char_page 가 넣는다
@@ -658,36 +674,36 @@ def evidence(inv, past_li):
     rows += [(x["t"], x["d"]) for x in inv["ev"].get("same", [])]
     li = "".join(f'<li><em class="">·</em><span>{esc(t)}</span><small>{d}</small></li>' for t, d in rows)
     return (f'<ul class="mf-facts">{li}</ul>'
-            f'<div class="mf-ev-h">지난 기록</div><p class="mf-ev-p">{esc(inv["rec"])}</p><ul class="mf-facts">{past_li}</ul>')
+            f'<div class="mf-ev-h">{ev_head("clock", "지난 기록")}</div><p class="mf-ev-p">{esc(inv["rec"])}</p><ul class="mf-facts">{past_li}</ul>')
 
 
 def body_parts(f, full=False):
-    """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 좋아요 · 싫어요."""
+    """전망 줄 아래 — 종목 그래프 → 시나리오(펼쳐 둠, 목록은 3줄까지) → 시나리오 근거(접기) → 상승 · 하락 생각 버튼."""
     name, tgt, up, pct, days, until, st, why = f
     inv = INV.get(name)
     fs = [] if inv else facts(tgt, up, many=f is FC[0])   # 12-02 밤 사용자: 이야기 10줄 · 근거 10개를 고른 꽉 찬 예시 = 첫 줄(실적이 SK하이닉스)
     li = "".join(f'<li><em class="{"is-up" if l["s"] == "up" else "is-dn"}">{"▲" if l["s"] == "up" else "▼"}</em><span>{esc(l["t"])}</span><small>{l["d"]}</small></li>' for l in fs)
     n = n10(tgt, up, pct, days)
     li += f'<li class="mf-past-li"><em>·</em><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
-    why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary><span>시나리오 근거</span>{dk.fold_btn()}</summary>'
+    why_box = (f'<details class="mf-fold" data-acc="1"{" open" if full else ""}><summary>{ev_head("news", "시나리오 근거")}{dk.fold_btn()}</summary>'
                + (evidence(inv, li) if inv and inv.get("ev") else f'<ul class="mf-facts">{li}</ul>') + '</details>')
     fs_btn = ""   # 전체 화면 버튼은 봉차트 카드 안에 있다(12-30 — 줄 위 따로 버튼 뺌)
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
             + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
             + f'<div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
             + why_box
-            + f'<div class="mf-react comments">{sides(name + tgt, up)}<span class="mf-lk">{mc.reacts(name + tgt + str(pct), True)}</span></div></div>')
+            + f'<div class="mf-react comments">{sides(name + tgt, up)}</div></div>')
 
 
 def sides(seed, up):
-    """12-02 밤 사용자: 왼쪽 = 생각 버튼 둘(글쓴이와 같은 쪽 `저도 ○○이라고 생각해요` 먼저 · 다른 쪽 `저는 ○○이라고 생각해요`), 오른쪽 = 좋아요 · 싫어요.
-    엄지 그림은 좋아요 · 싫어요와 겹치므로 생각 버튼은 ▲상승 · ▼하락 삼각형(지표 신호 용어)."""
+    """생각 버튼 둘 — 글쓴이와 같은 쪽 `저도 ○○이라고 생각해요` 먼저 · 다른 쪽 `저는 ○○이라고 생각해요`. 앞 = 상승 · 하락 아이콘(원인 카드와 같은 원 22).
+    12-30 사용자: 손 모양(좋아요 · 싫어요) 대신 상승 · 하락 아이콘 — 같은 뜻의 버튼이 두 벌이 되지 않게 손 버튼은 뺌."""
     h = sum(ord(ch) * (i + 1) for i, ch in enumerate(seed))
     same, other = 3 + h % 17, h % 6
     def b(d, word, k):
-        tri = f'<i class="{"mf-up" if d else "mf-dn"}">{"▲" if d else "▼"}</i>'
+        tri = dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C") if d else dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")
         return (f'<button class="mf-side-b" type="button" data-side="{"up" if d else "dn"}" aria-pressed="false">{tri}'
-                f'{word} {"상승" if d else "하락"}이라고 생각해요<span>{k}</span></button>')
+                f'{word} {"상승" if d else "하락"}이라고 생각해요<span class="n">{k}</span></button>')
     return f'<div class="mf-sides">{b(up, "저도", same)}{b(not up, "저는", other)}</div>'
 
 
@@ -696,7 +712,7 @@ def mini(f):
     n = n10(tgt, up, pct, days)
     return (f'<div class="mf-mini"><div class="mf-who">{who(name)}<span class="mf-st">{status(st)}</span></div>'
             f'<div class="mf-t"><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></div>'
-            f'<div class="mf-when" style="position:relative;">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번{dk.tip(past_tip(f, n))}</div>'
+            f'<div class="mf-when" style="position:relative;">{term(days, until)} · 과거 기록 10번 중 {n}번{dk.tip(past_tip(f, n))}</div>'
             f'<div class="mf-why">{esc(why)}</div></div>')
 
 
@@ -707,8 +723,8 @@ if(on){b.classList.add('is-on');n.textContent=+n.textContent+1;b.classList.remov
 FOLD_JS = """<script>document.querySelectorAll('[data-mf-tog]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var r=b.closest('.mf-row'),op=r.classList.toggle('is-fold')===false;
 b.setAttribute('aria-expanded',op);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(op?'펼치기':'접기',op?'접기':'펼치기'));window.dispatchEvent(new Event('resize'));});});
 document.querySelectorAll('.mf-sides').forEach(function(g){var bs=g.querySelectorAll('.mf-side-b');bs.forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var on=b.getAttribute('aria-pressed')!=='true';
-bs.forEach(function(x){if(x.getAttribute('aria-pressed')==='true'){x.setAttribute('aria-pressed','false');var k=x.querySelector('span');k.textContent=+k.textContent-1;}});
-if(on){b.setAttribute('aria-pressed','true');var n=b.querySelector('span');n.textContent=+n.textContent+1;}});});});</script>"""
+bs.forEach(function(x){if(x.getAttribute('aria-pressed')==='true'){x.setAttribute('aria-pressed','false');var k=x.querySelector('.n');k.textContent=+k.textContent-1;}});
+if(on){b.setAttribute('aria-pressed','true');var n=b.querySelector('.n');n.textContent=+n.textContent+1;}});});});</script>"""
 ROW_JS = """<script>document.querySelectorAll('.mf-row[data-href],.mf-steps[data-href]').forEach(function(r){r.addEventListener('click',function(e){if(e.target.closest('a,[data-tip],button,summary,details,[data-candle],[data-mfc]'))return;location.href=r.dataset.href;});});</script>"""
 
 
@@ -1107,7 +1123,7 @@ def mine_page():
             right = (f'{pts(n, st, tgt)}{status(st)}' if st != "run" else f'<span class="mf-rw">{until} 판정</span>')
             one += (f'<li><a class="mf-ri" href="mock_myfc_open.html"><span class="mf-rd">{wrote.lstrip("0")}</span><span class="mf-rm">'
                     f'<span class="mf-r1"><b>{esc(tgt)}</b><span class="mf-dir {"mf-up" if up else "mf-dn"}">{"+" if up else "−"}{pct}% 이상 {"상승" if up else "하락"}</span></span>'
-                    f'<span class="mf-r2" style="display:block;">{until}까지 ({MONTH[days]}개월) · 과거 기록 10번 중 {n}번</span></span>'
+                    f'<span class="mf-r2" style="display:block;">{term(days, until)} · 과거 기록 10번 중 {n}번</span></span>'
                     f'<span class="mf-rs">{right}</span></a></li>')
         lst += f'<div data-pg-pane="{pi + 1}"{"" if pi == 0 else " hidden"}>{one}</ul></div>'
     arrow = lambda d, path: (f'<button type="button" class="mf-pa" data-pg-step="{d}" aria-label="{"이전" if d < 0 else "다음"} 쪽">'
