@@ -747,10 +747,12 @@ def hero_btn(label, attrs, margin="20px auto 0"):
             f'font-size:19px;line-height:26px;padding:17px 12px;background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.30);">{label}</a>')
 
 
-def hero_btn2(label, attrs):
-    """상단 판의 둘째 버튼 — 큰 주황 버튼 바로 아래(사이 12) · 같은 폭 60% · 흰 바탕 · 주황 테두리와 글자 · 높이 48(작은 주황 버튼과 같음) · 그림자 없음(12-30 사용자)."""
-    return (f'<a {attrs} role="button" style="{dk.BTN_GO}display:flex;align-items:center;justify-content:center;width:60%;margin:12px auto 0;'
-            f'font-size:16px;line-height:24px;padding:11px 12px;background:#fff;border-color:#F97316;color:#C2410C;text-decoration:none;">{label}</a>')
+def hero_link(label, attrs):
+    """상단 판의 큰 버튼 아래 텍스트 버튼 — 보유 종목 화면의 버튼 아래 줄과 같은 14 회색 글씨 + 오른쪽 꺾쇠 · 큰 버튼과 글자 사이 20 (12-30 사용자).
+    누르는 자리 = 높이 44(글자 20 + 위아래 12) — 그 12 를 위 여백 20 과 판 아래 여백 28 에서 뺀다."""
+    return (f'<a {attrs} role="button" style="display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:8px auto -12px;padding:12px 10px;'
+            f'font-size:14px;line-height:20px;font-weight:400;color:#6B7280;text-decoration:none;">{label}'
+            '<span aria-hidden="true" style="flex:none;width:6px;height:6px;margin-left:-1px;border-top:1.5px solid #6B7280;border-right:1.5px solid #6B7280;transform:rotate(45deg);"></span></a>')
 
 
 def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, family="my_title",
@@ -1085,8 +1087,8 @@ def fc_empty(write=None, see=None):
     btn = hero_btn(f'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;display:block;margin-right:6px;">{pen}</svg>내 전망 시나리오 쓰기',
                    f'href="{write or FC + "mock_myfc_write-d.html"}"')
     if see:
-        btn += hero_btn2("다른 사람들의 전망 보기", f'href="{see}"')
-    btn = btn.replace("width:60%;", "width:60%;min-width:220px;")   # 좁은 폰(360)에서도 `쓰기`가 끊기지 않고 두 버튼 폭이 같게
+        btn += hero_link("다른 사람들의 전망 보기", f'href="{see}"')
+    btn = btn.replace("width:60%;", "width:60%;min-width:220px;")   # 좁은 폰(360)에서도 `쓰기`가 끊기지 않게
     get = [None if write and i == 2 else x for i, x in enumerate(FC_GET)]
     asks = [(q, a.replace(" 성적표는 공개를 켜야 다른 회원에게 보입니다.", "") if write else a) for q, a in FC_ASK]
     return (hero_part(img, sky, '내가 생각한 <span style="color:#EA580C;">전망</span><br><span style="color:#EA580C;">시나리오</span>를 써 보세요',
