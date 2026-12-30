@@ -675,6 +675,59 @@ def write_body(path, body):
     os.replace(path + ".tmp", path)
 
 
+CARD_AT = '<div data-cause-card="1"'
+WHY_AT = '<div data-news-pop-body="cause-why-'   # 카드 바로 뒤에 붙는 설명 팝업 글(explain_bodies)
+
+
+def _div_end(html, at):
+    """at 에서 여는 <div> 가 닫히는 자리."""
+    n = 0
+    for m in re.finditer(r"<div\b|</div>", html[at:]):
+        n += 1 if m.group() != "</div>" else -1
+        if n == 0:
+            return at + m.end()
+    raise ValueError("닫는 </div> 를 못 찾음")
+
+
+def card_span(body):
+    """본문에서 카드와 그 뒤 설명 팝업 글의 (처음, 끝). 카드가 하나가 아니면 None."""
+    if body.count(CARD_AT) != 1:
+        return None
+    a = body.index(CARD_AT)
+    b = _div_end(body, a)
+    while body.startswith(WHY_AT, b):
+        b = _div_end(body, b)
+    return a, b
+
+
+def renew_report(day, out, dry=False):
+    """게시된 미국 증시 리포트의 카드만 지금 기록으로 다시 만들어 바꿔 끼운다 — 리포트가 나간 뒤에 저장되는 밤사이 뉴스 분류를 싣는다. 부르는 곳 = cause_stock.main(기록을 이미 받아 둔 뒤).
+    글이 없거나 · 카드가 없거나 · 카드의 지난 거래일이 다르거나(다른 날 글) · 내용이 같으면 쓰지 않는다. 카드 밖의 본문 · 제목 · 라벨은 그대로."""
+    sys.path.append(os.path.join(EXP, "daily-report"))
+    import publish_blogger as PB
+    import report_title as RT
+    found = PB.find_post(RT.match_titles((dt.date.fromisoformat(day) + dt.timedelta(days=1)).isoformat()))   # 제목 날짜 = 한국 날짜(거래일 다음 날)
+    if not found:
+        return print(f"[cause_market] us {day} 리포트 글을 못 찾음 — 그대로 둠")
+    post = PB.get_post(found["id"])
+    body, (card, files) = post["content"], build("us", day)
+    span = card_span(body)
+    if not card or not span:
+        return print(f"[cause_market] us {day} 바꿀 카드가 없음 — 그대로 둠")
+    old, past = body[span[0]:span[1]], lambda h: re.findall(r'data-days="([^"]*)"', h)
+    if past(old) != past(card):
+        return print(f"[cause_market] us {day} 글의 카드가 다른 날 것 — 그대로 둠")
+    mark = lambda h: re.sub(r'(data-cause-ver=")\d+-', r"\1", h)   # noqa: E731 — 발행 시각만 다른 것은 같은 카드
+    if mark(old) == mark(card):
+        return print(f"[cause_market] us {day} 카드가 그대로 — 다시 쓰지 않음")
+    write_files(out, "us", files)
+    if not dry:
+        PB.update_post(post["id"], post["title"], body[:span[0]] + card + body[span[1]:], post.get("labels") or PB.LABELS)
+    n = lambda h: " · ".join(re.findall(r"(?:상승|하락)팩트 ?\d+", re.sub(r"<[^>]+>", "", h))[:2])   # noqa: E731
+    print(f"[cause_market] us {day} 리포트 카드 {'바꿀 것(쓰지 않음)' if dry else '다시 씀'} — {n(old)} → {n(card)} · 카드 {len(old.encode()) / 1e3:.0f} → {len(card.encode()) / 1e3:.0f}KB")
+    return body, body[:span[0]] + card + body[span[1]:]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--market", choices=list(MARKETS), required=True)

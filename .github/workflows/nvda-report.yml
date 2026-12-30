@@ -379,7 +379,9 @@ jobs:
         timeout-minutes: 6
         env:
           CAUSE_MARKET: ${{ vars.CAUSE_MARKET }}
-        run: python experiments/cause_stock.py --market us --out deploy-home
+          # 하루 첫 실행만 — 이미 게시된 미국 증시 리포트의 카드도 밤사이 뉴스 분류를 넣어 바꿔 끼운다(Blogger 쓰기 하루 1번, 내용이 같으면 0)
+          RENEW: ${{ needs.check.outputs.mode != 'refresh' && '--renew-report' || '' }}
+        run: python experiments/cause_stock.py --market us --out deploy-home $RENEW
 
       # 시총 TOP 10 · 종목 고정 페이지 갱신 (엔비디아 포함, 2026-11-01). 그래프는 이름이 고정이라 jsDelivr 캐시를 먼저 비운다.
       - name: Publish stock pages (시총 TOP 10)

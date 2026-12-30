@@ -1,6 +1,7 @@
 """종목 페이지의 `왜 이런 움직임일까?` 카드 — 쌓인 기록에서 그 종목의 그날 상승팩트 · 하락팩트를 모아 첫 질문 카드 앞에 끼운다. AI 0 · 새 수집 0 · 가격으로 고르지 않는다.
 
     python experiments/cause_stock.py --market us --out deploy-home   # 미국 종목 실행(nvda-report.yml)의 종목 페이지 게시 바로 앞
+    --renew-report = 이미 게시된 미국 증시 리포트의 카드도 다시 만든다(cause_market.renew_report) — 리포트가 밤사이 뉴스 분류보다 먼저 나가서
     한국 종목은 증시 리포트 카드 단계(cause_market.main)가 같은 기록으로 put_pages 를 부른다 — 기록을 두 번 받지 않는다
 
 켜는 곳 = 저장소 변수 CAUSE_MARKET=true(증시 리포트 카드와 같음). 카드를 싣는 종목 = STOCKS. 재료가 없는 날 · 오류 = 그 종목만 카드 없이 그대로.
@@ -136,6 +137,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--market", choices=list(STOCKS), required=True)
     ap.add_argument("--out", required=True, help="gh-pages 에 올릴 폴더 — 그 아래 cause/{야후 기호}/{날짜}.json")
+    ap.add_argument("--renew-report", action="store_true", help="게시된 미국 증시 리포트의 카드도 지금 기록으로 바꿔 끼운다(하루 첫 실행만)")
     a = ap.parse_args()
     if os.environ.get("CAUSE_MARKET") != "true":
         print("[cause_stock] 꺼짐 — 저장소 변수 CAUSE_MARKET=true 로 켠다")
@@ -145,6 +147,12 @@ def main():
         M.overlay(tmp, *OWN_RECORDS)
         M.state_git.ROOT = tmp   # 이 뒤의 기록 읽기는 모두 임시 저장소에서
         put_pages(a.market, a.out)
+        if a.renew_report:
+            try:
+                bars = json.load(open(os.path.join(M.EXP, SNAPSHOT["us"]), encoding="utf-8"))["bars"]
+                M.renew_report(max(str(b["day"])[:10] for b in bars["NVDA"] if b.get("close")), a.out)
+            except Exception as e:  # noqa: BLE001 — 리포트는 이미 나가 있다. 못 바꾸면 처음 카드 그대로
+                print(f"::warning::[cause_market] 리포트 카드 다시 만들기 실패 — 처음 카드 그대로: {e!r}"[:300])
 
 
 if __name__ == "__main__":

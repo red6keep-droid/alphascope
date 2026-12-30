@@ -206,6 +206,14 @@ def find_post(title, max_results=15):
     return None
 
 
+def get_post(post_id):
+    """글 하나 — Blogger 글 그대로(title · content · labels · url). 본문 일부만 바꿔 다시 쓸 때."""
+    _, base, headers = _api()
+    r = requests.get(f"{base}/posts/{post_id}", headers=headers, timeout=60)
+    r.raise_for_status()
+    return r.json()
+
+
 def update_post(post_id, title, content, labels):
     """이미 있는 글의 제목 · 본문 · 라벨을 고쳐 쓴다."""
     _, base, headers = _api()
