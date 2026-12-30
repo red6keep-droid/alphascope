@@ -735,7 +735,7 @@ CHAR_CSS = """<style>
 
 
 def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
-    """가상 투자자 전망을 연 화면 — 근거 칸 세 덩어리(왜 오늘인가 · 무슨 일이 있었나 · 지난 기록)의 줄마다 근거 풀이를 붙임(12-30 사용자: 근거 풀이 목업을 활용해 눈으로 보이게).
+    """가상 투자자 전망을 연 화면 — 근거 칸 세 덩어리(투자법 조건 = 제목 없음 · 이슈 · 지난 기록)의 줄마다 근거 풀이를 붙임(12-30 사용자: 근거 풀이 목업을 활용해 눈으로 보이게).
     카드 · 펼친 모양 = 근거 풀이 유형 모음과 같은 것(whyUI) — 조건 = 선 그래프 + 문장(A) · 값이 바뀐 재료 = 막대(C) · 기사 · 공시 = 기사 풀이(F) · 지난 기록 = 막대. 풀이 자료 = char_samples.json 의 y 칸."""
     why = {}
 
@@ -775,14 +775,13 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
         return f'<div class="mf-ev-s{" is-" + d if d else ""}">{icon}{lab}</div>' + "".join(fact(x, not d) for x in xs)
 
     def evid(inv, past_li):
-        trig = inv["trig"].split(" 조건:")[0]
         what = "".join(group(k, lab, inv["ev"][k]) for k, lab in M.EV_SIDES if inv["ev"].get(k))
         day = re.match(r"[\d.]+", inv["trig_y"].get("src", ""))
         a, b = JS.index("function el("), JS.index("\n", JS.index("function el("))
         c, d = JS.index("var NS="), JS.index("function side(")
         html_ = ('<div class="mfx mf-evx">'
-                 f'<div class="mf-ev-h">왜 오늘인가</div><div class="mf-ev-box">{card(None, day.group() if day else "", "투자법", trig, inv["trig_y"], True)}</div>'
-                 f'<div class="mf-ev-h">무슨 일이 있었나</div><div class="mf-ev-box">{what}</div>'
+                 f'<div class="mf-ev-box">{card(None, day.group() if day else "", "투자법: " + inv["trig_n"], inv["trig_t"], inv["trig_y"], True)}</div>'
+                 f'<div class="mf-ev-h">이슈</div><div class="mf-ev-box">{what}</div>'
                  f'<div class="mf-ev-h">지난 기록</div><div class="mf-ev-box">{card(None, "", "과거 기록", "과거 기록 10번 중 " + str(inv["n"]) + "번", {**inv["rec_y"], "lead": inv["rec"]}, True)}</div></div>')
         js = ("<script>(function(){var D=" + json.dumps({"why": why}, ensure_ascii=False) + ";\n" + JS[a:b] + "\n" + JS[c:d] +
               "document.querySelectorAll('.mf-evx [data-why]').forEach(function(h){h.appendChild(whyUI(h.dataset.why));var c=h.previousElementSibling,g=c.querySelector('.mfx-go');"

@@ -652,7 +652,7 @@ EV_SIDES = (("same", "같은 쪽"), ("opp", "반대쪽"), ("said", "나온 의�
 
 
 def evidence(inv, past_li):
-    """가상 투자자 전망의 근거 칸 — 세 덩어리: 왜 오늘인가 · 무슨 일이 있었나(같은 쪽 · 반대쪽 · 나온 의견 · 알아 둘 일) · 지난 기록(12-30).
+    """가상 투자자 전망의 근거 칸 — 세 덩어리: 투자법 조건(제목 없음) · 이슈(같은 쪽 · 반대쪽 · 나온 의견 · 알아 둘 일) · 지난 기록(12-30).
     줄 = 재료 기록의 문장 그대로 + 날짜. 같은 쪽 · 반대쪽 = 글이 실제로 댄 줄, 나온 의견 = 누군가의 말 · 견해인 줄, 알아 둘 일 = 방향이 붙지 않은 사실."""
     if EV_HOOK:   # 근거 줄마다 근거 풀이(펼침)를 붙인 꼴 — mock_write_alts.char_page 가 넣는다
         return EV_HOOK(inv, past_li)
@@ -661,8 +661,8 @@ def evidence(inv, past_li):
         mark = {"up": ("is-up", "▲"), "dn": ("is-dn", "▼")}
         return "".join(f'<li><em class="{mark[x["s"]][0] if x.get("s") in mark else ""}">{mark[x["s"]][1] if x.get("s") in mark else "·"}</em><span>{esc(x["t"])}</span><small>{x["d"]}</small></li>' for x in xs)
     what = "".join(f'<div class="mf-ev-s">{lab}</div><ul class="mf-facts">{rows(inv["ev"][k])}</ul>' for k, lab in EV_SIDES if inv["ev"].get(k))
-    return (f'<div class="mf-ev-h">왜 오늘인가</div><p class="mf-ev-p">{esc(inv["trig"])}</p>'
-            f'<div class="mf-ev-h">무슨 일이 있었나</div>{what}'
+    return (f'<p class="mf-ev-p">{esc(inv["trig_t"])}</p>'
+            f'<div class="mf-ev-h">이슈</div>{what}'
             f'<div class="mf-ev-h">지난 기록</div><p class="mf-ev-p">{esc(inv["rec"])}</p><ul class="mf-facts">{past_li}</ul>')
 
 
