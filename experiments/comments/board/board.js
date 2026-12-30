@@ -57,8 +57,8 @@
   var BUB_PATH = '<path d="M4.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 10.25h.01M13.5 10.25h.01" stroke-width="2"/></svg>';
   var BUBBLE = '<svg class="cv-bub" viewBox="0 0 22 22" width="22" height="22" ' + SV + ' stroke-width="1.6">' + BUB_PATH;
   var BUBBLE_NAV = '<svg viewBox="0 0 22 22" width="22" height="22" ' + SV + ' stroke-width="1.6">' + BUB_PATH;
-  // 캐릭터 왕관(11-30) = 목업 CROWN(시안 A · 금색 · 끝 구슬 셋 · 아래 띠), 이름 옆 24 = 캐릭터 그림과 같은 크기
-  var CROWN = '<svg class="cv-crown" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg>';
+  // 캐릭터 왕관(11-30) = 목업 CROWN(시안 A · 금색 · 끝 구슬 셋 · 아래 띠), 이름 옆 14 = 순위 화면(그림 32 · 왕관 18)과 같은 비율(그림 24 · 이름 14)
+  var CROWN = '<svg class="cv-crown" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 18.5h16v2H4z" fill="#E0A21B"/><path d="M4 17 3 8l5 4 4-7 4 7 5-4-1 9z" fill="#F4B942" stroke="#C9870F" stroke-width="1" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="12" cy="4.2" r="1.8" fill="#F4B942" stroke="#C9870F" stroke-width="1"/><circle cx="21" cy="7.5" r="1.6" fill="#F4B942" stroke="#C9870F" stroke-width="1"/></svg>';
   var CHAR_PAGE = W.NF_BOARD_CHAR_PAGE || '/p/investors.html';   // 가상 투자자 자기소개 페이지(#별명 = 그 사람)
   var DOTS = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><circle cx="8" cy="3" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="13" r="1.3"/></svg>';
   var TH = '<svg viewBox="0 0 24 24" width="20" height="20" ' + SV + ' stroke-width="1.7">';

@@ -541,7 +541,7 @@ CHAR_AVAS = {c[1] for c in CHARS}
 CROWN_AVAS = set()
 CHAR_PAGE = "mock_investors-live.html"
 from char_intro import CROWN, CROWN_IN, CROWN_BIG, CHAR_TOP, CHAR_END, CHAR_DESC  # noqa: E402 — 소개 글 · 왕관은 한 곳(발행 페이지와 같이 씀)
-CROWN_NAME = CROWN.replace('width="14" height="14"', 'width="24" height="24"')   # 댓글 이름 옆 = 캐릭터 그림(.cm-avatar 24)과 같은 크기
+CROWN_NAME = CROWN   # 댓글 이름 옆 14 = 순위 화면(그림 32 · 왕관 18)과 같은 비율(그림 24 · 이름 14)
 # 캐릭터가 쓴 글 예시(소개 페이지 `쓴 글`) — 목록 · 종목 화면에 든 글은 그 화면으로, 나머지는 글 화면 예시로
 CHAR_POSTS = {
     "둘레길가계부": [("11.18 증시 시황", "오늘 같은 날, 기록에 두 번 있었습니다"), ("11.17 미국 증시 리포트", "평소 범위 밖으로 나간 날, 다음 5일의 기록입니다")],
