@@ -2336,8 +2336,8 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
   body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
-  /* 메뉴 틀 — 따로 스크롤하지 않고 페이지와 함께 올라간다. 머리 줄(고정) 안에 있는 동안만 fixed, pc-layout.js 가 body 로 꺼내면 absolute(맨 위에서는 두 자리가 같아 밀리지 않음) */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: auto; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 62px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow: visible; }
+  /* 메뉴 틀 — 따로 스크롤하지 않고 페이지와 함께 올라간다. 머리 줄(고정) 안에 있는 동안만 fixed, pc-layout.js 가 body 로 꺼내면 absolute(맨 위에서는 두 자리가 같아 밀리지 않음). 머리 줄 아래에서 시작 — 빈 위 여백이 알림 · 설정 · 로그아웃 버튼을 덮으면 눌리지 않는다 */
+  html body.has-bar .menu-items { position: fixed; top: var(--head-h); left: var(--side-x); right: auto; bottom: auto; z-index: 45; width: var(--side-w) !important; padding: 62px 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow: visible; }
   html body.has-bar > .menu-items { position: absolute; }
   /* 미국 증시 · 한국 증시 줄 · 그 아래 구분선 = PC 메뉴에서 뺌(시장 전환은 머리 줄 버튼, 12-23 다시 확인) */
   body.has-bar .menu-items .menu-mk { display: none; }
