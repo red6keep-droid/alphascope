@@ -36,10 +36,13 @@ CSS = f"""<style>
 .hf-art {{ position: absolute; right: 0; top: 0; width: 100px; height: 78px; }}
 .hf-art.up {{ color: {dk.UP}; }} .hf-art.dn {{ color: {dk.DOWN}; }}
 .hf-art svg.arc {{ position: absolute; left: 0; top: 0; width: 100px; height: 52px; }}
-.hf-val {{ position: absolute; left: 53px; top: 22px; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 24px; line-height: 30px; font-weight: 800; white-space: nowrap; }}
-.hf-val svg {{ display: block; width: 13px; height: 12px; margin-right: 3px; }}   /* 삼각형 높이 = 숫자 높이(17)의 70% */
-.hf-val i {{ font-style: normal; font-size: 18px; }}
-.hf-dir {{ position: absolute; left: 53px; top: 53px; transform: translateX(-50%); font-size: 14px; line-height: 20px; font-weight: 400; white-space: nowrap; }}   /* 왼쪽 회색 줄(.hf-meta)과 같은 크기 · 굵기 */
+.hf-val {{ position: absolute; left: 53px; top: 20px; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 24px; line-height: 30px; font-weight: 800; white-space: nowrap; }}
+.hf-val svg {{ display: block; width: 12px; height: 11px; margin-right: 3px; position: relative; top: -3px; }}   /* 삼각형 높이 = 숫자 높이(17)의 65%, 위로 3 = 숫자와 위아래 가운데 */
+.hf-val i {{ font-style: normal; font-size: 16px; }}
+.hf-dir {{ position: absolute; left: 53px; top: 51px; transform: translateX(-50%); font-size: 13px; line-height: 19px; font-weight: 400; white-space: nowrap; }}   /* 홈 카드 날짜(.report-card-date)와 같은 크기 */
+.hf-b .hf-val {{ font-size: 20px; top: 21px; line-height: 28px; }}   /* 작은 시안 — 숫자 높이 14.5 */
+.hf-b .hf-val svg {{ width: 10px; height: 9px; }}
+.hf-b .hf-val i {{ font-size: 14px; }}
 </style>"""
 
 
@@ -78,7 +81,13 @@ def roll(slides):
 
 
 def forecast_home_card(items, down):
-    return (f'<div id="hf-wrap">{roll([fc_slide(f) for f in items])}<div class="hf-tag">하락 전망일 때 (견본)</div>{roll([fc_slide(f) for f in down])}</div>')
+    tag = lambda t: f'<div class="hf-tag">{t}</div>'  # noqa: E731
+    ten = [{**items[-1], "pct": 10}]   # 두 자리 폭 견본 — 실제 전망의 폭이 아니다
+    out = ""
+    for cls, name in (("hf-a", "시안 A · 숫자 24"), ("hf-b", "시안 B · 숫자 20 (전체를 작게)")):
+        out += (f'<div class="{cls}">' + tag(f"<b>{name}</b>") + roll([fc_slide(f) for f in items]) + tag("10% 상승일 때 (견본)") + roll([fc_slide(f) for f in ten])
+                + tag("하락 전망일 때 (견본)") + roll([fc_slide(f) for f in down]) + "</div>")
+    return f'<div id="hf-wrap">{out}</div>'
 
 
 JS = """<script>(function () {
