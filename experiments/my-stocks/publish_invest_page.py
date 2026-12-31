@@ -161,6 +161,8 @@ def pub_pops():
 # 맨 위 두 줄 = 여는 동안 아래가 밀리지 않게: 탭이 만들어지기 전 쌓인 탭 제목 · 칸을 숨기고 자산이 오기 전 화면 높이만큼 자리를 잡음(html.inv-ready = invest_open.js 가 load 때 붙이는 예비),
 # 스크롤할 때 제목 줄 아래 선 없음, 투자자 · 투자법 탭은 맨 위 그림이 탭 줄 선에 바로 붙음(선도 그림 너비 · 투자법에 하위 탭이 있으면 빼고)
 WHO_CSS = """
+.inv-share{display:none;}
+@media(max-width:480px){html.inv-who .title-share{display:none !important;}.inv-share{display:block;margin:24px auto 0;padding:0 24px;height:44px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;font-weight:700;cursor:pointer;}}
 html:not(.inv-ready) .post-body:not(:has(.rt-tabs-wrap)) #nf-inv:has(>h2[data-tab])>*{display:none !important;}
 html:not(.inv-ready) .post-body:not(:has(.rt-tabs-wrap)) #nf-inv:has(>h2[data-tab]),.post-body .rt-panel:has([data-inv="0"]:empty){min-height:100vh;}
 html.inv-who .pr-sticky,html.inv-who .post-body .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}

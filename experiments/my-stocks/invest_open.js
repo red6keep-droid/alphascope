@@ -179,8 +179,8 @@
   window.addEventListener('load', function () { D.documentElement.classList.add('inv-ready'); });   // 탭이 만들어지지 않아도 숨긴 칸(WHO_CSS)을 푼다
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
   R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:100vh;margin-top:10px;"></div>';
-  if (!id && !(ME && MINE)) X.share(true);   // 순위 · 시작 전 소개 = 누가 열어도 같은 화면이라 공유 버튼을 둔다
-  if (ME) X.shareUrl('v=me');
+  if (!(ME && MINE)) X.share(true);   // 순위 · 가상 투자자 한 사람 · 시작 전 소개 = 누가 열어도 같은 화면이라 공유 버튼을 둔다
+  if (ME || id) X.shareUrl(ME ? 'v=me' : 'n=' + id + (HOLD ? '&w=hold' : ''));
   if (ME && MINE && IV.from()) return;   // 종목 페이지에서 온 독자 — 시작한 뒤 그 종목으로 돌아간다
   if (ME) {
     D.title = '모의투자 - Newfact';
@@ -189,7 +189,10 @@
   if (id) {
     D.documentElement.classList.add('inv-who');   // 한 사람 화면만의 제목 줄 · 탭 줄 모양(publish_invest_page.WHO_CSS)
     D.title = K.who[id].n + ' 모의투자 - Newfact';
-    ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); FAV.title(id); });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
+    ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); FAV.title(id);
+      var b = D.createElement('button'), t = D.querySelector('.title-share'), w = D.querySelector('.post-body'); if (!t || !w) return;   // 폰 = 제목 줄에 두면 이름이 잘려서 글 끝에 둔다(같은 공유 창, 나눔 = WHO_CSS)
+      b.type = 'button'; b.className = 'inv-share'; b.textContent = '공유하기'; b.onclick = function () { t.click(); }; w.appendChild(b);
+    });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
   }
 
   var AT = X.bases('quick-bots', K.local);
