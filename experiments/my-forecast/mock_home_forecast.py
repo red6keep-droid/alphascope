@@ -29,7 +29,7 @@ TRI_NEW = """(v ? '<span class="as-tri">' + (v > 0 ? '▲' : '▼') + '</span>' 
 ALL = f'<a class="news-all" href="{PAGE}">전체 보기{HR.CHEV}</a>'
 
 CSS = f"""<style>
-.iv-pct {{ font-family: var(--num); }} .iv-pct .as-tri, .home-cards .cell-price small .as-tri {{ margin-right: 2px; }}   /* 테마 원본의 고침 — 블로그에 테마를 붙이기 전까지 목업에 미리 */
+.iv-name {{ font-size: 15px; }} .iv-pct {{ font-family: var(--num); }} .iv-pct .as-tri, .home-cards .cell-price small .as-tri {{ margin-right: 2px; }}   /* 테마 원본의 고침 — 블로그에 테마를 붙이기 전까지 목업에 미리 */
 #hf-wrap {{ grid-column: 1 / -1; min-width: 0; }}
 @media (min-width: 901px) {{ body.has-bar #hf-wrap {{ grid-row: 8; }} }}   /* PC = 모의투자 순위(7줄) 아래 */
 .hf-tag {{ margin: 12px 16px 8px; font-size: 14px; line-height: 20px; color: #6D28D9; }}
