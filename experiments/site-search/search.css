@@ -53,7 +53,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 /* 증감 삼각형 = 눈으로 옆 숫자 높이의 80% — ▲ 글리프가 숫자보다 커서 글자 크기 × 0.714 · 위로 1 */
 .as-tri { position: relative; top: -1px; font-size: 11px; }
 .cell-price small .as-tri { font-size: 10px; }                      /* 홈 · 목록 종목 줄 등락 14 → 10 */
-.home-cards .cell-price small .as-tri { font-size: 12px; }          /* 홈 카드 종목 등락 17 → 12 */
+.home-cards .cell-price small .as-tri { font-size: 12px; margin-right: 2px; }   /* 홈 카드 종목 등락 17 → 12 · 숫자와 2 */
 @media (max-width: 680px) { .home-cards .cell-price small .as-tri { font-size: 11px; } }   /* 폰 16 → 11 */
 .day-chg .as-tri { font-size: 10px; }                               /* 홈 하루 그래프 머리 줄 14 → 10 */               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
 .post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */

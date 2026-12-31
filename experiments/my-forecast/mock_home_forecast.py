@@ -24,16 +24,19 @@ PAGE = "https://www.newfact.app/p/scenario.html"
 SHOWN = 3
 MON = {20: 1, 40: 2, 60: 3}
 COLOR = "#7C2D12"   # 제목 앞 네모 · 라벨 상자
+TRI_OLD = """(v > 0 ? '▲' : v < 0 ? '▼' : '') + Math.abs(v / 10).toFixed(1)"""   # 블로그의 모의투자 순위 줄 — 삼각형을 숫자와 같은 글자 크기로 찍던 것
+TRI_NEW = """(v ? '<span class="as-tri">' + (v > 0 ? '▲' : '▼') + '</span>' : '') + Math.abs(v / 10).toFixed(1)"""
 ALL = f'<a class="news-all" href="{PAGE}">전체 보기{HR.CHEV}</a>'
 
 CSS = f"""<style>
+.iv-pct {{ font-family: var(--num); }} .iv-pct .as-tri, .home-cards .cell-price small .as-tri {{ margin-right: 2px; }}   /* 테마 원본의 고침 — 블로그에 테마를 붙이기 전까지 목업에 미리 */
 #hf-wrap {{ grid-column: 1 / -1; min-width: 0; }}
 @media (min-width: 901px) {{ body.has-bar #hf-wrap {{ grid-row: 8; }} }}   /* PC = 모의투자 순위(7줄) 아래 */
 .hf-tag {{ margin: 12px 16px 8px; font-size: 14px; line-height: 20px; color: #6D28D9; }}
 .hf .ib-q {{ font-size: 18px; line-height: 26px; font-weight: 700; word-break: keep-all !important; }}
 .hf .ib-slide {{ height: auto; min-height: 78px; padding-right: 116px; }}
 .hf-meta {{ display: block; margin-top: 6px; font-size: 14px; line-height: 20px; color: {dk.NOTE}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.hf-art {{ position: absolute; right: 0; top: 0; width: 100px; height: 78px; }}
+.hf-art {{ position: absolute; right: 0; top: 5px; width: 100px; height: 78px; }}
 .hf-art.up {{ color: {dk.UP}; }} .hf-art.dn {{ color: {dk.DOWN}; }}
 .hf-art svg.arc {{ position: absolute; left: 0; top: 0; width: 100px; height: 52px; }}
 .hf-val {{ position: absolute; left: 53px; top: 18px; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 23px; line-height: 28px; font-weight: 800; white-space: nowrap; }}
@@ -41,7 +44,7 @@ CSS = f"""<style>
 .hf-val svg {{ display: block; width: 12px; height: 11px; margin-right: 3px; position: relative; top: -3px; }}   /* 삼각형 높이 = 숫자 높이(한 자리 17 · 두 자리 15)의 65%, 위로 3 = 숫자와 위아래 가운데 */
 .hf-val.is-two svg {{ width: 11px; height: 10px; }}
 .hf-val i {{ font-style: normal; font-size: 14px; }}
-.hf-dir {{ position: absolute; left: 53px; top: 48px; transform: translateX(-50%); font-size: 11px; line-height: 17px; font-weight: 400; white-space: nowrap; }}
+.hf-dir {{ position: absolute; left: 53px; top: 46px; transform: translateX(-50%); font-size: 11px; line-height: 17px; font-weight: 400; white-space: nowrap; }}
 </style>"""
 
 
@@ -54,9 +57,9 @@ def theme_js(*names):
 def art(f):
     """반원(반지름 44 · 두께 6, 오른쪽 끝 = 카드 안쪽 끝) + 안쪽 ▲ 숫자 % + 아래 방향."""
     half = "M53 6a44 44 0 0 1 44 44" if f["up"] else "M9 50a44 44 0 0 1 44-44"
-    tri = "M6.5 0 13 12H0z" if f["up"] else "M0 0h13L6.5 12z"
+    tri = "M6.5 1 12 11H1z" if f["up"] else "M1 1h11L6.5 11z"   # 같은 색 선 2(둥근 이음)를 둘러 모서리 1 둥글게, 바깥 크기는 그대로
     return (f'<svg class="arc" viewBox="0 3 100 52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M9 50a44 44 0 0 1 88 0" stroke-opacity=".2"/><path d="{half}"/></g></svg>'
-            f'<span class="hf-val{" is-two" if f["pct"] >= 10 else ""}"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="{tri}" fill="currentColor"/></svg>{f["pct"]}<i>%</i></span><span class="hf-dir">이상 {"상승" if f["up"] else "하락"}</span>')
+            f'<span class="hf-val{" is-two" if f["pct"] >= 10 else ""}"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="{tri}" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>{f["pct"]}<i>%</i></span><span class="hf-dir">이상 {"상승" if f["up"] else "하락"}</span>')
 
 
 def load(k):
@@ -100,6 +103,7 @@ def main():
     at = [m.start() for m in re.finditer(r"<div class='report-col'[^>]*id='notable-col'", page)]   # 모의투자 순위 다음 · 주목할 종목 앞
     assert len(at) == 1 and "id='invest-col'" in page[:at[0]], f"끼울 자리 {len(at)}곳"
     page = page[:at[0]] + CSS + forecast_home_card(items, down) + JS % theme_js("ibRoll") + page[at[0]:]
+    page = page.replace(TRI_OLD, TRI_NEW)   # 테마를 붙인 뒤에는 바꿀 것이 없다
     page = re.sub(r"<title>.*?</title>", "<title>홈 투자자 전망 카드</title>", page, count=1, flags=re.S)
     out = os.path.join(HERE, "output", "mock_home_forecast.html")
     open(out, "w", encoding="utf-8").write(page)
