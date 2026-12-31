@@ -646,7 +646,7 @@ def fold_rows(rules):
 
 def cards_part(title, icon, items, img_fmt, prefix, sizes=None, line=True):
     """그림 카드 구획 = 점선 위 구획 제목(앞 아이콘 36) + 그림 카드 줄 — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면.
-    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작) · line=False = 점선 없이, 제목 위 여백 24 · 아래 12(내 전망 · 모의투자 첫 화면)."""
+    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작) · line=False = 점선 없이, 제목 위 여백 24 · 아래 12(보유 종목 · 모의투자 · 내 전망 첫 화면)."""
     head = big_head(title, None if icon.startswith("<") else icon,
                     "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);" if line else "margin:24px 0 12px;",
                     icon=icon if icon.startswith("<") else None)
@@ -778,7 +778,7 @@ def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, f
             f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
             f'<div{" " + title_attr if title_attr else ""} style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'{family}\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:{title_top}px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">{title}</div>'
             f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">{sub}</div>'
-            + btn + (foot_note(note, center=True, margin="12px 0 0") if note else "") + '</div></div>')
+            + btn + (foot_note(note, center=True, margin="30px 0 0") if note else "") + '</div></div>')
 
 
 def hold_hero(recv):
@@ -787,7 +787,7 @@ def hold_hero(recv):
     hero = hero_part("my_hero_farm", HERO_SKY, '나는 주식을<br><span style="color:#EA580C;">잘하고</span> 있을까요?',
                      "보유 종목만 등록하면<br>내 투자를 <span style=\"color:#EA580C;\">매일 분석</span>해 드려요!", hero_btn("보유 종목 등록", 'data-ms-add="1"'),
                      "회원가입 없이 등록할 수 있고, 이 기기에만 저장됩니다.", sticky=True)
-    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "p_report", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good")
+    return (hero + cards_part("등록하면 이런 걸 알 수 있어요", "p_report", [(q, d) for q, d, _, _ in HERO_ASK], MY_IMG, "my_good", line=False)
             + folds_part("등록하면 볼 수 있는 5가지", WHAT_NEW)
             + recv
             + '<div style="height:12px;"></div>')
