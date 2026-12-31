@@ -154,8 +154,8 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
 .post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
 .is-miss :is(.mf-who,.mf-t,.mf-big),.is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.is-miss .mf-why{color:#6B7280 !important;}
-.is-miss .mf-conf>span{background:transparent !important;border-color:#CBD5E1 !important;}.is-miss .mf-st>span:first-child{background:#fff !important;border-color:#6B7280 !important;color:#4B5563 !important;}
-.is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
+.is-miss .mf-conf>span{background:transparent !important;border-color:#CBD5E1 !important;}.is-miss .mf-st>span:first-child{background:#fff !important;border-color:#CBD5E1 !important;color:#6B7280 !important;}
+.is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}.is-cards>.mf-row.is-miss{border-color:#E5E7EB;background:#F3F4F6;}
 [data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
 </style>"""
@@ -483,19 +483,18 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
 
 
-# 틀린 카드 시안 — (이름, 카드 바탕, 카드 테두리, `틀림` 테두리). 고르면 CSS 의 .is-miss 에 옮기고 지움
-MISS_SETS = [("A안 · 틀림 라벨 외곽선 진하게", "#FFFFFF", "#E2E8F0", "#6B7280"), ("B안 · 카드 바탕 연한 회색", "#F3F4F6", "#E5E7EB", "#CBD5E1"), ("C안 · 연한 회색 바탕 + 라벨 외곽선 진하게", "#F3F4F6", "#E5E7EB", "#6B7280")]
+# 틀린 카드 글씨 시안 — (이름, 글씨 색). 고르면 CSS 의 .is-miss 글씨 색에 옮기고 지움
+MISS_SETS = [("글씨 1 · 지금", "#6B7280"), ("글씨 2 · 15% 연하게", "#818793"), ("글씨 3 · 30% 연하게", "#979CA6"), ("글씨 4 · 45% 연하게", "#AEB1B9"), ("글씨 5 · 60% 연하게", "#C4C7CC")]
 
 
 def miss_samples():
-    """틀린 카드 시안 — 목록 목업의 `전망 결과` 탭 맨 위에, 실제 목록이 그린 맞음 · 틀림 카드를 시안마다 한 장씩."""
-    css = ("<style>.hs h2{margin:28px 0 10px;font-size:17px;line-height:24px;font-weight:700;color:#111;}.hs .is-cards>.mf-row.is-miss{background:var(--mb);border-color:var(--ml);}"
-           ".hs .is-miss .mf-st>span:first-child{border-color:var(--mp) !important;}</style>")
+    """틀린 카드 글씨 시안 — 목록 목업의 `전망 결과` 탭 맨 위에, 실제 목록이 그린 맞음 카드 한 장과 글씨를 단계별로 연하게 한 틀림 카드."""
+    css = ("<style>.hs h2{margin:20px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:#111;}"
+           ".hs .is-miss :is(.mf-who,.mf-t,.mf-big),.hs .is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.hs .is-miss .mf-why,.hs .is-miss .mf-st>span:first-child{color:var(--mt) !important;}</style>")
     js = ("(function(S){setInterval(function(){var box=document.querySelector('.hs'),q=function(c){return [].filter.call(document.querySelectorAll('.is-cards>.mf-row'+c),function(e){return !e.closest('.hs');});},"
           "h=q('.is-hit:not(.is-rare)').filter(function(e){return e.querySelector('.mf-pt');})[0],m=q('.is-miss')[0];if(!h||!m){if(box)box.remove();return;}if(box)return;"
-          "var list=h.parentElement,add=function(x){var e=document.createElement('h2');e.textContent=x;box.appendChild(e);};box=document.createElement('div');box.className='hs';"
-          "S.forEach(function(s){add(s[0]);var u=document.createElement('ul');u.className=list.className;u.style.cssText='--mb:'+s[1]+';--ml:'+s[2]+';--mp:'+s[3];u.appendChild(h.cloneNode(true));u.appendChild(m.cloneNode(true));box.appendChild(u);});"
-          "add('목록 (A안)');list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(MISS_SETS, ensure_ascii=False) + ");")
+          "var list=h.parentElement,add=function(x,c,e){var t=document.createElement('h2');t.textContent=x;box.appendChild(t);if(!e)return;var u=document.createElement('ul');u.className=list.className;u.style.setProperty('--mt',c);u.appendChild(e.cloneNode(true));box.appendChild(u);};"
+          "box=document.createElement('div');box.className='hs';add('맞음 (견주어 볼 카드)','',h);S.forEach(function(s){add(s[0],s[1],m);});add('목록 (글씨 1)');list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(MISS_SETS, ensure_ascii=False) + ");")
     return f"{css}<script>{js}</script>"
 
 
