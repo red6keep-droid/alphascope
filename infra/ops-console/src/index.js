@@ -556,6 +556,16 @@ function boardPlace(x) {   // 글이 달린 곳 이름 — 쓴 곳 꼬리표 →
   if (/^stock-/.test(x.key || "")) return x.key.slice(6).toUpperCase();
   return x.key || "";
 }
+// 글 속 스티커 코드 [:키:] → 그림(글자는 그대로 이스케이프). max = 글자 수 자르기 — 스티커는 글자로 세지 않아 코드가 중간에 잘리지 않는다
+function richText(text, max = Infinity) {
+  let left = max;
+  return String(text || "").split(/(\[:[a-z]+_[a-z]+:\])/).map((s, i) => {
+    if (i % 2) return left > 0 ? `<img src="https://img.newfact.app/board/stickers/c_${s.slice(2, -2)}.webp" alt="스티커" width="40" height="40" style="display:inline-block;width:40px;height:40px;margin:0 6px 0 0;vertical-align:middle;">` : "";
+    const cut = s.slice(0, Math.max(0, left));
+    left -= s.length;
+    return esc(cut);
+  }).join("");
+}
 function boardForm(act, fields, label, style, ask) {
   const hid = Object.entries({ act, ...fields }).map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join("");
   const conf = ask ? ` onsubmit="return confirm('${esc(ask)}')"` : "";
@@ -568,7 +578,7 @@ function boardCard(t, x, note, buttons) {
   const title = x.kind !== "reply" && x.title ? `<div style="${t.title}">${esc(x.title)}</div>` : "";
   const kind = x.kind === "reply" ? `<span style="color:#6B7280;">답글${x.post_title ? ` (「${esc(String(x.post_title).slice(0, 30))}」)` : ""} · </span>` : "";
   return t.open + `<div style="${t.small}"><b style="color:#111;">${esc(x.nick || "회원")}</b> · ${boardStamp(x.created)} · ${where}</div>`
-    + title + `<div style="${t.body}">${kind}${esc(x.text || "")}</div>`
+    + title + `<div style="${t.body}">${kind}${richText(x.text)}</div>`
     + `<div style="${t.small}margin:8px 0 12px;">${note}</div><div style="${t.row}">${buttons}</div>` + t.close;
 }
 function personNote(x) {
@@ -701,7 +711,7 @@ async function fillMembers(dash, env, url) {
       const mark = p.deleted ? " " + pill("warn", "지운 글") : p.hidden ? " " + pill("warn", "가려짐") : "";
       const text = p.deleted ? "(지운 글)" : (p.kind === "reply" ? "답글 · " : "") + (p.title ? `${p.title} — ` : "") + (p.text || "");
       return `<div style="padding:10px 0;border-top:1px solid #E2E8F0;"><div style="${t.small}">${boardStamp(p.created)} · <a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(p))} 댓글 보기</a>${mark}</div>`
-        + `<div style="font-size:15px;line-height:22px;color:#374151;margin:2px 0 0;">${esc(String(text).slice(0, 140))}</div></div>`;
+        + `<div style="font-size:15px;line-height:22px;color:#374151;margin:2px 0 0;">${richText(text, 140)}</div></div>`;
     }).join("") || `<p style="${t.small}">쓴 글이 없습니다.</p>`;
     oneHtml = '<div id="member-one"></div>' + t.head.split("__NICK__").join(esc(x.nick || "탈퇴한 회원")) + card + ban + t.fold.split("__POSTS__").join(`<div style="padding:0 2px;">${posts}</div>`);
   } else if (q || u) {
