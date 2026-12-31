@@ -149,8 +149,8 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
 .fc-ttl{gap:8px !important;font-size:18px;line-height:26px;}.fc-ttl>img{flex:none;width:32px;height:32px;border-radius:50%;}.fc-ttl>.mf-gr{flex:none;}
 @media (max-width:389px){.fc-me .rt-tab{padding-left:6px;padding-right:6px;}}
-.is-cards>.mf-row.is-hit{border-color:#BBF7D0;background:#F0FDF4;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
-.fc-hit>span{background:#fff !important;}.is-rare .fc-hit>span{color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
+.is-cards>.mf-row.is-hit{border-color:#FEF0B9;background:#FEFCE8;}.is-hit .mf-st .mf-pt{color:#A67C00;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.fc-hit>span{background:#DBA400 !important;border-color:#DBA400 !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
 .post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
 .is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
@@ -481,32 +481,6 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
 
 
-# 맞힌 카드 색 = 금색(12-31 사용자 확정). 고르는 중 = 테두리 밝기 · `+4점`과 `맞음` 색
-HIT_BG, HIT_LINE, HIT_INK = "#FEFCE8", "#FDE68A", "#A16207"
-
-
-def _lighter(c, p):
-    """색을 흰색 쪽으로 p% 밝게."""
-    return "#" + "".join(f"{round(v + (255 - v) * p / 100):02X}" for v in (int(c[k:k + 2], 16) for k in (1, 3, 5)))
-
-
-HIT_SETS = [("테두리 밝기", [("테두리 1 · 지금", HIT_INK, HIT_LINE)] + [(f"테두리 {n} · {p}% 밝게", HIT_INK, _lighter(HIT_LINE, p)) for n, p in ((2, 20), (3, 40), (4, 60), (5, 80))]),
-            ("점수 · 맞음 색 (테두리는 40% 밝게)", [(n, c, _lighter(HIT_LINE, 40)) for n, c in (("색 1 · 지금 금색", HIT_INK), ("색 2 · 겨자색", "#8A6A00"), ("색 3 · 밝은 겨자색", "#A67C00"),
-                                                                             ("색 4 · 노란 금색", "#C28E00"), ("색 5 · 진한 노랑", "#DBA400"))])]
-
-
-def hit_samples():
-    """맞힌 카드 색 시안 — 목록 목업의 `결과 나옴` 탭 맨 위에, 실제 목록이 그린 맞힌 카드를 시안마다 한 장씩. 아래 목록의 맞힌 카드도 금색으로 보인다(드문 일은 그대로)."""
-    css = ("<style>.hs h2{margin:28px 0 0;font-size:20px;line-height:26px;font-weight:700;color:#111;}.hs h3{margin:16px 0 8px;font-size:15px;line-height:22px;font-weight:400;color:#6B7280;}"
-           f".is-cards>.mf-row.is-hit:not(.is-rare){{border-color:var(--hl,{HIT_LINE});background:{HIT_BG};}}.is-hit:not(.is-rare) .mf-st .mf-pt{{color:var(--hc,{HIT_INK});}}"
-           f".is-hit:not(.is-rare) .fc-hit>span{{background:var(--hc,{HIT_INK}) !important;border-color:var(--hc,{HIT_INK}) !important;color:#fff !important;}}</style>")
-    js = ("(function(S){setInterval(function(){var box=document.querySelector('.hs'),h=[].filter.call(document.querySelectorAll('.is-cards>.mf-row.is-hit:not(.is-rare)'),function(e){return !e.closest('.hs')&&e.querySelector('.mf-pt');});"
-          "if(!h.length){if(box)box.remove();return;}if(box)return;var list=h[0].parentElement,add=function(p,t,x){var e=document.createElement(t);e.textContent=x;p.appendChild(e);};box=document.createElement('div');box.className='hs';"
-          "S.forEach(function(g){add(box,'h2',g[0]);g[1].forEach(function(s){add(box,'h3',s[0]);var u=document.createElement('ul');u.className=list.className;u.style.cssText='--hc:'+s[1]+';--hl:'+s[2];u.appendChild(h[0].cloneNode(true));box.appendChild(u);});});"
-          "add(box,'h2','목록');list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(HIT_SETS, ensure_ascii=False) + ");")
-    return f"{css}<script>{js}</script>"
-
-
 def missing_images(h):
     bad = []
     for u in sorted(set(re.findall(re.escape(IMG) + r"(?:fc|my)/\w+\.\w+", h))):
@@ -532,7 +506,7 @@ def main():
         page = body(True)
         one, many = mock_mine()
         for name, go in ((MOCK, ""), (MOCK_ONE, mine_script(one)), (MOCK_MANY, mine_script(many)), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
-            path, pg = MYP.live_mock(go + before + page + after + (hit_samples() if name == MOCK else ""), os.path.join(OUT, name), TITLE)
+            path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
             pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
             with open(path, "w", encoding="utf-8") as f:
                 f.write(pg)

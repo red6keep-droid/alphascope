@@ -395,6 +395,23 @@ body.menu-open { overflow: hidden; }
 .iv-pct { flex: none; font-family: var(--num); font-size: 17px; line-height: 24px; font-weight: 700; white-space: nowrap; color: #111; }
 .iv-pct.up { color: #d93025; } .iv-pct.dn { color: #1a73e8; }
 .iv-pct .as-tri { font-size: 12px; margin-right: 2px; }   /* 숫자 17 → 삼각형 12 (공용 비율 0.714) */
+/* 홈 투자자 전망 = 배너 카드(.ib) — 왼쪽 전망 제목 · 투자자 · 기간, 오른쪽 반원 그래프(상승 = 오른쪽 반 · 하락 = 왼쪽 반이 진함) 안에 `▲5%`, 아래 `상승예상`.
+   숫자 = 한 자리 23 · 두 자리 21, 삼각형 높이 = 10 · 9(모서리 1 둥글게). 자료가 없으면 숨김 */
+#fcast-col { grid-column: 1 / -1; }
+#fcast-col[hidden] { display: none; }
+#fcast-col .ib-head .news-all { margin-left: auto; }
+#fcast-col .ib-slide { height: auto; min-height: 78px; padding-right: 116px; }
+#fcast-col .ib-q { font-size: 18px; line-height: 26px; font-weight: 700; word-break: keep-all !important; }
+.fcast-meta { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcast-art { position: absolute; right: 0; top: 5px; width: 100px; height: 78px; color: #d93025; }
+.fcast-art.dn { color: #1a73e8; }
+.fcast-arc { position: absolute; left: 0; top: 0; width: 100px; height: 52px; }
+.fcast-val { position: absolute; left: 53px; top: 18px; transform: translateX(-50%); display: flex; align-items: baseline; font-family: var(--num); font-size: 23px; line-height: 28px; font-weight: 800; white-space: nowrap; }
+.fcast-val svg { display: block; width: 11px; height: 10px; margin-right: 3px; position: relative; top: -3px; }
+.fcast-val i { font-style: normal; font-size: 14px; }
+.fcast-val.is-two { font-size: 21px; }
+.fcast-val.is-two svg { width: 10px; height: 9px; top: -1px; }
+.fcast-dir { position: absolute; left: 53px; top: 46px; transform: translateX(-50%); font-size: 11px; line-height: 17px; white-space: nowrap; }
 /* 홈 주목할 종목 카드 — 다섯째 카드라 전폭, 안에서 미국 · 한국 두 칸 */
 #notable-col { grid-column: 1 / -1; }
 #notable-card { padding: 0 16px; gap: 0; }
@@ -1676,6 +1693,9 @@ body.no-dashboard .main-content { padding-top: 32px; }
   .iv-no { font-size: 16px; line-height: 22.5px; }
   .iv-row:first-child .iv-no { font-size: 18.5px; }
   .iv-pct { font-size: 16px; line-height: 22.5px; }
+  #fcast-col .ib-q { font-size: 16px; line-height: 23px; }
+  .fcast-val { font-size: 19.5px; line-height: 23.5px; }
+  .fcast-val.is-two { font-size: 17.5px; }
   .report-columns li { font-size: 16px; line-height: 32px; }
   .tab { font-size: 16px; line-height: 21.5px; }
   .news-item { font-size: 16px; line-height: 32px; }
@@ -2228,6 +2248,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 6; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
   /* 모의투자 순위 = 두 칸 카드들 아래 한 줄 전체(옆 카드가 길게 늘어나지 않게) · 이름과 투자법은 한 줄로 */
   body.has-bar #invest-col { grid-column: 1 / -1; grid-row: 7; }
+  body.has-bar #fcast-col { grid-column: 1 / -1; grid-row: 8; }   /* 투자자 전망 = 모의투자 순위 아래 한 줄 전체 */
   body.has-bar .iv-who { display: flex; align-items: center; gap: 12px; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
   /* 아이콘 있는 제목 = 글자를 아이콘 24 의 세로 가운데에 — 줄 상자(28)는 글꼴 위아래 여백이 달라 가운데가 어긋난다 → 글자 윗선(cap) · 기준선으로 잘라 그 사이를 가운데로(JS 가 .pc-tt 로 감쌈, 지원 안 하는 브라우저는 지금 모양) */
@@ -3622,8 +3643,8 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
 .fc-ttl{gap:8px !important;font-size:18px;line-height:26px;}.fc-ttl>img{flex:none;width:32px;height:32px;border-radius:50%;}.fc-ttl>.mf-gr{flex:none;}
 @media (max-width:389px){.fc-me .rt-tab{padding-left:6px;padding-right:6px;}}
-.is-cards>.mf-row.is-hit{border-color:#BBF7D0;background:#F0FDF4;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
-.fc-hit>span{background:#fff !important;}.is-rare .fc-hit>span{color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
+.is-cards>.mf-row.is-hit{border-color:#FEF0B9;background:#FEFCE8;}.is-hit .mf-st .mf-pt{color:#A67C00;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.fc-hit>span{background:#DBA400 !important;border-color:#DBA400 !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
 .post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
 .is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
@@ -7412,7 +7433,7 @@ window.NFHabit = function (all, K, X, name) {
     mine: function (box) { mineList(box, true); }, editProfile: function () { openPset(false); }, leave: openLeave };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();
-</script><style>.hs h2{margin:28px 0 0;font-size:20px;line-height:26px;font-weight:700;color:#111;}.hs h3{margin:16px 0 8px;font-size:15px;line-height:22px;font-weight:400;color:#6B7280;}.is-cards>.mf-row.is-hit:not(.is-rare){border-color:var(--hl,#FDE68A);background:#FEFCE8;}.is-hit:not(.is-rare) .mf-st .mf-pt{color:var(--hc,#A16207);}.is-hit:not(.is-rare) .fc-hit>span{background:var(--hc,#A16207) !important;border-color:var(--hc,#A16207) !important;color:#fff !important;}</style><script>(function(S){setInterval(function(){var box=document.querySelector('.hs'),h=[].filter.call(document.querySelectorAll('.is-cards>.mf-row.is-hit:not(.is-rare)'),function(e){return !e.closest('.hs')&&e.querySelector('.mf-pt');});if(!h.length){if(box)box.remove();return;}if(box)return;var list=h[0].parentElement,add=function(p,t,x){var e=document.createElement(t);e.textContent=x;p.appendChild(e);};box=document.createElement('div');box.className='hs';S.forEach(function(g){add(box,'h2',g[0]);g[1].forEach(function(s){add(box,'h3',s[0]);var u=document.createElement('ul');u.className=list.className;u.style.cssText='--hc:'+s[1]+';--hl:'+s[2];u.appendChild(h[0].cloneNode(true));box.appendChild(u);});});add(box,'h2','목록');list.parentElement.insertBefore(box,list);},150);})([["테두리 밝기", [["테두리 1 · 지금", "#A16207", "#FDE68A"], ["테두리 2 · 20% 밝게", "#A16207", "#FDEBA1"], ["테두리 3 · 40% 밝게", "#A16207", "#FEF0B9"], ["테두리 4 · 60% 밝게", "#A16207", "#FEF5D0"], ["테두리 5 · 80% 밝게", "#A16207", "#FFFAE8"]]], ["점수 · 맞음 색 (테두리는 40% 밝게)", [["색 1 · 지금 금색", "#A16207", "#FEF0B9"], ["색 2 · 겨자색", "#8A6A00", "#FEF0B9"], ["색 3 · 밝은 겨자색", "#A67C00", "#FEF0B9"], ["색 4 · 노란 금색", "#C28E00", "#FEF0B9"], ["색 5 · 진한 노랑", "#DBA400", "#FEF0B9"]]]]);</script></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><nav aria-label='주요 페이지' class='as-tabbar'>
+</script></div><div class="post-share-buttons post-share-buttons-bottom"><div class="byline post-share-buttons goog-inline-block"><div class="sharing"><button class="sharing-button touch-icon-button"></button><div class="share-buttons-container"><ul class="share-buttons hidden"><li><span class="sharing-platform-button"><span class="platform-sharing-text">링크 가져오기</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Facebook</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">X</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">Pinterest</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">이메일</span></span></li><li><span class="sharing-platform-button"><span class="platform-sharing-text">다른 앱</span></span></li></ul></div></div></div></div></div></article><p class="post-nav"><a class="post-nav-list" href="#">목록</a><button aria-label="맨 위로" class="post-nav-top" type="button">TOP<svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 22 22" width="22"><circle cx="11" cy="11" r="10"/><path d="M11 15.5V7M7.5 10.5 11 7l3.5 3.5"/></svg></button></p></div></main><nav aria-label='주요 페이지' class='as-tabbar'>
       <a data-tab='home' href='/'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'><path d='M4 11l8-7 8 7'/><path d='M6 10v10h12V10'/></svg><span>홈</span></a>
       <a data-tab='report' href='/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'><path d='M4 19h16'/><path d='M6 16l4-5 3 3 5-7'/></svg><span>증시 리포트</span></a>
       <a data-tab='stock' href='/p/stock-lists.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'><path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/></svg><span>종목</span></a>
@@ -8233,6 +8254,27 @@ window.NFHabit = function (all, K, X, name) {
           }).catch(function () { col.hidden = true; });
         }
         investCard();
+
+        /* 투자자 전망 — 가상 투자자 전망(char) 가운데 그 홈 시장 · 결과를 기다리는 것 · 최근 3건(전부는 전체 보기). 두 시장 홈('')은 둘 다. 자료를 못 받거나 없으면 카드 숨김 */
+        function fcastCard() {
+          var col = document.getElementById('fcast-col'), tr = document.querySelector('[data-hook="fcast-rows"]');
+          if (!col || !tr) return;
+          var MON = { 20: 1, 40: 2, 60: 3 }, PAGE = 'mock_myfc-live.html';
+          fetch('https://board.newfact.app/v1/fc/new.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+            var rows = (j.items || []).filter(function (f) { return f.char && f.title && !f.hidden && MON[f.days] && (!f.res || f.res.state === 'run') && (!HOME_MKT || f.mkt === HOME_MKT); })
+              .sort(function (a, b) { return b.at - a.at; }).slice(0, 3);
+            col.hidden = !rows.length;
+            if (!rows.length) return;
+            ibRoll(tr, rows.map(function (f) {
+              var up = f.way === 'up';
+              return '<a class="ib-slide" href="' + PAGE + '?id=' + ibEsc(f.id) + '"><p class="ib-q">' + ibEsc(f.title) + '</p><span class="fcast-meta">' + ibEsc(f.nick) + ' · ' + MON[f.days] + '개월 안에</span>' +
+                '<span class="fcast-art' + (up ? '' : ' dn') + '"><svg class="fcast-arc" viewBox="0 3 100 52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M9 50a44 44 0 0 1 88 0" stroke-opacity=".2"/><path d="' + (up ? 'M53 6a44 44 0 0 1 44 44' : 'M9 50a44 44 0 0 1 44-44') + '"/></g></svg>' +
+                '<span class="fcast-val' + (f.pct >= 10 ? ' is-two' : '') + '"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="' + (up ? 'M6.5 1 12 11H1z' : 'M1 1h11L6.5 11z') + '" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' + ibEsc(f.pct) + '<i>%</i></span>' +
+                '<span class="fcast-dir">' + (up ? '상승' : '하락') + '예상</span></span></a>';
+            }));
+          }).catch(function () { col.hidden = true; });
+        }
+        fcastCard();
 
         /* ---- 배너 카드 공통 ---- */
         function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
