@@ -173,6 +173,8 @@ OPEN_FIX = """<style>
 .mf-st-t{margin-left:auto;flex:none;font-size:14px;line-height:20px;}
 .post-title-label .mf-hd{vertical-align:middle;}
 .mf-fold.is-ev[hidden]{display:none;}
+.mf-more{margin:14px 0 0;}.mf-more summary{padding:8px 0;}.mf-more summary b,.mf-more .mf-ev-h b{font-family:var(--num);color:#6B7280;font-weight:700;}
+.mf-fold[open] .mf-more:not([open])>summary svg{transform:none;}.mf-more[open]>summary svg{transform:rotate(180deg);}
 .mf-ev-h{margin:14px 0 2px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .mf-ev-p{margin:0;padding:6px 0;font-size:16px;line-height:24px;color:#111;}
 .mf-facts li.mf-past-li{padding-left:0;}
@@ -387,6 +389,8 @@ def mock_data(dst):
                 evs[x["id"]] = {"v": 1, "same": [{"d": iso(e["d"]), "t": e["t"], "k": e["k"], **({"y": y(e.get("y"))} if y(e.get("y")) else {})} for e in M.same_side(inv)],
                                 **({"trig": {"d": iso(inv["trig_day"]), "t": inv["trig_t"], **({"y": y(inv.get("trig_y"))} if y(inv.get("trig_y")) else {})}} if (inv["trig_d"] == "up") == inv["up"] else {}),
                                 **({"rec": rec, **({"rec_y": y(inv.get("rec_y"))} if y(inv.get("rec_y")) else {})} if rec else {})}
+                if inv.get("more"):       # 글이 쓰지 않은 줄(접어 둠) — forecast_ai.evidence 의 more 그대로
+                    evs[x["id"]]["more"] = inv["more"]
                 if inv.get("parts"):      # 글 묶음(문단 · 묶음 제목 · 그래프) — forecast_parts.build 가 만든 조각 그대로
                     evs[x["id"]]["parts"] = inv["parts"]
         else:

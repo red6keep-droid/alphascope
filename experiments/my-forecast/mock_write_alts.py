@@ -807,7 +807,7 @@ def _parts_inv():
     e, md = FA.evidence(f), lambda d: f"{int(d[5:7])}.{d[8:]}"
     up = got["dir"] == "상승"
     return {"name": f["name"], "ava": FA.person(f["id"]).get("avatar"), "target": f["nm"], "sym": x["sym"], "up": up, "pct": f["pct"], "n": f["n10"], "days": f["days"], "wrote": md(f["day"]), "until": md(f["until"]),
-            "close": f["close"], "chg": 0.0, "conf": f["conf"], "title": got["title"], "text": P.plain(f["mats"]["items"], got["dir"], got), "parts": e["parts"],
+            "close": f["close"], "chg": 0.0, "conf": f["conf"], "title": got["title"], "text": P.plain(f["mats"]["items"], got["dir"], got), "parts": e["parts"], "more": e.get("more"),
             "trig_t": e["trig"]["t"] if e.get("trig") else "", "trig_d": "up" if f["sig"] == "상승" else "dn", "trig_day": md(f["day"]),
             "trig_y": {"kind": "text", **(e.get("trig") or {}).get("y", {})}, "rec_y": {"kind": "text", "lead": f["rec"]["sent"], "rows": [["신호가 나온 때", f"{f['rec']['n']}번 가운데 {f['rec']['hit']}번"]] if f["rec"].get("n") else []},
             "ev": {"same": [{"s": "up" if up else "dn", "t": r["t"], "d": md(r["d"]), "k": r["k"], "y": {"kind": "text", **r["y"]}} for r in e["same"]], "opp": [], "said": [], "flat": []}}

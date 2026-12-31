@@ -101,7 +101,11 @@
     }
     var rows = (e.trig ? line(e.trig.d, e.trig.t, '', e.trig.y) : '') + (e.same || []).map(function (x) { return line(x.d, x.t, x.k, x.y); }).join('');
     var rec = e.rec ? '<div class="mf-ev-h">' + K.evHead.clock + '</div><div class="mf-ev-box">' + line('', e.rec, '', e.rec_y) + '</div>' : '';
-    return rows || rec ? '<div class="mfx mf-evx">' + (rows ? '<div class="mf-ev-box">' + rows + '</div>' : '') + rec + pops + '</div>' : '';
+    var more = (e.more || []).filter(function (g) { return (g.rows || []).length; }), cnt = more.reduce(function (a, g) { return a + g.rows.length; }, 0);   // 글이 쓰지 않은 줄 — 접어 둔다
+    var rest = cnt ? '<details class="mf-fold mf-more" data-acc="1"><summary><span>글에 담지 않은 소식 <b>' + cnt + '</b></span>' + K.fold + '</summary>' + more.map(function (g) {
+      return '<div class="mf-ev-h">' + esc(g.h) + ' <b>' + g.rows.length + '</b></div><div class="mf-ev-box">' + g.rows.map(function (x) { return line(x.d, x.t, x.k, x.y); }).join('') + '</div>';
+    }).join('') + '</details>' : '';
+    return rows || rec || rest ? '<div class="mfx mf-evx">' + (rows ? '<div class="mf-ev-box">' + rows + '</div>' : '') + rec + rest + pops + '</div>' : '';
   }
   function basis(f, name) {   /* 시나리오 근거(연 화면에만) — 회원 = 고른 이유(우리 기록의 글) + 맨 아래 과거 기록 · 가상 투자자 = 근거 파일(e/전망번호.json, 펼칠 때 받음) */
     var li = (f.why || []).map(function (w) { return fact(w.d, w.t, ''); }).join('')

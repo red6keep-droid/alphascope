@@ -301,6 +301,11 @@ def test_ai_branch():
     f = {"id": "char-03", "code": "005930", "nm": "삼성전자", "mkt": "kr", "dir": R.DN, "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
     assert A.body(f) == {"as": "char-03", "kind": "stock", "mkt": "kr", "code": "005930", "way": "down", "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
     assert A.body({**f, "code": "^KS11"})["kind"] == "index"
+    # 근거 파일의 more = 글이 쓰지 않은 줄(고르지 않은 줄 + 못 실은 줄), 글이 쓴 줄은 없다
+    g = lambda n, side, layer=None: {"n": n, "side": side, "cls": "news", "kind": "x", "layer": layer, "d0": "2026-12-01", "d1": "2026-12-01", "text": f"줄 {n}", "src": ["뉴스"]}  # noqa: E731
+    ev = A.evidence({**f, "day": "2026-12-01", "support": [2], "pieces": {"good": [{"n": 2, "t": "가"}], "other": [{"n": 1, "t": "나"}]},
+                     "mats": {"items": [g(1, "up"), g(2, "down"), g(3, "down"), g(4, "up", "시장"), g(5, "flat")], "cut_rows": [{"side": "down", "d0": "2026-11-30", "d1": "2026-11-30", "text": "넘친 줄"}]}})
+    assert [(m["i"], [r["t"] for r in m["rows"]]) for m in ev["more"]] == [("down", ["줄 3", "넘친 줄"]), ("mkt", ["줄 4"]), ("flat", ["줄 5"])], ev["more"]
     # 가상 투자자 글의 기준일 = 올린 시각에 이미 끝난 마지막 장
     at = int(dt.datetime(2026, 12, 1, 22, 0, tzinfo=dt.timezone.utc).timestamp() * 1000)       # 12-01 장이 끝난 뒤
     row = lambda **k: {"id": "a-1", "pid": "a", "kind": "stock", "mkt": "us", "code": "AAA", "way": "up", "pct": 5, "days": 20, "at": at, "rule": 1, **k}  # noqa: E731

@@ -100,9 +100,13 @@ def body(f):
     return {"as": f["id"], "kind": kind, "mkt": f["mkt"], "code": f["code"], "way": WAY[f["dir"]], "pct": f["pct"], "days": f["days"], "conf": f["conf"], "title": f["title"], "text": f["text"]}
 
 
+MORE = (("up", "호재 소식"), ("down", "악재 소식"), ("mkt", "시장 상황"), ("flat", "알아 둘 일"))      # 근거 칸의 `글에 담지 않은 소식` 묶음 — 앞 셋은 글 묶음 제목(forecast_parts.HEAD)과 같은 말
+
+
 def evidence(f):
     """전망 화면의 `시나리오 근거` 칸에 싣는 줄 — 전망과 같은 쪽만: 계기(투자법 신호가 같은 쪽일 때) · 글이 댄 받침 줄 · 같은 신호의 지난 기록.
-    반대쪽 재료는 글에 있다. 줄 = {d 날짜, t 내용, k 출처 라벨}. parts = 화면 조각(문단 · 묶음 제목 · 그래프 — forecast_parts.build), 있으면 화면이 글 대신 그린다."""
+    반대쪽 재료는 글에 있다. 줄 = {d 날짜, t 내용, k 출처 라벨}. parts = 화면 조각(문단 · 묶음 제목 · 그래프 — forecast_parts.build), 있으면 화면이 글 대신 그린다.
+    more = 글이 쓰지 않은 줄 전부(차렸지만 AI 가 고르지 않은 줄 + 줄 수 상한으로 못 실은 줄) — 화면은 접어 둔다. 묶음 [{i, h 제목, rows}] = 글 묶음과 같은 가름(대상 자신의 상승 쪽 · 하락 쪽 · 업종 · 시장 층) + 방향 없는 줄."""
     by = {g["n"]: g for g in f["mats"]["items"]}
     side = WAY[f["dir"]]
     md = lambda d: f"{int(d[5:7])}.{d[8:]}"  # noqa: E731
@@ -122,6 +126,12 @@ def evidence(f):
         out["rec_y"] = {"lead": rec["sent"], "src": "지난 10년 일봉 기준"}
     if f.get("pieces"):
         out["parts"] = P.build(f, f["pieces"])
+    used = {x.get("n") for k in ("good", "other") for x in (f.get("pieces") or {}).get(k) or [] if isinstance(x, dict)} | set(f.get("support") or []) | set(f.get("against") or [])
+    rest = [g for g in f["mats"]["items"] if g["n"] not in used] + list(f["mats"].get("cut_rows") or [])
+    part = lambda g: "mkt" if g.get("layer") else g["side"]  # noqa: E731
+    more = [{"i": i, "h": h, "rows": [line(g) for g in sorted((g for g in rest if part(g) == i), key=lambda g: g["d1"], reverse=True)]} for i, h in MORE]
+    if any(m["rows"] for m in more):
+        out["more"] = [m for m in more if m["rows"]]
     return out
 
 

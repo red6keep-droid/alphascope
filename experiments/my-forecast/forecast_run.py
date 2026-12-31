@@ -569,7 +569,7 @@ def run(data, facts, bots, state, market, bars="", history=None, judge=None, pos
             if isinstance(f, str):
                 note[rid] = f
                 continue
-            f["mats"] = {"from": mats["from"], "own": mats["own"], "items": mats["items"], "cut": len(mats["cut"])}
+            f["mats"] = {"from": mats["from"], "own": mats["own"], "items": mats["items"], "cut": len(mats["cut"]), "cut_rows": mats["cut"]}
             got = judge(f)
             if not got.get("ok"):
                 note[rid] = "글을 싣지 못함 — " + " / ".join(got.get("why") or [])[:200]
