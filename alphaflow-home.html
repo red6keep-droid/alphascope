@@ -391,6 +391,23 @@ body.menu-open { overflow: hidden; }
 .iv-pct { flex: none; font-family: var(--num); font-size: 17px; line-height: 24px; font-weight: 700; white-space: nowrap; color: #111; }
 .iv-pct.up { color: #d93025; } .iv-pct.dn { color: #1a73e8; }
 .iv-pct .as-tri { font-size: 12px; margin-right: 2px; }   /* 숫자 17 → 삼각형 12 (공용 비율 0.714) */
+/* 홈 투자자 전망 = 배너 카드(.ib) — 왼쪽 전망 제목 · 투자자 · 기간, 오른쪽 반원 그래프(상승 = 오른쪽 반 · 하락 = 왼쪽 반이 진함) 안에 `▲5%`, 아래 `상승예상`.
+   숫자 = 한 자리 23 · 두 자리 21, 삼각형 높이 = 10 · 9(모서리 1 둥글게). 자료가 없으면 숨김 */
+#fcast-col { grid-column: 1 / -1; }
+#fcast-col[hidden] { display: none; }
+#fcast-col .ib-head .news-all { margin-left: auto; }
+#fcast-col .ib-slide { height: auto; min-height: 78px; padding-right: 116px; }
+#fcast-col .ib-q { font-size: 18px; line-height: 26px; font-weight: 700; word-break: keep-all !important; }
+.fcast-meta { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcast-art { position: absolute; right: 0; top: 5px; width: 100px; height: 78px; color: #d93025; }
+.fcast-art.dn { color: #1a73e8; }
+.fcast-arc { position: absolute; left: 0; top: 0; width: 100px; height: 52px; }
+.fcast-val { position: absolute; left: 53px; top: 18px; transform: translateX(-50%); display: flex; align-items: baseline; font-family: var(--num); font-size: 23px; line-height: 28px; font-weight: 800; white-space: nowrap; }
+.fcast-val svg { display: block; width: 11px; height: 10px; margin-right: 3px; position: relative; top: -3px; }
+.fcast-val i { font-style: normal; font-size: 14px; }
+.fcast-val.is-two { font-size: 21px; }
+.fcast-val.is-two svg { width: 10px; height: 9px; top: -1px; }
+.fcast-dir { position: absolute; left: 53px; top: 46px; transform: translateX(-50%); font-size: 11px; line-height: 17px; white-space: nowrap; }
 /* 홈 주목할 종목 카드 — 다섯째 카드라 전폭, 안에서 미국 · 한국 두 칸 */
 #notable-col { grid-column: 1 / -1; }
 #notable-card { padding: 0 16px; gap: 0; }
@@ -1213,6 +1230,14 @@ a[data-stock]:active, a[data-stock].is-pressed { background-color: #EDE9FE !impo
         <div class="report-col" id="invest-col" hidden="hidden">
         <h3 class="report-title"><span class="report-icon" style="background:#BE185D;" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4l2.3 8 3.2-7 3.2 7 2.3-8"/><path d="M2 7.5h12"/></svg></span>모의투자 순위<a class="news-all" href="/p/invest.html">전체 순위<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></a></h3>
         <div class="report-card" id="invest-card"><div data-hook="invest-rows"></div></div>
+        </div>
+
+        <!-- 투자자 전망 — Newfact 가상 투자자가 낸 전망 가운데 그 홈 시장의 최근 3건, 한 장 = 전망 하나(누르면 그 전망) · 오른쪽 위 = 전체 목록. 자료 = 전망 페이지와 같은 board v1/fc/new.json, fcastCard 가 켠다 -->
+        <div class="report-col" id="fcast-col" hidden="hidden">
+          <div class="ib" role="region" aria-roledescription="carousel" aria-label="투자자 전망">
+            <div class="ib-head"><span class="ib-box" style="background:#7C2D12;">투자자 전망</span><span class="ib-dots" aria-hidden="true"></span><a class="news-all" href="/p/scenario.html">전체 보기<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></a></div>
+            <div class="ib-view"><div class="ib-track" data-hook="fcast-rows"></div></div>
+          </div>
         </div>
 
         <!-- 주목할 종목 — 지수(S&P 500 · 코스피)가 2% 넘게 내린 날 올랐거나 2%p 넘게 덜 내린 종목, 이름 뒤 `주목` 라벨.
@@ -2186,6 +2211,27 @@ function newsStrip(box, track, dotBox) {
     }).catch(function () { col.hidden = true; });
   }
   investCard();
+
+  /* 투자자 전망 — 가상 투자자 전망(char) 가운데 그 홈 시장 · 결과를 기다리는 것 · 최근 3건(전부는 전체 보기). 두 시장 홈('')은 둘 다. 자료를 못 받거나 없으면 카드 숨김 */
+  function fcastCard() {
+    var col = document.getElementById('fcast-col'), tr = document.querySelector('[data-hook="fcast-rows"]');
+    if (!col || !tr) return;
+    var MON = { 20: 1, 40: 2, 60: 3 }, PAGE = '/p/scenario.html';
+    fetch('https://board.newfact.app/v1/fc/new.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      var rows = (j.items || []).filter(function (f) { return f.char && f.title && !f.hidden && MON[f.days] && (!f.res || f.res.state === 'run') && (!HOME_MKT || f.mkt === HOME_MKT); })
+        .sort(function (a, b) { return b.at - a.at; }).slice(0, 3);
+      col.hidden = !rows.length;
+      if (!rows.length) return;
+      ibRoll(tr, rows.map(function (f) {
+        var up = f.way === 'up';
+        return '<a class="ib-slide" href="' + PAGE + '?id=' + ibEsc(f.id) + '"><p class="ib-q">' + ibEsc(f.title) + '</p><span class="fcast-meta">' + ibEsc(f.nick) + ' · ' + MON[f.days] + '개월 안에</span>' +
+          '<span class="fcast-art' + (up ? '' : ' dn') + '"><svg class="fcast-arc" viewBox="0 3 100 52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M9 50a44 44 0 0 1 88 0" stroke-opacity=".2"/><path d="' + (up ? 'M53 6a44 44 0 0 1 44 44' : 'M9 50a44 44 0 0 1 44-44') + '"/></g></svg>' +
+          '<span class="fcast-val' + (f.pct >= 10 ? ' is-two' : '') + '"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="' + (up ? 'M6.5 1 12 11H1z' : 'M1 1h11L6.5 11z') + '" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' + ibEsc(f.pct) + '<i>%</i></span>' +
+          '<span class="fcast-dir">' + (up ? '상승' : '하락') + '예상</span></span></a>';
+      }));
+    }).catch(function () { col.hidden = true; });
+  }
+  fcastCard();
 
   /* ---- 배너 카드 공통 ---- */
   function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

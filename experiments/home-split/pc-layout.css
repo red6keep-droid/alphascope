@@ -165,6 +165,7 @@
   body.has-bar .home-cards > .study-banner { grid-column: 2; grid-row: 6; align-self: start; }   /* 주식 공부 배너 = 414 폭(그림 1110 × 344 비율 그대로) */
   /* 모의투자 순위 = 두 칸 카드들 아래 한 줄 전체(옆 카드가 길게 늘어나지 않게) · 이름과 투자법은 한 줄로 */
   body.has-bar #invest-col { grid-column: 1 / -1; grid-row: 7; }
+  body.has-bar #fcast-col { grid-column: 1 / -1; grid-row: 8; }   /* 투자자 전망 = 모의투자 순위 아래 한 줄 전체 */
   body.has-bar .iv-who { display: flex; align-items: center; gap: 12px; }
   body.has-bar .home-cards > .rankings { grid-column: 1 / -1; }
   /* 아이콘 있는 제목 = 글자를 아이콘 24 의 세로 가운데에 — 줄 상자(28)는 글꼴 위아래 여백이 달라 가운데가 어긋난다 → 글자 윗선(cap) · 기준선으로 잘라 그 사이를 가운데로(JS 가 .pc-tt 로 감쌈, 지원 안 하는 브라우저는 지금 모양) */

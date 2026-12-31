@@ -148,7 +148,7 @@ PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파�
     ("업종별 그래프 비교 (종목 페이지 업종 탭 하위 탭 `히트맵 보기` · `업종별 그래프 비교`, 미국 · 1년 · 일 단위 / 주 단위, 선 셋 = 실제 시세에서 뽑음)", "목업 확인 → 데일리 리포트 prices.json 재사용 코드 · 목록 파일 옆 sector_compare.json → 기록 대장 한 줄 (기획 = 비공개 업종-그래프-비교-기획.md 0절)", ["stock-lists/mock_sector_compare.html"]),
     ("이 종목을 말한다 — 엔비디아 2026년 11월 (종목 심층 리포트 1편, 글 화면)", "초안 확인(길이 · 지난 비슷한 자리 표 · 제목 · 그래프 · 한 곳 보도 목록) → 틀 확정 → 숫자를 build.py 로 → 발행 + 기록 대장 한 줄 (기획 = 비공개 종목-심층-리포트-기획.md 0절)", ["stock-monthly/mock_monthly_*"]),
     ("가상 전장 지도 — 전장 이야기 위 한 장 시험 (캐릭터 참고 그림 + FLUX.2) · 네 칸 만화(거둔 시안) · 시황 글 떠 있는 일지 원(mock_float_story — 원을 누르면 만화로 보는 증시시황이 펼쳐짐)", "떠 있는 원 확인(하락이 걷기 A안 · 자리 · 숨김 · 네이비 다크 펼침 · 그림 2장 · 접기) → B안 · 상승이 · 분석이 루프 → 장면 시험 결과 확인 → 전선 지도 · 주인공 일지 (기획 = 비공개 뉴팩트-실험실/가상-전장-지도로-보기.md)", ["war-map/mock_*"]),
-    ("홈 `투자자 전망` 카드 — 반원 안 숫자 (한국 홈 · 모의투자 순위 아래)", "크기 · 위치 확인 → 테마에 옮기기 (기획 내가-생각한-전망-시나리오-기획.md 0절)", ["my-forecast/mock_home_forecast.html"]),
+    ("홈 `투자자 전망` 카드 — 반원 안 숫자 (한국 홈 · 미국 홈, 모의투자 순위 아래)", "확정(12-31) · 테마 원본에 넣음 → 테마 붙여넣기 뒤 두 홈 확인", ["my-forecast/mock_home_forecast.html", "my-forecast/mock_home_forecast_us.html"], "확정"),
     ("투자자 전망을 연 화면 — 다음에 발행할 모양 (가상 투자자 전망 종목 · 지수, 상승 · 하락 생각 표시 시안 넷)", "생각 표시 시안 고르기 → 발행 화면에 옮기기 (기획 내가-생각한-전망-시나리오-기획.md 0절)", ["my-forecast/mock_myfc_open-char.html", "my-forecast/mock_myfc_open-char-index.html", "my-forecast/mock_myfc_open-char-parts.html", "my-forecast/mock_myfc_side-alts.html"]),
     ("투자자 전망 목록 (지금 발행된 화면과 같은 모양 — 테두리 있는 카드)", "고칠 내용 받기 → 발행 화면에 옮기기 (기획 내가-생각한-전망-시나리오-기획.md 0절)", ["my-forecast/mock_myfc-live.html"]),
     ("전망 근거 풀이 (근거 유형 모음 · 기사 풀이 자동 결과)", "근거 유형 · 기사에서 근거 고르기 이어서 (기획 9-5절)", ["my-forecast/mock_myfc_why-types.html", "my-forecast/mock_myfc_news-check.html"]),
