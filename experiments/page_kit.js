@@ -103,14 +103,14 @@ window.NFKit = function (K) {
     var m = document.querySelector('.post-body [data-nf-board-off]'), b = document.querySelector('.title-share');
     if (m) { if (on) m.removeAttribute('data-no-share'); else m.setAttribute('data-no-share', '1'); } if (b) b.style.display = on ? '' : 'none';
   };
-  X.shareUrl = function (q) {   /* 공유 주소에 화면 나눔(?v=me)을 붙인다 — 테마가 글 끝에서 대표 주소를 읽어 가므로 그때까지만 바꾸고 되돌린다(검색용 대표 주소는 그대로) */
+  X.shareUrl = function (q, name) {   /* 공유 주소에 화면 나눔(?v=me)을 붙이고(빈칸 = 그대로), name = 공유 제목 — 테마가 글 끝에서 대표 주소 · 문서 제목을 읽어 가므로 그때까지만 바꾸고 되돌린다(검색용 대표 주소 · 탭 이름은 그대로) */
     var c = document.querySelector('link[rel="canonical"]'), u = c && c.href; if (!c) return;
-    var to = u.split('?')[0] + '?' + q; c.href = to;
+    var to = u.split('?')[0] + (q ? '?' + q : ''), old = document.title; c.href = to; if (name) document.title = name;
     window.addEventListener('load', function () {
-      c.href = u;
+      c.href = u; if (name) document.title = old;
       [].forEach.call(document.querySelectorAll('.sharing-platform-button[data-url]'), function (b) {   // 링크 복사 · X · 페이스북 = 블로거 위젯에 적힌 주소를 쓴다
         b.setAttribute('data-url', to); var e = encodeURIComponent(to);
-        if (/element-twitter/.test(b.className)) b.setAttribute('data-href', 'https://twitter.com/intent/tweet?url=' + e + '&text=' + encodeURIComponent(document.title));
+        if (/element-twitter/.test(b.className)) b.setAttribute('data-href', 'https://twitter.com/intent/tweet?url=' + e + '&text=' + encodeURIComponent(name || document.title));
         if (/element-facebook/.test(b.className)) b.setAttribute('data-href', 'https://www.facebook.com/sharer/sharer.php?u=' + e);
       });
     });

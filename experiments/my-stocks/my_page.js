@@ -111,7 +111,7 @@
       (H.log.filter(function (x) { return x.k === 'buy' || x.k === 'sell'; }).length >= 3 ? tab('투자분석', 'my-report') : '') + tab('내가 쓴 글', 'my-posts');   // 투자분석 탭 = 추가 매수 · 매도를 합쳐 3번 이상 적은 뒤에만(12-27 사용자: 조건이 안 되면 탭을 보이지 않는다)
   }
   function first() { return !V && !H.h.length && !H.log.length; }   // 보유 종목을 적기 전 첫 화면 — 이때만 공유 버튼을 둔다
-  R.innerHTML = skeleton(); X.share(first());
+  R.innerHTML = skeleton(); X.share(first()); X.shareUrl('', '내 보유 종목 분석 - Newfact');
   if (FAV && !V) { FAV.hold = K; FAV.changed = function () { pane(); }; FAV.list($('#my-fav')); FAV.prime().then(function () { pane(); }); }   // 담아 둔 사람의 거래를 받은 뒤 종 · 알림 칸을 다시 그린다
 
   /* ───────── 종목 줄 · 알림 ───────── */
