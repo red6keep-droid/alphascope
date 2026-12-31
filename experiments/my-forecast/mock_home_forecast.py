@@ -45,6 +45,10 @@ def main():
             assert len(at) == 1 and "id='invest-col'" in page[:at[0]], f"끼울 자리 {len(at)}곳"
             page = page[:at[0]] + css + card + JS % (mkt, data, js) + page[at[0]:]
             page = page.replace("(v > 0 ? '▲' : v < 0 ? '▼' : '') + Math.abs(v / 10).toFixed(1)", tri)
+        else:       # 실제 홈에 이미 카드가 있으면 그 자리에서 카드 스크립트만 테마 원본 것으로 바꾼다
+            fc = theme_piece(r"^  function fcastCard\(.*?^  \}$")
+            page, n = re.subn(r"^ *function fcastCard\(\) \{.*?^ *fcastCard\(\);$", lambda _: "(function () { var DATA = " + data + ", fetch = function () { return Promise.resolve({ ok: true, json: function () { return Promise.resolve(DATA); } }); };\n" + fc + "\nfcastCard(); })();", page, flags=re.S | re.M)
+            assert n == 1, f"실제 홈의 카드 스크립트 {n}곳"
         page = re.sub(r"<title>.*?</title>", f"<title>홈 투자자 전망 카드 — {ko} 홈</title>", page, count=1, flags=re.S)
         out = os.path.join(HERE, "output", OUTS[mkt])
         open(out, "w", encoding="utf-8").write(page)

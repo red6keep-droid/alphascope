@@ -77,14 +77,26 @@
   function chartBox(f) { return /^g-/.test(f.code) ? '' : '<div data-fc-chart="' + f.mkt + '|' + esc(f.code) + '|' + f.kind + '|' + esc(info(f).name) + '"></div>'; }   // 펼칠 때 그린다. 우리 업종 묶음(g-…)은 종가 평균뿐이라 봉차트가 없다
   function pills(k) { return k ? ' ' + fill(K.pillRow, { P: k.split(' · ').map(function (x) { return fill(K.srcPill, { T: esc(x) }); }).join('') }) : ''; }
   function fact(d, t, k) { return '<li>' + (d ? '<small>' + X.md(d) + '</small>' : '') + '<span>' + esc(t) + pills(k) + '</span></li>'; }
+  function same(t, y) {   /* 풀이가 줄 글자를 되풀이할 뿐인지 — `12.18부터 여러 날 다뤄진 소식입니다` 를 뺀 글이 줄과 같고 값 줄도 없으면 팝업을 두지 않는다 */
+    var bare = function (s) { return String(s || '').replace(/[\s.]/g, ''); };
+    return !(y.rows || []).length && bare(String(y.lead || '').replace(/\S+부터 여러 날 다뤄진 소식입니다\.?\s*$/, '')) === bare(t);
+  }
+  function popBody(y) {   /* 팝업 안 — 테마 팝업 꼴(문단 · 점 줄 · 소제목 · 맨 아래 작은 글자). 이름이 같은 값 줄이 잇달으면 이름은 소제목으로 한 번만 */
+    var rs = y.rows || [], one = rs.length > 1 && rs.every(function (r) { return r[0] === rs[0][0]; });
+    var li = function (h) { return '<div class="rt-pop-li"><span class="rt-pop-dot"></span><span>' + h + '</span></div>'; };
+    var m = /^(.*?): (.+? \/ .+?)\.?$/.exec(y.lead || '');   // `… 안: 가 / 나 / 다.` = 앞말 + 점 줄
+    return (m ? '<div class="rt-pop-p">' + esc(m[1]) + '</div>' + m[2].split(' / ').map(function (x) { return li(esc(x)); }).join('') : y.lead ? '<div class="rt-pop-p">' + esc(y.lead) + '</div>' : '') + (one ? '<div class="fc-y-h">' + K.popHead + esc(rs[0][0]) + '</div>' : '')
+      + rs.map(function (r) { return li((one ? '' : '<b>' + esc(r[0]) + '</b> : ') + esc(r[1])); }).join('')
+      + (y.src ? '<div class="fc-y-src">' + esc(y.src) + '</div>' : '');
+  }
   function evid(e, id) {   /* 가상 투자자 전망의 근거 — 전망과 같은 쪽만: 계기 · 글이 댄 재료 → 지난 기록(같은 신호를 따로 센 기록이 있을 때만). 줄에 풀이(y)가 있으면 누를 때 테마 팝업 */
     var k = 0, pops = '';
     function line(d, t, lab, y) {
+      if (y && same(t, y)) y = null;
       var inner = (d ? '<span class="mfx-c-n">' + X.md(d) + '</span>' : '') + '<span class="mfx-c-t">' + esc(t) + (lab ? ' <span style="display:inline-block;white-space:nowrap;">' + pills(lab).slice(1) + (y ? K.popi : '') + '</span>' : y ? K.popi : '') + '</span>';
       if (!y) return '<div class="mfx-c">' + inner + '</div>';
       var key = 'fc-ev-' + id + '-' + (k++);
-      pops += '<div data-news-pop-body="' + key + '" data-news-pop-title="' + esc(t) + '" hidden><div class="mfx-y">' + (y.lead ? '<p class="mfx-y-lead">' + esc(y.lead) + '</p>' : '')
-        + ((y.rows || []).length ? '<dl class="mfx-y-rows">' + y.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + (y.src ? '<p class="mfx-y-src">' + esc(y.src) + '</p>' : '') + '</div></div>';
+      pops += '<div data-news-pop-body="' + key + '" data-news-pop-title="' + esc(t) + '" hidden><div class="fc-y">' + popBody(y) + '</div></div>';
       return '<button type="button" class="mfx-c has-go" data-news-pop="' + key + '">' + inner + '</button>';
     }
     var rows = (e.trig ? line(e.trig.d, e.trig.t, '', e.trig.y) : '') + (e.same || []).map(function (x) { return line(x.d, x.t, x.k, x.y); }).join('');
@@ -169,11 +181,16 @@
   function report(id) { member(function (b) { pop('report', function () { b.api('POST', '/v1/forecast/report', { id: id }).then(function () { b.say('신고를 받았습니다.', 'ok'); }, function (e) { said(b, e); }); }); }); }
   /* 생각 버튼 · 좋아요 · 싫어요 — NUM 전망마다 [상승 · 하락이라고 생각, 좋아요, 싫어요](글쓴이마다 파일 하나, 펼칠 때 받음) · MY 내가 누른 것(로그인한 때만, 화면에 있는 전망을 한 번에 물음) */
   var NUM = {}, MY = {}, ASK = {}, MYPID = null, LINE = Promise.resolve();
-  function paint(id) {
+  function roll(e, was, now) {   /* 숫자 넘어감 — 늘면 새 수가 아래에서 올라오고, 줄면 위에서 내려온다 */
+    e.innerHTML = '<span class="mf-roll' + (+now < +was ? ' is-less' : '') + '"><i>' + was + '</i><i>' + now + '</i></span>';
+    var r = e.firstChild; setTimeout(function () { if (r.parentNode === e) e.textContent = now; }, 600);
+  }
+  function paint(id, move) {
     var n = NUM[id] || [], my = MY[id] || {};
     $$('[data-fc-react="' + id + '"]', R).forEach(function (box) {
       $$('button', box).forEach(function (b) {
-        var s = b.getAttribute('data-side'), d = s || b.getAttribute('data-react'), k = n[(s ? 0 : 2) + (d === 'up' ? 0 : 1)]; ($('.n', b) || $('span', b)).textContent = k == null ? '' : k;
+        var s = b.getAttribute('data-side'), d = s || b.getAttribute('data-react'), k = n[(s ? 0 : 2) + (d === 'up' ? 0 : 1)], nb = $('.n', b) || $('span', b), was = nb.getAttribute('data-k'), now = k == null ? '' : String(k);
+        if (was !== now) { nb.setAttribute('data-k', now); if (move && s && was && now) roll(nb, was, now); else nb.textContent = now; }   // 같은 수면 그대로 — 서버 답이 와도 넘어가는 중인 숫자를 끊지 않는다
         if (s) { b.setAttribute('aria-pressed', my.side === d); b.setAttribute('aria-label', b.getAttribute('data-say') + (k == null ? '' : ' ' + k)); } else { b.classList.toggle('is-on', my.v === d); b.setAttribute('aria-pressed', my.v === d); b.setAttribute('aria-label', (d === 'up' ? '좋아요' : '싫어요') + (k == null ? '' : ' ' + k)); }
       });
     });
@@ -202,8 +219,8 @@
         var was = MY[id][k] || null, to = was === d ? null : d, my = MY[id], num = NUM[id], o = { id: id }; o[k] = to;
         var n = num && num.slice(), at = function (x) { return (s ? 0 : 2) + (x === 'up' ? 0 : 1); };
         if (n) { if (was) n[at(was)] = Math.max(0, n[at(was)] - 1); if (to) n[at(to)]++; NUM[id] = n; }
-        MY[id] = { side: my.side, v: my.v }; MY[id][k] = to; paint(id);
-        if (to && !s) { var sv = $('svg', b); b.style.setProperty('--cx', (sv.offsetLeft + sv.clientWidth / 2) + 'px'); b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); setTimeout(function () { b.classList.remove('is-pop'); }, 600); }
+        MY[id] = { side: my.side, v: my.v }; MY[id][k] = to; paint(id, true);
+        if (to) { var sv = $('svg', b); b.style.setProperty('--cx', (sv.getBoundingClientRect().left - b.getBoundingClientRect().left + sv.clientWidth / 2 - b.clientLeft) + 'px'); b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop'); setTimeout(function () { b.classList.remove('is-pop'); }, 600); }
         return bd.api('POST', '/v1/forecast/react', o).then(function (r) { if (r.n) NUM[id] = r.n; paint(id); }, function (e) {
           MY[id] = my; NUM[id] = num; if (e && e.code === 'same') delete ASK[id];   // 다른 기기에서 이미 누름 → 다음에 누를 때 다시 물어본다
           paint(id); said(bd, e);

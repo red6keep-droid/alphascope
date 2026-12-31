@@ -2615,7 +2615,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
               <div class='report-card' id='invest-card'><div data-hook='invest-rows'></div></div>
               </div>
 
-              <!-- 투자자 전망 — Newfact 가상 투자자가 낸 전망 가운데 그 홈 시장의 최근 3건, 한 장 = 전망 하나(누르면 그 전망) · 오른쪽 위 = 전체 목록. 자료 = 전망 페이지와 같은 board v1/fc/new.json, fcastCard 가 켠다 -->
+              <!-- 투자자 전망 — Newfact 가상 투자자가 낸 전망 가운데 그 홈 시장의 최근 5건(모자라면 다른 시장 것으로 채움), 한 장 = 전망 하나(누르면 그 전망) · 오른쪽 위 = 전체 목록. 자료 = 전망 페이지와 같은 board v1/fc/new.json, fcastCard 가 켠다 -->
               <div class='report-col' id='fcast-col' hidden='hidden'>
                 <div class='ib' role='region' aria-roledescription='carousel' aria-label='투자자 전망'>
                   <div class='ib-head'><span class='ib-box' style='background:#7C2D12;'>투자자 전망</span><span class='ib-dots' aria-hidden='true'></span><a class='news-all' href='/p/scenario.html'>전체 보기<svg viewBox='0 0 16 16' width='14' height='14' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 4l4 4-4 4'/></svg></a></div>
@@ -4199,14 +4199,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         }
         investCard();
 
-        /* 투자자 전망 — 가상 투자자 전망(char) 가운데 그 홈 시장 · 결과를 기다리는 것 · 최근 3건(전부는 전체 보기). 두 시장 홈('')은 둘 다. 자료를 못 받거나 없으면 카드 숨김 */
+        /* 투자자 전망 — 가상 투자자 전망(char) 가운데 결과를 기다리는 것 · 최근 5건(전부는 전체 보기). 그 홈 시장이 먼저, 5건이 안 되면 다른 시장 것으로 채운다. 자료를 못 받거나 없으면 카드 숨김 */
         function fcastCard() {
           var col = document.getElementById('fcast-col'), tr = document.querySelector('[data-hook="fcast-rows"]');
           if (!col || !tr) return;
           var MON = { 20: 1, 40: 2, 60: 3 }, PAGE = '/p/scenario.html';
           fetch('https://board.newfact.app/v1/fc/new.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-            var rows = (j.items || []).filter(function (f) { return f.char && f.title && !f.hidden && MON[f.days] && (!f.res || f.res.state === 'run') && (!HOME_MKT || f.mkt === HOME_MKT); })
-              .sort(function (a, b) { return b.at - a.at; }).slice(0, 3);
+            var rows = (j.items || []).filter(function (f) { return f.char && f.title && !f.hidden && MON[f.days] && (!f.res || f.res.state === 'run'); })
+              .sort(function (a, b) { return (HOME_MKT ? (b.mkt === HOME_MKT) - (a.mkt === HOME_MKT) : 0) || b.at - a.at; }).slice(0, 5);
             col.hidden = !rows.length;
             if (!rows.length) return;
             ibRoll(tr, rows.map(function (f) {

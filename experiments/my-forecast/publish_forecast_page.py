@@ -176,6 +176,24 @@ OPEN_FIX = """<style>
 .mf-ev-h{margin:14px 0 2px;font-size:16px;line-height:24px;font-weight:700;color:#111;}
 .mf-ev-p{margin:0;padding:6px 0;font-size:16px;line-height:24px;color:#111;}
 .mf-facts li.mf-past-li{padding-left:0;}
+/* 근거 팝업 = 모든 팝업과 같은 글씨 19/28 · 소제목 15/22 · 맨 아래 13/19 (디자인 가이드라인 팝업) */
+.fc-y{padding-top:14px;font-size:19px;line-height:28px;color:#333;}
+.fc-y .rt-pop-p,.fc-y .rt-pop-li *,body:has(#nf-fc) .news-pop .rt-pop-title{word-break:keep-all !important;}
+.fc-y-h{display:flex;align-items:center;gap:6px;margin:31px 0 0;font-size:15px;line-height:22px;font-weight:700;color:#111;}
+.fc-y-h + .rt-pop-li{margin-top:11px;}
+.fc-y-src{margin-top:26px;font-size:13px;line-height:19px;color:#6B7280;}
+/* 상승 · 하락 생각 버튼을 누를 때 = 댓글 좋아요 · 싫어요와 같은 모션(움직임 값은 댓글 board.css 의 cvPop · cvBurst · cvDrop) + 숫자 넘어감 */
+.mf-side-b{position:relative;}
+.mf-side-b.is-pop > span[aria-hidden]{animation:cvPop .45s cubic-bezier(.3,1.6,.5,1);}
+.mf-side-b.is-pop::after{content:"";position:absolute;left:var(--cx,23px);top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;box-shadow:0 -21px 0 #F87171,18px -11px 0 #FBBF24,19px 10px 0 #F87171,0 21px 0 #FBBF24,-19px 10px 0 #F87171,-18px -11px 0 #FBBF24;opacity:0;pointer-events:none;animation:cvBurst .5s ease-out;}
+.mf-side-b[data-side="down"].is-pop::after{border-radius:0 50% 50% 50%;box-shadow:0 -21px 0 #609CEE,18px -11px 0 #BFDBFE,19px 10px 0 #609CEE,0 21px 0 #BFDBFE,-19px 10px 0 #609CEE,-18px -11px 0 #BFDBFE;animation:cvDrop .55s ease-out;}
+.mf-side-b .mf-roll{display:inline-grid;height:22px;margin:0;overflow:hidden;vertical-align:bottom;font:inherit;color:inherit !important;}
+.mf-side-b .mf-roll i{grid-area:1/1;font:inherit;line-height:22px;text-align:right;animation:mfIn .5s cubic-bezier(.2,.9,.3,1.2) both;}
+.mf-side-b .mf-roll i:first-child{animation-name:mfOut;}
+.mf-side-b .mf-roll.is-less i{animation-direction:normal;animation-name:mfInDn;}.mf-side-b .mf-roll.is-less i:first-child{animation-name:mfOutDn;}
+@keyframes mfIn{from{transform:translateY(100%);}to{transform:none;}}@keyframes mfOut{from{transform:none;}to{transform:translateY(-110%);}}
+@keyframes mfInDn{from{transform:translateY(-100%);}to{transform:none;}}@keyframes mfOutDn{from{transform:none;}to{transform:translateY(110%);}}
+@media (prefers-reduced-motion:reduce){.mf-side-b.is-pop > span[aria-hidden],.mf-side-b.is-pop::after{animation:none;}.mf-side-b .mf-roll i{animation-duration:.01s;}}
 </style>"""
 
 
@@ -304,7 +322,7 @@ def kit(mock):
          "sideIcon": {"up": dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C"), "down": dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")},
          "asker": {k: UPS.format(n) for k, n in ASKER.items()},
          "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here), mock), "wait": '<div class="fc-wait" role="status" aria-label="불러오는 중입니다"><span><svg viewBox="0 0 126 116" aria-hidden="true"><path d="M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z" fill="#111"/><path d="M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z" fill="#DD0000"/></svg></span></div>',   # 페이지 넘김 로딩 표시와 같은 꼴(흰 원 + 로고, 둘레가 돈다)
-         "popi": M.POP_ICO,
+         "popi": M.POP_ICO, "popHead": dk.soft_icon("bars"),
          "pops": {"why": M.mc.win("fcwhy", "이유 찾기", '<div class="mfx-pop-host"></div><div class="cv-btns"><button type="button" class="cv-yes" data-win-close>선택</button></div>', cls="mfx-pop"),
                   "send": pop("send", "이 시나리오로<br>등록할까요?", "up_walk", [KEEP, "등록하시면 모두에게 공개됩니다."], "등록"),
                   "report": pop("report", "이 전망을<br>신고할까요?", "mid_explain", ["신고가 3번 쌓이면 자동으로 가려집니다."], "신고")},
