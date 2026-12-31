@@ -3643,10 +3643,12 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
 .fc-ttl{gap:8px !important;font-size:18px;line-height:26px;}.fc-ttl>img{flex:none;width:32px;height:32px;border-radius:50%;}.fc-ttl>.mf-gr{flex:none;}
 @media (max-width:389px){.fc-me .rt-tab{padding-left:6px;padding-right:6px;}}
-.is-cards>.mf-row.is-hit{border-color:#FEF0B9;background:#FEFCE8;}.is-hit .mf-st .mf-pt{color:#A67C00;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
-.fc-hit>span{background:#DBA400 !important;border-color:#DBA400 !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
+.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.fc-hit>span{background:#15803D !important;border-color:#15803D !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
 .post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
+.is-miss :is(.mf-who,.mf-t,.mf-big),.is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.is-miss .mf-why{color:#6B7280 !important;}
+.is-miss .mf-conf>span{background:transparent !important;border-color:#CBD5E1 !important;}.is-miss .mf-st>span:first-child{background:#fff !important;border-color:#6B7280 !important;color:#4B5563 !important;}
 .is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
 [data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
@@ -3663,6 +3665,7 @@ body .pr-sticky{border-bottom-color:transparent !important;}
 .mf-row[data-href] .mf-big .mf-dir{font-size:20px;line-height:26px;}
 .mf-row[data-href] .mf-big .mf-dir [data-tri]{font-size:14px !important;}
 .mf-row[data-href] .mf-exp{font-size:17px;line-height:31px;}
+.mf-row[data-href] .mf-px{font-size:14px;}   
 .mf-row[data-href] .mf-up + .mf-exp{color:#D93025;}.mf-row[data-href] .mf-dn + .mf-exp{color:#1A73E8;}   
 @media (min-width:768px){.mf-row[data-href] .mf-exp{font-size:14px;line-height:30px;}}
 .mf-react{display:block;}
@@ -4964,9 +4967,9 @@ window.NFHabit = function (all, K, X, name) {
   function row(f, link) {
     if (link) SEEN[f.id] = f;
     var i = info(f);
-    var hit = st(f) === 'hit', card = link && hit, rare = card && f.res.rare;   // 목록 = 맞힌 전망은 카드 바탕색 + 이름 줄에 점수 · 맞음 라벨(결과 상자 없음)
+    var hit = st(f) === 'hit', card = link && hit, rare = card && f.res.rare;   // 목록 = 맞힌 전망은 이름 줄에 녹색 점수 · 맞음 라벨(결과 상자 없음), 틀린 전망은 글자를 모두 회색으로
     var tag = !card ? '' : (f.res.pts ? '<b class="mf-pt">+' + f.res.pts + '점</b>' : '') + '<span class="fc-hit">' + (rare ? K.pill.hit.replace('맞음', K.star + '맞음') : K.pill.hit) + '</span>';
-    return '<li class="mf-row' + (link ? ' is-fold' : '') + (card ? rare ? ' is-hit is-rare' : ' is-hit' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
+    return '<li class="mf-row' + (link ? ' is-fold' : '') + (card ? rare ? ' is-hit is-rare' : ' is-hit' : link && st(f) === 'miss' ? ' is-miss' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
       + (link ? '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (hit ? tag : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>' : '')
       + title(f, i, link) + (card ? '' : win(f))
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
@@ -5063,7 +5066,7 @@ window.NFHabit = function (all, K, X, name) {
 
   // ---------------------------------------------------------------- 모아 보기
   function listView() {
-    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '기다리는 중'], ['done', '결과 나옴']], toTop = null;
+    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '예상 전망'], ['done', '전망 결과']], toTop = null;
     var bar = '<div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" role="tab" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
     R.innerHTML = '<span data-nf-board-off data-head-title="' + ALL + '" hidden></span><div class="rt-tabs-wrap fc-top">' + bar + go('me=1', '내 전망') + '</div>' + X.tabs('data-r', RS, rs) + wait() + FAB;
     toTop = X.stick($('.fc-top', R));

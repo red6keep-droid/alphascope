@@ -3,7 +3,7 @@
     python experiments/my-forecast/mock_my_forecast.py   → output/mock_myfc_*.html (목업 서버 `my-forecast` 묶음)
 
 화면 — 모두 같은 따로 페이지 하나 안의 화면(12-29 시안 정리 끝, 1차 = 성적표만 빼고 전부):
-  mock_myfc_list.html         모아 보기 — 종류 탭 · 기다리는 중 / 결과 나옴 · 전망 줄(접어 둠) · 맞힌 줄 = 결과 상자(win_box) · `전망 적기` 버튼
+  mock_myfc_list.html         모아 보기 — 종류 탭 · 예상 전망 / 전망 결과 · 전망 줄(접어 둠) · 맞힌 줄 = 결과 상자(win_box) · `전망 적기` 버튼
   mock_myfc_open.html         전망을 연 화면 — 그 전망 + 같은 대상의 다른 전망(상승 쪽 · 하락 쪽 위아래) + 댓글
   mock_myfc_open-char.html    가상 투자자의 전망을 연 화면 — 세 문단 글(12-29 확정 형식), 다른 전망이 없으면 그 영역도 없음
   mock_myfc_mine.html         내 기록 / mock_myfc_report.html 성적표(2차)
@@ -806,6 +806,7 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-row[data-href] .mf-big .mf-dir{font-size:20px;line-height:26px;}
 .mf-row[data-href] .mf-big .mf-dir [data-tri]{font-size:%TRI%px !important;}
 .mf-row[data-href] .mf-exp{font-size:17px;line-height:31px;}
+.mf-row[data-href] .mf-px{font-size:14px;}   /* 목록의 가격 = 등락 % 와 같은 크기 */
 .mf-row[data-href] .mf-up + .mf-exp{color:#D93025;}.mf-row[data-href] .mf-dn + .mf-exp{color:#1A73E8;}   /* 목록 = `▲5% 이상 상승이 예상됩니다` 끝까지 방향 색 */
 @media (min-width:768px){.mf-row[data-href] .mf-exp{font-size:14px;line-height:30px;}}
 .mf-react{display:block;}
@@ -908,9 +909,9 @@ show('stk','run');})();</script>"""
 def list_page():
     order = [FC[i] for i in (18, 0, 20, 5, 21, 17, 22, 1, 7, 8, 13, 19, 9, 6, 12, 10, 11)]   # 회원과 가상 투자자를 섞어서
     tabs = "".join(f'<button class="rt-tab mf-tab" type="button" data-k="{k}">{KIND_NAME[k]}</button>' for k in ("stk", "ind", "idx"))   # 12-02: 테마 탭(빨간 밑줄) · 개별 종목 먼저
-    # 12-03 확정: 결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `결과 나옴` 서브탭에 계속 남김
-    sub = ('<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">기다리는 중</button>'
-           '<button class="rt-subtab mf-res" type="button" data-r="done" aria-selected="false">결과 나옴</button></div>')
+    # 12-03 확정: 결과가 나온 전망(맞음 · 틀림)은 지우지 않고 `전망 결과` 서브탭에 계속 남김
+    sub = ('<div class="rt-sub"><button class="rt-subtab mf-res" type="button" data-r="run" aria-selected="true">예상 전망</button>'
+           '<button class="rt-subtab mf-res" type="button" data-r="done" aria-selected="false">전망 결과</button></div>')
     body = (OPEN_CSS + f'<div class="rt-tabs" role="tablist">{tabs}</div>{sub}<ul class="mf-list" data-main>{"".join(row(f) for f in order)}</ul>'
             f'<a class="mf-fab" href="mock_myfc_write-d.html">{PEN}전망 적기</a>'
             + TAB_JS + REACT_JS + FOLD_JS + candle_chart.SCRIPT + MFC_JS)

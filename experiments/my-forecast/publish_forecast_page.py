@@ -149,10 +149,12 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .post-body .rt-tabs-wrap.fc-top{display:flex;align-items:center;gap:8px;}.fc-top>.rt-tabs{flex:1 1 0;min-width:0;}
 .fc-ttl{gap:8px !important;font-size:18px;line-height:26px;}.fc-ttl>img{flex:none;width:32px;height:32px;border-radius:50%;}.fc-ttl>.mf-gr{flex:none;}
 @media (max-width:389px){.fc-me .rt-tab{padding-left:6px;padding-right:6px;}}
-.is-cards>.mf-row.is-hit{border-color:#FEF0B9;background:#FEFCE8;}.is-hit .mf-st .mf-pt{color:#A67C00;}.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
-.fc-hit>span{background:#DBA400 !important;border-color:#DBA400 !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
+.is-cards>.mf-row.is-rare{border-color:#FDBA74;background:#FFF7ED;}
+.fc-hit>span{background:#15803D !important;border-color:#15803D !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
 .post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
+.is-miss :is(.mf-who,.mf-t,.mf-big),.is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.is-miss .mf-why{color:#6B7280 !important;}
+.is-miss .mf-conf>span{background:transparent !important;border-color:#CBD5E1 !important;}.is-miss .mf-st>span:first-child{background:#fff !important;border-color:#6B7280 !important;color:#4B5563 !important;}
 .is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}
 [data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
@@ -481,6 +483,22 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
 
 
+# 틀린 카드 시안 — (이름, 카드 바탕, 카드 테두리, `틀림` 테두리). 고르면 CSS 의 .is-miss 에 옮기고 지움
+MISS_SETS = [("A안 · 틀림 라벨 외곽선 진하게", "#FFFFFF", "#E2E8F0", "#6B7280"), ("B안 · 카드 바탕 연한 회색", "#F3F4F6", "#E5E7EB", "#CBD5E1"), ("C안 · 연한 회색 바탕 + 라벨 외곽선 진하게", "#F3F4F6", "#E5E7EB", "#6B7280")]
+
+
+def miss_samples():
+    """틀린 카드 시안 — 목록 목업의 `전망 결과` 탭 맨 위에, 실제 목록이 그린 맞음 · 틀림 카드를 시안마다 한 장씩."""
+    css = ("<style>.hs h2{margin:28px 0 10px;font-size:17px;line-height:24px;font-weight:700;color:#111;}.hs .is-cards>.mf-row.is-miss{background:var(--mb);border-color:var(--ml);}"
+           ".hs .is-miss .mf-st>span:first-child{border-color:var(--mp) !important;}</style>")
+    js = ("(function(S){setInterval(function(){var box=document.querySelector('.hs'),q=function(c){return [].filter.call(document.querySelectorAll('.is-cards>.mf-row'+c),function(e){return !e.closest('.hs');});},"
+          "h=q('.is-hit:not(.is-rare)').filter(function(e){return e.querySelector('.mf-pt');})[0],m=q('.is-miss')[0];if(!h||!m){if(box)box.remove();return;}if(box)return;"
+          "var list=h.parentElement,add=function(x){var e=document.createElement('h2');e.textContent=x;box.appendChild(e);};box=document.createElement('div');box.className='hs';"
+          "S.forEach(function(s){add(s[0]);var u=document.createElement('ul');u.className=list.className;u.style.cssText='--mb:'+s[1]+';--ml:'+s[2]+';--mp:'+s[3];u.appendChild(h.cloneNode(true));u.appendChild(m.cloneNode(true));box.appendChild(u);});"
+          "add('목록 (A안)');list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(MISS_SETS, ensure_ascii=False) + ");")
+    return f"{css}<script>{js}</script>"
+
+
 def missing_images(h):
     bad = []
     for u in sorted(set(re.findall(re.escape(IMG) + r"(?:fc|my)/\w+\.\w+", h))):
@@ -506,7 +524,7 @@ def main():
         page = body(True)
         one, many = mock_mine()
         for name, go in ((MOCK, ""), (MOCK_ONE, mine_script(one)), (MOCK_MANY, mine_script(many)), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
-            path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
+            path, pg = MYP.live_mock(go + before + page + after + (miss_samples() if name == MOCK else ""), os.path.join(OUT, name), TITLE)
             pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
             with open(path, "w", encoding="utf-8") as f:
                 f.write(pg)

@@ -122,9 +122,9 @@
   function row(f, link) {
     if (link) SEEN[f.id] = f;
     var i = info(f);
-    var hit = st(f) === 'hit', card = link && hit, rare = card && f.res.rare;   // 목록 = 맞힌 전망은 카드 바탕색 + 이름 줄에 점수 · 맞음 라벨(결과 상자 없음)
+    var hit = st(f) === 'hit', card = link && hit, rare = card && f.res.rare;   // 목록 = 맞힌 전망은 이름 줄에 녹색 점수 · 맞음 라벨(결과 상자 없음), 틀린 전망은 글자를 모두 회색으로
     var tag = !card ? '' : (f.res.pts ? '<b class="mf-pt">+' + f.res.pts + '점</b>' : '') + '<span class="fc-hit">' + (rare ? K.pill.hit.replace('맞음', K.star + '맞음') : K.pill.hit) + '</span>';
-    return '<li class="mf-row' + (link ? ' is-fold' : '') + (card ? rare ? ' is-hit is-rare' : ' is-hit' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
+    return '<li class="mf-row' + (link ? ' is-fold' : '') + (card ? rare ? ' is-hit is-rare' : ' is-hit' : link && st(f) === 'miss' ? ' is-miss' : '') + '"' + (link ? ' data-href="' + url('id=' + f.id) + '"' : '') + '>'
       + (link ? '<div class="mf-who">' + who(f) + conf(f) + '<span class="mf-st">' + (hit ? tag : verdict(f)) + '<span class="mf-d">' + X.md(wrote(f)) + '</span></span></div>' : '')
       + title(f, i, link) + (card ? '' : win(f))
       + '<div class="mf-body">' + chartBox(f) + story(f, link ? 'is-story' : 'is-full')
@@ -221,7 +221,7 @@
 
   // ---------------------------------------------------------------- 모아 보기
   function listView() {
-    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '기다리는 중'], ['done', '결과 나옴']], toTop = null;
+    var KD = [['stock', '개별 종목'], ['sector', '업종'], ['index', '지수']], kd = 'stock', rs = 'run', all = [], RS = [['run', '예상 전망'], ['done', '전망 결과']], toTop = null;
     var bar = '<div class="rt-tabs" role="tablist">' + KD.map(function (k) { return '<button class="rt-tab mf-tab" type="button" role="tab" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
     R.innerHTML = '<span data-nf-board-off data-head-title="' + ALL + '" hidden></span><div class="rt-tabs-wrap fc-top">' + bar + go('me=1', '내 전망') + '</div>' + X.tabs('data-r', RS, rs) + wait() + FAB;
     toTop = X.stick($('.fc-top', R));
