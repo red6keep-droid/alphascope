@@ -125,6 +125,7 @@ ARCHIVE_SEED = [
 # 발행 여부는 블로그 실제 페이지(www.newfact.app 글자 · 피드)와 origin/main 코드로 확인해 옮긴다 — 발행된 기능은 LIVE 로, 대표가 아닌 지난 시안은 표에서 빼 휴지통으로.
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
+    ("운영 현황 새 탭 구조 — 오늘 · 발행 · 시스템 · 회원 · 관리 (옛 탭 12개를 다시 묶음)", "12-31 확인 대기 · 코드 = 가지 ops-regroup · 확정하면 합치고 운영 Worker 배포", ["ops-dashboard/mock_ops_regroup.html"]),
     ("금융주 `회사는 돈을 더 벌고 있나?` 카드 — 매출 대신 분기 순이익 막대 (KB금융 · 신한지주 · 하나금융지주 · 삼성생명 · 삼성화재 · 카카오뱅크, 실적 탭 첫 카드)", "확정(12-29) · 발행 코드 main → 다음 15:50 실행 뒤 블로그 확인", ["kr-stocks/mock_fin_profit_105560.html"], "확정"),
     ("MY 일정 알림 D-3 · 알림 화면 (전체 메뉴에 알림 · 설정 아이콘 · 보유 종목 위 시장 일정 · 종목 줄 실적 발표)", "발행 끝(12-28) · 남은 것 = 테마 붙여넣기(전체 메뉴의 알림 · 설정 아이콘) · 매수예정 · 매도예정 공개 여부", ["my-stocks/mock_my-alert.html"]),
     ("공유 썸네일 — 공용 그림 16장 · 글마다 다른 카드 30장(칼럼 · 이슈 · 증시 전망) · 개별 화면 84장(투자자 · 투자법 · 강좌)", "확정(12-28) · 그림과 글 발행 끝 → 테마 붙여넣기(사용자) 뒤 개별 투자자 · 투자법 공유 확인", ["share-cards/mock_share_cards.html"]),
@@ -183,7 +184,6 @@ LIVE = [
     ("증권사 리포트로 쓴 칼럼 — 시범 2판 (KOSPI가 42% 하락하는 동안, 화장품과 라면은 왜 상승했을까?) — 12-10 칼럼 꼴 확정", ["future-diary/mock_future_broker_pilot.html"]),   # 남은 일 = 주제 고르는 법 · 반자동 초안 (기획 = 비공개 시장-전망-리포트-기획.md 0절)
     ("한국 홈 `Newfact 주요 기사` 카드 (페이지가 있는 Newfact 기사만 · 왼쪽 제목 · 오른쪽 정사각형 사진 68 · 라벨 Newfact 네이비 · 한국 증시 카드 아래) — 12-12 발행", ["news-posts/mock_home_nf_articles.html"]),   # 발행 = 테마 nfPostCard · news-posts.json img 칸. rebuild_mocks JOBS 에 넣지 않음 — 바탕(실제 한국 홈)에 이제 카드가 있어 다시 만들면 두 장. 지금 화면 = `홈 (미국 · 한국)` 대표
     ("종목 차트 전체 화면 `MACD 배경` · 지표 설정 저장 (NAVER — MACD선이 0 위 = 옅은 살구색 · 아래 = 옅은 파랑, 고른 지표는 다음 방문에도 그대로) — 12-09 확정", ["chart-settings/mock_chart_settings.html"]),
-    ("운영 현황 새 탭 구조 (오늘 · 발행 · 시스템 · 회원 · 관리 — 옛 탭 12개를 다시 묶음, 가지 ops-regroup) — 12-31 확인 대기", ["ops-dashboard/mock_ops_regroup.html"]),
     ("운영 현황 AI 탭 `Gemini 혼잡` (오늘 503 비율 vs 지난 13일 · 시간대별 비율 · 혼잡한 날 · 혼잡으로 늦거나 빠진 시황 · 수집기 집계) — 12-09 확정", ["ops-dashboard/mock_ai_busy.html"]),
     ("홈 카드 날짜 — 한 화면 한 날짜 (아침 · 오후 · 휴장, 상황 8개 지금 ↔ 바뀐 뒤) — 12-09 확정", ["home-split/mock_card_dates.html"]),
     ("Newfact 칼럼 (글 화면 = 5편 합병 무산 · 홈 Newfact 칼럼 카드 · 목록 페이지 /p/columns.html) — 12-09 5편 발행 · 3 · 4편 제목 아래 알림 줄", ["future-diary/mock_future_tesla_spacex_off.html", "future-diary/mock_future_home_*", "future-diary/mock_column_list.html"]),   # 기획 = 비공개 미래-일기-기획.md 0절 · 새 편 시안은 같은 폴더 mock_future_* 로 생김
