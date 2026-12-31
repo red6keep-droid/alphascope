@@ -20,115 +20,6 @@
   "n_src": 900,
   "retry": true
  },
- "f246c4a7c62b": {
-  "lines": [
-   "골든스테이트 그룹의 7% 지분 매각 추진",
-   "지분 매각 대금 약 7억 달러 규모 기록",
-   "골든스테이트 그룹의 부채 약 10억 달러 보유"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:50.596582+00:00",
-  "n_src": 900
- },
- "df208f251aef": {
-  "lines": [
-   "브래드 거스트너의 엔비디아와 코어위브 주식 재매입 진행",
-   "알티미터 캐피털의 인공지능 투자 비중 축소 이후 2주 전 매수 재개"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "stock",
-    "tickers": [
-     "NVDA"
-    ],
-    "sector": "SMH",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:50.596582+00:00",
-  "n_src": 900
- },
- "08ea7ecc2f5d": {
-  "lines": [
-   "미국과 중국의 무역 휴전 기간 6개월 연장 합의",
-   "미국과 중국의 무역 협정 만료일 7월 10일로 변경",
-   "도널드 트럼프 대통령의 인공지능 반도체 수출 통제 법안 검토"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "TARIFF_TRADE",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:50.596582+00:00",
-  "n_src": 900
- },
- "95eab91e87a2": {
-  "lines": [
-   "2025년 비트코인 6% 하락",
-   "연간 기준 비트코인 50% 하락"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:52.940039+00:00",
-  "n_src": 900
- },
  "f1720422d77e": {
   "lines": [
    "골드만삭스 주가 반등 조건 분석"
@@ -140,242 +31,6 @@
   "at": "2026-12-24T12:46:57.265972+00:00",
   "n_src": 346,
   "retry": true
- },
- "26538d01f9f0": {
-  "lines": [
-   "스페이스엑스의 우크라이나 스타링크 속도 제한",
-   "스타링크 네트워크 내 우크라이나의 무단 드론 사용 발견"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:52.940039+00:00",
-  "n_src": 900
- },
- "bed6dba5dab8": {
-  "lines": [
-   "10년간 1조 4000억 달러 규모 농업 법안 제정 예정",
-   "도널드 트럼프 대통령의 수요일 농업 법안 서명 예정"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:56.562465+00:00",
-  "n_src": 900
- },
- "73954d672491": {
-  "lines": [
-   "ASML의 미국 대중국 반도체 규제 대응 로비 추진"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:56.562465+00:00",
-  "n_src": 900
- },
- "a19878df73cf": {
-  "lines": [
-   "UAE 왕족의 월드 리버티 파이낸셜 지분 49% 기부"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-23T21:46:56.562465+00:00",
-  "n_src": 900
- },
- "bc4636054302": {
-  "lines": [
-   "저축 계좌 연이율 12월 16일 3.2%에서 3.35%로 인상",
-   "연 0.15%p 높은 이자율 계좌로 전환하는 '캐시맥스' 전략 확산 (예상)"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "RATES_FED",
-    "dir": "neutral",
-    "stage": "talk"
-   }
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-23T21:46:59.543023+00:00",
-  "n_src": 900
- },
- "9ad24719ddde": {
-  "lines": [
-   "체위 3분기 매출 및 이익 전망 상회, 연간 매출 가이던스 상향",
-   "체위 자사주 매입 승인 한도 12억 5000만 달러 추가",
-   "체위 주가 28% 급등해 26.39달러 마감, 200일 이동평균선 상회",
-   "체위 거래량 4520만 주로 3개월 평균 일일 거래량의 5배 기록"
-  ],
-  "tags": [
-   null,
-   null,
-   null,
-   null
-  ],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-23T21:46:59.543023+00:00",
-  "n_src": 900
- },
- "fa1f5772f5d0": {
-  "lines": [
-   "12명의 익명 임원이 참여한 스포츠 및 미디어 산업 전망 발표",
-   "파라마운트의 워너브라더스디스커버리 인수 성사",
-   "NCAA 농구 토너먼트 참가 팀 68개에서 76개로 확대",
-   "대학 미식축구 플레이오프 본선 진출 팀 12개에서 24개로 증가"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "OTHER",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "OTHER",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "OTHER",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T12:46:55.570929+00:00",
-  "n_src": 900
- },
- "8695fe737934": {
-  "lines": [
-   "인공지능 붐으로 인한 한국 반도체 및 엔터테인먼트 산업 재편",
-   "6월 3일 지방선거 방송에서 생성형 인공지능 그래픽 활용",
-   "2026년 인공지능 열풍으로 인한 코스피 지수 상승 랠리 발생"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "SMH",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLC",
-    "issue": "AI_CAPEX",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done",
-    "price": true
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T12:46:55.570929+00:00",
-  "n_src": 900
- },
- "4713f1e209af": {
-  "lines": [
-   "영국 북해 로즈뱅크 유전 시추 허가 여부 결정 내년으로 연기",
-   "도널드 트럼프 미국 대통령의 영국 북해 유전 개방 촉구"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "REGULATION",
-    "dir": "uncertain",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLE",
-    "issue": "OIL_ENERGY",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T12:46:55.570929+00:00",
-  "n_src": 900
  },
  "6e6d2ee5b509": {
   "lines": [
@@ -2315,5 +1970,203 @@
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-30T21:46:47.733820+00:00",
   "n_src": 361
+ },
+ "0c1fe03dee3d": {
+  "lines": [
+   "뉴욕 연방 법원의 단일 주식 무기한 선물 거래 중단 명령",
+   "거래소들의 판결 준수 유예 기간 7일 부여"
+  ],
+  "tags": [
+   {
+    "scope": "stock",
+    "tickers": [
+     "COIN"
+    ],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "stock",
+    "tickers": [
+     "COIN"
+    ],
+    "sector": "XLF",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T12:46:52.581453+00:00",
+  "n_src": 900
+ },
+ "f2324c6b3a1c": {
+  "lines": [
+   "2027년 고용주의 직원 학자금 대출 지원 비과세 한도 5,400달러 상향",
+   "2026년 5,250달러에서 인상"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "FISCAL_POLITICS",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T12:46:52.581453+00:00",
+  "n_src": 900
+ },
+ "3bb5155a866f": {
+  "lines": [
+   "트럼프 대통령의 대יר안 타격 검토 보도에 따른 국제 유가 5.9% 상승",
+   "브렌트유 배럴당 89.31달러 기록",
+   "서부 텍사스산 원유 배럴당 80.88달러 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "talk",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T12:46:52.581453+00:00",
+  "n_src": 900
+ },
+ "660aa0ff6fef": {
+  "lines": [
+   "미국 대형 제약사 2027년 예상 실적 기준 16배 거래"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "EARNINGS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T12:46:54.674870+00:00",
+  "n_src": 900
+ },
+ "1dd87d29f052": {
+  "lines": [
+   "펜타곤 보고서에서 중국 2025년 대만 분쟁 미군 개입 저지 작전 연습 공개"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "GEOPOLITICS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T12:46:54.674870+00:00",
+  "n_src": 900
+ },
+ "83f217604e80": {
+  "lines": [
+   "2026년 암호화폐 해킹 손실 91억 달러 기록",
+   "체이널리시스 2025년 전체 43억 4000만 달러에서 도난 규모 증가 추산 (예상)"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T12:46:54.674870+00:00",
+  "n_src": 900
+ },
+ "0cff8456d2b9": {
+  "lines": [
+   "중국 12월 비제조업 PMI 50으로 2개월 연속 위축 탈출",
+   "중국 대형 제조업 PMI 50.8로 확장, 중소형은 위축"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GROWTH_JOBS",
+    "dir": "uncertain",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-31T12:46:57.142167+00:00",
+  "n_src": 900
+ },
+ "343a9d57dd64": {
+  "lines": [
+   "중국 이항, 스리랑카서 중국 외 첫 항공운항증명 취득",
+   "스리랑카, 6월 말 시기리야 지역 이항 에어택시 6대 운영 개시"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "CORP_EVENT",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-31T12:46:57.142167+00:00",
+  "n_src": 900
  }
 }
