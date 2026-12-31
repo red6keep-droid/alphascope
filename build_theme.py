@@ -773,8 +773,7 @@ __SEARCH_CSS__
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-/* 묶음 접기 — 폰 · 태블릿만. PC 왼쪽 메뉴는 묶음 제목 없이 늘 모두 펼침 */
-.menu-items .menu-grp > summary { display: none; }
+/* 묶음 접기 — 폰 · 태블릿 크기. PC 크기는 pc-layout.css */
 @media (max-width: 900px) {
   .menu-items .menu-grp { border-bottom: 1px solid var(--border); }
   .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 12px; padding: 14px 20px; font-size: 16px; line-height: 24px; font-weight: 600; color: #111; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
@@ -933,7 +932,7 @@ __PC_LAYOUT_CSS__
         <nav class='menu-items' id='primary-menu'>
           <b:comment>메뉴 = 미국 · 한국(data-bar · data-flag → 로고 오른쪽 국기 스위치) · 증시 전망(서랍만). 홈 · 미국 증시 리포트 · 시총 TOP 10 은 홈 카드 · 글 아래 함께 보는 페이지로 간다</b:comment>
           <b:comment>전체 메뉴 (목업 experiments/home-split/mock_menu.py): 맨 위 왼쪽 프로필(로그인 → 구글 로그인 창 · MY, 닫기 버튼과 같은 줄) →
-            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 네 묶음 접기(폰 · 태블릿은 열 때마다 시장만 펼침, PC 는 묶음 제목 없이 모두 펼침 — 테마 JS foldGroups) → 묶음 안 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
+            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 네 묶음 접기(폰 · 태블릿은 열 때마다 시장만 펼침, PC 는 시장 + 지금 보는 메뉴가 든 묶음 — 테마 JS foldGroups) → 묶음 안 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
             순서 = 시장(리포트 둘 · 시황 · 전망 · Hot Issue · 종목 목록) · 뉴스(뉴스 · 칼럼 · 인물 발언) · MY · 모의투자(MY · 모의투자 · 순위 · 가상 투자자) · 공부 · 토론(주식 공부 · 투자법들 · 토론방)</b:comment>
           <div class='menu-me'><button aria-label='로그인' class='menu-me-btn' type='button'><span class='menu-me-pic'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg></span><span class='menu-me-n'>로그인</span></button></div>
           <b:comment>설정 아이콘 = 로그아웃 앞. 로그인하지 않아도 보인다(홈 첫 화면 · 모두 지우기는 로그인 없이 쓴다)</b:comment>

@@ -3543,10 +3543,10 @@ function newsStrip(box, track, dotBox) {
   if (hasBar && logo) { document.body.classList.add('has-bar'); logoBox.parentNode.insertBefore(quick, logoBox.nextSibling); }
   else toggle.parentNode.insertBefore(quick, toggle);
   function narrow() { return window.matchMedia('(max-width: 900px)').matches; }
-  /* 메뉴 묶음 — 폰 · 태블릿은 첫 묶음(시장)만 펼치고 나머지와 Hot Issue 는 접는다(열 때마다). PC 는 모두 펼친다(묶음 제목은 CSS 가 숨김) */
+  /* 메뉴 묶음 — 폰 · 태블릿은 첫 묶음(시장)만 펼치고 나머지와 Hot Issue 는 접는다(열 때마다). PC 는 늘 보이는 메뉴라 시장과 지금 보는 메뉴가 든 묶음을 펼친다 */
   function foldGroups() {
     var small = narrow();
-    [].forEach.call(menu.querySelectorAll('.menu-grp'), function (d, i) { d.open = !small || i === 0; });
+    [].forEach.call(menu.querySelectorAll('.menu-grp'), function (d, i) { d.open = i === 0 || (!small && !!d.querySelector('.is-here')); });
     if (small) [].forEach.call(menu.querySelectorAll('.menu-acc'), function (d) { d.open = false; });
   }
   foldGroups();
@@ -5734,7 +5734,10 @@ window.asTitleBack = function (ev, fallback) {
   var here = cur === 'report' ? lab : cur === 'people' ? PEOPLE : '';
   [].forEach.call(document.querySelectorAll('.menu-items .menu-row .nav-item, .menu-items .menu-acc-b .nav-item'), function (a) {
     var h = a.getAttribute('href') || '';
-    if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path && (path !== '/p/invest.html' || /[?&]v=me\b/.test(h) === /[?&]v=me\b/.test(location.search)))) a.classList.add('is-here');
+    if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path && (path !== '/p/invest.html' || /[?&]v=me\b/.test(h) === /[?&]v=me\b/.test(location.search)))) {
+      a.classList.add('is-here');
+      if (!window.matchMedia('(max-width: 900px)').matches) for (var d = a.closest('details'); d; d = d.parentNode.closest('details')) d.open = true;   /* PC = 지금 보는 메뉴가 든 묶음은 펼쳐 둔다 */
+    }
   });
   /* 최신 글 찾기 = 손가락이 닿는 순간 시작(누를 때 기다림을 줄인다), 찾는 동안 맨 위 진행 막대 · 0.4초 넘으면 가운데 돌기(startNav).
      6초 안에 못 찾으면 목록 주소로 — 폰 통신에서는 피드가 2.5초를 넘기기도 한다 */

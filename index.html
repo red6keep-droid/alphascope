@@ -2025,8 +2025,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 .menu-items .menu-acc[open] .mc { transform: rotate(180deg); }
 .menu-items .menu-acc-b { padding: 0 0 8px; }
 .menu-items .menu-acc-b .nav-item { border-bottom: 0 !important; padding: 10px 20px 10px 52px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 400; color: #333; }
-/* 묶음 접기 — 폰 · 태블릿만. PC 왼쪽 메뉴는 묶음 제목 없이 늘 모두 펼침 */
-.menu-items .menu-grp > summary { display: none; }
+/* 묶음 접기 — 폰 · 태블릿 크기. PC 크기는 pc-layout.css */
 @media (max-width: 900px) {
   .menu-items .menu-grp { border-bottom: 1px solid var(--border); }
   .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 12px; padding: 14px 20px; font-size: 16px; line-height: 24px; font-weight: 600; color: #111; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
@@ -2349,6 +2348,17 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
   body.has-bar .menu-items .mi { width: 18px; height: 18px; }
+  /* 묶음 접기(시장 · 뉴스 · MY · 공부) — 폰과 같은 꼴, 크기만 PC 메뉴 줄에 맞춤. 닫힌 묶음의 안내 글자(em)는 폭 200 에 안 들어가 뺌 */
+  body.has-bar .menu-items .menu-grp { padding: 0 8px; }
+  body.has-bar .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 12px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; white-space: nowrap; cursor: pointer; list-style: none; }
+  body.has-bar .menu-items .menu-grp > summary::-webkit-details-marker { display: none; }
+  body.has-bar .menu-items .menu-grp > summary:hover { background: #F1F5F9; }
+  body.has-bar .menu-items .menu-grp > summary em { display: none; }
+  body.has-bar .menu-items .menu-grp > summary .mc { width: 16px; height: 16px; flex: none; margin-left: auto; color: #6B7280; transition: transform .15s ease; }
+  body.has-bar .menu-items .menu-grp[open] > summary .mc { transform: rotate(180deg); }
+  body.has-bar .menu-items .menu-grp-b { margin: 2px 0 8px; padding: 4px 0; border-radius: 8px; background: #F8FAFC; }
+  body.has-bar .menu-items .menu-grp-b .menu-row, body.has-bar .menu-items .menu-grp-b .menu-acc { padding: 0; }
+  body.has-bar .menu-items .menu-grp-b .brand-word { font-weight: inherit; }
   body.has-bar .menu-items .menu-acc .mc { width: 16px; height: 16px; }
   body.has-bar .menu-items .menu-acc-b { padding: 2px 0 4px; }
   body.has-bar .menu-items .menu-acc-b .nav-item { padding: 7px 12px 7px 40px !important; border-radius: 8px; font-size: 13px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2406,7 +2416,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         <nav class='menu-items' id='primary-menu'>
           <b:comment>메뉴 = 미국 · 한국(data-bar · data-flag → 로고 오른쪽 국기 스위치) · 증시 전망(서랍만). 홈 · 미국 증시 리포트 · 시총 TOP 10 은 홈 카드 · 글 아래 함께 보는 페이지로 간다</b:comment>
           <b:comment>전체 메뉴 (목업 experiments/home-split/mock_menu.py): 맨 위 왼쪽 프로필(로그인 → 구글 로그인 창 · MY, 닫기 버튼과 같은 줄) →
-            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 네 묶음 접기(폰 · 태블릿은 열 때마다 시장만 펼침, PC 는 묶음 제목 없이 모두 펼침 — 테마 JS foldGroups) → 묶음 안 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
+            미국 증시 · 한국 증시(data-bar — 국기 스위치가 읽는다, 글자 그대로 스위치 이름) → 네 묶음 접기(폰 · 태블릿은 열 때마다 시장만 펼침, PC 는 시장 + 지금 보는 메뉴가 든 묶음 — 테마 JS foldGroups) → 묶음 안 줄마다 앞 아이콘 · 이름(오늘, data-latest) · 오른쪽 작은 `지난 …` → 맨 아래 소개 · 이용약관 · 개인정보처리방침 · 문의 한 줄.
             순서 = 시장(리포트 둘 · 시황 · 전망 · Hot Issue · 종목 목록) · 뉴스(뉴스 · 칼럼 · 인물 발언) · MY · 모의투자(MY · 모의투자 · 순위 · 가상 투자자) · 공부 · 토론(주식 공부 · 투자법들 · 토론방)</b:comment>
           <div class='menu-me'><button aria-label='로그인' class='menu-me-btn' type='button'><span class='menu-me-pic'><svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg></span><span class='menu-me-n'>로그인</span></button></div>
           <b:comment>설정 아이콘 = 로그아웃 앞. 로그인하지 않아도 보인다(홈 첫 화면 · 모두 지우기는 로그인 없이 쓴다)</b:comment>
@@ -5514,10 +5524,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         if (hasBar && logo) { document.body.classList.add('has-bar'); logoBox.parentNode.insertBefore(quick, logoBox.nextSibling); }
         else toggle.parentNode.insertBefore(quick, toggle);
         function narrow() { return window.matchMedia('(max-width: 900px)').matches; }
-        /* 메뉴 묶음 — 폰 · 태블릿은 첫 묶음(시장)만 펼치고 나머지와 Hot Issue 는 접는다(열 때마다). PC 는 모두 펼친다(묶음 제목은 CSS 가 숨김) */
+        /* 메뉴 묶음 — 폰 · 태블릿은 첫 묶음(시장)만 펼치고 나머지와 Hot Issue 는 접는다(열 때마다). PC 는 늘 보이는 메뉴라 시장과 지금 보는 메뉴가 든 묶음을 펼친다 */
         function foldGroups() {
           var small = narrow();
-          [].forEach.call(menu.querySelectorAll('.menu-grp'), function (d, i) { d.open = !small || i === 0; });
+          [].forEach.call(menu.querySelectorAll('.menu-grp'), function (d, i) { d.open = i === 0 || (!small && !!d.querySelector('.is-here')); });
           if (small) [].forEach.call(menu.querySelectorAll('.menu-acc'), function (d) { d.open = false; });
         }
         foldGroups();
@@ -7705,7 +7715,10 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
         var here = cur === 'report' ? lab : cur === 'people' ? PEOPLE : '';
         [].forEach.call(document.querySelectorAll('.menu-items .menu-row .nav-item, .menu-items .menu-acc-b .nav-item'), function (a) {
           var h = a.getAttribute('href') || '';
-          if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path && (path !== '/p/invest.html' || /[?&]v=me\b/.test(h) === /[?&]v=me\b/.test(location.search)))) a.classList.add('is-here');
+          if ((here && a.getAttribute('data-latest') === here) || (!a.hasAttribute('data-latest') && h.split('?')[0] === path && (path !== '/p/invest.html' || /[?&]v=me\b/.test(h) === /[?&]v=me\b/.test(location.search)))) {
+            a.classList.add('is-here');
+            if (!window.matchMedia('(max-width: 900px)').matches) for (var d = a.closest('details'); d; d = d.parentNode.closest('details')) d.open = true;   /* PC = 지금 보는 메뉴가 든 묶음은 펼쳐 둔다 */
+          }
         });
         /* 최신 글 찾기 = 손가락이 닿는 순간 시작(누를 때 기다림을 줄인다), 찾는 동안 맨 위 진행 막대 · 0.4초 넘으면 가운데 돌기(startNav).
            6초 안에 못 찾으면 목록 주소로 — 폰 통신에서는 피드가 2.5초를 넘기기도 한다 */

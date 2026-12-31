@@ -6,7 +6,7 @@
        카드 자료는 운영과 같은 공개 파일(jsDelivr gh-pages)을 직접 읽는다(블로거 피드만 미리보기 가짜 — 피드는 다른 주소에서 못 읽음)
      + 리포트 목업(daily-report/output/daily_mock.html · kr-market-report/output/kr_report_mock.html — 메뉴는 여정 보기(/j/)에서 붙는다).
 그 위에 PC 규칙 한 덩어리(CSS · JS)만 더한다. 모든 규칙은 `(min-width: 901px)` 안이라 폰 · 태블릿(900 이하)은 바탕과 한 글자도 다르지 않다.
-  ① 메뉴 = 가로 200 늘 펼침(접기 없음) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
+  ① 메뉴 = 가로 200 늘 보임 · 네 묶음 접기(시장 + 지금 보는 메뉴가 든 묶음 펼침) · 글자 14(하위 13) · 미국 증시 · 한국 증시 줄 뺌. 화면 왼쪽에 붙이지 않고 본문과 50 띄움
   ② 본문 폭(--shell) = 840 (지금 980), 홈만 1008. 메뉴 200 + 여백 50 + 본문 한 덩어리를 화면 가운데에
   ③ 머리 줄(높이 64) = 왼쪽 로고, 오른쪽 끝부터 로그인 · 한국 증시(미국 증시) · 종목 검색(글자 = 메뉴 줄 14 · 500). 로그인은 PC 에서만 메뉴 → 머리 줄로 옮김(JS)
      머리 줄 아래 가로 구분선 = 화면 왼쪽 끝부터 오른쪽 끝까지 · 머리 줄은 모든 화면(글 화면 포함)에서 위에 고정 · 메뉴 첫 줄 위 여백 62(12-23 +30)
@@ -61,7 +61,7 @@ PAGES = [
     ("mock_pc_stock_us.html", "us", "post", "stock-radar/output/mock_NVDA.html", "PC 화면 — 종목 상세(미국)"),
     ("mock_pc_stock_kr.html", "kr", "post", "kr-stocks/output/mock_005930.html", "PC 화면 — 종목 상세(한국)"),
     ("mock_pc_stock_lists.html", "us", "post", "stock-lists/output/mock_stock-lists-live-us.html", "PC 화면 — 종목 목록"),
-    ("mock_pc_study.html", "us", "post", "course/output/mock_입문-11-차트와-지표.html", "PC 화면 — 주식 공부 글"),
+    ("mock_pc_study.html", "us", "post", "course/output/mock_착각-08-골든크로스.html", "PC 화면 — 주식 공부 글"),
     ("mock_pc_study_list.html", "us", "post", "course/output/mock_study_list.html", "PC 화면 — 주식 공부 목록"),
     ("mock_pc_about.html", "us", "post", "site-pages/output/mock_about.html", "PC 화면 — 소개 · 고정 페이지"),
     ("mock_pc_list.html", "us", "post", "@label-list", "PC 화면 — 글 목록(라벨)"),

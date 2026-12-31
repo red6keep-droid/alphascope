@@ -211,6 +211,17 @@
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
   body.has-bar .menu-items .mi { width: 18px; height: 18px; }
+  /* 묶음 접기(시장 · 뉴스 · MY · 공부) — 폰과 같은 꼴, 크기만 PC 메뉴 줄에 맞춤. 닫힌 묶음의 안내 글자(em)는 폭 200 에 안 들어가 뺌 */
+  body.has-bar .menu-items .menu-grp { padding: 0 8px; }
+  body.has-bar .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 12px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; white-space: nowrap; cursor: pointer; list-style: none; }
+  body.has-bar .menu-items .menu-grp > summary::-webkit-details-marker { display: none; }
+  body.has-bar .menu-items .menu-grp > summary:hover { background: #F1F5F9; }
+  body.has-bar .menu-items .menu-grp > summary em { display: none; }
+  body.has-bar .menu-items .menu-grp > summary .mc { width: 16px; height: 16px; flex: none; margin-left: auto; color: #6B7280; transition: transform .15s ease; }
+  body.has-bar .menu-items .menu-grp[open] > summary .mc { transform: rotate(180deg); }
+  body.has-bar .menu-items .menu-grp-b { margin: 2px 0 8px; padding: 4px 0; border-radius: 8px; background: #F8FAFC; }
+  body.has-bar .menu-items .menu-grp-b .menu-row, body.has-bar .menu-items .menu-grp-b .menu-acc { padding: 0; }
+  body.has-bar .menu-items .menu-grp-b .brand-word { font-weight: inherit; }
   body.has-bar .menu-items .menu-acc .mc { width: 16px; height: 16px; }
   body.has-bar .menu-items .menu-acc-b { padding: 2px 0 4px; }
   body.has-bar .menu-items .menu-acc-b .nav-item { padding: 7px 12px 7px 40px !important; border-radius: 8px; font-size: 13px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
