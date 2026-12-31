@@ -915,13 +915,17 @@ def bill_steps(rs, more=()):
     return out
 
 
-def with_steps(rs, root=None):
-    """줄마다 단계(steps)를 붙인다 — 법안 절차(bill_steps)가 있으면 그것, 없으면 뒤에 오는 가장 가까운 일정 하나(next_plan). 카드의 단계 줄과 같은 꼴 [[이름, 날짜, 0 · 1 · 2(다음 일정)], …]."""
+def with_steps(rs, root=None, back=None):
+    """줄마다 단계(steps)를 붙인다 — 법안 절차(bill_steps)가 있으면 그것, 없으면 뒤에 오는 가장 가까운 일정 하나(next_plan). 카드의 단계 줄과 같은 꼴 [[이름, 날짜, 0 · 1 · 2(다음 일정)], …].
+    back = 날짜(rs 의 첫날보다 앞) — 주면 그날부터 rs 첫날 전까지의 미국 글 줄도 단계를 세는 데 쓴다(기간보다 먼저 시작한 법안의 앞 단계). 답은 rs 의 줄에만 붙인다."""
     cal = plans(root)
     us = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "quick_ref.json"), encoding="utf-8"))["us"]
     names = {p["sym"]: (us.get(p["sym"]) or {}).get("ko") or PLAN_NAME_MORE.get(p["sym"], p["sym"]) for p in cal if p["kind"] == "EARNINGS"}
     keys = {market_of(r.get("from") or r["sym"]) for r in rs}
     more = [r for k in ("us", "SMH") for f in (articles, broadcasts, us_news) for r in f(k, min(r["day"] for r in rs), max(r["day"] for r in rs), root)] if rs and "kr" in keys else []   # 미국 법안의 단계는 미국 줄에서 센다
+    if rs and back and back < (first := min(r["day"] for r in rs)):
+        end = (dt.date.fromisoformat(first) - dt.timedelta(days=1)).isoformat()
+        more += [r for k in ("us", "SMH") for f in (articles, broadcasts, us_news) for r in f(k, back, end, root)]
     bills = bill_steps(rs, more)
     for r in rs:
         st = bills.get(r["id"]) or [p for p in [next_plan(r, cal, names)] if p]

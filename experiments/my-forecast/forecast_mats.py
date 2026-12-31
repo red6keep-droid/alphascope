@@ -4,15 +4,20 @@
 
 차리는 법(기획 0절 `가상 투자자 전망을 다시 짬`)
   읽기   대상의 최근 DAYS 거래일 줄을 시장 카드와 같은 공용 틀(cause_market.record_days)로 독자 말로 바꾼다. 가격만 말한 글 · 재료가 아닌 줄은 그 틀이 뺀다.
-  층     종목 = 자기 줄 전부 + 업종 · 시장 층의 값 줄(수급 · 경제 지표 · 증시 데이터)만. 업종 = 자기 줄 + 시장 층의 값 줄. 시장 = 자기 줄.
+  층     종목 = 자기 줄 전부 + 업종 · 시장 층의 값 줄(수급 · 경제 지표 · 증시 데이터) 전부 + 시장 층의 글 줄 가운데 고른 것. 업종 = 자기 줄 + 시장 층의 값 줄 · 고른 글 줄. 시장 = 자기 줄.
+  층 글  시장 층의 글 줄(뉴스 · 방송 · 발언) = 그 시장을 대상으로 차린 줄(시장 카드와 같은 걸러 내기 — 증시와 먼 소식 · 방향 바로잡음)에서 쪽마다 FAR_N 줄만:
+         단계(이어진 과정)가 붙은 일 먼저(같은 다음 일정이 붙은 줄은 하나만) → 여러 번 다뤄진 일(합쳐진 줄 수) → 늦게 나온 일. 한국 종목에는 자기 시장의 소식만. 고르지 않은 줄은 수만 남긴다(far_cut — cut 에 싣지 않는다).
+         업종 층의 글 줄은 싣지 않는다(대부분 같은 업종의 다른 회사 이야기이고 회사 이름을 가릴 표가 없다). 글에서는 `시장 상황` 묶음으로 가고, 자신감의 `종류가 다른 재료`로 세지 않는다.
   합치기 같은 쪽의 글 줄(뉴스 · 방송 · 발언)끼리 낱말이 둘 이상 겹치면 날이 달라도 한 줄(처음 날 ~ 마지막 날).
   값 줄   같은 값이 여러 번 바뀌었으면 마지막 것만 싣는다.
   가름   굳은 사실(공시 · 실적 · 경제 지표 · 수급 · 증시 데이터) / 소식(뉴스) / 의견(방송 · 인물 발언 · 증권사 · 전망 기사 — 누구 말인지는 문장에 있다).
   쪽     상승 쪽 · 하락 쪽 = 기록에 붙은 방향 그대로. 방향이 없는 줄 = 알아 둘 일.
-  싣기   그 대상 자신의 방향 붙은 재료가 하나도 없으면 싣지 않는다(own = 0).
+  싣기   그 대상 자신의 방향 붙은 재료가 하나도 없으면 싣지 않는다(own = 0). 수상 · 인증 · 평가 등급 줄(WEAK)은 여기에 세지 않는다 — 그것뿐인 대상은 전망을 싣지 않는다.
   시장   한국 종목에는 자기 시장(코스피 · 코스닥)의 값만 — 다른 시장의 수급 줄은 싣지 않는다.
   이름   종목 대상의 글 줄 가운데 일 이름이 다른 회사 이름으로 시작하고 대상 이름이 없는 것은 싣지 않고 cut 에 남긴다.
   공시   한국 공시는 공시 이름 대신 풀어 쓴 문장(cause_market.kr_filing_text — 계약금액 · 매출 대비 · 매수 · 매도 건수 …).
+  앞 단계 법안 절차는 기간(DAYS)보다 STEP_BACK 거래일 앞의 미국 글 줄까지 세어, 기간 전에 지난 단계도 `이어진 과정`에 싣는다. 재료 줄 자체는 기간 안의 것만.
+  사슬   공시 줄이 앞 공시에 이어진 것이면(공시 사슬 기록 chains 의 link = 이음) 문장 끝에 `(10월 2일 공시에서 이어진 일)` — 그 일을 처음 공시한 날. 종목 대상만.
   단계   줄에 붙은 단계(cause_ledger.with_steps — 법안 절차 · 다음 일정)와 값 줄의 뜻 풀이(cause_market.value_note)를 함께 싣는다. 지시문에는 줄 끝 `[이어진 과정: …]` · `[뜻: …]`. `평소 하루 변화의 몇 배`는 싣지 않는다.
   줄 수  지시문 길이 때문에 쪽마다 굳은 사실은 전부, 글 줄은 늦게 나온 것부터 TALK_N 줄 · 알아 둘 일 FLAT_N 줄. 못 실은 줄은 cut 에 남긴다(기록용).
 자신감(1 살짝이요 · 2 꽤 자신 있어요 · 3 확신해요!) = AI 가 고르고 받침 줄 번호를 대면 confidence() 가 확인해 못 미치면 내린다.
@@ -28,10 +33,11 @@ import cause_market as CM  # noqa: E402
 import market_calendar as cal  # noqa: E402
 import why_rows as WR  # noqa: E402
 
-DAYS, TALK_N, FLAT_N = 10, 12, 5
+DAYS, TALK_N, FLAT_N, FAR_N, STEP_BACK = 10, 12, 5, 2, 40
 HARD = ("공시", "실적", "경제 지표", "수급", "증시 데이터")
 SAID = ("방송", "발언", "증권사")
 SAID_LINES = ("C②", "C③", "C④", "C⑦", "C⑪-2", "B2-5", "N9", "A22", "B8-1", "B8-2", "B8-3", "INVESTOR_CALLS")   # 재료 지도에서 누군가의 견해 · 말인 줄
+WEAK = ("A18",)      # 재료 지도에서 대상의 사업 · 실적 · 계약 · 수급과 이어지지 않는 줄(수상 · 인증 · 평가 등급 · 순위) — 싣기는 하되 `자기 재료`로도 자신감의 종류로도 세지 않는다
 CLS = {"hard": "굳은 사실", "news": "소식", "said": "의견"}
 SIDE = {"up": "상승", "down": "하락"}
 CONF = {1: "살짝이요", 2: "꽤 자신 있어요", 3: "확신해요!"}
@@ -74,25 +80,62 @@ def steps_text(steps):
     return " → ".join(out)
 
 
-def serve(key, day, name, en=""):
+def ahead(steps, day):
+    """단계에서 기준일까지 이미 지난 `다음 일정`을 뺀다 — 재료 줄이 나온 날에는 앞일이었어도 전망을 쓰는 날에는 지난 일정(12월 23일 발표를 12월 30일 글이 `다음 일정`이라 하지 않게)."""
+    y, out = int(day[:4]), []
+    for name, md, on in steps or []:
+        if on == 2 and "." in md:
+            m, d = map(int, md.split("."))
+            when = f"{y + (m < int(day[5:7]) - 6):04d}-{m:02d}-{d:02d}"      # 여섯 달 넘게 앞선 달은 다음 해의 일정
+            if when <= day:
+                continue
+        out.append([name, md, on])
+    return out
+
+
+def chain_start(key, d0, day):
+    """공시 사슬 기록(같은 일이 단계를 밟는 공시끼리의 짝 — quick-records chains)에서 {공시 번호: 그 일을 처음 공시한 날} — 앞 공시에 이어진 줄(link = 이음)만."""
+    mk, out = LG.market_of(key), {}
+    for r in LG._rows(LG.KR_FILINGS if mk == "kr" else LG.QUICK, d0, day, None, name="chains"):
+        m = re.match(r"K\d+-.+?-(\d{4}-\d{2}-\d{2})-", r.get("cid") or "")
+        if r.get("link") == "이음" and m and m.group(1) < (r.get("date") or ""):
+            out[r["id"]] = m.group(1)
+    return out
+
+
+MARKET_NAME = {"kr": "코스피", "us": "S&P 500"}
+_FAR = {}
+
+
+def market_talk(mk, day):
+    """그 시장을 대상으로 차린 글 줄(합친 뒤 · 상한 전) — 종목 · 업종 전망의 `시장 상황`에 보탤 후보. 같은 날 여러 대상이 쓰므로 한 번만 차린다."""
+    if (mk, day) not in _FAR:
+        _FAR[(mk, day)] = [{**g, "layer": "시장"} for g in serve(mk, day, MARKET_NAME[mk], raw=True) if g["cls"] != "hard" and g["side"] in SIDE]
+    return _FAR[(mk, day)]
+
+
+def serve(key, day, name, en="", raw=False):
     """대상 · 기준일 → {"items": [{n, side, cls, kind, layer, d0, d1, text}], "cut": [못 실은 줄], "own": 그 대상 자신의 방향 붙은 재료 수} — n 은 지시문에 적는 번호.
     own 이 0 이면(업종 · 시장 층의 값만 있음) 그 대상의 이야기가 없는 것이라 전망을 싣지 않는다."""
     mk, kind = LG.market_of(key), LG.target(key)["kind"]
     d0 = cal.add_sessions(mk, day, -(DAYS - 1))
-    days = CM.record_days(key, key, d0, day, name, en, closes={d0: 1.0, day: 1.0})     # 등락은 쓰지 않는다 — 종가를 받지 않게 빈 값을 준다
+    days = CM.record_days(key, key, d0, day, name, en, closes={d0: 1.0, day: 1.0}, steps_from=cal.add_sessions(mk, d0, -STEP_BACK))     # 등락은 쓰지 않는다 — 종가를 받지 않게 빈 값을 준다
     rows, others, mine, cut0 = [], set(), LG.target(key)["names"] + tuple(name.split()), []
+    began = chain_start(key, d0, day) if kind == "종목" else {}
     if kind == "종목":
         others = {v.get("ko") for k, v in LG._ref(mk).items() if k != key and v.get("ko")}
     for d in reversed(days):
         for side, when, text, ext in d["rows"]:
             labels = [x for x in ext["src"] if x not in CM.LAYER_PILL.values()]
             if not ext["own"] and (kind == "시장" or not any(x in HARD for x in labels)):
-                continue        # 다른 층의 글 줄은 싣지 않는다(그 대상의 이야기가 아니다)
+                continue        # 다른 층의 글 줄은 여기서 싣지 않는다 — 시장 층의 글 줄은 아래에서 시장을 대상으로 차린 줄에서 고른다
             if not ext["own"] and (key.endswith(".KS") and "코스닥" in text and "코스피" not in text or key.endswith(".KQ") and "코스피" in text and "코스닥" not in text):
                 continue        # 시장 층의 값 가운데 그 종목이 속하지 않은 시장의 것(코스피 종목에 코스닥 외국인 수급)
             first = ext["info"][0] if ext["info"] else {}
             if first.get("kind") == "공시" and first.get("rec") == "kr":
                 text = CM.kr_filing_text(first)      # 한국 공시 = 풀어 쓴 이름 + 원문 값(계약금액 · 매수 · 매도 건수 …)
+            if first.get("kind") == "공시" and first.get("id") in began:
+                text += f" ({_md(began[first['id']])} 공시에서 이어진 일)"      # 공시 사슬 — 이 공시가 앞서 공시한 일의 다음 단계임을 문장에 싣는다
             if first.get("mline") == "B1":
                 continue        # 미국 뉴스 분류의 세부 주제가 주가 그 자체(주가 흐름 · 가격 수준)인 글
             lead = re.sub(r"[^0-9A-Za-z가-힣].*", "", text.strip())
@@ -104,7 +147,7 @@ def serve(key, day, name, en=""):
             k = kind_of(ext["info"], labels)
             rows.append({"side": side, "cls": cls_of(labels, k), "kind": k, "sub": subject(ext["info"], labels), "layer": None if ext["own"] else next((x for x in ext["src"] if x in CM.LAYER_PILL.values()), "시장"),
                          "d0": d["day"], "d1": d["day"], "when": when, "text": text, "core": bool(ext.get("core")), "src": labels,
-                         **({"steps": ext["steps"]} if ext.get("steps") else {}), **({"note": note} if (note := meaning(ext.get("note"))) else {})})
+                         **({"steps": st} if (st := ahead(ext.get("steps"), day)) else {}), **({"note": note} if (note := meaning(ext.get("note"))) else {})})
     trades = {}      # 같은 날 · 같은 쪽 · 같은 사람들의 지분 공시 여러 건은 한 줄(건수를 더한다)
     for r in rows:
         m = HOLD.match(r["text"]) if r["cls"] == "hard" and not r["layer"] else None
@@ -122,22 +165,34 @@ def serve(key, day, name, en=""):
         w = LG.words(r["text"], skip) - CM.GENERIC
         g = next((g for g in groups if r["cls"] != "hard" and g["cls"] != "hard" and g["side"] == r["side"] and len(w & g["w"]) >= 2), None)
         if g is None:
-            groups.append({**r, "w": w})
+            groups.append({**r, "w": w, "cnt": 1})
         else:
-            g.update(d1=r["d1"], when=r["when"], text=r["text"], core=g["core"] or r["core"], cls="news" if "news" in (g["cls"], r["cls"]) else g["cls"],
+            g.update(cnt=g["cnt"] + 1, d1=r["d1"], when=r["when"], text=r["text"], core=g["core"] or r["core"], cls="news" if "news" in (g["cls"], r["cls"]) else g["cls"],
                      **({"steps": r["steps"]} if len(r.get("steps") or []) >= len(g.get("steps") or [1]) else {}))      # 합친 줄의 단계 = 가장 멀리 간 것(늦은 날 것이 먼저 온다)
     late = sorted(groups, key=lambda g: (g["d1"], g["core"], g["when"]), reverse=True)
-    keep, cut = [], []
+    if raw:
+        return late
+    far_all, seen = [], set()
+    for g in sorted(market_talk(mk, day) if kind != "시장" and mk in MARKET_NAME else [], key=lambda g: (bool(g.get("steps")), g["cnt"]), reverse=True):     # 정렬이 차례를 지키므로 같으면 늦게 나온 일 먼저
+        t, step = g["text"], steps_text(g.get("steps") or [])
+        if key.endswith(".KS") and "코스닥" in t and "코스피" not in t or key.endswith(".KQ") and "코스피" in t and "코스닥" not in t or (g["side"], step) in seen:
+            continue        # 그 종목이 속하지 않은 시장의 소식 · 같은 다음 일정이 붙은 줄은 쪽마다 하나만
+        if step:
+            seen.add((g["side"], step))
+        far_all.append(dict(g))
+    keep, cut, far_cut = [], [], 0
     for side in ("up", "down", "flat"):
-        mine = [g for g in late if g["side"] == side]
+        mine = [g for g in late if g["side"] == side and (g["cls"] == "hard" or not g["layer"])]
+        far = [g for g in far_all if g["side"] == side]
         hard, talk = [g for g in mine if g["cls"] == "hard"], [g for g in mine if g["cls"] != "hard"]
+        keep_far, far_cut = far[:FAR_N], far_cut + len(far[FAR_N:])
         n = FLAT_N if side == "flat" else TALK_N
-        keep += (hard + talk[:n]) if side != "flat" else mine[:n]
+        keep += (hard + talk[:n] + keep_far) if side != "flat" else mine[:n]
         cut += talk[n:] if side != "flat" else mine[n:]
-    drop = ("w", "when", "core", "sub")
+    drop = ("w", "when", "core", "sub", "cnt")
     items = [{"n": i + 1, **{k: v for k, v in g.items() if k not in drop}} for i, g in enumerate(keep)]
-    own = sum(1 for g in items if not g["layer"] and g["side"] in SIDE)     # 그 대상 자신의, 방향이 붙은 재료 — 0 이면 전망을 싣지 않는다(기록만)
-    return {"key": key, "day": day, "from": d0, "own": own, "items": items, "cut": [{k: v for k, v in g.items() if k not in drop} for g in cut] + cut0}
+    own = sum(1 for g in items if not g["layer"] and g["side"] in SIDE and g["kind"] not in WEAK)     # 그 대상 자신의, 방향이 붙은 재료 — 0 이면 전망을 싣지 않는다(기록만)
+    return {"key": key, "day": day, "from": d0, "own": own, "items": items, "cut": [{k: v for k, v in g.items() if k not in drop} for g in cut] + cut0, "far_cut": far_cut}
 
 
 def _md(d):
@@ -161,7 +216,7 @@ def confidence(items, way, support, claimed):
     by = {g["n"]: g for g in items}
     mine = [by[n] for n in dict.fromkeys(support) if n in by and SIDE.get(by[n]["side"]) == way]
     hard = any(g["cls"] == "hard" and not g["layer"] for g in mine)      # 확신 · 꽤 자신의 굳은 사실 = 그 대상 자신의 것(업종 · 시장 층의 값은 종류로만 센다)
-    kinds = len({g["kind"] for g in mine})
+    kinds = len({g["kind"] for g in mine if (g["cls"] == "hard" or not g["layer"]) and g["kind"] not in WEAK})      # 업종 · 시장 층의 글 줄은 종류로 세지 않는다(그 대상의 일이 아니다)
     against = any(g["cls"] == "hard" and not g["layer"] and g["side"] in SIDE and SIDE[g["side"]] != way for g in items)
     level = 3 if hard and kinds >= 2 and not against else 2 if hard or kinds >= 2 else 1
     got = max(1, min(int(claimed or 1), level))
