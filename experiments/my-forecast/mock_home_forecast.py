@@ -36,10 +36,12 @@ CSS = f"""<style>
 .hf-art {{ position: absolute; right: 0; top: 0; width: 100px; height: 78px; }}
 .hf-art.up {{ color: {dk.UP}; }} .hf-art.dn {{ color: {dk.DOWN}; }}
 .hf-art svg.arc {{ position: absolute; left: 0; top: 0; width: 100px; height: 52px; }}
-.hf-val {{ position: absolute; left: 53px; top: 18px; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 22px; line-height: 28px; font-weight: 800; white-space: nowrap; }}
-.hf-val svg {{ display: block; width: 11px; height: 10px; margin-right: 3px; position: relative; top: -3px; }}   /* 삼각형 높이 = 숫자 높이(16)의 65%, 위로 3 = 숫자와 위아래 가운데 */
+.hf-val {{ position: absolute; left: 53px; top: 18px; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 23px; line-height: 28px; font-weight: 800; white-space: nowrap; }}
+.hf-val.is-two {{ font-size: 21px; }}   /* 두 자리(10% 이상) */
+.hf-val svg {{ display: block; width: 12px; height: 11px; margin-right: 3px; position: relative; top: -3px; }}   /* 삼각형 높이 = 숫자 높이(한 자리 17 · 두 자리 15)의 65%, 위로 3 = 숫자와 위아래 가운데 */
+.hf-val.is-two svg {{ width: 11px; height: 10px; }}
 .hf-val i {{ font-style: normal; font-size: 14px; }}
-.hf-dir {{ position: absolute; left: 53px; top: 49px; transform: translateX(-50%); font-size: 13px; line-height: 19px; font-weight: 400; white-space: nowrap; }}   /* 홈 카드 날짜(.report-card-date)와 같은 크기 */
+.hf-dir {{ position: absolute; left: 53px; top: 48px; transform: translateX(-50%); font-size: 11px; line-height: 17px; font-weight: 400; white-space: nowrap; }}
 </style>"""
 
 
@@ -54,7 +56,7 @@ def art(f):
     half = "M53 6a44 44 0 0 1 44 44" if f["up"] else "M9 50a44 44 0 0 1 44-44"
     tri = "M6.5 0 13 12H0z" if f["up"] else "M0 0h13L6.5 12z"
     return (f'<svg class="arc" viewBox="0 3 100 52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M9 50a44 44 0 0 1 88 0" stroke-opacity=".2"/><path d="{half}"/></g></svg>'
-            f'<span class="hf-val"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="{tri}" fill="currentColor"/></svg>{f["pct"]}<i>%</i></span><span class="hf-dir">이상 {"상승" if f["up"] else "하락"}</span>')
+            f'<span class="hf-val{" is-two" if f["pct"] >= 10 else ""}"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="{tri}" fill="currentColor"/></svg>{f["pct"]}<i>%</i></span><span class="hf-dir">이상 {"상승" if f["up"] else "하락"}</span>')
 
 
 def load(k):
