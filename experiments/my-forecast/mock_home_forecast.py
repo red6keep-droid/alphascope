@@ -33,11 +33,11 @@ def theme_piece(pattern):
 
 
 def main():
-    css = "<style>" + theme(r"^#fcast-col \{ grid-column.*?^\.fcast-dir [^\n]*\n") + theme(r"^#invest-card \{.*?^\.iv-pct \.as-tri [^\n]*\n") + ".home-cards .cell-price small .as-tri { margin-right: 2px; }</style>"
-    card = theme(r'^        <div class="report-col" id="fcast-col".*?\n        </div>\n')
-    js = "\n".join([theme(r"^  function ibEsc\([^\n]*\n"), theme(r"^  function ibRoll\(.*?^  \}$"), theme(r"^  function fcastCard\(.*?^  \}$")])
+    css = "<style>" + theme_piece(r"^#fcast-col \{ grid-column.*?^\.fcast-dir [^\n]*\n") + theme_piece(r"^#invest-card \{.*?^\.iv-pct \.as-tri [^\n]*\n") + ".home-cards .cell-price small .as-tri { margin-right: 2px; }</style>"
+    card = theme_piece(r'^        <div class="report-col" id="fcast-col".*?\n        </div>\n')
+    js = "\n".join([theme_piece(r"^  function ibEsc\([^\n]*\n"), theme_piece(r"^  function ibRoll\(.*?^  \}$"), theme_piece(r"^  function fcastCard\(.*?^  \}$")])
     data = json.dumps(json.loads(HR.get(DATA)), ensure_ascii=False).replace("</", "<\\/")
-    tri = theme(r"\(v \? '<span class=\"as-tri\">[^\n]*?toFixed\(1\)")
+    tri = theme_piece(r"\(v \? '<span class=\"as-tri\">[^\n]*?toFixed\(1\)")
     for mkt, (url, ko) in HR.HOMES.items():
         page = HR.get(url).replace("<head>", f'<head><base href="{url}">', 1)   # 상대 주소 = 블로그
         if "id='fcast-col'" not in page:
