@@ -153,9 +153,9 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 .fc-hit>span{background:#15803D !important;border-color:#15803D !important;color:#fff !important;}.is-rare .fc-hit>span{background:#fff !important;color:#C2410C !important;border-color:#FDBA74 !important;}.is-rare .mf-st .mf-pt{color:#C2410C;}
 .is-hit .mf-st{gap:4px;}.is-hit .mf-st .mf-pt{margin:0;}.is-hit .mf-st .mf-pt+span,.is-hit .mf-st>span+span{margin-left:0 !important;}.fc-hit svg{width:12px;height:12px;margin-right:2px;vertical-align:-1px;}
 .post-body .mf ul.mf-list.is-cards{padding-top:0 !important;}
-.is-miss :is(.mf-who,.mf-t,.mf-big),.is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.is-miss .mf-why{color:#6B7280 !important;}
-.is-miss .mf-conf>span{background:transparent !important;border-color:#CBD5E1 !important;}.is-miss .mf-st>span:first-child{background:#fff !important;border-color:#CBD5E1 !important;color:#6B7280 !important;}
-.is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}.is-cards>.mf-row.is-miss{border-color:#E5E7EB;background:#F3F4F6;}
+.is-miss :is(.mf-who,.mf-t,.mf-big),.is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.is-miss .mf-why{color:#979CA6 !important;}
+.is-miss .mf-conf>span{background:transparent !important;border-color:#CBD5E1 !important;}.is-miss .mf-st>span:first-child{background:#fff !important;border-color:#CBD5E1 !important;color:#979CA6 !important;}
+.is-cards>.mf-row{margin:0 0 10px;padding:14px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;}.is-cards>.mf-row.is-miss{border-color:#E5E7EB;background:#F7F8FA;}
 [data-me-pane][hidden]{display:none !important;}
 [data-mi-pop][hidden],[data-fc-now][hidden]{display:none !important;}
 </style>"""
@@ -483,21 +483,6 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
 
 
-# 틀린 카드 글씨 시안 — (이름, 글씨 색). 고르면 CSS 의 .is-miss 글씨 색에 옮기고 지움
-MISS_SETS = [("글씨 1 · 지금", "#6B7280"), ("글씨 2 · 15% 연하게", "#818793"), ("글씨 3 · 30% 연하게", "#979CA6"), ("글씨 4 · 45% 연하게", "#AEB1B9"), ("글씨 5 · 60% 연하게", "#C4C7CC")]
-
-
-def miss_samples():
-    """틀린 카드 글씨 시안 — 목록 목업의 `전망 결과` 탭 맨 위에, 실제 목록이 그린 맞음 카드 한 장과 글씨를 단계별로 연하게 한 틀림 카드."""
-    css = ("<style>.hs h2{margin:20px 0 8px;font-size:15px;line-height:22px;font-weight:700;color:#111;}"
-           ".hs .is-miss :is(.mf-who,.mf-t,.mf-big),.hs .is-miss :is(.mf-who,.mf-t,.mf-big) :not(.mf-tog,.mf-tog *),.hs .is-miss .mf-why,.hs .is-miss .mf-st>span:first-child{color:var(--mt) !important;}</style>")
-    js = ("(function(S){setInterval(function(){var box=document.querySelector('.hs'),q=function(c){return [].filter.call(document.querySelectorAll('.is-cards>.mf-row'+c),function(e){return !e.closest('.hs');});},"
-          "h=q('.is-hit:not(.is-rare)').filter(function(e){return e.querySelector('.mf-pt');})[0],m=q('.is-miss')[0];if(!h||!m){if(box)box.remove();return;}if(box)return;"
-          "var list=h.parentElement,add=function(x,c,e){var t=document.createElement('h2');t.textContent=x;box.appendChild(t);if(!e)return;var u=document.createElement('ul');u.className=list.className;u.style.setProperty('--mt',c);u.appendChild(e.cloneNode(true));box.appendChild(u);};"
-          "box=document.createElement('div');box.className='hs';add('맞음 (견주어 볼 카드)','',h);S.forEach(function(s){add(s[0],s[1],m);});add('목록 (글씨 1)');list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(MISS_SETS, ensure_ascii=False) + ");")
-    return f"{css}<script>{js}</script>"
-
-
 def missing_images(h):
     bad = []
     for u in sorted(set(re.findall(re.escape(IMG) + r"(?:fc|my)/\w+\.\w+", h))):
@@ -523,7 +508,7 @@ def main():
         page = body(True)
         one, many = mock_mine()
         for name, go in ((MOCK, ""), (MOCK_ONE, mine_script(one)), (MOCK_MANY, mine_script(many)), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
-            path, pg = MYP.live_mock(go + before + page + after + (miss_samples() if name == MOCK else ""), os.path.join(OUT, name), TITLE)
+            path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
             pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
             with open(path, "w", encoding="utf-8") as f:
                 f.write(pg)
