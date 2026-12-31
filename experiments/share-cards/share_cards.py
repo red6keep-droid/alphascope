@@ -108,20 +108,34 @@ def tag_sections(h, kind, titles):
     return h2
 
 
+PAGES = [("page_my", "보유 종목", "my-stocks", "my_hero_farm"), ("page_invest", "모의투자", "mock-invest", "mi_start_full"), ("page_scenario", "내 전망", "my-stocks", "my_fc_hero_3")]   # 첫 화면 맨 위 그림을 그대로 쓰는 고정 페이지
+
+
+def crop_one(n, src):
+    """장면 그림 한 장 → share_<n>.jpg(1200×600)."""
+    from PIL import Image
+    im = Image.open(src).convert("RGB")
+    h = im.width // 2
+    top = 0 if n.startswith("investor") else (im.height - h) // (2 if n.startswith("page_") else 3)   # 사람 그림 = 머리가 잘리지 않게 아래만 자름
+    im.crop((0, top, im.width, top + h)).resize((1200, 600), Image.LANCZOS).save(os.path.join(OUT, "cards", f"share_{n}.jpg"), quality=86)
+
+
+def page_crops():
+    """첫 화면 그림 → (파일 이름, 묶음, 이름, 원본)."""
+    return [(n, "첫 화면", t, os.path.join(EXP, d, "output", "img", f + ".webp")) for n, t, d, f in PAGES]
+
+
 def crops():
     """개별 화면의 장면 그림 → 1200×600 JPG. [(파일 이름, 묶음, 이름)]"""
     import json
-    from PIL import Image
     d = lambda f: json.load(open(os.path.join(EXP, "comments", f), encoding="utf-8"))   # noqa: E731
     out = [(f"study_basics_{i:02d}", "강좌 · 입문", f"입문 {i}편", os.path.join(EXP, "course", "chars", f"scene_{s}.webp")) for i, s in enumerate(SCENES, 1)]
     out.append(("about", "소개", "Newfact 소개", os.path.join(EXP, "site-pages", "output", "about", "about_hero_v2.webp")))
     for kind, group, folder, rows in (("investor", "가상 투자자", "personas", d("personas.json")["people"]), ("method", "투자법", "methods", d("methods.json")["methods"])):
         out += [(f"{kind}_{r['id']}", group, r["name"], os.path.join(EXP, "comments", "output", folder, r["id"] + ".webp")) for r in rows]
+    out += page_crops()
     for n, _, _, src in out:
-        im = Image.open(src).convert("RGB")
-        h = im.width // 2
-        top = 0 if n.startswith("investor") else (im.height - h) // 3   # 사람 그림 = 머리가 잘리지 않게 아래만 자름
-        im.crop((0, top, im.width, top + h)).resize((1200, 600), Image.LANCZOS).save(os.path.join(OUT, "cards", f"share_{n}.jpg"), quality=86)
+        crop_one(n, src)
     return [(a, b, [c]) for a, b, c, _ in out]
 
 

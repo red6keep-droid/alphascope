@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "my-stocks"), os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments"), os.path.join(EXP, "mock-invest")]
 import design_kit as dk  # noqa: E402
+import share_img as SI  # noqa: E402  # 카카오톡 · 주소 붙여넣기 그림 = 첫 화면 맨 위 그림(share_cards.PAGES)
 import mock_my_forecast as M  # noqa: E402
 import mock_write_alts as WR  # noqa: E402
 import forecast_parts as FP  # noqa: E402
@@ -346,7 +347,7 @@ def body(mock=False):
     pops = "".join(l for l in re.findall(r"[^\n]*\n", M.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes|cv-win|cv-btns|cv-yes", l)).replace("<style>", "")
     joined = "".join(r.strip() for r in re.findall(r"[^{}<>]*\.sl-joined[^{}]*\{[^}]*\}", MYP.SL.CSS))   # 외곽선 하위 탭 꼴 = 종목 모아보기 그대로
     css = strip(M.CSS + WR.CSS) + strip(f"<style>{pops}{joined}</style>") + CSS + strip(M.OPEN_CSS + M.ONE_CSS + WR.CHAR_CSS) + OPEN_FIX
-    h = (f'{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
+    h = (f'{SI.tag(SI.BASE + "share_page_scenario.jpg")}{css}<div class="mf" data-design="2"><div id="nf-fc"></div></div>\n<script>\nwindow.NF_FC_K={data};\n</script>\n' + "\n".join(f"<script>\n{j}\n</script>" for j in js))
     return h if mock else fix(h)
 
 

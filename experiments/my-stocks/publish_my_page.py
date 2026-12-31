@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar")]
 import design_kit as dk  # noqa: E402
+import share_img as SI  # noqa: E402  # 카카오톡 · 주소 붙여넣기 그림 = 첫 화면 맨 위 그림(share_cards.PAGES)
 import market_schedule  # noqa: E402  알림 화면의 주요 일정
 import fav_kit as FK  # noqa: E402  — 관심 투자자(`관심투자자` 탭 · 알림 칸의 글 줄)
 import mock_invest_report as IR  # noqa: E402
@@ -196,7 +197,7 @@ def body(mock=False):
         if "</script" in t:
             sys.exit(f"{f} 안에 </script — 본문이 끊긴다")
     # 목록 · 공유 버튼 없이(내 것만 보이는 화면 — 보유 종목을 적기 전 첫 화면만 my_page.js 가 켠다) · 본문 뼈대는 my_page.js 가 넣는다 — 테마 탭 장치(글 끝)보다 먼저 돈다
-    return (css(sheet_css) + '<span data-no-share="1" data-nf-board-off hidden></span>' + dk.WRAP_OPEN + '<div id="nf-my"></div>' + dk.WRAP_CLOSE   # 본문 글꼴 틀 — 모의투자 · 다른 페이지와 같게
+    return (SI.tag(SI.BASE + "share_page_my.jpg") + css(sheet_css) + '<span data-no-share="1" data-nf-board-off hidden></span>' + dk.WRAP_OPEN + '<div id="nf-my"></div>' + dk.WRAP_CLOSE   # 본문 글꼴 틀 — 모의투자 · 다른 페이지와 같게
             + f"\n<script>\nwindow.NF_MY_K={data};\n</script>\n<script>\n{js['page_kit.js']}\n</script>\n<script>\n{js['candle_chart.js']}\n</script>\n<script>\n{js['hold_kit.js']}\n</script>\n<script>\n{js['hold_alert.js']}\n</script>\n<script>\n{js['my_report.js']}\n</script>\n{fav}<script>\n{js['my_page.js']}\n</script>\n"
               f"<script>\n{js['stock_lists.js']}\n</script>\n{dk.TC_POP_JS}")
 

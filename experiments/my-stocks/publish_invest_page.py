@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "stock-radar"), os.path.join(EXP, "comments"), os.path.join(EXP, "mock-invest")]
 import design_kit as dk  # noqa: E402
+import share_img as SI  # noqa: E402  # 카카오톡 · 주소 붙여넣기 그림 = 첫 화면 맨 위 그림(share_cards.PAGES)
 import fav_kit as FK  # noqa: E402  — 관심 투자자(제목 줄의 별)
 import hold_run  # noqa: E402  — 보유 종목 지갑의 투자법
 import market_calendar as MC  # noqa: E402
@@ -240,7 +241,7 @@ def body(mock=False, two=None):
            + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}@media(max-width:374px){{#nf-inv .inv-ic{{display:none;}}}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     css += MI.BAR_CSS + f"<style>{MYP.POP_CSS.replace("#nf-my", "#nf-inv")}{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], fix=None if mock else lambda h: MYP.assets(h, False)) + f"<script>\n{js['invest_open.js']}\n</script>"
-    return f'{css}<span data-no-share="1" data-nf-board-off hidden></span>{dk.WRAP_OPEN}<div id="nf-inv">{WAIT}</div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
+    return f'{SI.tag(SI.BASE + "share_page_invest.jpg")}{css}<span data-no-share="1" data-nf-board-off hidden></span>{dk.WRAP_OPEN}<div id="nf-inv">{WAIT}</div>{dk.WRAP_CLOSE}\n<script>\nwindow.NF_INV_K={data};\n</script>\n{run}\n{motion}{dk.TC_POP_JS}{WAY.RC.TABLE_JS}'
 
 
 def main():

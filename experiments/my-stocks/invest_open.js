@@ -190,7 +190,9 @@
     D.documentElement.classList.add('inv-who');   // 한 사람 화면만의 제목 줄 · 탭 줄 모양(publish_invest_page.WHO_CSS)
     D.title = K.who[id].n + ' 모의투자 - Newfact';
     ready(function () { X.titleWho('span', face(K.who[id], 32), K.who[id].n); FAV.title(id);
-      var b = D.createElement('button'), t = D.querySelector('.title-share'), w = D.querySelector('.post-body'); if (!t || !w) return;   // 폰 = 제목 줄에 두면 이름이 잘려서 글 끝에 둔다(같은 공유 창, 나눔 = WHO_CSS)
+      var b = D.createElement('button'), t = D.querySelector('.title-share'), w = D.querySelector('.post-body'); if (!t || !w) return;
+      t.addEventListener('click', function () { var g = D.querySelector('img[data-share-img]'); if (g) g.src = g.src.replace(/share_[^/]*$/, 'share_investor_' + id + '.jpg'); });   // 카카오톡 그림 = 그 사람 장면 그림(누를 때 받는다)
+        // 폰 = 제목 줄에 두면 이름이 잘려서 글 끝에 둔다(같은 공유 창, 나눔 = WHO_CSS)
       b.type = 'button'; b.className = 'inv-share'; b.textContent = '공유하기'; b.onclick = function () { t.click(); }; w.appendChild(b);
     });   // 제목 줄 = MY 와 같은 꼴(얼굴 + 이름)
   }
