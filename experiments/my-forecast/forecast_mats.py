@@ -13,6 +13,7 @@
   시장   한국 종목에는 자기 시장(코스피 · 코스닥)의 값만 — 다른 시장의 수급 줄은 싣지 않는다.
   이름   종목 대상의 글 줄 가운데 일 이름이 다른 회사 이름으로 시작하고 대상 이름이 없는 것은 싣지 않고 cut 에 남긴다.
   공시   한국 공시는 공시 이름 대신 풀어 쓴 문장(cause_market.kr_filing_text — 계약금액 · 매출 대비 · 매수 · 매도 건수 …).
+  단계   줄에 붙은 단계(cause_ledger.with_steps — 법안 절차 · 다음 일정)와 값 줄의 뜻 풀이(cause_market.value_note)를 함께 싣는다. 지시문에는 줄 끝 `[이어진 과정: …]` · `[뜻: …]`. `평소 하루 변화의 몇 배`는 싣지 않는다.
   줄 수  지시문 길이 때문에 쪽마다 굳은 사실은 전부, 글 줄은 늦게 나온 것부터 TALK_N 줄 · 알아 둘 일 FLAT_N 줄. 못 실은 줄은 cut 에 남긴다(기록용).
 자신감(1 살짝이요 · 2 꽤 자신 있어요 · 3 확신해요!) = AI 가 고르고 받침 줄 번호를 대면 confidence() 가 확인해 못 미치면 내린다.
 """
@@ -56,6 +57,23 @@ def cls_of(labels, kind):
     return "said" if all(x in SAID for x in labels) or kind in SAID_LINES else "news"
 
 
+def meaning(note):
+    """값 줄의 풀이(cause_market.value_note)에서 뜻만 — `평소 하루 변화의 몇 배`는 뺀다(재료 지도 전제: 평소라는 기준을 쓰지 않는다)."""
+    return " · ".join(x for x in (note or "").split(" · ") if x and not x.startswith("평소 "))
+
+
+def steps_text(steps):
+    """단계 [[이름, `12.21`, 0 · 1(그날까지 온 단계) · 2(다음 일정)], …] → `상원 통과 12월 21일 → 하원 통과 12월 22일(지금 단계) → 다음 절차: 대통령 서명`. 카드의 단계 줄(cause_card.steps_line)과 같은 차례 · 같은 말."""
+    out, nxt = [], False
+    for name, day, on in steps:
+        m, _, d = day.partition(".")
+        word = f"{name} {int(m)}월 {int(d)}일" if d else name
+        if (not day or on == 2) and not nxt:
+            word, nxt = ("다음 일정: " if day else "다음 절차: ") + word, True
+        out.append(word + ("(지금 단계)" if on == 1 else ""))
+    return " → ".join(out)
+
+
 def serve(key, day, name, en=""):
     """대상 · 기준일 → {"items": [{n, side, cls, kind, layer, d0, d1, text}], "cut": [못 실은 줄], "own": 그 대상 자신의 방향 붙은 재료 수} — n 은 지시문에 적는 번호.
     own 이 0 이면(업종 · 시장 층의 값만 있음) 그 대상의 이야기가 없는 것이라 전망을 싣지 않는다."""
@@ -85,7 +103,8 @@ def serve(key, day, name, en=""):
                 continue        # 가격 그 자체 · 묻는 글 · 종목을 고르는 글은 재료가 아니다(전망을 적는 화면의 이유 찾기와 같은 규칙)
             k = kind_of(ext["info"], labels)
             rows.append({"side": side, "cls": cls_of(labels, k), "kind": k, "sub": subject(ext["info"], labels), "layer": None if ext["own"] else next((x for x in ext["src"] if x in CM.LAYER_PILL.values()), "시장"),
-                         "d0": d["day"], "d1": d["day"], "when": when, "text": text, "core": bool(ext.get("core")), "src": labels})
+                         "d0": d["day"], "d1": d["day"], "when": when, "text": text, "core": bool(ext.get("core")), "src": labels,
+                         **({"steps": ext["steps"]} if ext.get("steps") else {}), **({"note": note} if (note := meaning(ext.get("note"))) else {})})
     trades = {}      # 같은 날 · 같은 쪽 · 같은 사람들의 지분 공시 여러 건은 한 줄(건수를 더한다)
     for r in rows:
         m = HOLD.match(r["text"]) if r["cls"] == "hard" and not r["layer"] else None
@@ -105,7 +124,8 @@ def serve(key, day, name, en=""):
         if g is None:
             groups.append({**r, "w": w})
         else:
-            g.update(d1=r["d1"], when=r["when"], text=r["text"], core=g["core"] or r["core"], cls="news" if "news" in (g["cls"], r["cls"]) else g["cls"])
+            g.update(d1=r["d1"], when=r["when"], text=r["text"], core=g["core"] or r["core"], cls="news" if "news" in (g["cls"], r["cls"]) else g["cls"],
+                     **({"steps": r["steps"]} if len(r.get("steps") or []) >= len(g.get("steps") or [1]) else {}))      # 합친 줄의 단계 = 가장 멀리 간 것(늦은 날 것이 먼저 온다)
     late = sorted(groups, key=lambda g: (g["d1"], g["core"], g["when"]), reverse=True)
     keep, cut = [], []
     for side in ("up", "down", "flat"):
@@ -125,12 +145,13 @@ def _md(d):
 
 
 def lines(items, side):
-    """지시문에 넣는 줄 — `3. (굳은 사실 · 업종) 12월 24일: 문장`."""
+    """지시문에 넣는 줄 — `3. (굳은 사실 · 업종) 12월 24일: 문장 [뜻: …] [이어진 과정: …]`."""
     out = []
     for g in (g for g in items if g["side"] == side):
         tag = CLS[g["cls"]] + (f" · {g['layer']}" if g["layer"] else "")
         when = _md(g["d1"]) + ("" if g["d0"] == g["d1"] else f"({_md(g['d0'])}부터 여러 날 이어진 소식)")
-        out.append(f"{g['n']}. ({tag}) {when}: {g['text']}")
+        more = (f" [뜻: {g['note']}]" if g.get("note") else "") + (f" [이어진 과정: {steps_text(g['steps'])}]" if g.get("steps") else "")
+        out.append(f"{g['n']}. ({tag}) {when}: {g['text']}{more}")
     return "\n".join(out) or "(없음)"
 
 

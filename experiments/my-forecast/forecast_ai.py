@@ -18,7 +18,7 @@ import forecast_judge as J  # noqa: E402
 import forecast_parts as P  # noqa: E402
 
 CHAIN = os.environ.get("FC_CHAIN", "json-lite")
-PROMPT_V = 6        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
+PROMPT_V = 7        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
 WAY = {"상승": "up", "하락": "down"}
 _PEOPLE = {}
 

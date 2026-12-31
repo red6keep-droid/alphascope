@@ -289,6 +289,15 @@ def test_ai_branch():
     assert [p["k"] for p in ps] == ["p", "g", "h", "p", "g", "p", "h", "p"] and [p["i"] for p in ps if p["k"] == "h"] == ["up", "mkt"] and "공급계약 금액 정정" in ps[4]["h"], [p["k"] for p in ps]
     why, _ = J.check(fj2, {**ans, "open": "제 투자법의 조건이 맞았어요!"})
     assert any("모르는 말" in w for w in why) and any("합니다체" in w for w in why), why
+    # 대상 자신의 굳은 사실을 두고 소식만 고른 글 · view 칸이 다른 칸에 없는 일을 꺼낸 글
+    it3 = it + [{"n": 3, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "유럽 판매 허가 신청"},
+                {"n": 4, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "분기 영업이익 20% 증가 전망"}]
+    ans = {**ans, "good": [{"n": 1, "t": "11월 30일 공급계약 금액이 정정되어 늘었습니다."}]}
+    soft = {**ans, "good": [{"n": 3, "t": "11월 30일 유럽 판매 허가를 신청했습니다."}], "view": "팔 수 있는 나라가 늘어 상승할 것으로 봅니다."}
+    assert any("굳은 사실 줄이 있는데" in w for w in J.check({**fj, "items": it3}, soft)[0])
+    assert not J.check({**fj, "items": it3}, ans)[0], J.check({**fj, "items": it3}, ans)[0]
+    why, _ = J.check({**fj, "items": it3}, {**ans, "view": "분기 영업이익도 20% 늘 전망이라 상승할 것으로 봅니다."})
+    assert any("4번" in w and "새로 꺼냄" in w for w in why) and any("`영업이익`" in w for w in why), why
     f = {"id": "char-03", "code": "005930", "nm": "삼성전자", "mkt": "kr", "dir": R.DN, "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
     assert A.body(f) == {"as": "char-03", "kind": "stock", "mkt": "kr", "code": "005930", "way": "down", "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
     assert A.body({**f, "code": "^KS11"})["kind"] == "index"

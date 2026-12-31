@@ -3,7 +3,7 @@
     python experiments/my-forecast/forecast_judge.py --check 전망.json 답.json     # 전망 = [{no, who, tone, invest, nm, price, day, trigger, view, items, rec}] · 답 = {번호: AI 답}
 전망 줄의 rec = {"상승": {pct, n10, sent …}, "하락": {…}} — 두 방향의 폭 · 기록 문장을 코드가 미리 세어 두고, AI 가 고른 방향의 것을 근거 칸에 싣는다(글에는 쓰지 않는다).
 AI 답 = {dir, conf, title, open 여는 문단, good [{n 재료 번호, t 문장}], view 판단 · 전망, other [{n, t}] 반대쪽, weigh 견줌} — 묶음 제목 · 그래프는 forecast_parts 가 붙인다.
-코드가 하는 일 = 재료 차림 · 문장마다 댄 재료 줄이 재료에 있고 그 쪽인지 · 그 문장이 그 줄을 쓴 것인지(날짜 · 핵심 말) · 자신감이 받침에 못 미치면 내림 · 글의 수치가 재료에 있는지 · 쓰지 않는 말.
+코드가 하는 일 = 재료 차림 · 문장마다 댄 재료 줄이 재료에 있고 그 쪽인지 · 그 문장이 그 줄을 쓴 것인지(날짜 · 핵심 말) · 대상 자신의 굳은 사실이 있으면 그것을 하나는 골랐는지 · view 칸이 다른 칸에 없는 일을 꺼내지 않았는지 · 자신감이 받침에 못 미치면 내림 · 글의 수치가 재료에 있는지 · 쓰지 않는 말.
 방향과 이유는 AI 가 정한다.
 """
 import json
@@ -20,9 +20,10 @@ from forecast_text import numbers  # noqa: E402
 
 DAYS = 20
 LIMIT = {"title_max": 30, "text_max": 800, "sentences": [5, 13]}
-WORDS = (r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|투자자입니다|추천|확실|무조건|반드시|보장|굳은 사실|받침|재료|대상 자신|대상 회사|\((?:소식|의견)")
+WORDS = (r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|투자자입니다|추천|확실|무조건|반드시|보장|굳은 사실|받침|재료|대상 자신|대상 회사|이어진 과정|\((?:소식|의견)")
 VAGUE = r"긍정적|경쟁력|성장 가능성|도움이 되|기대[됩되]|투자심리|여러 날 이어"      # 어느 소식에나 붙는 이유 · 합친 소식을 기간으로 읽은 말 — 재료 문장에 있는 말은 된다
 OPEN_NO = r"투자법|조건|점검표"      # 여는 문단 = 읽는 사람의 말(그 투자법을 모른다)
+EVENTS = r"실적|매출|영업이익|순이익|계약|수주|공시|배당|자사주|증자|인수|합병|소송|승인|허가|목표가|금리|환율|순매수|순매도"      # view 칸이 꺼내면 안 되는 새 일 — good · open · other 에 없는 것만 걸린다
 WAYS = ("상승", "하락")
 
 
@@ -39,8 +40,46 @@ def linked(g, para, skip=()):
     if set(numbers(g["text"])) & set(numbers(para)) - {str(int(g["d1"][5:7])), str(int(g["d1"][8:]))}:
         return True
     ws = M.LG.words(g["text"], skip)
-    hit = sum(1 for w in ws if w in para or (len(w) > 2 and w[:-1] in para) or (len(w) > 3 and w[:-2] in para))
-    return hit >= min(2, len(ws)) or any(len(w) > 3 and w in para for w in ws)      # 긴 낱말 하나(`위탁생산계약`)는 그것만으로 그 일이다
+    hit = sum(1 for w in ws if _hit(w, para))
+    return hit >= min(2, len(ws)) or any(len(w) > 3 and w in para + para.replace(" ", "") for w in ws)      # 긴 낱말 하나(`위탁생산계약`)는 그것만으로 그 일이다
+
+
+def next_step(g):
+    """재료 줄의 단계 가운데 아직 오지 않은 첫 단계(다음 절차 · 다음 일정) — 없으면 None."""
+    return next((s for s in g.get("steps") or [] if s[2] == 2 or not s[1]), None)
+
+
+def step_said(step, para):
+    """그 문장이 다음 단계를 말했는가 — 날짜가 잡힌 일정은 그 날짜(`1월 28일`), 날짜 없는 절차는 이름의 낱말 하나."""
+    name, day, _ = step
+    if day:
+        m, _, d = day.partition(".")
+        return f"{int(m)}월 {int(d)}일" in para
+    return any(w in para for w in name.split())
+
+
+def _hit(w, para):
+    """낱말이 그 글에 있는가 — 조사 한두 글자는 떼고, 띄어 쓴 것(`잠정 합의`)도 같은 말로 견준다."""
+    para += " " + para.replace(" ", "")
+    return w in para or (len(w) > 2 and w[:-1] in para) or (len(w) > 3 and w[:-2] in para)
+
+
+def strays(f, got, skip=()):
+    """view 칸이 글의 다른 칸에 없는 일을 새로 꺼냈는가 → 걸린 까닭 목록. 견주는 글 = 고른 재료 줄 · good · other 문장 · 여는 문단 · 계기 · 투자법이 본 것.
+    ① 고르지 않은 재료 줄의 수치 · 낱말 둘 이상(네 글자 넘는 낱말은 하나)이 view 에만 있음 ② 일 이름(EVENTS)이 view 에만 있음."""
+    view, by = str(got.get("view") or ""), {g["n"]: g for g in f["items"]}
+    rows = [x for key in ("good", "other") for x in got.get(key) or [] if isinstance(x, dict)]
+    picked = {x.get("n") for x in rows}
+    known = " ".join([str(got.get("open") or ""), str(f.get("trigger") or ""), str(f.get("view") or ""), f["nm"], *(str(x.get("t") or "") for x in rows), *(by[n]["text"] for n in picked if n in by)])
+    seen, why = set(numbers(known)), []
+    for g in f["items"]:
+        if g["n"] in picked:
+            continue
+        ws = {w for w in M.LG.words(g["text"], skip) if not w.isdigit() and _hit(w, view) and not _hit(w, known)}
+        if set(numbers(g["text"])) & set(numbers(view)) - seen or len(ws) >= 2 or any(len(w) > 3 for w in ws):
+            why.append(f"view 칸이 good 에 쓰지 않은 {g['n']}번(`{g['text'][:24]}`)의 일을 새로 꺼냄")
+    why += [f"view 칸이 good 에 쓰지 않은 일 `{m}`을 새로 꺼냄" for m in dict.fromkeys(re.findall(EVENTS, view)) if m not in known]
+    return why
 
 
 def pairs(f, way, got, text):
@@ -55,14 +94,19 @@ def pairs(f, way, got, text):
                 why.append(f"{name} 칸의 {x.get('n') if isinstance(x, dict) else x}번은 {want} 쪽 재료가 아님 · 없는 번호")
             elif md(g) not in t or not linked(g, t, skip):
                 why.append(f"{name} 칸 {g['n']}번(`{g['text'][:24]}`) 문장이 그 줄의 날짜 · 핵심 말을 쓰지 않음")
+            elif (nxt := next_step(g)) and not step_said(nxt, t):
+                why.append(f"{name} 칸 {g['n']}번 문장에 그 일의 다음 단계(`{M.steps_text([nxt])}`)가 없음")
     own = lambda side: [g for g in f["items"] if not g.get("layer") and M.SIDE.get(g["side"]) == side]  # noqa: E731
     used = lambda key: [by[x["n"]] for x in got.get(key) or [] if isinstance(x, dict) and x.get("n") in by]  # noqa: E731
     if own(way) and used("good") and all(g.get("layer") for g in used("good")):
         why.append("그 회사 자신의 같은 쪽 재료가 있는데 고른 줄이 모두 업종 · 시장 값")
+    elif any(g["cls"] == "hard" for g in own(way)) and used("good") and not any(g["cls"] == "hard" and not g.get("layer") for g in used("good")):
+        why.append(f"{f['nm']} 자신의 같은 쪽 굳은 사실 줄이 있는데 good 칸에 고른 줄이 모두 소식 · 의견")
     if used("other") and own(WAYS[1 - WAYS.index(way)]) and all(g.get("layer") for g in used("other")):
         why.append("그 회사 자신의 반대쪽 재료가 있는데 고른 줄이 모두 업종 · 시장 값")
     if used("other") and not str(got.get("weigh") or "").strip():
         why.append("반대쪽 재료를 알고도 이 방향인 이유(weigh)가 빔")
+    why += strays(f, got, skip)
     why += [f"여는 문단에 읽는 사람이 모르는 말 `{m}`" for m in dict.fromkeys(re.findall(OPEN_NO, str(got.get("open") or "")))]
     ends = [" ".join(x.split()[-2:]) for x in re.split(r"(?<=[다요])\.\s*", text.replace("\n", " ").strip()) if x.strip()]
     why += [f"같은 맺음말 `{e}`을 {ends.count(e)}번 되풀이" for e in dict.fromkeys(ends) if ends.count(e) > 2]
