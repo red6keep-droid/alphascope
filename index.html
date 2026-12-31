@@ -5255,6 +5255,42 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           function showRow() { if (row) row.hidden = !flag('as-admin'); if (outBtn) outBtn.hidden = !flag('as-signed'); }
           showRow();
           var fb = null, au = null, user = null, readyP = null, pop = null, from = null, hear = [];
+          /* 기기에 저장한 기록을 계정별로 나눔 — 화면들은 늘 같은 이름(LIVE)을 읽고 쓰고, 계정이 바뀔 때 여기서 통째로 바꿔 끼운다.
+             지금 끼워 둔 주인 = as-box-owner(계정 번호, 로그인 안 함 = 빈 글), 나머지 계정의 기록 = as-box:<주인>:<이름>. 서버로 보내지 않는다.
+             로그아웃 = 그 계정 칸에 넣어 두고 화면에서 내림 · 다시 로그인하면 꺼냄 · 로그인 없이 쓴 기록은 기록이 없는 계정으로 로그인할 때 그 계정 것이 된다. */
+          var Box = (function () {
+            var LIVE = ['as-holdings', 'as-watch', 'as-watch-g', 'as-recent', 'as-invest', 'as-inv-fav', 'as-alert-seen-us', 'as-alert-seen-kr', 'as-alert-seen-iv-us', 'as-alert-seen-iv-kr'];
+            var MAIN = ['as-holdings', 'as-watch', 'as-invest', 'as-inv-fav'], OWN = 'as-box-owner';
+            var HOLDS = /^\/p\/(my|invest|stock-lists)\.html$/;   /* 기록을 읽어 들고 있는 화면 — 바뀌면 새로 연다 */
+            function L() { return window.localStorage; }
+            function name(o, k) { return 'as-box:' + (o || 'guest') + ':' + k; }
+            function owner() { try { return L().getItem(OWN) || ''; } catch (e) { return ''; } }
+            function move(a, b) {   /* 먼저 지워 자리를 비우고 옮긴다 — 저장 공간이 모자라면 제자리로 */
+              var v = L().getItem(a); if (v === null) return false;
+              L().removeItem(a);
+              try { L().setItem(b, v); } catch (e) { L().setItem(a, v); throw e; }
+              return true;
+            }
+            function take(o) { var n = 0; LIVE.forEach(function (k) { if (L().getItem(k) === null && move(name(o, k), k)) n++; }); return n; }
+            function use(uid) {   /* 바뀐 기록이 있으면 true */
+              var to = uid || '', was = owner(), done = [], n = 0;
+              try {
+                if (was !== to && !(!was && !MAIN.some(function (k) { return L().getItem(name(to, k)) !== null; }))) {
+                  try { LIVE.forEach(function (k) { if (move(k, name(was, k))) done.push(k); }); }
+                  catch (e) { done.forEach(function (k) { move(name(was, k), k); }); return false; }
+                }
+                if (was !== to) L().setItem(OWN, to);
+                n = take(to);
+              } catch (e) {}
+              return done.length + n > 0;
+            }
+            var seen = owner();
+            function fresh() { seen = owner(); if (HOLDS.test(location.pathname)) { location.reload(); return; } LIVE.forEach(function (k) { window.dispatchEvent(new StorageEvent('storage', { key: k })); }); }
+            window.addEventListener('storage', function (e) { if (e.key === OWN && (e.oldValue || '') !== (e.newValue || '')) fresh(); });   /* 다른 창에서 계정이 바뀜 */
+            window.addEventListener('pageshow', function (e) { if (e.persisted && owner() !== seen) fresh(); });   /* 뒤로 가기로 되살아난 화면 */
+            return { owner: owner, use: function (uid) { if (use(uid)) fresh(); else seen = owner(); }, free: function () { try { L().removeItem(OWN); } catch (e) {} } };   /* free = 탈퇴: 기록을 계정에서 떼어 이 브라우저에 그대로 둔다 */
+          })();
+          window.NFBox = { free: Box.free };
           var ICON = pic ? pic.innerHTML : '';
           function gProvider(fb) { var p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; }   /* 매번 계정 고르는 창 — 계정이 둘 이상이어도 마지막 계정으로 바로 들어가지 않게 */
           function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -5278,6 +5314,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           }
           function setUser(u) {
             user = u || null;
+            Box.use(user && user.uid);
             flag('as-signed', !!user); if (!user) flag('as-me', false);   /* as-me = MY 화면이 기억한 별명 · 그림(my_page.js) */
             flag('as-admin', !!user && user.uid === CFG.owner);
             showRow();
@@ -5342,7 +5379,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           function askOut(back) {
             var w = mk('div', 'rt-pop nf-ask'), busy = false;
             w.innerHTML = '<div class="nf-ask-box" role="dialog" aria-modal="true" aria-labelledby="nf-ask-t"><div class="nf-ask-h"><img src="https://img.newfact.app/board/stickers/c_up_walk.webp" alt="" width="64" height="64"/><div id="nf-ask-t">로그아웃할까요?</div></div>' +
-              '<ul><li>이 브라우저에 적어 둔 보유 종목 · 관심 종목은 그대로 남습니다.</li><li>댓글은 다시 로그인하면 이어집니다.</li></ul>' +
+              '<ul><li>보유 종목 · 관심 종목 · 모의투자 기록이 화면에서 사라집니다.</li><li>이 브라우저에서 같은 계정으로 다시 로그인하면 그대로 나옵니다.</li></ul>' +
               '<div class="nf-ask-b"><button type="button" class="nf-ask-no">취소</button><button type="button" class="nf-ask-yes">로그아웃</button></div></div>';
             var no = w.querySelector('.nf-ask-no'), yes = w.querySelector('.nf-ask-yes');
             function shut() { document.removeEventListener('keydown', key, true); w.remove(); window.nfSheetLock(false); if (back) back.focus(); }
@@ -5402,7 +5439,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
             load(UI + 'board.js').catch(function () {});
           })();
           /* 로그인해 둔 기기 · 관리자 표시가 있으면 미리 불러 사진 · 상태를 맞춘다 (방문자는 표시가 없어 불러오지 않는다) */
-          if (flag('as-signed') || flag('as-admin')) ready().catch(function () {});
+          if (flag('as-signed') || flag('as-admin') || Box.owner()) ready().catch(function () {});
           /* 메뉴 닫기 버튼 앞 로그아웃 아이콘 — 확인 창부터 */
           if (outBtn) outBtn.addEventListener('click', function () { askOut(outBtn); });
           /* 메뉴 `운영 현황` 줄 — 로그인돼 있으면 바로, 아니면 계정 창(로그인 버튼) */
@@ -6525,6 +6562,7 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
                 draw(); toast(on ? '관심 종목에서 뺐습니다' : '관심 종목에 담았습니다', !on);
               });
               draw();
+              window.addEventListener('storage', function (e) { if (e.key === 'as-watch') draw(); });   /* 다른 창에서 담음 · 계정이 바뀜 */
               var lab = h.querySelector('.post-title-label'), sub = lab && lab.querySelector('.post-title-sub');
               if (sub) lab.insertBefore(sb, sub); else if (lab) lab.appendChild(sb); else h.appendChild(sb);
             })();

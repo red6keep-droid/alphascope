@@ -1357,6 +1357,7 @@
       sending(once(0)).then(function () {
         ME = null;
         try { sessionStorage.removeItem(JK); } catch (e) {}
+        if (W.NFBox) W.NFBox.free();   // 기기에 적은 기록은 탈퇴한 계정에서 떼어 그대로 둔다(테마 Box)
         var fb = W.firebase; try { if (fb && fb.auth) fb.auth().signOut(); } catch (e) {}
         closeWins(); qa('[data-win="pset"],[data-win="leave"]').forEach(function (x) { x.remove(); });
         say('탈퇴했습니다. 그동안 함께해 주셔서 고맙습니다.', 'info');
