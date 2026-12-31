@@ -203,7 +203,7 @@ def seed_js(name, orders):
 
 def me_kit(mock, here):
     """독자 모의투자(?v=me) 디자인 조각 — 시작 화면 · 빈 지갑 · 주문 창은 확정 목업(mock_my_page.py · mock_invest.py)의 부품 그대로. (조각, 시작 단추 움직임 스크립트)."""
-    start, motion = re.fullmatch(r"(.*?)(<script>.*</script>)", MP.invest_start(live=True), re.S).groups()
+    start, motion = re.fullmatch(r"(.*?)(<script>.*</script>)", MP.invest_start(live=True, see=here), re.S).groups()
     motion = motion.replace(json.dumps(MP.INVEST_NEW), json.dumps(here + "?v=me"))
     pops = {"reset": MP.confirm_pop("reset", "다시 시작할까요?", "mid_explain", ["보유 종목 · 현금 · 미체결 주문이 지워지고 10억원으로 시작합니다.", "지금 회차의 기간과 수익률은 설정에 남습니다.", "되돌릴 수 없습니다."], "다시 시작", True),
             **pub_pops(), "fill": re.sub(r'c_up_buy\.webp', "c_%C%.webp", re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("fill", "%T%", "up_buy", [], "거래 보기").replace(">취소<", ">닫기<")))}

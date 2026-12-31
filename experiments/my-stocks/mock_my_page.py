@@ -646,7 +646,7 @@ def fold_rows(rules):
 
 def cards_part(title, icon, items, img_fmt, prefix, sizes=None, line=True):
     """그림 카드 구획 = 점선 위 구획 제목(앞 아이콘 36) + 그림 카드 줄 — 보유 종목 빈 화면 · 모의투자 시작 전 · 내 전망 빈 화면.
-    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작) · line=False = 점선 없이, 제목 위 여백 24 · 아래 12(내 전망 첫 화면)."""
+    icon = 소품 그림 이름 또는 이미 그린 아이콘 HTML(`<` 로 시작) · line=False = 점선 없이, 제목 위 여백 24 · 아래 12(내 전망 · 모의투자 첫 화면)."""
     head = big_head(title, None if icon.startswith("<") else icon,
                     "margin:18px 0 20px;padding-top:44px;border-top:2px dotted rgba(203,213,225,.7);" if line else "margin:24px 0 12px;",
                     icon=icon if icon.startswith("<") else None)
@@ -1340,8 +1340,9 @@ def big_head(title, icon_key, margin, icon=None):
             .replace("margin:24px 0 10px;", margin, 1))
 
 
-def invest_start(live=False):
-    """live = 발행 페이지(publish_invest_page.py) — 주문하는 곳이 모의투자 페이지 안이고, 독자 순위 줄은 순위 참가를 열 때까지 뺀다.
+def invest_start(live=False, see=INVEST_GUEST):
+    """see = 모의투자 순위 주소 — 시작 버튼 아래 `다른 투자자의 모의투자 보기`(내 전망 첫 화면과 같은 hero_link · 같은 여백, 점선 없음).
+    live = 발행 페이지(publish_invest_page.py) — 주문하는 곳이 모의투자 페이지 안이고, 독자 순위 줄은 순위 참가를 열 때까지 뺀다.
     모의투자 시작 전 (12-15 사용자: 휴지통의 옛 시작 화면을 지금 MY 모의투자 페이지 꼴로, 사용자 관점).
     읽는 순서 = 맨 위 덩어리(그림 → 하늘색 판: 제목 34 · 900 · 기사 제목 글꼴 → 보조 문장 → 상승이 → 시작 버튼)
     → 어떻게 하나(제목 앞 아이콘 · 체크 목록, 카드 아님) → 실전과 같은 규칙(제목 앞 저울 · 위 여백 +15 · 줄마다 오른쪽 접기 버튼, 누르면 자세한 내용) (아래 시작 버튼 없음).
@@ -1359,7 +1360,8 @@ def invest_start(live=False):
             f'<img alt="" width="156" height="156" data-mi-gif="{MI_IMG.format("mi_up_phone")}" style="position:absolute;left:0;top:-60px;width:156px;height:156px;max-width:none;border-radius:0;opacity:0;transition:opacity .12s ease;"></div>')
     hero = hero_part("mi_start_full", "#EAF2FC", '가상의 <span style="color:#EA580C;">10억원</span>으로<br>실전처럼 투자해 보세요',
                      '<span style="color:#0F172A;">‘<b style="font-weight:700;color:#EA580C;">살 걸</b>, <b style="font-weight:700;color:#1a73e8;">팔 걸</b>’ 하던 내 감을<br>부담 없이 시험해 보세요.</span><br>왜 벌고 왜 잃었는지, 기록이 알려 줍니다.',
-                     char + hero_btn("10억원 받고 시작하기", 'href="#" data-mi-go="1"', "13px auto 0"),
+                     char + hero_btn("10억원 받고 시작하기", 'href="#" data-mi-go="1"', "13px auto 0")
+                     + hero_link("다른 투자자의 모의투자 보기", f'href="{see}"'),
                      img_fmt=MI_IMG, font_css=font + MI_NARROW, family="MI Title", fade=28, title_top=-6, bleed_top=0, sticky=True, key="data-mi-hero", title_attr='data-mi-title="1"')
     steps = [("종목 페이지에서 거래해 보세요", "종목 페이지 아래 모의투자 줄에서 수량을 넣어 주문합니다."),   # 제목 = 사용자 문구 그대로 (12-20)
              ("장이 끝나면 체결됩니다", "주문한 뒤 처음 오는 장 마감 종가로 체결됩니다."),
@@ -1378,7 +1380,7 @@ def invest_start(live=False):
                "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
     return (hero
-            + cards_part("실전처럼 투자해 보세요", "p_flag", steps, MI_IMG, "mi_how")   # 제목 앞 = 출발 깃발 소품 — 위 점선은 하늘색 판이 흰색으로 끝나는 자리
+            + cards_part("실전처럼 투자해 보세요", "p_flag", steps, MI_IMG, "mi_how", line=False)   # 제목 앞 = 출발 깃발 소품
             + folds_part("실전과 같은 규칙", rules if MI.RANK_OPEN or not live else rules[:3])   # 아래 시작 버튼은 뺌 (12-18 사용자)
             + start_motion())
 
