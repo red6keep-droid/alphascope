@@ -481,6 +481,25 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
 
 
+# 맞힌 카드 색 시안 — (이름, 진한 색 = 점수 글자 · `맞음` 바탕, 카드 바탕, 카드 테두리). 상승 빨강 · 하락 파랑 · 드문 일 주황과 겹치는 색은 뺌
+HIT_SETS = [("A안 · 녹색", "#15803D", "#F0FDF4", "#BBF7D0"), ("B안 · 보라", "#7C3AED", "#F5F3FF", "#DDD6FE"), ("C안 · 청록", "#0F766E", "#F0FDFA", "#99F6E4"),
+            ("D안 · 금색", "#A16207", "#FEFCE8", "#FDE68A"), ("E안 · 남색 회색", "#334155", "#F1F5F9", "#CBD5E1")]
+
+
+def hit_samples():
+    """맞힌 카드 색 시안 — 목록 목업의 `결과 나옴` 탭 맨 위에, 실제 목록이 그린 맞힌 카드를 색마다 상승 · 하락 한 장씩(예시에 맞힌 하락 전망이 없으면 방향만 바꿔 보인다)."""
+    css = ("<style>.hs h3{margin:28px 0 10px;font-size:17px;line-height:24px;font-weight:700;color:#111;}"
+           ".hs .mf-row.is-hit{border-color:var(--hl);background:var(--hb);}.hs .is-hit .mf-st .mf-pt{color:var(--hc);}"
+           ".hs .fc-hit>span{background:var(--hc) !important;border-color:var(--hc) !important;color:#fff !important;}</style>")
+    js = ("(function(S){function down(e){var d=e.querySelector('.mf-big .mf-dir'),x=e.querySelector('.mf-exp');d.classList.remove('mf-up');d.classList.add('mf-dn');d.querySelector('[data-tri]').textContent='▼';x.textContent=x.textContent.replace('상승','하락');return e;}"
+          "setInterval(function(){var box=document.querySelector('.hs'),h=[].filter.call(document.querySelectorAll('.is-cards>.mf-row.is-hit:not(.is-rare)'),function(e){return !e.closest('.hs')&&e.querySelector('.mf-pt');});"
+          "if(!h.length){if(box)box.remove();return;}if(box)return;var up=h.filter(function(e){return e.querySelector('.mf-big .mf-up');})[0]||h[0],dn=h.filter(function(e){return e.querySelector('.mf-big .mf-dn');})[0],list=h[0].parentElement;"
+          "box=document.createElement('div');box.className='hs';S.concat([['`맞음` 라벨 지금 모양']]).forEach(function(s){var g=document.createElement('section');g.innerHTML='<h3>'+s[0]+'</h3>';box.appendChild(g);if(!s[1])return;"
+          "g.style.cssText='--hc:'+s[1]+';--hb:'+s[2]+';--hl:'+s[3];var u=document.createElement('ul');u.className=list.className;u.appendChild(up.cloneNode(true));u.appendChild(dn?dn.cloneNode(true):down(up.cloneNode(true)));g.appendChild(u);});"
+          "list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(HIT_SETS, ensure_ascii=False) + ");")
+    return f"{css}<script>{js}</script>"
+
+
 def missing_images(h):
     bad = []
     for u in sorted(set(re.findall(re.escape(IMG) + r"(?:fc|my)/\w+\.\w+", h))):
@@ -506,7 +525,7 @@ def main():
         page = body(True)
         one, many = mock_mine()
         for name, go in ((MOCK, ""), (MOCK_ONE, mine_script(one)), (MOCK_MANY, mine_script(many)), (MOCK_WRITE, '<script>if(!/write=/.test(location.search))history.replaceState(null,"","?write=1");</script>'), (MOCK_EMPTY, '<script>if(!location.search)history.replaceState(null,"","?me=1&fakeapi=empty");</script>')):
-            path, pg = MYP.live_mock(go + before + page + after, os.path.join(OUT, name), TITLE)
+            path, pg = MYP.live_mock(go + before + page + after + (hit_samples() if name == MOCK else ""), os.path.join(OUT, name), TITLE)
             pg = pg.replace("path === '/p/scenario.html'", "/mock_myfc-live[^/]*$/.test(path)").replace("'/p/scenario.html", f"'{MOCK}")   # 하단 메뉴 `내 전망` 칸도 목업 안에서
             with open(path, "w", encoding="utf-8") as f:
                 f.write(pg)

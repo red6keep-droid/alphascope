@@ -806,6 +806,7 @@ body .pr-sticky{border-bottom-color:transparent !important;}   /* 제목 줄 아
 .mf-row[data-href] .mf-big .mf-dir{font-size:20px;line-height:26px;}
 .mf-row[data-href] .mf-big .mf-dir [data-tri]{font-size:%TRI%px !important;}
 .mf-row[data-href] .mf-exp{font-size:17px;line-height:31px;}
+.mf-row[data-href] .mf-up + .mf-exp{color:#D93025;}.mf-row[data-href] .mf-dn + .mf-exp{color:#1A73E8;}   /* 목록 = `▲5% 이상 상승이 예상됩니다` 끝까지 방향 색 */
 @media (min-width:768px){.mf-row[data-href] .mf-exp{font-size:14px;line-height:30px;}}
 .mf-react{display:block;}
 .mf-sides{display:flex;flex-direction:row;justify-content:center;gap:10px;}   /* 가운데 · 캡슐 외곽선 버튼 둘(12-30 사용자) */
