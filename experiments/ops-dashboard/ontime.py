@@ -620,8 +620,8 @@ def _note(text):
 
 
 def _inner_title(t):
-    """운영 현황 `발행 시간` 탭 안, 시장 서브탭 안의 작은 제목 — data-sub 를 달지 않아 서브탭이 되지 않는다."""
-    return f'<div style="font-size:17px;line-height:25px;color:#111;font-weight:700;margin:20px 0 8px;">{esc(t)}</div>'
+    """운영 현황 `발행` 탭 안, 시장 서브탭 안의 작은 제목 — data-sub3 = 운영 화면 스크립트가 캡슐 줄(3단)로 만든다. 스크립트가 없으면 그냥 제목."""
+    return f'<div data-sub3="1" style="font-size:17px;line-height:25px;color:#111;font-weight:700;margin:20px 0 8px;">{esc(t)}</div>'
 
 
 def market_tab(name, res, reasons, now, legend, in_tab=False):

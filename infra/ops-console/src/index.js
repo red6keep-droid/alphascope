@@ -610,7 +610,7 @@ async function fillBoard(dash, env) {
       + `<select name="level" aria-label="쓴 사람 제재" style="${t.sel}" onchange="if(this.value&amp;&amp;confirm('이 글을 쓴 회원에게 '+this.options[this.selectedIndex].text+' — 할까요?'))this.form.submit();else this.value='';">${opts}</select></form>`;
   };
   const hiddenHtml = H.length ? H.map((x) => boardCard(t, x, `신고 ${x.reports}명 · ${x.reports >= 3 ? "저절로 가림" : "운영자가 가림"}${personNote(x)}`,
-    boardForm("restore", { item: x.id }, "되살리기", t.dark) + (x.kind === "forecast" ? "" : boardForm("remove", { item: x.id }, "지우기", t.line, "이 글을 지울까요? `삭제된 글입니다` 로 바뀝니다.")) + banSel(x) + t.tip)).join("")
+    boardForm("restore", { item: x.id }, "되살리기", t.dark) + (x.kind === "forecast" ? "" : boardForm("remove", { item: x.id }, "지우기", t.del || t.line, "이 글을 지울까요? `삭제된 글입니다` 로 바뀝니다.")) + banSel(x) + t.tip)).join("")
     : `<p style="${t.small}">가려진 글이 없습니다.</p>`;
   const reportHtml = R.length ? R.map((x) => boardCard(t, x, `셈에 넣지 않은 신고 — ${Object.entries(x.why).map(([w, n]) => `${esc(w)} ${n}명`).join(" · ")}`,
     boardForm("hide", { item: x.item }, "가리기", t.dark) + boardForm("dismiss", { item: x.item }, "문제없음", t.line))).join("")
@@ -672,7 +672,7 @@ async function fillMembers(dash, env, url) {
     if (x.false_n) why.push(`허위 신고 ${x.false_n}회`);
     const st = memberState(x, now) || (x.hidden7 ? `가려진 글 ${x.hidden7}개` : "");
     return t.open + `<div style="${t.row}justify-content:space-between;"><span><b style="font-size:16px;line-height:24px;color:#111;">${esc(x.nick || "탈퇴한 회원")}</b> ${st ? pill("warn", st) : ""}</span>`
-      + `<a href="${esc(view(x.uid))}" style="${t.line}margin:0;text-decoration:none;">회원 보기</a></div>`
+      + `<a href="${esc(view(x.uid))}" style="${t.aux || t.line}text-decoration:none;">회원 보기</a></div>`
       + `<div style="${t.small}margin:6px 0 0;">${esc(why.join(" · "))}</div>` + t.close;
   }).join("") : `<p style="${t.small}">조치가 필요한 회원이 없습니다.</p>`;
 
@@ -717,7 +717,7 @@ async function fillMembers(dash, env, url) {
         JOINED: x.joined ? `${yday(x.joined)} 가입` : "가입일 기록 없음", SUB: esc(`글 ${x.posts} · 답글 ${x.replies}${x.last ? ` · 마지막 글 ${yday(x.last)}` : ""}`) };
       return t.mrow.replace(/__(LINE|HREF|NICK|STATE|JOINED|SUB)__/g, (_, k) => val[k]);
     }).join("");
-    const go = (p, s) => `<a href="/?mp=${p}${MEMBER_TAB}" style="${t.line}text-decoration:none;">${s}</a>`;
+    const go = (p, s) => `<a href="/?mp=${p}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s}</a>`;
     const nav = (mp > 1 ? go(mp - 1, "이전 50명") : "") + (all.more ? go(mp + 1, "다음 50명") : "");
     allHtml = (M.length ? t.open + rows + t.close : `<p style="${t.small}">${mp > 1 ? "이 쪽에는 회원이 없습니다." : "아직 가입한 회원이 없습니다."}</p>`)
       + (nav ? `<div style="${t.row}margin:12px 0 0;">${nav}</div>` : "");

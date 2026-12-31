@@ -43,7 +43,10 @@ def main():
     b = s[s.index('<div class="post-body entry-content">'):s.rindex('<p style="margin:24px 0 0;')]
     marks = [(m.start(), m.group(1)) for m in re.finditer(r'<h2 data-tab="([^"]*)"', b)]
     parts = {n: b[p:(marks[k + 1][0] if k + 1 < len(marks) else len(b))] for k, (p, n) in enumerate(marks)}
-    parts["메모"] = B.memo_tab(None)[0]   # 메모 탭 틀은 자료가 없는 틀이라 지금 코드로 다시 만든다
+    parts["메모"] = B.memo_tab(None)[0]
+    parts["댓글"] = MB.board_tab("<!--BOARD_HIDDEN-->", "<!--BOARD_REPORTS-->", "__BH_N__", "__BR_N__")   # 틀 셋은 자료가 없는 틀이라 지금 코드로 다시 만든다
+    parts["회원"] = MM.members_tab_tpl()
+    parts["발행 시간"] = parts["발행 시간"].replace('<div style="font-size:17px;line-height:25px;color:#111;font-weight:700;margin:20px 0 8px;">', '<div data-sub3="1" style="font-size:17px;line-height:25px;color:#111;font-weight:700;margin:20px 0 8px;">')   # 메모 탭 틀은 자료가 없는 틀이라 지금 코드로 다시 만든다
     made = re.search(r"(\d+)월 (\d+)일 (\d\d):(\d\d) 기준", b)
     now = B.now_kst().replace(month=int(made.group(1)), day=int(made.group(2)), hour=int(made.group(3)), minute=int(made.group(4)))
     head = b[:marks[0][0]]
@@ -64,13 +67,13 @@ def main():
     for a, c in [("__BOARD_V__", M.warn(f"확인할 신고 {len(MB.REPORTS)}개")), ("__BOARD_S__", f"가려진 글 {len(MB.HIDDEN)}개 · 확인할 신고 {len(MB.REPORTS)}개"),
                  ("__BH_N__", str(len(MB.HIDDEN))), ("__BR_N__", str(len(MB.REPORTS))), ("<!--BOARD_HIDDEN-->", hidden), ("<!--BOARD_REPORTS-->", reports),
                  ("__MEM_V__", M.warn(f"조치 {len(MM.NEED)}명")), ("__MEM_S__", "전체 1,284명 · 오늘 가입 12명"),
-                 ("__MEM_FIND__", "<div>" + MM.find_form("") + "</div>"), ("__MEM_STATS__", stats), ("__MN_N__", str(len(MM.NEED))),
+                 ("__MEM_FIND__", MM.find_form("")), ("__MEM_STATS__", stats), ("__MN_N__", str(len(MM.NEED))),
                  ("<!--MEMBERS_NEED-->", "".join(MM.need_card(*n) for n in MM.NEED)), ("<!--MEMBERS_ALL-->", ""),
                  ("<!--MEMO_LIST-->", memo), ("<!--RISK_MEMOS-->", M.white_card([("적어 둔 리스크", M.ok("없음"), "")])),
                  ("<!--MEMO_OPTIONS-->", "<option>#3 문제 · 열림</option>")]:
         body = body.replace(a, c)
     body = re.sub(r"<!--[A-Z_]+ \{.*?[A-Z_]+-->", "", body, flags=re.S)   # Worker 용 카드 조각
-    body = dk.align_titles(dk.WRAP_OPEN + body + f"<script>{B.OPS_JS}</script>" + dk.WRAP_CLOSE)
+    body = dk.align_titles(dk.WRAP_OPEN + body + f"<style>{B.OPS_CSS}</style><script>{B.OPS_JS}</script>" + dk.WRAP_CLOSE)
     os.makedirs(out_dir, exist_ok=True)
     path = dk.write_mock(body, os.path.join(out_dir, "mock_ops_regroup.html"), "운영 현황")
     page = open(path, encoding="utf-8").read()

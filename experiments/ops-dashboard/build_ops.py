@@ -930,7 +930,7 @@ def risk_tab(now, I, fails, kv_writes):
 
 FIELD = ("display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;"
          "background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;")
-BUTTON = f"display:inline-block;{dk.BTN_GO}font-size:16px;line-height:24px;padding:10px 32px;"   # 실행 버튼 — 흰 바탕 · 1px #111 · 굵게
+BUTTON = f"display:inline-block;{dk.BTN_GO}font-size:16px;line-height:24px;padding:8px 24px;"   # 실행 버튼 — 흰 바탕 · 1px #111 · 굵게
 
 
 def memo_tab(memos):
@@ -950,9 +950,9 @@ def memo_tab(memos):
                  f'</select><textarea name="note" rows="3" maxlength="4000" placeholder="덧붙일 말 (선택)" style="{FIELD}"></textarea>'
                  f'<button type="submit" style="{BUTTON}">덧붙이기</button></form>')
     return (dk.h2("메모", tab="메모")
-            + M.p(lead)
+            + M.note(lead + " 화면을 열 때마다 새로 읽습니다.")
             + dk.sub_label("새 메모") + new_form
-            + dk.sub_label("메모 목록") + _fresh("열린 것 먼저. 아래 줄 = 쓴 때 · 종류 · 답과 상태가 바뀐 이력.")
+            + dk.sub_label("메모 목록") + M.note("열린 것 먼저. 아래 줄 = 쓴 때 · 종류 · 답과 상태가 바뀐 이력.")
             + "<!--MEMO_LIST-->"
             + dk.sub_label("답 · 상태 바꾸기") + note_form
             + "<!--MEMO_TPL_SLOT-->"), n_open
@@ -980,11 +980,18 @@ AREA_GO = {"발행 시간": ("발행", ""), "발행": ("발행", "오늘"), "증
 _WARN_SIG = warn("\x00").split("\x00")[0]   # 주황 라벨의 앞머리 — 영역 값이 `확인필요` 계열인지 가린다
 
 
-def go_link(tab, sub=""):
-    """그 탭 · 서브탭으로 가는 글자 링크 — 누르면 shell() 의 짧은 스크립트가 탭을 고른다(주소는 스크립트가 없을 때의 길)."""
-    label = f"{tab} → {sub}" if sub else tab
-    return (f'<a href="#tab-{requests.utils.quote(tab)}" data-go="{esc(tab)}|{esc(sub)}" '
-            f'style="color:#111;font-weight:700;text-decoration:underline;white-space:nowrap;">{esc(label)}</a>')
+def go_text(tab, sub=""):
+    return f"{tab} → {sub}" if sub else tab
+
+
+def go_card(rows, **kw):
+    """rows = [(이름, 값HTML, 보조, go)] — go 가 있는 줄은 줄 전체가 그 탭 · 서브탭으로 가는 링크(가이드라인 10절 줄 전체 링크, 누르면 OPS_JS 가 탭을 고른다)."""
+    html = white_card([(n, v, s + (" · " if s and go else "") + (go_text(*go) if go else "")) for n, v, s, go in rows], **kw)
+    key = '<span style="display:flex;justify-content:space-between'
+    bits = html.split(key)
+    assert len(bits) == len(rows) + 1, "카드 줄 수가 다름"
+    return bits[0] + "".join((f'<span data-row-link="1" data-go="{esc(go[0])}|{esc(go[1])}" role="link" tabindex="0" ' + key[6:] if go else key) + x
+                             for x, (_, _, _, go) in zip(bits[1:], rows))
 
 
 def _title(t, tip=None):
@@ -997,11 +1004,12 @@ def _cut_h2(html):
 
 
 def _flat(html):
-    return _cut_h2(html).replace(' data-sub="1"', "")
+    """옛 탭 하나를 서브탭(2단) 속으로 — 그 안의 소제목은 3단(data-sub3, OPS_JS 가 캡슐 줄로 만든다)."""
+    return _cut_h2(html).replace(' data-sub="1"', ' data-sub3="1"')
 
 
 def _split_subs(html):
-    """옛 탭 하나 → (첫 소제목 앞 머리, [소제목부터 다음 소제목 앞까지 …]). 조각 안 소제목은 data-sub 를 뗀다."""
+    """옛 탭 하나 → (첫 소제목 앞 머리, [소제목부터 다음 소제목 앞까지 …]). 조각의 소제목은 data-sub 를 떼어 그냥 제목으로 둔다."""
     html = _cut_h2(html)
     cuts = [m.start() for m in re.finditer(r'<div data-sub="1"', html)]
     if not cuts:
@@ -1010,69 +1018,106 @@ def _split_subs(html):
     return html[:cuts[0]], segs
 
 
-def _fresh(text):
-    return f'<p style="margin:0 0 12px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">{dk.INFO_ICON}{esc(text)}</p>'
-
-
 def today_tab(now, todo, area):
     """`오늘` — 지금 손볼 것이 있나? todo = [(이름, 값HTML, 보조, need, go)], area = {영역: (값HTML, 보조)}."""
-    def row(name, v, sub, go):
-        return (name, v, sub + (" · " if sub else "") + go_link(*go) if go else sub)
-    need = [row(n, v, s, go) for n, v, s, nd, go in todo if nd]
-    watch = [row(n, v, s, go) for n, v, s, nd, go in todo if not nd]
+    need = [(n, v, s, go) for n, v, s, nd, go in todo if nd]
+    watch = [(n, v, s, go) for n, v, s, nd, go in todo if not nd]
     lead = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{now.month}월 {now.day}일 {now:%H:%M} 기준으로 손볼 것 '
             f'{V(f"{len(need)}개")}, 지켜볼 것 {V(f"{len(watch)}개")}이 있습니다.</p>')
     head = (f'<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;padding-left:{dk.ALIGN_PX}px;">'
             f'{dk.solid_icon("pulse", M.OPS_COLOR)}'
             f'<span style="font-size:{dk.H2_SIZE};line-height:{dk.LH_H2};font-weight:700;color:#111;">지금 손볼 것은?</span></div>')
-    need_card = white_card(need or [("손볼 것", ok("없음"), "모든 칸이 기준 안")], fold_at=5, noun="손볼 것")
+    need_card = go_card(need or [("손볼 것", ok("없음"), "모든 칸이 기준 안", None)], fold_at=5, noun="손볼 것")
     rows = []
     for g, names in GROUPS:
         bad = [a for a in names if _WARN_SIG in area.get(a, ("", ""))[0] or dk.WARN in area.get(a, ("", ""))[0]]
-        rows.append((g, warn(f"{len(bad)}곳") if bad else ok(),
-                     (" · ".join(f"{a} {area[a][1]}" for a in bad) if bad else " · ".join(names) + " 모두 기준 안") + " · " + go_link(g)))
-    rows.append(("신고 · 가린 글", *[x + (" · " + go_link("회원", "신고") if i else "") for i, x in enumerate(area.get("댓글", (idle("자료 없음"), "")))]))
-    rows.append(("회원", *[x + (" · " + go_link("회원", "회원") if i else "") for i, x in enumerate(area.get("회원", (idle("자료 없음"), "")))]))
-    rows.append(("메모", *[x + (" · " + go_link("관리") if i else "") for i, x in enumerate(area.get("메모", (idle("자료 없음"), "")))]))
-    detail = white_card([(a if a != "화면" else "독자 화면", area.get(a, (idle("자료 없음"), ""))[0],
-                          area.get(a, ("", ""))[1] + " · " + go_link(*AREA_GO[a])) for _, names in GROUPS for a in names])
+        rows.append((g, warn(f"{len(bad)}곳") if bad else ok(), " · ".join(f"{a} {area[a][1]}" for a in bad) if bad else " · ".join(names) + " 모두 기준 안", (g, "")))
+    for name, key, go in (("신고 · 가린 글", "댓글", ("회원", "신고")), ("회원", "회원", ("회원", "회원")), ("메모", "메모", ("관리", ""))):
+        v, sub = area.get(key, (idle("자료 없음"), ""))
+        rows.append((name, v, sub, go))
+    detail = go_card([(a if a != "화면" else "독자 화면", *area.get(a, (idle("자료 없음"), "")), AREA_GO[a]) for _, names in GROUPS for a in names])
     return (dk.cards(lead + head + need_card)
             + dk.h2("오늘", tab="오늘", line=False)
-            + (_title("지켜볼 것", "아직 문제는 아니지만 이어지면 손봐야 하는 것 — 한도 80% · 한 번 실패 · 지난 값.") + white_card(watch, fold_at=5, noun="지켜볼 것") if watch else "")
-            + _title("영역") + white_card(rows)
+            + (_title("지켜볼 것", "아직 문제는 아니지만 이어지면 손봐야 하는 것. 한도 80% · 한 번 실패 · 지난 값.") + go_card(watch, fold_at=5, noun="지켜볼 것") if watch else "")
+            + _title("영역") + go_card(rows)
             + dk.fold("영역별 자세히 보기", detail)
-            + dk.guide("자료", "운영 기록(Cloudflare KV) · GitHub 실행 목록 · gh-pages 파일 · Blogger 피드 · 상태 저장소 브랜치를 한 시간마다 읽어 만듭니다. "
+            + dk.guide("자료", "운영 기록 · GitHub 실행 목록 · 화면 파일 · 글 목록 · 기록 브랜치를 한 시간마다 읽어 만듭니다. "
                        "신고 · 가린 글 · 회원 · 메모는 화면을 열 때마다 새로 읽습니다."))
 
 
 def regroup(now, today, parts):
     """옛 탭 조각(parts = {옛 탭 이름: h2 로 시작하는 HTML}) → 새 1단 탭 다섯.
+    탭 세 층(가이드라인 12절): 1단 빨간 막대 탭 → 2단 테두리 탭(data-sub) → 3단 캡슐(data-sub3).
     발행 = 오늘 · 미국 · 한국 · 누적 · 전망 / 시스템 = 화면 · 수집 · AI · 한도 · 기록 / 회원 = 신고 · 가린 글 · 회원 / 관리 = 메모."""
-    hourly = _fresh(f"{now:%H:%M} 기준 · 한 시간마다 새로 만듭니다")
-    live = _fresh("화면을 열 때마다 새로 읽습니다")
     ot_head, ot_subs = _split_subs(parts["발행 시간"])   # 머리 = `기준 시각에 나갔나?` + 시장별 오늘 상태, 조각 = 미국 · 한국 · 누적
-    publish = (dk.h2("발행", tab="발행", line=False) + hourly + ot_head
-               + dk.sub_label("오늘") + _flat(parts["발행"])
-               + f'<p style="margin:12px 0 0;"><a href="/runs" style="display:inline-block;{dk.BTN_BACK}font-size:15px;line-height:22px;padding:8px 14px;text-decoration:none;">날짜별 실행 보기</a></p>'
+    runs_btn = (f'<p style="margin:12px 0 0;"><a href="/runs" style="display:inline-flex;align-items:center;box-sizing:border-box;height:38px;padding:8px 12px;'
+                f'border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;">날짜별 실행 보기</a></p>')
+    publish = (dk.h2("발행", tab="발행", line=False) + ot_head
+               + dk.sub_label("오늘") + _flat(parts["발행"]) + runs_btn
                + "".join(x.replace("<div ", '<div data-sub="1" ', 1) for x in ot_subs)
                + dk.sub_label("전망") + _flat(parts["전망"]))
-    system = (dk.h2("시스템", tab="시스템", line=False) + hourly
+    system = (dk.h2("시스템", tab="시스템", line=False)
               + "".join(dk.sub_label(n) + _flat(parts[k]) for n, k in (("화면", "화면"), ("수집", "수집"), ("AI", "AI"), ("한도", "리스크"), ("기록", "기록"))))
     b_head, b_subs = _split_subs(parts["댓글"])   # 조각 = 가려진 글 · 확인할 신고 (+ 맨 끝 카드 조각 자리)
-    people = (dk.h2("회원", tab="회원", line=False) + live
+    people = (dk.h2("회원", tab="회원", line=False)
               + dk.sub_label("신고") + b_head + (b_subs[1] if len(b_subs) > 1 else "")
               + dk.sub_label("가린 글") + (b_subs[0] if b_subs else "")
-              + dk.sub_label("회원") + _flat(parts["회원"]))
-    manage = dk.h2("관리", tab="관리", line=False) + live + _cut_h2(parts["메모"])
+              + dk.sub_label("회원") + _cut_h2(parts["회원"]).replace(' data-sub="1"', ""))
+    manage = dk.h2("관리", tab="관리", line=False) + _cut_h2(parts["메모"])
     return today + publish + system + people + manage
 
 
+# 운영 화면에만 있는 CSS — 2단 탭(테마가 data-sub 로 만든 .rt-sub)을 테두리 탭 꼴로(종목 모아보기 .seg-row.sl-joined 와 같은 값).
+# 1단 탭 바로 아래 = 높이 34 · 글자 14 / 위에 다른 내용이 낀 줄(data-mid) = 콘텐츠 탭 꼴 높이 44 · 글자 15 · 위아래 12. 3단 = 회색 바탕 캡슐(테마 .mkt-tabs).
+OPS_CSS = (".rt-sub{display:flex;gap:0!important;margin:0 0 12px;border-bottom:0;overflow-x:auto;scrollbar-width:none}.rt-sub::-webkit-scrollbar{display:none}"
+           ".rt-sub[data-mid]{margin:12px 0}"
+           ".rt-sub .rt-subtab{flex:1 0 auto;position:relative;margin:0;padding:6px 14px;border:1px solid #E2E8F0;border-radius:0;background:#fff;color:#4B5563;"
+           "font-size:14px;line-height:20px;font-weight:400;text-align:center}"
+           ".rt-sub .rt-subtab+.rt-subtab{margin-left:-1px}"
+           ".rt-sub .rt-subtab:first-child{border-radius:7px 0 0 7px}.rt-sub .rt-subtab:last-child{border-radius:0 7px 7px 0}"
+           '.rt-sub .rt-subtab[aria-selected="true"]{z-index:1;color:#111;font-weight:700;border-color:#111}'
+           ".rt-sub[data-mid] .rt-subtab{padding:11px 14px;font-size:15px;line-height:20px}"
+           ".ops-sw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 12px}.ops-sw .mkt-tabs{margin:0}"
+           ".ops-off{display:none!important}")
+
 OPS_JS = """(function(){
   function pick(cls,name){var b=[].slice.call(document.querySelectorAll(cls)).filter(function(x){return (cls==='.rt-tab'||x.offsetParent!==null)&&x.textContent.replace(/\\(.*\\)$/,'').trim()===name;})[0];if(b)b.click();return !!b;}
-  function go(tab,sub){if(tab)pick('.rt-tab',tab);if(sub)setTimeout(function(){pick('.rt-subtab',sub);},0);window.scrollTo(0,0);}
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-go]');if(!a)return;e.preventDefault();var p=a.getAttribute('data-go').split('|');go(p[0],p[1]);});
-  window.addEventListener('load',function(){var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);},0);});
-})();"""   # `오늘` 줄의 가는 곳 링크 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 짧은 코드(테마는 서브탭을 주소에 남기지 않는다)
+  function go(tab,sub){if(tab)pick('.rt-tab',tab);if(sub)setTimeout(function(){pick('.rt-subtab',sub);sync();},0);window.scrollTo(0,0);}
+  var rows=[];
+  function sync(){rows.forEach(function(r){r.row.classList.toggle('ops-off',r.items[0].head.hidden);});}
+  function build(){
+    var groups=[],cur=null,last=null;
+    [].slice.call(document.querySelectorAll('[data-sub3]')).forEach(function(h){
+      var p=h.parentNode,k=h;while(k.previousElementSibling&&!k.previousElementSibling.hasAttribute('data-sub')&&k.previousElementSibling.tagName!=='H2')k=k.previousElementSibling;
+      var owner=k.previousElementSibling||p;
+      if(owner!==last){cur={items:[]};groups.push(cur);last=owner;}
+      var it={head:h,nodes:[]},n=h.nextElementSibling;
+      while(n&&!n.hasAttribute('data-sub3')&&!n.hasAttribute('data-sub')&&n.tagName!=='H2'&&!n.classList.contains('rt-sub')){it.nodes.push(n);n=n.nextElementSibling;}
+      cur.items.push(it);
+    });
+    groups.forEach(function(g){
+      if(g.items.length<2)return;
+      var row=document.createElement('div');row.className='ops-sw';
+      var box=document.createElement('div');box.className='mkt-tabs seg-row';box.setAttribute('role','tablist');row.appendChild(box);
+      function sel(i){g.items.forEach(function(it,j){it.b.setAttribute('aria-selected',String(i===j));it.nodes.forEach(function(n){n.classList.toggle('ops-off',i!==j);});if(it.tip)it.tip.classList.toggle('ops-off',i!==j);});}
+      g.items.forEach(function(it,i){
+        var name=(it.head.querySelector('span > span')||it.head).textContent.trim();
+        var b=document.createElement('button');b.className='seg';b.type='button';b.setAttribute('role','tab');b.textContent=name;b.onclick=function(){sel(i);};box.appendChild(b);it.b=b;
+        var tip=it.head.querySelector('span > span + span');if(tip){it.tip=tip;row.appendChild(tip);}
+        it.head.style.display='none';
+      });
+      g.items[0].head.parentNode.insertBefore(row,g.items[0].head);
+      g.row=row;rows.push(g);sel(0);
+    });
+    sync();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('[data-go]');
+    if(a){e.preventDefault();var p=a.getAttribute('data-go').split('|');go(p[0],p[1]);return;}
+    if(e.target.closest&&e.target.closest('.rt-tab,.rt-subtab'))setTimeout(sync,0);
+  });
+  window.addEventListener('load',function(){build();var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);sync();},0);});
+})();"""   # 3단 캡슐 줄 만들기 · `오늘` 줄에서 그 탭으로 가기 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
 
 
 def shell(body, now, title="운영 현황"):
@@ -1093,7 +1138,7 @@ def shell(body, now, title="운영 현황"):
     assert "expr:" not in head and "<b:" not in head, "머리 줄에 블로거 식이 남음"
     return ('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<meta name="robots" content="noindex,nofollow"><title>{title}</title><style>{css}</style>'
-            '<style>.title-share{display:none!important}</style></head>'   # 공유 버튼 없음 — 관리자 화면은 공유할 곳이 아니다
+            f'<style>.title-share{{display:none!important}}{OPS_CSS}</style></head>'   # 공유 버튼 없음 — 관리자 화면은 공유할 곳이 아니다
             f'<body class="item-view no-dashboard pc-menu-right">{head}<main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post">'
             f'<h3 class="post-title">{title}</h3><div class="post-body entry-content">{body}{foot}</div></div></article></div></main>'
             + ''.join(f'<script>{x}</script>' for x in js) + f'<script>{OPS_JS}</script></body></html>')

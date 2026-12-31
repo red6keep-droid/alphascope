@@ -25,9 +25,12 @@ SMALL = "font-size:14px;line-height:20px;color:#6B7280;"
 TITLE = "font-size:16px;line-height:24px;font-weight:700;color:#111;margin:4px 0 0;"
 BODY = "font-size:16px;line-height:24px;color:#374151;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
 ROW = "position:relative;display:flex;flex-wrap:wrap;align-items:center;row-gap:8px;"
-BTN = "display:inline-block;border-radius:8px;font-size:15px;font-weight:700;line-height:22px;padding:8px 16px;cursor:pointer;margin:0 8px 0 0;font-family:inherit;"
+BTN = "display:inline-block;box-sizing:border-box;border-radius:8px;font-size:16px;line-height:24px;padding:8px 24px;cursor:pointer;margin:0 8px 0 0;font-family:inherit;"   # 보통 버튼 16/24 · 안쪽 8 24 (가이드라인 10절 버튼)
 BTN_DARK = BTN + "background:#fff;border:1px solid #111;color:#111;font-weight:700;"   # 실행 버튼 — 흰 바탕 · 1px #111 · 굵게 (이름은 Worker 조각 키 `dark` 와 맞춰 그대로)
 BTN_LINE = BTN + "background:#fff;border:1px solid #E2E8F0;color:#6B7280;font-weight:400;"   # 물러서기 버튼
+BTN_DEL = BTN + "background:#fff;border:1px solid #d93025;color:#d93025;font-weight:700;"   # 되돌릴 수 없는 실행(지우기) — 실행 버튼 꼴에 상승색
+BTN_AUX = ("display:inline-block;box-sizing:border-box;border-radius:8px;background:#fff;border:1px solid #CBD5E1;color:#333;font-size:14px;line-height:20px;"
+           "font-weight:400;padding:5px 11px;cursor:pointer;font-family:inherit;white-space:nowrap;")   # 줄마다 붙는 작은 보조 동작(회원 보기 · 다음 50명)
 SEL = "font:inherit;font-size:15px;line-height:22px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#111;margin:0 8px 0 0;"
 
 # 제재 툴팁 — 서버(infra/board) 지금 동작 그대로. 서버가 바뀌면 같이 고친다
@@ -59,7 +62,7 @@ VERDICT = {"new": "가입 7일 안", "no-post": "쓴 글 없는 회원", "daily"
 def board_tab(hidden_html, reports_html, n_hidden, n_reports):
     """탭 틀 — 실제 화면은 n = __BH_N__ · __BR_N__, 목록 = <!--BOARD_HIDDEN--> · <!--BOARD_REPORTS--> 자리(Worker 가 채움)."""
     return (dk.h2("댓글", tab="댓글")
-            + M.p(LEAD)
+            + M.note(LEAD + " 화면을 열 때마다 새로 읽습니다.")
             + dk.sub_label(f"가려진 글 {n_hidden}개", HIDDEN_TIP) + hidden_html
             + dk.sub_label(f"확인할 신고 {n_reports}개", REPORT_TIP) + reports_html)
 
@@ -69,7 +72,7 @@ def board_tpl():
     card = dk.dcard("__BODY__")
     i = card.index("__BODY__")
     t = {"open": card[:i], "close": card[i + len("__BODY__"):], "small": SMALL, "title": TITLE, "body": BODY, "row": ROW,
-         "dark": BTN_DARK, "line": BTN_LINE, "sel": SEL, "tip": dk.tip_label("제재", BAN_TIP),
+         "dark": BTN_DARK, "line": BTN_LINE, "del": BTN_DEL, "sel": SEL, "tip": dk.tip_label("제재", BAN_TIP),
          "warn": M.warn("__T__"), "ok": M.ok("__T__"), "ban": BAN_OPTIONS, "verdict": VERDICT}
     return "<!--BOARD_TPL " + json.dumps(t, ensure_ascii=False) + " BOARD_TPL-->"
 
@@ -88,7 +91,7 @@ def item_card(it, buttons, note):
 def hidden_buttons():
     opts = "".join(f"<option>{esc(t)}</option>" for _, t in BAN_OPTIONS)
     return (f'<button type="button" style="{BTN_DARK}">되살리기</button>'
-            f'<button type="button" style="{BTN_LINE}">지우기</button>'
+            f'<button type="button" style="{BTN_DEL}">지우기</button>'
             f'<select aria-label="쓴 사람 제재" style="{SEL}">{opts}</select>'
             f'{dk.tip_label("제재", BAN_TIP)}')
 
