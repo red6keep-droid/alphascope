@@ -112,7 +112,7 @@ html.fc-gone [data-nf-cards],html.fc-gone .post-nav-cm{display:none !important;}
 @keyframes mfxOut{to{opacity:0;transform:translateX(16px);}}
 @keyframes mfxHit{0%{transform:scale(1);}35%{transform:scale(.93);}70%{transform:scale(1.04);}100%{transform:scale(1);}}
 @media (prefers-reduced-motion:reduce){.mfx-chat *{animation:none !important;transition:none !important;}}
-.fc-go{display:inline-flex;align-items:center;flex:none;min-height:32px;margin-left:auto;padding-right:3px;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:none;white-space:nowrap;}
+.fc-go{position:relative;top:-2px;display:inline-flex;align-items:center;flex:none;min-height:32px;margin-left:auto;padding-right:3px;font-size:14px;line-height:20px;color:#6B7280 !important;text-decoration:none;white-space:nowrap;}
 .fc-go i{width:6px;height:6px;margin-left:6px;border-top:1.5px solid #94A3B8;border-right:1.5px solid #94A3B8;transform:rotate(45deg);}
 .mf-me>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .fh{word-break:keep-all;padding:0 0 70px;}
