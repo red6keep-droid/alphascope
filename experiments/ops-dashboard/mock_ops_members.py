@@ -52,7 +52,7 @@ def find_form(value=""):
 def members_tab_tpl():
     """실제 운영 현황(build_ops.py) 탭 틀 — Worker(infra/ops-console fillMembers)가 페이지를 보낼 때마다 채운다.
     자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · <!--MEMBERS_ALL-->, 요약 줄 __MEM_V__ · __MEM_S__."""
-    return (dk.h2("회원", tab="회원") + M.p(LEAD) + "__MEM_FIND__"
+    return (dk.h2("회원", tab="회원") + M.p(LEAD) + "<div>__MEM_FIND__</div>"   # div 로 감싼다 — 찾기 칸(display:flex)이 서브탭의 hidden 을 이겨 다른 서브탭에도 보이지 않게
             + f'<div style="{MB.SMALL}margin:0 0 18px;">__MEM_STATS__</div>'
             + dk.sub_label("조치가 필요한 회원 __MN_N__명", NEED_TIP) + "<!--MEMBERS_NEED-->" + "<!--MEMBERS_ONE-->"
             + dk.sub_label("전체 회원 — 새로 가입한 순서") + "<!--MEMBERS_ALL-->")

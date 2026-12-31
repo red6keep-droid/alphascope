@@ -26,8 +26,8 @@ TITLE = "font-size:16px;line-height:24px;font-weight:700;color:#111;margin:4px 0
 BODY = "font-size:16px;line-height:24px;color:#374151;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
 ROW = "position:relative;display:flex;flex-wrap:wrap;align-items:center;row-gap:8px;"
 BTN = "display:inline-block;border-radius:8px;font-size:15px;font-weight:700;line-height:22px;padding:8px 16px;cursor:pointer;margin:0 8px 0 0;font-family:inherit;"
-BTN_DARK = BTN + "background:#111;border:1px solid #111;color:#fff;"
-BTN_LINE = BTN + "background:#fff;border:1px solid #CBD5E1;color:#111;"
+BTN_DARK = BTN + "background:#fff;border:1px solid #111;color:#111;font-weight:700;"   # 실행 버튼 — 흰 바탕 · 1px #111 · 굵게 (이름은 Worker 조각 키 `dark` 와 맞춰 그대로)
+BTN_LINE = BTN + "background:#fff;border:1px solid #E2E8F0;color:#6B7280;font-weight:400;"   # 물러서기 버튼
 SEL = "font:inherit;font-size:15px;line-height:22px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#111;margin:0 8px 0 0;"
 
 # 제재 툴팁 — 서버(infra/board) 지금 동작 그대로. 서버가 바뀌면 같이 고친다

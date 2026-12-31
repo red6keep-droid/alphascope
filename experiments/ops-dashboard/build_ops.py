@@ -440,7 +440,7 @@ def safe(fn, *a):
 
 # ---------------------------------------------------------------- 판정 → 칸
 class Issues:
-    """손이 필요한 일(요약 탭 `내가 할 일`) · 영역별 상태."""
+    """손볼 것 · 지켜볼 것(`오늘` 화면) · 영역별 상태."""
 
     def __init__(self):
         self.todo = []          # (이름, 값HTML, 보조)
@@ -449,8 +449,9 @@ class Issues:
         self.watch = 0
         self.limits = []        # 리스크 탭 `한도 여유` — (이름, 쓴 비율, 값 문구, 보조)
 
-    def add(self, name, value_html, sub, need=True):
-        self.todo.append((name, value_html, sub))
+    def add(self, name, value_html, sub, need=True, go=None):
+        """go = (탭, 서브탭) — `오늘` 화면의 줄에서 그 자리로 가는 길."""
+        self.todo.append((name, value_html, sub, need, go))
         if need:
             self.need += 1
         else:
@@ -483,7 +484,7 @@ def screen_tab(now, I):
         rows.append(("row", name, val, f"기준 : {rule}"))
     if late:
         lead = f"{', '.join(late)}이 기준보다 늦습니다. 그 파일을 만드는 실행이 돌았는지 발행 탭에서 확인하세요."
-        I.add("독자 화면 늦음", warn(f"{len(late)}곳"), " · ".join(late))
+        I.add("독자 화면 늦음", warn(f"{len(late)}곳"), " · ".join(late), go=("시스템", "화면"))
         I.area["화면"] = (warn(), f"{len(late)}곳 늦음 · " + late[0])
     else:
         lead = "독자가 보는 홈 시세 · 뉴스 · 카드 재료가 모두 기준 시간 안에 바뀌었습니다."
@@ -509,7 +510,7 @@ def screen_tab(now, I):
             val = f'{V(f"{len(items)}개")} 중 ' + (V(f"{fresh_n}개") if fresh_n == len(items) else over(f"{fresh_n}개"))
             pages.append((f"{label} {kind} 페이지", val, f"최근 값 {newest[5:].replace('-', '.')} 기준 · 색인 {key}" if newest else "가격 날짜 없음"))
             if fresh_n < len(items):
-                I.add(f"{label} {kind} 페이지 지난 값", over(f"{len(items) - fresh_n}개"), f"{len(items)}개 중 최근 값 {fresh_n}개", need=False)
+                I.add(f"{label} {kind} 페이지 지난 값", over(f"{len(items) - fresh_n}개"), f"{len(items)}개 중 최근 값 {fresh_n}개", need=False, go=("시스템", "화면"))
     return (dk.h2("화면", tab="화면", line=False) + fresh
             + dk.sub_label("고정 페이지 최근 값", "종목 검색 색인(search/us.json · kr.json)의 가격 날짜로 셉니다. 정식 페이지가 있는 종목 · ETF 만.")
             + white_card(pages))
@@ -563,7 +564,7 @@ def run_rows(runs, recs_by_run, now, I):
     cm_fail = sum(r.get("conclusion") == "failure" for r in cm)
     rows.append(("댓글 답글", warn(f"실패 {cm_fail}") if cm_fail else ok("성공"), f"5분마다 · 오늘 {len(cm)}번"))
     for b in bad:
-        I.add(f"{b} 실행", warn("확인필요"), "발행 탭에서 실행 기록 확인")
+        I.add(f"{b} 실행", warn("확인필요"), "오늘 자동 실행에서 실행 기록 확인", go=("발행", "오늘"))
     I.area["발행"] = (warn() if bad else ok(), f"오늘 예정 {expected}개 중 {done}개 성공" + (f" · 문제 {len(bad)}개" if bad else ""))
     return [r[1:] if len(r) == 4 else r for r in rows]
 
@@ -622,7 +623,7 @@ def feeds_card(now, feeds, I):
             rows.append((name, ok(), sub))
     rows.sort(key=lambda r: 0 if ("실패" in r[1] or "늦음" in r[1]) else 1)
     if bad or late:
-        I.add("주기 자료", warn(f"{len(bad) + len(late)}곳"), " · ".join(bad + late), need=bool(bad))
+        I.add("주기 자료", warn(f"{len(bad) + len(late)}곳"), " · ".join(bad + late), need=bool(bad), go=("시스템", "수집"))
     state = f"{len(bad)}곳 실패" if bad else f"{len(late)}곳 늦음" if late else "제때" if feeds is not None else "읽지 못함"
     head = QC.question_card("주기 자료는 제때 받았나?", state, "neutral", "#111",
                             [("분기 · 연 · 주마다 받는 자료입니다. 받기 · 읽기가 실패하면 실패, 확인이 주기의 2배 넘게 없거나 새 자료 기한이 지나면 늦음.", "plain")]
@@ -652,7 +653,7 @@ def collect_tab(recs, I, feeds=None, now=None):
                      if names else "소스를 가리지 못한 실패 줄이 있습니다.")
         state = f"{len(srcs)}곳"
         I.area["수집"] = (warn(), f"{len(srcs)}곳 실패 줄 · {srcs[0][0]}")
-        I.add("수집 실패 줄", warn(f"{len(srcs)}곳"), " · ".join(n for n, _ in srcs[:3]), need=False)
+        I.add("수집 실패 줄", warn(f"{len(srcs)}곳"), " · ".join(n for n, _ in srcs[:3]), need=False, go=("시스템", "수집"))
     rows = [("row", n, over(f"{len(ls)}줄"), ls[0][:70]) for n, ls in srcs[:4]]
     head = QC.question_card("막힌 수집 소스가 있나?", state, "neutral", "#111", [(head_line, "plain")] + rows, opened=True)
     every = [(n, f"{len(ls)}줄", ls[0][:90]) for n, ls in srcs]
@@ -721,7 +722,7 @@ def ai_tab(now, recs2, I, busy=""):
     if hot:
         lead = f"{', '.join(hot)}이 하루 한도의 80%를 넘었습니다. 넘치면 사슬의 다음 모델로 내려갑니다(llm_chain)."
         I.area["AI 한도"] = (over(f"{len(hot)}개 80%"), " · ".join(hot))
-        I.add("AI 한도 80% 넘음", over(f"{len(hot)}개"), " · ".join(hot), need=False)
+        I.add("AI 한도 80% 넘음", over(f"{len(hot)}개"), " · ".join(hot), need=False, go=("시스템", "AI"))
     else:
         lead = "모든 모델이 하루 한도의 80% 아래입니다."
         I.area["AI 한도"] = (ok(), "모두 80% 아래")
@@ -735,7 +736,7 @@ def ai_tab(now, recs2, I, busy=""):
           ("검사 탈락", V(f"{events['검사 탈락']}번"), "답 검사에서 떨어져 다음 모델로"),
           ("사슬 전체 실패", over(f"{events['전부 실패']}번") if events["전부 실패"] else V("0번"), "모든 모델이 답하지 못함")]
     if events["전부 실패"]:
-        I.add("AI 사슬 전체 실패", over(f"{events['전부 실패']}번"), "AI 탭 → 예비전환")
+        I.add("AI 사슬 전체 실패", over(f"{events['전부 실패']}번"), "예비전환 줄", go=("시스템", "AI"))
     return (dk.h2("AI", tab="AI", line=False) + head
             + dk.sub_label("모델별") + dk.card_of(mrows, fold_at=2, noun="모델") + hour_chart
             + dk.sub_label("예비전환") + white_card(ev, fold_at=3, noun="항목") + busy)
@@ -764,7 +765,7 @@ def record_tab(now, heads, I):
                 rows.append((name, ok() if hrs else idle("정기 없음"), f"{br} · {ago(t, now)}"))
         rows.sort(key=lambda r: 0 if "늦음" in r[1] or "없음" in r[1] and "정기" not in r[1] else 1)
     if late:
-        I.add("기록 브랜치 늦음", warn(f"{len(late)}곳"), " · ".join(late))
+        I.add("기록 브랜치 늦음", warn(f"{len(late)}곳"), " · ".join(late), go=("시스템", "기록"))
     I.area["기록"] = ((warn(), f"{len(late)}곳 늦음") if late else (ok(), f"상태 브랜치 {len(rows)}개 기준 안")) if heads is not None else (warn("읽지 못함"), "상태 저장소")
     size, err = safe(gh_pages_size)
     if size:
@@ -836,7 +837,7 @@ def forecast_tab(now, I):
                           (V(f"{len(live)}건"), "진행 중 · 끝난 " + " · ".join(f"{'미국' if k == 'us' else '한국'} {v}" for k, v in done.items())))
     stall_rows = [(x.get("title", ""), warn("판정 멈춤"), x.get("why", "")[:80]) for x in stalled]
     if stalled:   # 요약 탭 `지금 문제` 에도
-        I.add("증시 전망 판정 멈춤", warn(f"{len(stalled)}건"), " · ".join(x.get("title", "") for x in stalled)[:80])
+        I.add("증시 전망 판정 멈춤", warn(f"{len(stalled)}건"), " · ".join(x.get("title", "") for x in stalled)[:80], go=("발행", "전망"))
     head = QC.question_card("진행 중인 전망은?", f"{len(live)}건", "neutral", "#111",
                             [(f"공개된 전망 {len(live)}건이 진행 중입니다. 판정이 2거래일 넘게 안 쌓이거나 사건 뒤 결과 칸이 비면 아래 `판정 멈춤` 에 올라옵니다.", "plain")]
                             + [("row", mk, f"{n}건", " · ".join(t for t, m, _ in rows if m == mk)[:60])
@@ -870,7 +871,6 @@ def kv_memos():
             except ValueError:
                 pass
     return {"items": out}
-MEMO_TAB_URL = "/#tab-%EB%A9%94%EB%AA%A8"   # #tab-메모
 OPEN_STATES = ("열림", "확인 중", "보류")
 
 
@@ -913,7 +913,7 @@ def risk_tab(now, I, fails, kv_writes):
                 frows.append((name, warn(f"{len(ts)}번"), when + (f" · 그 뒤 {len(after)}번" if after else " · 마지막 실행이 실패")))
         frows = (frows or [("되풀이 실패", ok("없음"), "최근 7일 2번 넘게 실패하고 아직 풀리지 않은 실행 없음")]) + calm
     for n in rep:
-        I.add(f"{n} 되풀이 실패", warn("리스크"), "리스크 탭 → 되풀이 실패", need=False)
+        I.add(f"{n} 되풀이 실패", warn("리스크"), "최근 7일 2번 넘게 실패", need=False, go=("시스템", "한도"))
     bits = ([f"한도 80% 넘음 {len(hot)}곳"] if hot else []) + ([f"되풀이 실패 {len(rep)}곳"] if rep else [])
     I.area["리스크"] = (warn(f"{len(hot) + len(rep)}곳"), " · ".join(bits)) if bits else (ok(), "한도 여유 · 되풀이 실패 없음")
     lead = ("곧 문제가 될 곳입니다. " + " · ".join(bits) + ".") if bits else "한도는 모두 80% 아래이고, 최근 7일 되풀이해 실패한 실행이 없습니다."
@@ -924,14 +924,13 @@ def risk_tab(now, I, fails, kv_writes):
             + white_card(lrows or [("한도", warn("읽지 못함"), "")], fold_at=5, noun="한도")
             + dk.sub_label("되풀이 실패", "최근 7일 같은 정기 실행이 2번 넘게 실패. 한 번은 우연, 되풀이는 원인이 남아 있다는 뜻. 마지막 실패 뒤 2번 넘게 연이어 정상이면 회색 `그 뒤 정상`.")
             + white_card(frows, fold_at=5, noun="실행")
-            + dk.sub_label("적어 둔 리스크", "메모 탭에서 종류를 `리스크` 로 쓴 것 가운데 해결되지 않은 것.")
+            + dk.sub_label("적어 둔 리스크", "관리 탭 메모에서 종류를 `리스크` 로 쓴 것 가운데 해결되지 않은 것.")
             + "<!--RISK_MEMOS-->")
 
 
 FIELD = ("display:block;box-sizing:border-box;width:100%;margin:0 0 8px;padding:12px;border:1px solid #E2E8F0;border-radius:8px;"
          "background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;")
-BUTTON = ("display:inline-block;background:#111;border:1px solid #111;color:#fff;border-radius:8px;font-size:16px;font-weight:700;"
-          "line-height:24px;padding:10px 32px;cursor:pointer;")
+BUTTON = f"display:inline-block;{dk.BTN_GO}font-size:16px;line-height:24px;padding:10px 32px;"   # 실행 버튼 — 흰 바탕 · 1px #111 · 굵게
 
 
 def memo_tab(memos):
@@ -953,7 +952,7 @@ def memo_tab(memos):
     return (dk.h2("메모", tab="메모")
             + M.p(lead)
             + dk.sub_label("새 메모") + new_form
-            + dk.sub_label("메모 목록", "열린 것 먼저. 아래 줄 = 쓴 때 · 종류 · 답과 상태가 바뀐 이력.")
+            + dk.sub_label("메모 목록") + _fresh("열린 것 먼저. 아래 줄 = 쓴 때 · 종류 · 답과 상태가 바뀐 이력.")
             + "<!--MEMO_LIST-->"
             + dk.sub_label("답 · 상태 바꾸기") + note_form
             + "<!--MEMO_TPL_SLOT-->"), n_open
@@ -971,17 +970,109 @@ def memo_templates():
     return "<!--MEMO_TPL " + json.dumps(t, ensure_ascii=False) + " MEMO_TPL-->"
 
 
-def summary_tab(now, I):
-    order = ["발행 시간", "리스크", "화면", "수집", "AI 한도", "발행", "기록", "증시 전망", "댓글", "회원", "메모"]   # 발행 시간 = 독자와의 약속, 맨 위
-    lead = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{now.month}월 {now.day}일 {now:%H:%M} 기준으로 손이 필요한 곳 '
-            f'{V(f"{I.need}곳")}, 지켜볼 곳 {V(f"{I.watch}곳")}이 있습니다.</p>')
-    status = white_card([(a if a != "화면" else "독자 화면", *I.area.get(a, (idle("자료 없음"), ""))) for a in order])
-    todo = I.todo or [("할 일", ok("없음"), "모든 칸이 기준 안")]
-    return (dk.cards(lead + M.head_row() + status)
-            + dk.h2("요약", tab="요약")
-            + dk.sub_label("내가 할 일") + white_card(todo, fold_at=3, noun="할 일")
-            + dk.guide("자료", "운영 기록(Cloudflare KV) · GitHub 실행 목록 · gh-pages 파일 · Blogger 피드 · 상태 저장소 브랜치. "
-                       "한 시간마다 새로 만듭니다. 날짜별 실행 상세는 아래 `날짜별 실행`."))
+# ---------------------------------------------------------------- 오늘 화면 · 탭 다시 묶기
+# 1단 탭 = 운영자가 들어오는 까닭 차례(오늘 → 발행 → 시스템 → 회원 → 관리). 옛 탭은 그 안의 서브탭이 된다.
+# 서브탭은 테마가 패널 바로 아래 소제목(data-sub) 셋 이상으로 만든다 — 그래서 옛 탭 안의 소제목은 data-sub 를 떼어 그냥 소제목으로 둔다(_flat).
+# 서브탭 이름은 소제목 글자 전체라 툴팁을 달지 않는다.
+GROUPS = [("발행", ["발행 시간", "발행", "증시 전망"]), ("시스템", ["화면", "수집", "AI 한도", "리스크", "기록"])]
+AREA_GO = {"발행 시간": ("발행", ""), "발행": ("발행", "오늘"), "증시 전망": ("발행", "전망"), "화면": ("시스템", "화면"), "수집": ("시스템", "수집"),
+           "AI 한도": ("시스템", "AI"), "리스크": ("시스템", "한도"), "기록": ("시스템", "기록")}
+_WARN_SIG = warn("\x00").split("\x00")[0]   # 주황 라벨의 앞머리 — 영역 값이 `확인필요` 계열인지 가린다
+
+
+def go_link(tab, sub=""):
+    """그 탭 · 서브탭으로 가는 글자 링크 — 누르면 shell() 의 짧은 스크립트가 탭을 고른다(주소는 스크립트가 없을 때의 길)."""
+    label = f"{tab} → {sub}" if sub else tab
+    return (f'<a href="#tab-{requests.utils.quote(tab)}" data-go="{esc(tab)}|{esc(sub)}" '
+            f'style="color:#111;font-weight:700;text-decoration:underline;white-space:nowrap;">{esc(label)}</a>')
+
+
+def _title(t, tip=None):
+    """탭 안 소제목 — 서브탭이 되지 않는다."""
+    return dk.sub_label(t, tip).replace(' data-sub="1"', "", 1)
+
+
+def _cut_h2(html):
+    return re.sub(r"^\s*<h2 data-tab=.*?</h2>", "", html, count=1, flags=re.S)
+
+
+def _flat(html):
+    return _cut_h2(html).replace(' data-sub="1"', "")
+
+
+def _split_subs(html):
+    """옛 탭 하나 → (첫 소제목 앞 머리, [소제목부터 다음 소제목 앞까지 …]). 조각 안 소제목은 data-sub 를 뗀다."""
+    html = _cut_h2(html)
+    cuts = [m.start() for m in re.finditer(r'<div data-sub="1"', html)]
+    if not cuts:
+        return html, []
+    segs = [html[a:b].replace(' data-sub="1"', "", 1) for a, b in zip(cuts, cuts[1:] + [len(html)])]
+    return html[:cuts[0]], segs
+
+
+def _fresh(text):
+    return f'<p style="margin:0 0 12px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">{dk.INFO_ICON}{esc(text)}</p>'
+
+
+def today_tab(now, todo, area):
+    """`오늘` — 지금 손볼 것이 있나? todo = [(이름, 값HTML, 보조, need, go)], area = {영역: (값HTML, 보조)}."""
+    def row(name, v, sub, go):
+        return (name, v, sub + (" · " if sub else "") + go_link(*go) if go else sub)
+    need = [row(n, v, s, go) for n, v, s, nd, go in todo if nd]
+    watch = [row(n, v, s, go) for n, v, s, nd, go in todo if not nd]
+    lead = (f'<p data-seo-lead="1" style="{dk.SEO_LEAD}">{now.month}월 {now.day}일 {now:%H:%M} 기준으로 손볼 것 '
+            f'{V(f"{len(need)}개")}, 지켜볼 것 {V(f"{len(watch)}개")}이 있습니다.</p>')
+    head = (f'<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;padding-left:{dk.ALIGN_PX}px;">'
+            f'{dk.solid_icon("pulse", M.OPS_COLOR)}'
+            f'<span style="font-size:{dk.H2_SIZE};line-height:{dk.LH_H2};font-weight:700;color:#111;">지금 손볼 것은?</span></div>')
+    need_card = white_card(need or [("손볼 것", ok("없음"), "모든 칸이 기준 안")], fold_at=5, noun="손볼 것")
+    rows = []
+    for g, names in GROUPS:
+        bad = [a for a in names if _WARN_SIG in area.get(a, ("", ""))[0] or dk.WARN in area.get(a, ("", ""))[0]]
+        rows.append((g, warn(f"{len(bad)}곳") if bad else ok(),
+                     (" · ".join(f"{a} {area[a][1]}" for a in bad) if bad else " · ".join(names) + " 모두 기준 안") + " · " + go_link(g)))
+    rows.append(("신고 · 가린 글", *[x + (" · " + go_link("회원", "신고") if i else "") for i, x in enumerate(area.get("댓글", (idle("자료 없음"), "")))]))
+    rows.append(("회원", *[x + (" · " + go_link("회원", "회원") if i else "") for i, x in enumerate(area.get("회원", (idle("자료 없음"), "")))]))
+    rows.append(("메모", *[x + (" · " + go_link("관리") if i else "") for i, x in enumerate(area.get("메모", (idle("자료 없음"), "")))]))
+    detail = white_card([(a if a != "화면" else "독자 화면", area.get(a, (idle("자료 없음"), ""))[0],
+                          area.get(a, ("", ""))[1] + " · " + go_link(*AREA_GO[a])) for _, names in GROUPS for a in names])
+    return (dk.cards(lead + head + need_card)
+            + dk.h2("오늘", tab="오늘", line=False)
+            + (_title("지켜볼 것", "아직 문제는 아니지만 이어지면 손봐야 하는 것 — 한도 80% · 한 번 실패 · 지난 값.") + white_card(watch, fold_at=5, noun="지켜볼 것") if watch else "")
+            + _title("영역") + white_card(rows)
+            + dk.fold("영역별 자세히 보기", detail)
+            + dk.guide("자료", "운영 기록(Cloudflare KV) · GitHub 실행 목록 · gh-pages 파일 · Blogger 피드 · 상태 저장소 브랜치를 한 시간마다 읽어 만듭니다. "
+                       "신고 · 가린 글 · 회원 · 메모는 화면을 열 때마다 새로 읽습니다."))
+
+
+def regroup(now, today, parts):
+    """옛 탭 조각(parts = {옛 탭 이름: h2 로 시작하는 HTML}) → 새 1단 탭 다섯.
+    발행 = 오늘 · 미국 · 한국 · 누적 · 전망 / 시스템 = 화면 · 수집 · AI · 한도 · 기록 / 회원 = 신고 · 가린 글 · 회원 / 관리 = 메모."""
+    hourly = _fresh(f"{now:%H:%M} 기준 · 한 시간마다 새로 만듭니다")
+    live = _fresh("화면을 열 때마다 새로 읽습니다")
+    ot_head, ot_subs = _split_subs(parts["발행 시간"])   # 머리 = `기준 시각에 나갔나?` + 시장별 오늘 상태, 조각 = 미국 · 한국 · 누적
+    publish = (dk.h2("발행", tab="발행", line=False) + hourly + ot_head
+               + dk.sub_label("오늘") + _flat(parts["발행"])
+               + f'<p style="margin:12px 0 0;"><a href="/runs" style="display:inline-block;{dk.BTN_BACK}font-size:15px;line-height:22px;padding:8px 14px;text-decoration:none;">날짜별 실행 보기</a></p>'
+               + "".join(x.replace("<div ", '<div data-sub="1" ', 1) for x in ot_subs)
+               + dk.sub_label("전망") + _flat(parts["전망"]))
+    system = (dk.h2("시스템", tab="시스템", line=False) + hourly
+              + "".join(dk.sub_label(n) + _flat(parts[k]) for n, k in (("화면", "화면"), ("수집", "수집"), ("AI", "AI"), ("한도", "리스크"), ("기록", "기록"))))
+    b_head, b_subs = _split_subs(parts["댓글"])   # 조각 = 가려진 글 · 확인할 신고 (+ 맨 끝 카드 조각 자리)
+    people = (dk.h2("회원", tab="회원", line=False) + live
+              + dk.sub_label("신고") + b_head + (b_subs[1] if len(b_subs) > 1 else "")
+              + dk.sub_label("가린 글") + (b_subs[0] if b_subs else "")
+              + dk.sub_label("회원") + _flat(parts["회원"]))
+    manage = dk.h2("관리", tab="관리", line=False) + live + _cut_h2(parts["메모"])
+    return today + publish + system + people + manage
+
+
+OPS_JS = """(function(){
+  function pick(cls,name){var b=[].slice.call(document.querySelectorAll(cls)).filter(function(x){return (cls==='.rt-tab'||x.offsetParent!==null)&&x.textContent.replace(/\\(.*\\)$/,'').trim()===name;})[0];if(b)b.click();return !!b;}
+  function go(tab,sub){if(tab)pick('.rt-tab',tab);if(sub)setTimeout(function(){pick('.rt-subtab',sub);},0);window.scrollTo(0,0);}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-go]');if(!a)return;e.preventDefault();var p=a.getAttribute('data-go').split('|');go(p[0],p[1]);});
+  window.addEventListener('load',function(){var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);},0);});
+})();"""   # `오늘` 줄의 가는 곳 링크 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 짧은 코드(테마는 서브탭을 주소에 남기지 않는다)
 
 
 def shell(body, now, title="운영 현황"):
@@ -990,8 +1081,8 @@ def shell(body, now, title="운영 현황"):
     css = re.search(r"<b:skin version='1.0'><!\[CDATA\[(.*?)\]\]></b:skin>", idx, re.S).group(1)
     js = re.findall(r"//<!\[CDATA\[(.*?)//\]\]>", idx, re.S)   # 테마 스크립트 전부 — 본체 · 검색(검색 버튼 자리) · PC 배치(오른쪽 메뉴 · 본문 글자, 12-23)
     foot = (f'<p style="margin:24px 0 0;font-size:14px;line-height:20px;color:#6B7280;">{now.month}.{now.day} {now:%H:%M} 만듦 · '
-            + ('<a href="/">운영 현황</a>' if title != "운영 현황" else '<a href="/ontime">발행 시간</a>')
-            + ' · <a href="/runs">날짜별 실행</a> · <a href="/logout">로그아웃</a></p>')
+            + ('<a href="/">운영 현황</a>' if title != "운영 현황" else '<a href="/ontime">발행 시간 한 장으로</a>')
+            + ' · <a href="/logout">로그아웃</a></p>')
     # 머리 줄 · 전체 메뉴 = 블로그와 같은 것(12-23) — PC 에서 위 로고 줄 · 오른쪽 메뉴 · 본문 외곽선 없음이 다른 글 화면과 같게. 운영 주소(ops)라 블로그 링크는 절대 주소로
     head = re.search(r"<header class='navbar'>.*?</header>", idx, re.S).group(0)
     head = re.sub(r"<b:comment>.*?</b:comment>", "", head, flags=re.S)
@@ -1005,7 +1096,7 @@ def shell(body, now, title="운영 현황"):
             '<style>.title-share{display:none!important}</style></head>'   # 공유 버튼 없음 — 관리자 화면은 공유할 곳이 아니다
             f'<body class="item-view no-dashboard pc-menu-right">{head}<main class="main-content"><div class="post-shell"><article class="post-outer-container"><div class="post">'
             f'<h3 class="post-title">{title}</h3><div class="post-body entry-content">{body}{foot}</div></div></article></div></main>'
-            + ''.join(f'<script>{x}</script>' for x in js) + '</body></html>')
+            + ''.join(f'<script>{x}</script>' for x in js) + f'<script>{OPS_JS}</script></body></html>')
 
 
 def main():
@@ -1033,9 +1124,9 @@ def main():
     got, err = safe(ontime.build, now, why_cache, recs2)   # 운영 기록 = 소리 없이 멈춘 스크립트 원인
     if got:
         ontime_body, ontime_tab, (ot_val, ot_sub, ot_today), why_cache = got   # 탭 = 운영 현황 안 `발행 시간`(요약 다음), 단독 페이지 /ontime 도 그대로
-        I.area["발행 시간"] = (ot_val, ot_sub + " · `발행 시간` 탭")
+        I.area["발행 시간"] = (ot_val, ot_sub)
         for n, v, _, _ in ot_today:
-            I.add(f"{n} 기준 시각", v, "`발행 시간` 탭에서 원인 확인")   # 알림은 보내지 않는다 — 모든 건 페이지에서
+            I.add(f"{n} 기준 시각", v, "늦은 원인은 시장 서브탭 `원인`", go=("발행", ""))   # 알림은 보내지 않는다 — 모든 건 페이지에서
         ontime_page = shell(dk.align_titles(dk.WRAP_OPEN + ontime_body + dk.WRAP_CLOSE), now, title="발행 시간")
     else:
         I.area["발행 시간"] = (warn("읽지 못함"), err[:60])
@@ -1069,7 +1160,7 @@ def main():
     risk = risk_tab(now, I, fails, kv_writes)
     memos = (safe(kv_memos)[0] or {}) if kv_conf() else None
     memo, n_open = memo_tab(memos)
-    I.area["메모"] = ((warn(f"열림 {n_open}개"), "메모 탭 — Claude 가 점검할 것") if n_open else (ok("없음"), "열린 메모 없음")) if memos is not None \
+    I.area["메모"] = ((warn(f"열림 {n_open}개"), "Claude 가 점검할 것") if n_open else (ok("없음"), "열린 메모 없음")) if memos is not None \
         else (idle("자료 없음"), "운영 화면(Worker)에서 봄")
     # 댓글 = 가려진 글 · 확인할 신고 — 숫자 · 목록은 Worker 가 페이지를 보낼 때 새 댓글 서버에서 바로 읽어 채운다(__BOARD_V__ · __BOARD_S__ · <!--BOARD_*-->)
     I.area["댓글"] = ("__BOARD_V__", "__BOARD_S__")
@@ -1077,7 +1168,8 @@ def main():
     # 회원 = 요약 숫자 · 조치가 필요한 회원 · 회원 한 명 — 댓글과 같이 Worker 가 열 때 댓글 서버에서 바로 읽어 채운다(__MEM_* · <!--MEMBERS_*-->)
     I.area["회원"] = ("__MEM_V__", "__MEM_S__")
     members = MM.members_tab_tpl() + "<!--MEMBERS_TPL_SLOT-->"
-    body = summary_tab(now, I) + ontime_tab + risk + screen + publish + collect + ai + record + forecast + board + members + memo
+    body = regroup(now, today_tab(now, I.todo, I.area), {"발행 시간": ontime_tab, "리스크": risk, "화면": screen, "발행": publish, "수집": collect, "AI": ai,
+                                                         "기록": record, "전망": forecast, "댓글": board, "회원": members, "메모": memo})
     body = dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE)
     html = dk.fix_colons(body) if hasattr(dk, "fix_colons") else body
     page = shell(html, now).replace("<!--MEMO_TPL_SLOT-->", memo_templates()).replace("<!--BOARD_TPL_SLOT-->", MB.board_tpl()).replace("<!--MEMBERS_TPL_SLOT-->", MM.members_tpl())   # 글자 다듬기(fix_colons) 뒤에 — 조각이 바뀌지 않게

@@ -435,7 +435,7 @@ const MEMO_PREFIX = "memo:item:";
 const MEMO_MAX = 4000;
 const MEMO_STATES = ["열림", "확인 중", "보류", "해결"];
 const MEMO_OPEN = new Set(["열림", "확인 중", "보류"]);
-const MEMO_TAB = "/#tab-%EB%A9%94%EB%AA%A8";
+const MEMO_TAB = "/#tab-%EA%B4%80%EB%A6%AC";   // #tab-관리 (메모는 관리 탭 안)
 
 const newMemoId = () => new Date().toISOString().replace(/\D/g, "").slice(0, 17) + Math.random().toString(16).slice(2, 6);
 
@@ -531,7 +531,7 @@ async function memoPost(req, url, env, session) {
 // 버튼 = POST /board — 같은 주소에서 온 양식만, 운영 키로 댓글 서버를 대신 부른 뒤 댓글 탭으로 돌아간다.
 const BOARD_API = "https://api.newfact.app";
 const BLOG = "https://www.newfact.app";
-const BOARD_TAB = "/#tab-%EB%8C%93%EA%B8%80";   // #tab-댓글
+const BOARD_TAB = "/#tab-%ED%9A%8C%EC%9B%90";   // #tab-회원 (신고 · 가린 글은 회원 탭 안)
 const BOARD_ID = /^[a-z0-9]{8,24}(-[a-z0-9]{8,9})?$/;   // 댓글 번호 또는 전망 번호(회원 번호-받은 시각)
 const BOARD_DAY = /^(market-kr|market-us|kr-report)-(\d{4})-(\d{2})-(\d{2})$/;   // = board.js DAY_RE
 
@@ -616,7 +616,7 @@ async function fillBoard(dash, env) {
     boardForm("hide", { item: x.item }, "가리기", t.dark) + boardForm("dismiss", { item: x.item }, "문제없음", t.line))).join("")
     : `<p style="${t.small}">확인할 신고가 없습니다.</p>`;
   const v = H.length ? pill("warn", `가려진 글 ${H.length}개`) : R.length ? pill("warn", `확인할 신고 ${R.length}개`) : pill("ok", "없음");
-  const s = H.length || R.length ? `가려진 글 ${H.length}개 · 확인할 신고 ${R.length}개 · 댓글 탭` : "가려진 글 · 확인할 신고 없음";
+  const s = H.length || R.length ? `가려진 글 ${H.length}개 · 확인할 신고 ${R.length}개` : "가려진 글 · 확인할 신고 없음";
   return put(dash.replace(m[0], () => ""), [["<!--BOARD_HIDDEN-->", hiddenHtml], ["<!--BOARD_REPORTS-->", reportHtml],
     ["__BH_N__", String(H.length)], ["__BR_N__", String(R.length)], ["__BOARD_V__", v], ["__BOARD_S__", s]]);
 }
@@ -727,7 +727,7 @@ async function fillMembers(dash, env, url) {
   const v = N.length ? pill("warn", `조치가 필요한 회원 ${N.length}명`) : pill("ok", "없음");
   return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", stats], ["__MN_N__", String(N.length)],
     ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml], ["<!--MEMBERS_ALL-->", allHtml],
-    ["__MEM_V__", v], ["__MEM_S__", `전체 ${list.total}명 · 오늘 가입 ${list.joined_today}명 · 회원 탭`]]);
+    ["__MEM_V__", v], ["__MEM_S__", `전체 ${list.total}명 · 오늘 가입 ${list.joined_today}명`]]);
 }
 
 function sameSiteForm(req, url) {
