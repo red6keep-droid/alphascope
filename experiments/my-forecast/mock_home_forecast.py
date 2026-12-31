@@ -2,7 +2,7 @@
 
     .venv/bin/python experiments/my-forecast/mock_home_forecast.py      # output/mock_home_forecast.html
 
-- 카드 = 왼쪽 전망 제목 · 투자자 · 기간, 오른쪽 반원 그래프 안에 `▲5%`, 아래 `이상 상승`(12-31 사용자 확정). 반원 = 상승이면 오른쪽 반, 하락이면 왼쪽 반이 진함.
+- 카드 = 왼쪽 전망 제목 · 투자자 · 기간, 오른쪽 반원 그래프 안에 `▲5%`, 아래 `상승예상`(12-31 사용자 확정). 반원 = 상승이면 오른쪽 반, 하락이면 왼쪽 반이 진함.
 - 전망 = 전망 페이지가 읽는 new.json 의 가상 투자자 전망 가운데 한국 종목(지금 값). 하락 모양은 견본(char_samples.json)이고 화면에 견본이라고 적는다.
 - 넘기기 = 테마 원본(alphaflow-home.html)의 ibRoll 을 그대로 가져다 씀. AI 0 · 블로그 쓰기 0.
 """
@@ -41,8 +41,8 @@ CSS = f"""<style>
 .hf-art svg.arc {{ position: absolute; left: 0; top: 0; width: 100px; height: 52px; }}
 .hf-val {{ position: absolute; left: 53px; top: 18px; transform: translateX(-50%); display: flex; align-items: baseline; font-size: 23px; line-height: 28px; font-weight: 800; white-space: nowrap; }}
 .hf-val.is-two {{ font-size: 21px; }}   /* 두 자리(10% 이상) */
-.hf-val svg {{ display: block; width: 12px; height: 11px; margin-right: 3px; position: relative; top: -3px; }}   /* 삼각형 높이 = 숫자 높이(한 자리 17 · 두 자리 15)의 65%, 위로 3 = 숫자와 위아래 가운데 */
-.hf-val.is-two svg {{ width: 11px; height: 10px; }}
+.hf-val svg {{ display: block; width: 11px; height: 10px; margin-right: 3px; position: relative; top: -3px; }}   /* 삼각형 높이 = 한 자리 10 · 두 자리 9. 위로 3 = 한 자리 숫자와 위아래 가운데, 두 자리는 그보다 2 아래 */
+.hf-val.is-two svg {{ width: 10px; height: 9px; top: -1px; }}
 .hf-val i {{ font-style: normal; font-size: 14px; }}
 .hf-dir {{ position: absolute; left: 53px; top: 46px; transform: translateX(-50%); font-size: 11px; line-height: 17px; font-weight: 400; white-space: nowrap; }}
 </style>"""
@@ -59,7 +59,7 @@ def art(f):
     half = "M53 6a44 44 0 0 1 44 44" if f["up"] else "M9 50a44 44 0 0 1 44-44"
     tri = "M6.5 1 12 11H1z" if f["up"] else "M1 1h11L6.5 11z"   # 같은 색 선 2(둥근 이음)를 둘러 모서리 1 둥글게, 바깥 크기는 그대로
     return (f'<svg class="arc" viewBox="0 3 100 52" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M9 50a44 44 0 0 1 88 0" stroke-opacity=".2"/><path d="{half}"/></g></svg>'
-            f'<span class="hf-val{" is-two" if f["pct"] >= 10 else ""}"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="{tri}" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>{f["pct"]}<i>%</i></span><span class="hf-dir">이상 {"상승" if f["up"] else "하락"}</span>')
+            f'<span class="hf-val{" is-two" if f["pct"] >= 10 else ""}"><svg viewBox="0 0 13 12" aria-hidden="true"><path d="{tri}" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>{f["pct"]}<i>%</i></span><span class="hf-dir">{"상승" if f["up"] else "하락"}예상</span>')
 
 
 def load(k):
