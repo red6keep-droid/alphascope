@@ -99,6 +99,22 @@ window.NFKit = function (K) {
     var h = document.querySelector('.pr-sticky'), g = h && h.querySelector('.nav-toggle'); if (!h) return null;
     if (g && g.parentNode) g.parentNode.insertBefore(el, g); else (h.querySelector('.post-title-meta') || h).appendChild(el); return el;
   };
+  X.share = function (on) {   /* 제목 줄 공유 버튼 켜고 끄기 — 본문의 숨김 표시(data-no-share)와 이미 그린 버튼을 함께 바꾼다. 댓글은 같은 칸의 data-nf-board-off 가 따로 끈다 */
+    var m = document.querySelector('.post-body [data-nf-board-off]'), b = document.querySelector('.title-share');
+    if (m) { if (on) m.removeAttribute('data-no-share'); else m.setAttribute('data-no-share', '1'); } if (b) b.style.display = on ? '' : 'none';
+  };
+  X.shareUrl = function (q) {   /* 공유 주소에 화면 나눔(?v=me)을 붙인다 — 테마가 글 끝에서 대표 주소를 읽어 가므로 그때까지만 바꾸고 되돌린다(검색용 대표 주소는 그대로) */
+    var c = document.querySelector('link[rel="canonical"]'), u = c && c.href; if (!c) return;
+    var to = u.split('?')[0] + '?' + q; c.href = to;
+    window.addEventListener('load', function () {
+      c.href = u;
+      [].forEach.call(document.querySelectorAll('.sharing-platform-button[data-url]'), function (b) {   // 링크 복사 · X · 페이스북 = 블로거 위젯에 적힌 주소를 쓴다
+        b.setAttribute('data-url', to); var e = encodeURIComponent(to);
+        if (/element-twitter/.test(b.className)) b.setAttribute('data-href', 'https://twitter.com/intent/tweet?url=' + e + '&text=' + encodeURIComponent(document.title));
+        if (/element-facebook/.test(b.className)) b.setAttribute('data-href', 'https://www.facebook.com/sharer/sharer.php?u=' + e);
+      });
+    });
+  };
   X.textBtn = function (t) {   /* 제목 줄 글자 버튼 — 메뉴 버튼과 같은 테두리 · 높이 */
     var o = document.createElement('button'); o.type = 'button'; o.className = 'pr-back'; o.textContent = t;
     o.style.cssText = 'width:auto;padding:0 12px;font:inherit;font-size:14px;line-height:20px;font-weight:700;letter-spacing:0;white-space:nowrap;'; return o;

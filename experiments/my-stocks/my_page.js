@@ -110,7 +110,8 @@
     return lead + tab('보유종목', 'my-hold', H.h.length ? null : K.hero) + '<div id="as-lists"></div><span class="sl-title-day" hidden></span>' + tab('관심종목', 'sl-watch') + (FAV ? tab('관심투자자', 'my-fav', '') : '') +   // 탭 차례 = 보유종목 · 관심종목 · 관심투자자 · 투자분석 · 내가 쓴 글
       (H.log.filter(function (x) { return x.k === 'buy' || x.k === 'sell'; }).length >= 3 ? tab('투자분석', 'my-report') : '') + tab('내가 쓴 글', 'my-posts');   // 투자분석 탭 = 추가 매수 · 매도를 합쳐 3번 이상 적은 뒤에만(12-27 사용자: 조건이 안 되면 탭을 보이지 않는다)
   }
-  R.innerHTML = skeleton();
+  function first() { return !V && !H.h.length && !H.log.length; }   // 보유 종목을 적기 전 첫 화면 — 이때만 공유 버튼을 둔다
+  R.innerHTML = skeleton(); X.share(first());
   if (FAV && !V) { FAV.hold = K; FAV.changed = function () { pane(); }; FAV.list($('#my-fav')); FAV.prime().then(function () { pane(); }); }   // 담아 둔 사람의 거래를 받은 뒤 종 · 알림 칸을 다시 그린다
 
   /* ───────── 종목 줄 · 알림 ───────── */
@@ -120,8 +121,8 @@
   /* ───────── 보유 종목 탭 그리기 ───────── */
   var CT = '';
   function hold() {
-    var b = $('#my-hold'); if (!b) return; HD.home();
-    if (!H.h.length && !H.log.length) { if (!$('[data-my-hero]', b)) b.innerHTML = K.hero; return; }
+    var b = $('#my-hold'); if (!b) return; HD.home(); X.share(first());
+    if (first()) { if (!$('[data-my-hero]', b)) b.innerHTML = K.hero; return; }
     if (mkts().some(function (m) { return !L[m]; })) { b.innerHTML = fail ? X.retry('종가를 불러오지 못했습니다') : WAIT; return; }
     var T = order().filter(function (m) { return H.h.some(function (x) { return x.m === m; }); }).map(function (m) { return [m, m === 'us' ? '미국' : '한국']; }).concat([['flow', '자산'], ['trade', '거래'], ['profit', '손익']]);
     if (!T.some(function (t) { return t[0] === CT; })) CT = T[0][0];

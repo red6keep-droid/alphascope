@@ -295,8 +295,9 @@
   function gauge(g, s, top) { var r = [[0, 10], [10, 30]][g]; return r ? '<div style="margin:' + (top || 0) + 'px 0 ' + (top ? 0 : 8) + 'px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px 29px 18px;">' + fill(K.gauge[g], { P: ((s - r[0]) / (r[1] - r[0]) * 100).toFixed(1), S: s }) + '</div>' : ''; }   // 점수로 오르는 두 단계까지만
   function score(done) { return done.reduce(function (a, f) { return a + (f.res.pts || 0); }, 0); }
   function recordView(pid, me) {
-    R.innerHTML = '<span data-no-share="1" hidden></span>' + head(me ? '내 전망' : '시나리오 기록', url(), ALL) + wait();
-    var empty = function () { put(me ? K.intro : K.none.who); };   // 내 기록 = 처음 온 사람 소개 화면
+    if (me) X.shareUrl('me=1');
+    R.innerHTML = '<span data-no-share="1" data-nf-board-off hidden></span>' + head(me ? '내 전망' : '시나리오 기록', url(), ALL) + wait();
+    var empty = function () { put(me ? K.intro : K.none.who); if (me) X.share(true); };   // 내 기록 = 처음 온 사람 소개 화면
     (me ? mine().then(function (r) { return r && (r.pid || (fresh()[0] || {}).pid); }) : Promise.resolve(pid)).then(function (p) {
       if (!p) return empty();
       return Promise.all([data('m/' + p + '.json'), mark()]).then(function (a) {
@@ -352,7 +353,7 @@
 
   // ---------------------------------------------------------------- 전망 글쓰기 — 상승이가 묻고 내 프로필 캐릭터가 답하는 대화
   function writeView() {
-    R.innerHTML = '<span data-no-share="1" hidden></span>' + head('내가 생각한 전망 글쓰기', url(), ALL) + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
+    R.innerHTML = '<span data-no-share="1" data-nf-board-off hidden></span>' + head('내가 생각한 전망 글쓰기', url(), ALL) + '<div class="mf-w mfx"><div class="mfx-chat"></div></div>';
     var CH = $('.mfx-chat', R), S, EDIT = '', busy = false, TB = {}, WH = {}, MINE = [], LEFT = null, FACE = '', DONE = 0, SIG = [], RUN = 0, STILL = W.matchMedia && W.matchMedia('(prefers-reduced-motion:reduce)').matches, TA = D.createElement('textarea');
     TA.placeholder = '왜 그렇게 될 것 같은지 이야기를 적어 주세요'; TA.maxLength = 2000; TA.addEventListener('input', function () { S.txt = TA.value; grow(); });
     function grow() { TA.style.height = 'auto'; TA.style.height = Math.min(TA.scrollHeight + 2, 260) + 'px'; }

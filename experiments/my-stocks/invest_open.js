@@ -179,6 +179,8 @@
   window.addEventListener('load', function () { D.documentElement.classList.add('inv-ready'); });   // 탭이 만들어지지 않아도 숨긴 칸(WHO_CSS)을 푼다
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
   R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:100vh;margin-top:10px;"></div>';
+  if (!id && !(ME && MINE)) X.share(true);   // 순위 · 시작 전 소개 = 누가 열어도 같은 화면이라 공유 버튼을 둔다
+  if (ME) X.shareUrl('v=me');
   if (ME && MINE && IV.from()) return;   // 종목 페이지에서 온 독자 — 시작한 뒤 그 종목으로 돌아간다
   if (ME) {
     D.title = '모의투자 - Newfact';
