@@ -481,22 +481,29 @@ def mock_board():
     return f"<style>{css}</style><script>{first}\n{fake}\n{lock}</script>", f"<script>{js}</script>"
 
 
-# 맞힌 카드 색 시안 — (이름, 진한 색 = 점수 글자 · `맞음` 바탕, 카드 바탕, 카드 테두리). 상승 빨강 · 하락 파랑 · 드문 일 주황과 겹치는 색은 뺌
-HIT_SETS = [("A안 · 녹색", "#15803D", "#F0FDF4", "#BBF7D0"), ("B안 · 보라", "#7C3AED", "#F5F3FF", "#DDD6FE"), ("C안 · 청록", "#0F766E", "#F0FDFA", "#99F6E4"),
-            ("D안 · 금색", "#A16207", "#FEFCE8", "#FDE68A"), ("E안 · 남색 회색", "#334155", "#F1F5F9", "#CBD5E1")]
+# 맞힌 카드 색 = 금색(12-31 사용자 확정). 고르는 중 = 테두리 밝기 · `+4점`과 `맞음` 색
+HIT_BG, HIT_LINE, HIT_INK = "#FEFCE8", "#FDE68A", "#A16207"
+
+
+def _lighter(c, p):
+    """색을 흰색 쪽으로 p% 밝게."""
+    return "#" + "".join(f"{round(v + (255 - v) * p / 100):02X}" for v in (int(c[k:k + 2], 16) for k in (1, 3, 5)))
+
+
+HIT_SETS = [("테두리 밝기", [("테두리 1 · 지금", HIT_INK, HIT_LINE)] + [(f"테두리 {n} · {p}% 밝게", HIT_INK, _lighter(HIT_LINE, p)) for n, p in ((2, 20), (3, 40), (4, 60), (5, 80))]),
+            ("점수 · 맞음 색 (테두리는 40% 밝게)", [(n, c, _lighter(HIT_LINE, 40)) for n, c in (("색 1 · 지금 금색", HIT_INK), ("색 2 · 겨자색", "#8A6A00"), ("색 3 · 밝은 겨자색", "#A67C00"),
+                                                                             ("색 4 · 노란 금색", "#C28E00"), ("색 5 · 진한 노랑", "#DBA400"))])]
 
 
 def hit_samples():
-    """맞힌 카드 색 시안 — 목록 목업의 `결과 나옴` 탭 맨 위에, 실제 목록이 그린 맞힌 카드를 색마다 상승 · 하락 한 장씩(예시에 맞힌 하락 전망이 없으면 방향만 바꿔 보인다)."""
-    css = ("<style>.hs h3{margin:28px 0 10px;font-size:17px;line-height:24px;font-weight:700;color:#111;}"
-           ".hs .mf-row.is-hit{border-color:var(--hl);background:var(--hb);}.hs .is-hit .mf-st .mf-pt{color:var(--hc);}"
-           ".hs .fc-hit>span{background:var(--hc) !important;border-color:var(--hc) !important;color:#fff !important;}</style>")
-    js = ("(function(S){function down(e){var d=e.querySelector('.mf-big .mf-dir'),x=e.querySelector('.mf-exp');d.classList.remove('mf-up');d.classList.add('mf-dn');d.querySelector('[data-tri]').textContent='▼';x.textContent=x.textContent.replace('상승','하락');return e;}"
-          "setInterval(function(){var box=document.querySelector('.hs'),h=[].filter.call(document.querySelectorAll('.is-cards>.mf-row.is-hit:not(.is-rare)'),function(e){return !e.closest('.hs')&&e.querySelector('.mf-pt');});"
-          "if(!h.length){if(box)box.remove();return;}if(box)return;var up=h.filter(function(e){return e.querySelector('.mf-big .mf-up');})[0]||h[0],dn=h.filter(function(e){return e.querySelector('.mf-big .mf-dn');})[0],list=h[0].parentElement;"
-          "box=document.createElement('div');box.className='hs';S.concat([['`맞음` 라벨 지금 모양']]).forEach(function(s){var g=document.createElement('section');g.innerHTML='<h3>'+s[0]+'</h3>';box.appendChild(g);if(!s[1])return;"
-          "g.style.cssText='--hc:'+s[1]+';--hb:'+s[2]+';--hl:'+s[3];var u=document.createElement('ul');u.className=list.className;u.appendChild(up.cloneNode(true));u.appendChild(dn?dn.cloneNode(true):down(up.cloneNode(true)));g.appendChild(u);});"
-          "list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(HIT_SETS, ensure_ascii=False) + ");")
+    """맞힌 카드 색 시안 — 목록 목업의 `결과 나옴` 탭 맨 위에, 실제 목록이 그린 맞힌 카드를 시안마다 한 장씩. 아래 목록의 맞힌 카드도 금색으로 보인다(드문 일은 그대로)."""
+    css = ("<style>.hs h2{margin:28px 0 0;font-size:20px;line-height:26px;font-weight:700;color:#111;}.hs h3{margin:16px 0 8px;font-size:15px;line-height:22px;font-weight:400;color:#6B7280;}"
+           f".is-cards>.mf-row.is-hit:not(.is-rare){{border-color:var(--hl,{HIT_LINE});background:{HIT_BG};}}.is-hit:not(.is-rare) .mf-st .mf-pt{{color:var(--hc,{HIT_INK});}}"
+           f".is-hit:not(.is-rare) .fc-hit>span{{background:var(--hc,{HIT_INK}) !important;border-color:var(--hc,{HIT_INK}) !important;color:#fff !important;}}</style>")
+    js = ("(function(S){setInterval(function(){var box=document.querySelector('.hs'),h=[].filter.call(document.querySelectorAll('.is-cards>.mf-row.is-hit:not(.is-rare)'),function(e){return !e.closest('.hs')&&e.querySelector('.mf-pt');});"
+          "if(!h.length){if(box)box.remove();return;}if(box)return;var list=h[0].parentElement,add=function(p,t,x){var e=document.createElement(t);e.textContent=x;p.appendChild(e);};box=document.createElement('div');box.className='hs';"
+          "S.forEach(function(g){add(box,'h2',g[0]);g[1].forEach(function(s){add(box,'h3',s[0]);var u=document.createElement('ul');u.className=list.className;u.style.cssText='--hc:'+s[1]+';--hl:'+s[2];u.appendChild(h[0].cloneNode(true));box.appendChild(u);});});"
+          "add(box,'h2','목록');list.parentElement.insertBefore(box,list);},150);})(" + json.dumps(HIT_SETS, ensure_ascii=False) + ");")
     return f"{css}<script>{js}</script>"
 
 

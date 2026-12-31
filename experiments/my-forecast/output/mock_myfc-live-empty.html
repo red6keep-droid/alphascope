@@ -388,12 +388,13 @@ body.menu-open { overflow: hidden; }
 .iv-row:first-child .iv-no { font-size: 22px; color: #d93025; }
 .iv-face { flex: none; display: block; width: 36px; height: 36px; border-radius: 50%; }
 .iv-who { flex: 1 1 auto; min-width: 0; }
-.iv-name { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+.iv-name { display: flex; align-items: center; gap: 4px; font-size: 15px; line-height: 24px; font-weight: 700; white-space: nowrap; }
 .iv-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .iv-name svg { flex: none; }
 .iv-way { display: block; font-size: 14px; line-height: 20px; color: #6B7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.iv-pct { flex: none; font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; color: #111; }
+.iv-pct { flex: none; font-family: var(--num); font-size: 17px; line-height: 24px; font-weight: 700; white-space: nowrap; color: #111; }
 .iv-pct.up { color: #d93025; } .iv-pct.dn { color: #1a73e8; }
+.iv-pct .as-tri { font-size: 12px; margin-right: 2px; }   /* 숫자 17 → 삼각형 12 (공용 비율 0.714) */
 /* 홈 주목할 종목 카드 — 다섯째 카드라 전폭, 안에서 미국 · 한국 두 칸 */
 #notable-col { grid-column: 1 / -1; }
 #notable-card { padding: 0 16px; gap: 0; }
@@ -1674,6 +1675,7 @@ body.no-dashboard .main-content { padding-top: 32px; }
   #radar-card .kv-row.plain-row { font-size: 16px; line-height: 32px; }
   .iv-no { font-size: 16px; line-height: 22.5px; }
   .iv-row:first-child .iv-no { font-size: 18.5px; }
+  .iv-pct { font-size: 16px; line-height: 22.5px; }
   .report-columns li { font-size: 16px; line-height: 32px; }
   .tab { font-size: 16px; line-height: 21.5px; }
   .news-item { font-size: 16px; line-height: 32px; }
@@ -1786,7 +1788,7 @@ html.as-lock, html.as-lock body { overflow: hidden; }
 /* 증감 삼각형 = 눈으로 옆 숫자 높이의 80% — ▲ 글리프가 숫자보다 커서 글자 크기 × 0.714 · 위로 1 */
 .as-tri { position: relative; top: -1px; font-size: 11px; }
 .cell-price small .as-tri { font-size: 10px; }                      /* 홈 · 목록 종목 줄 등락 14 → 10 */
-.home-cards .cell-price small .as-tri { font-size: 12px; }          /* 홈 카드 종목 등락 17 → 12 */
+.home-cards .cell-price small .as-tri { font-size: 12px; margin-right: 2px; }   /* 홈 카드 종목 등락 17 → 12 · 숫자와 2 */
 @media (max-width: 680px) { .home-cards .cell-price small .as-tri { font-size: 11px; } }   /* 폰 16 → 11 */
 .day-chg .as-tri { font-size: 10px; }                               /* 홈 하루 그래프 머리 줄 14 → 10 */               /* 문장 16 → 11 (눈으로 숫자 높이의 80% = 글자 × 0.714, dk.TRI_RATIO) */
 .post-card-snippet .as-tri { font-size: 11px; }   /* 목록 요약 16 → 11 */
@@ -8225,7 +8227,7 @@ window.NFHabit = function (all, K, X, name) {
               var v = Math.round(r.ret * 1000);
               return '<a class="iv-row" href="' + PAGE + (r.id ? '?n=' + ibEsc(r.id) : '') + '"><span class="iv-no">' + (i + 1) + '</span><img class="iv-face" alt="" width="36" height="36" loading="lazy" decoding="async" src="' + AVA + ibEsc(r.a) + '.webp"/>' +
                 '<span class="iv-who"><span class="iv-name"><span>' + ibEsc(r.nick || r.n) + '</span>' + (r.id ? CROWN : '') + '</span><span class="iv-way">' + ibEsc(r.m) + '</span></span>' +
-                '<span class="iv-pct' + (v > 0 ? ' up' : v < 0 ? ' dn' : '') + '">' + (v > 0 ? '▲' : v < 0 ? '▼' : '') + Math.abs(v / 10).toFixed(1) + '%</span></a>';
+                '<span class="iv-pct' + (v > 0 ? ' up' : v < 0 ? ' dn' : '') + '">' + (v ? '<span class="as-tri">' + (v > 0 ? '▲' : '▼') + '</span>' : '') + Math.abs(v / 10).toFixed(1) + '%</span></a>';
             }).join('');
             col.hidden = !rows.length;
           }).catch(function () { col.hidden = true; });
