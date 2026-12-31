@@ -311,6 +311,8 @@
   var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
   var meIcons = ['.menu-alert', '.menu-set', '.menu-out'].map(function (s) { return menu.querySelector(s); }).filter(Boolean);   /* 알림 · 설정 · 로그아웃 */
   if (me) me.parentNode.insertBefore(mark, me);
+  var menuMark = document.createComment('menu');
+  menu.parentNode.insertBefore(menuMark, menu);
   /* 홈 시황 배너 + 뉴스 띠 = PC 격자에서 한 칸 — 감싸기(.pc-hero), 900 이하로 돌아오면 풀어 원래 자리(폰 · 태블릿 규칙이 `.home-cards > .cm-wide` 를 쓴다) */
   var hc = document.querySelector('.home-cards'), cw = document.getElementById('cm-banner'), eb = document.getElementById('event-banner'), hero = cw && cw.closest('.pc-hero');   /* PC 로 열면 배너 바로 뒤 스크립트(alphaflow-home.html)가 먼저 감싸 둔다 */
   function heroPlace() {
@@ -332,6 +334,9 @@
   function place() {
     heroPlace();
     sharePlace();
+    /* 메뉴 = PC 는 고정 머리 줄 밖(body)으로 꺼내 페이지와 함께 스크롤, 폰 · 태블릿은 원래 자리 */
+    if (pc.matches) { if (menu.parentNode !== document.body) document.body.appendChild(menu); }
+    else if (menuMark.parentNode && menuMark.parentNode !== document.body && !document.body.classList.contains('detail-nav')) menuMark.parentNode.insertBefore(menu, menuMark.nextSibling);
     /* 로그인 · 알림 · 설정 · 로그아웃 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
     if (me && right) [me].concat(meIcons).reduce(function (prev, el) { if (pc.matches) right.appendChild(el); else if (mark.parentNode) mark.parentNode.insertBefore(el, prev.nextSibling); return el; }, mark);
     /* 폰 · 태블릿에서 연 서랍을 연 채로 PC 폭으로 넓히면 닫는다(화면 잠금이 남지 않게) */

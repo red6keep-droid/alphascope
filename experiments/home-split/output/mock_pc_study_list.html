@@ -4038,34 +4038,35 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
   body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
-  /* 메뉴 틀 */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 62px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+  /* 메뉴 틀 — 따로 스크롤하지 않고 페이지와 함께 올라간다. 머리 줄(고정) 안에 있는 동안만 fixed, pc-layout.js 가 body 로 꺼내면 absolute(맨 위에서는 두 자리가 같아 밀리지 않음) */
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: auto; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 62px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow: visible; }
+  html body.has-bar > .menu-items { position: absolute; }
   /* 미국 증시 · 한국 증시 줄 · 그 아래 구분선 = PC 메뉴에서 뺌(시장 전환은 머리 줄 버튼, 12-23 다시 확인) */
   body.has-bar .menu-items .menu-mk { display: none; }
   /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
-  body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row, body.has-bar .menu-items .menu-grp + .menu-grp { margin-top: 2px; }
+  body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
   body.has-bar .menu-items .menu-past { display: none; }   /* 지난 리포트 · 지난 시황 · 지난 발언 = PC 메뉴에서 뺌(사용자 결정 12-22) */
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
   body.has-bar .menu-items .mi { width: 18px; height: 18px; }
   /* 묶음 접기(시장 · 뉴스 · MY · 공부) — 폰과 같은 꼴, 크기만 PC 메뉴 줄에 맞춤. 닫힌 묶음의 안내 글자(em)는 폭 200 에 안 들어가 뺌 */
-  body.has-bar .menu-items .menu-grp { padding: 0 8px; }
+  body.has-bar .menu-items .menu-grp { padding: 6px 8px; }
+  body.has-bar .menu-items .menu-grp + .menu-grp { border-top: 1px solid var(--border); }   /* 묶음 구분 = 바탕색 없이 선 */
   body.has-bar .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 12px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; white-space: nowrap; cursor: pointer; list-style: none; }
   body.has-bar .menu-items .menu-grp > summary::-webkit-details-marker { display: none; }
   body.has-bar .menu-items .menu-grp > summary:hover { background: #F1F5F9; }
   body.has-bar .menu-items .menu-grp > summary em { display: none; }
   body.has-bar .menu-items .menu-grp > summary .mc { width: 16px; height: 16px; flex: none; margin-left: auto; color: #6B7280; transition: transform .15s ease; }
   body.has-bar .menu-items .menu-grp[open] > summary .mc { transform: rotate(180deg); }
-  body.has-bar .menu-items .menu-grp-b { margin: 2px 0 8px; padding: 4px 0; border-radius: 8px; background: #F8FAFC; }
   body.has-bar .menu-items .menu-grp-b .menu-row, body.has-bar .menu-items .menu-grp-b .menu-acc { padding: 0; }
   body.has-bar .menu-items .menu-grp-b .brand-word { font-weight: inherit; }
   body.has-bar .menu-items .menu-acc .mc { width: 16px; height: 16px; }
   body.has-bar .menu-items .menu-acc-b { padding: 2px 0 4px; }
   body.has-bar .menu-items .menu-acc-b .nav-item { padding: 7px 12px 7px 40px !important; border-radius: 8px; font-size: 13px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의 */
-  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: auto; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
+  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: 0; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
   body.has-bar .menu-items .menu-site a { padding: 0; font-size: 12px; line-height: 18px; }
   body.has-bar .menu-items .menu-site i { display: inline; padding: 0 4px; font-size: 12px; line-height: 18px; }
   body.has-bar[data-home-mkt] .menu-items .menu-site { display: none; }   /* 홈 = 푸터에 같은 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의)이 있어 메뉴에서 뺌. 상세 화면 푸터엔 그 줄이 없어 메뉴에 둔다 */
@@ -4272,34 +4273,35 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
   /* 로고 = 메뉴 맨 위, 머리 줄과 같은 높이 */
   body.has-bar .navbar .logo { position: fixed; top: 0; left: var(--side-x); z-index: 51; width: var(--side-w); height: var(--head-h); padding: 0 20px; box-sizing: border-box; overflow: hidden; }
   body.has-bar .navbar .logo-full { width: 114px; height: 26px; }
-  /* 메뉴 틀 */
-  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: 0; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 62px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+  /* 메뉴 틀 — 따로 스크롤하지 않고 페이지와 함께 올라간다. 머리 줄(고정) 안에 있는 동안만 fixed, pc-layout.js 가 body 로 꺼내면 absolute(맨 위에서는 두 자리가 같아 밀리지 않음) */
+  html body.has-bar .menu-items { position: fixed; top: 0; left: var(--side-x); right: auto; bottom: auto; z-index: 45; width: var(--side-w) !important; padding: calc(var(--head-h) + 62px) 0 0 !important; transform: none !important; transition: none; box-shadow: none !important; border: 0; background: transparent; overflow: visible; }
+  html body.has-bar > .menu-items { position: absolute; }
   /* 미국 증시 · 한국 증시 줄 · 그 아래 구분선 = PC 메뉴에서 뺌(시장 전환은 머리 줄 버튼, 12-23 다시 확인) */
   body.has-bar .menu-items .menu-mk { display: none; }
   /* 줄 — 글자 14 */
   body.has-bar .menu-items .menu-row, body.has-bar .menu-items .menu-acc { border-bottom: 0; padding: 0 8px; }
-  body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row, body.has-bar .menu-items .menu-grp + .menu-grp { margin-top: 2px; }
+  body.has-bar .menu-items .menu-row + .menu-row, body.has-bar .menu-items .menu-acc, body.has-bar .menu-items .menu-acc + .menu-row { margin-top: 2px; }
   body.has-bar .menu-items .menu-past { display: none; }   /* 지난 리포트 · 지난 시황 · 지난 발언 = PC 메뉴에서 뺌(사용자 결정 12-22) */
   body.has-bar .menu-items .menu-row .nav-item, body.has-bar .menu-items .menu-acc summary { gap: 10px; height: 38px; padding: 0 12px !important; border-radius: 8px; font-size: 14px !important; line-height: 20px !important; font-weight: 500; white-space: nowrap; }
   body.has-bar .menu-items .menu-row .nav-item:hover, body.has-bar .menu-items .menu-acc summary:hover, body.has-bar .menu-items .menu-acc-b .nav-item:hover { background: #F1F5F9; }
   body.has-bar .menu-items .nav-item.is-here { background: #F1F5F9; box-shadow: none; font-weight: 700; }
   body.has-bar .menu-items .mi { width: 18px; height: 18px; }
   /* 묶음 접기(시장 · 뉴스 · MY · 공부) — 폰과 같은 꼴, 크기만 PC 메뉴 줄에 맞춤. 닫힌 묶음의 안내 글자(em)는 폭 200 에 안 들어가 뺌 */
-  body.has-bar .menu-items .menu-grp { padding: 0 8px; }
+  body.has-bar .menu-items .menu-grp { padding: 6px 8px; }
+  body.has-bar .menu-items .menu-grp + .menu-grp { border-top: 1px solid var(--border); }   /* 묶음 구분 = 바탕색 없이 선 */
   body.has-bar .menu-items .menu-grp > summary { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 12px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #111; white-space: nowrap; cursor: pointer; list-style: none; }
   body.has-bar .menu-items .menu-grp > summary::-webkit-details-marker { display: none; }
   body.has-bar .menu-items .menu-grp > summary:hover { background: #F1F5F9; }
   body.has-bar .menu-items .menu-grp > summary em { display: none; }
   body.has-bar .menu-items .menu-grp > summary .mc { width: 16px; height: 16px; flex: none; margin-left: auto; color: #6B7280; transition: transform .15s ease; }
   body.has-bar .menu-items .menu-grp[open] > summary .mc { transform: rotate(180deg); }
-  body.has-bar .menu-items .menu-grp-b { margin: 2px 0 8px; padding: 4px 0; border-radius: 8px; background: #F8FAFC; }
   body.has-bar .menu-items .menu-grp-b .menu-row, body.has-bar .menu-items .menu-grp-b .menu-acc { padding: 0; }
   body.has-bar .menu-items .menu-grp-b .brand-word { font-weight: inherit; }
   body.has-bar .menu-items .menu-acc .mc { width: 16px; height: 16px; }
   body.has-bar .menu-items .menu-acc-b { padding: 2px 0 4px; }
   body.has-bar .menu-items .menu-acc-b .nav-item { padding: 7px 12px 7px 40px !important; border-radius: 8px; font-size: 13px !important; line-height: 20px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 맨 아래 = 소개 · 이용약관 · 개인정보처리방침 · 문의 */
-  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: auto; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
+  body.has-bar .menu-items .menu-site { justify-content: flex-start; margin-top: 0; padding: 12px 16px 14px; border-top: 1px solid var(--border); row-gap: 2px; }
   body.has-bar .menu-items .menu-site a { padding: 0; font-size: 12px; line-height: 18px; }
   body.has-bar .menu-items .menu-site i { display: inline; padding: 0 4px; font-size: 12px; line-height: 18px; }
   body.has-bar[data-home-mkt] .menu-items .menu-site { display: none; }   /* 홈 = 푸터에 같은 링크 줄(소개 · 이용약관 · 개인정보처리방침 · 문의)이 있어 메뉴에서 뺌. 상세 화면 푸터엔 그 줄이 없어 메뉴에 둔다 */
@@ -9573,6 +9575,8 @@ window.asTitleBack = function (ev, fallback) {
   var me = menu.querySelector('.menu-me'), right = document.querySelector('.navbar .nav-right'), mark = document.createComment('menu-me');
   var meIcons = ['.menu-alert', '.menu-set', '.menu-out'].map(function (s) { return menu.querySelector(s); }).filter(Boolean);   /* 알림 · 설정 · 로그아웃 */
   if (me) me.parentNode.insertBefore(mark, me);
+  var menuMark = document.createComment('menu');
+  menu.parentNode.insertBefore(menuMark, menu);
   /* 홈 시황 배너 + 뉴스 띠 = PC 격자에서 한 칸 — 감싸기(.pc-hero), 900 이하로 돌아오면 풀어 원래 자리(폰 · 태블릿 규칙이 `.home-cards > .cm-wide` 를 쓴다) */
   var hc = document.querySelector('.home-cards'), cw = document.getElementById('cm-banner'), eb = document.getElementById('event-banner'), hero = cw && cw.closest('.pc-hero');   /* PC 로 열면 배너 바로 뒤 스크립트(alphaflow-home.html)가 먼저 감싸 둔다 */
   function heroPlace() {
@@ -9594,6 +9598,9 @@ window.asTitleBack = function (ev, fallback) {
   function place() {
     heroPlace();
     sharePlace();
+    /* 메뉴 = PC 는 고정 머리 줄 밖(body)으로 꺼내 페이지와 함께 스크롤, 폰 · 태블릿은 원래 자리 */
+    if (pc.matches) { if (menu.parentNode !== document.body) document.body.appendChild(menu); }
+    else if (menuMark.parentNode && menuMark.parentNode !== document.body && !document.body.classList.contains('detail-nav')) menuMark.parentNode.insertBefore(menu, menuMark.nextSibling);
     /* 로그인 · 알림 · 설정 · 로그아웃 = PC 는 머리 줄 맨 오른쪽, 폰 · 태블릿은 서랍 맨 위(원래 자리) */
     if (me && right) [me].concat(meIcons).reduce(function (prev, el) { if (pc.matches) right.appendChild(el); else if (mark.parentNode) mark.parentNode.insertBefore(el, prev.nextSibling); return el; }, mark);
     /* 폰 · 태블릿에서 연 서랍을 연 채로 PC 폭으로 넓히면 닫는다(화면 잠금이 남지 않게) */
