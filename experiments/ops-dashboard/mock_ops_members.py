@@ -1,4 +1,4 @@
-"""운영 현황 `회원` 탭 — 회원 찾기 · 조치가 필요한 회원 · 회원 한 명 화면 (2026-11-30 목업, 예시 회원 · 숫자는 지어낸 것).
+"""운영 현황 `회원` 탭 — 회원 찾기 · 조치가 필요한 회원 · 회원 한 명 · 전체 회원 목록 (목업, 예시 회원 · 숫자는 지어낸 것).
 
     python experiments/ops-dashboard/mock_ops_members.py             → output/mock_ops_members.html (회원 탭만)
     python experiments/ops-dashboard/mock_ops_members.py --preview   → output/mock_ops_preview.html
@@ -24,12 +24,20 @@ OUT = os.path.join(HERE, "output")
 NAME = "운영 현황 회원 탭"
 esc = dk.esc
 
-LEAD = ("별명으로 회원을 찾고, 경고 · 정지를 걸거나 풉니다. 버튼은 바로 반영됩니다. "
-        "이메일 같은 계정 정보는 서버에 두지 않아 여기에도 없습니다.")
+LEAD = ("가입한 회원을 모두 보고, 별명으로 찾고, 경고 · 정지를 걸거나 풉니다. 버튼은 바로 반영됩니다. "
+        "이름 · 이메일 같은 구글 계정 정보는 서버에 두지 않아 여기에도 없습니다.")
 NEED_TIP = ("이 목록에 오르는 회원 — 지금 정지 중 · 경고 2회 이상 · 최근 7일에 쓴 글이 2개 이상 가려짐 · 허위 신고 2회 이상. "
             "조치를 하거나 풀면 조건이 사라질 때 목록에서 빠집니다.")
 FIND_IN = ("font:inherit;font-size:16px;line-height:24px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;"
            "background:#fff;color:#111;flex:1;min-width:0;margin:0 8px 0 0;")
+
+# 전체 회원 한 줄 — 누르면 그 회원 화면. 목업과 Worker 가 같은 조각을 쓴다(첫 줄은 위 선 없음)
+MEM_LINE = "border-top:1px solid #E2E8F0;"
+MEM_ROW = (f'<a href="__HREF__" style="display:block;padding:12px 0;__LINE__text-decoration:none;color:inherit;">'
+           f'<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'
+           f'<span style="min-width:0;overflow-wrap:anywhere;"><b style="font-size:16px;line-height:24px;color:#111;">__NICK__</b> __STATE__</span>'
+           f'<span style="{MB.SMALL}white-space:nowrap;">__JOINED__</span></span>'
+           f'<span style="{MB.SMALL}display:block;margin:2px 0 0;">__SUB__</span></a>')
 
 ONE_ROWS = 7   # 회원 한 명 카드 줄 수(상태 · 가입 · 쓴 글 · 가려진 글 · 받은 신고 · 한 신고 · 별명 바꾼 날) — Worker 가 __N0__ ~ __S6__ 를 채운다
 
@@ -43,10 +51,11 @@ def find_form(value=""):
 
 def members_tab_tpl():
     """실제 운영 현황(build_ops.py) 탭 틀 — Worker(infra/ops-console fillMembers)가 페이지를 보낼 때마다 채운다.
-    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE-->, 요약 줄 __MEM_V__ · __MEM_S__."""
+    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · <!--MEMBERS_ALL-->, 요약 줄 __MEM_V__ · __MEM_S__."""
     return (dk.h2("회원", tab="회원") + M.p(LEAD) + "__MEM_FIND__"
             + f'<div style="{MB.SMALL}margin:0 0 18px;">__MEM_STATS__</div>'
-            + dk.sub_label("조치가 필요한 회원 __MN_N__명", NEED_TIP) + "<!--MEMBERS_NEED-->" + "<!--MEMBERS_ONE-->")
+            + dk.sub_label("조치가 필요한 회원 __MN_N__명", NEED_TIP) + "<!--MEMBERS_NEED-->" + "<!--MEMBERS_ONE-->"
+            + dk.sub_label("전체 회원 — 새로 가입한 순서") + "<!--MEMBERS_ALL-->")
 
 
 def members_tpl():
@@ -58,7 +67,7 @@ def members_tpl():
     t = {"open": card[:i], "close": card[i + len("__BODY__"):], "small": MB.SMALL, "dark": MB.BTN_DARK, "line": MB.BTN_LINE, "sel": MB.SEL,
          "row": MB.ROW, "tip": dk.tip_label("제재", MB.BAN_TIP), "warn": M.warn("__T__"), "ok": M.ok("__T__"), "ban": MB.BAN_OPTIONS,
          "head": dk.sub_label("회원 보기 — __NICK__"), "rows": rows, "fold": dk.fold("최근 쓴 글 보기", "__POSTS__"),
-         "find": find_form("__Q__")}
+         "find": find_form("__Q__"), "mrow": MEM_ROW, "mline": MEM_LINE}
     return "<!--MEMBERS_TPL " + json.dumps(t, ensure_ascii=False) + " MEMBERS_TPL-->"
 
 
@@ -87,6 +96,26 @@ ONE = {
         ("11.27 16:10", "11.27 증시 시황", "오늘은 반도체 두 종목만 오른 날", "가려짐"),
     ],
 }
+
+# (별명, 상태, 가입, 보조 줄)
+ALL = [
+    ("새벽개미", "", "2026.11.30 가입", "글 0 · 답글 0"),
+    ("배당모으기", "", "2026.11.29 가입", "글 2 · 답글 5 · 마지막 글 2026.11.30"),
+    ("수익보장맨", M.warn("12.30까지 정지"), "2026.11.21 가입", "글 6 · 답글 1 · 마지막 글 2026.11.29"),
+    ("반도체곰", M.warn("경고 2회"), "2026.11.3 가입", "글 41 · 답글 88 · 마지막 글 2026.11.30"),
+    ("처음온회원", "", "가입일 기록 없음", "글 1 · 답글 0 · 마지막 글 2026.10.28"),
+]
+
+
+def all_members():
+    rows = ""
+    for i, (nick, state, joined, sub) in enumerate(ALL):
+        r = MEM_ROW
+        for k, v in [("LINE", MEM_LINE if i else ""), ("HREF", "#one"), ("NICK", esc(nick)), ("STATE", state), ("JOINED", joined), ("SUB", sub)]:
+            r = r.replace(f"__{k}__", v)
+        rows += r
+    return (dk.sub_label("전체 회원 — 새로 가입한 순서") + dk.dcard(rows)
+            + f'<div style="{MB.ROW}margin:12px 0 0;"><a href="#" style="{MB.BTN_LINE}text-decoration:none;">다음 50명</a></div>')
 
 
 def need_card(nick, state, why):
@@ -123,7 +152,7 @@ def members_tab():
     return (dk.h2("회원", tab="회원") + M.p(LEAD) + find + stats
             + dk.sub_label(f"조치가 필요한 회원 {len(NEED)}명", NEED_TIP)
             + "".join(need_card(*n) for n in NEED)
-            + one_member())
+            + one_member() + all_members())
 
 
 def main():

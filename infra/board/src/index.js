@@ -1157,6 +1157,18 @@ async function admin(env, req, path, now) {
     const total = st.results[0] || await countMembers(env, now);   // 예약 작업이 아직 한 번도 안 돌았으면 지금 한 번 세어 둔다
     return { total: total.v, total_at: total.at, joined_today: (joined.results[0] || {}).n || 0, writers_today: (writers.results[0] || {}).n || 0, need: need.results };
   }
+  // 전체 회원 목록(운영 현황 `회원` 탭) — 새로 가입한 순서로 한 쪽 50명(?page=1~). 가입일 색인을 따라 읽고, 가입 기록이 없는 옛 회원은 맨 뒤.
+  // 싣는 것 = 서버에 있는 값만(별명 · 가입한 때 · 글 수 · 마지막 글 · 제재). 이름 · 이메일은 서버에 없다
+  if (req.method === "GET" && path === "/v1/admin/members") {
+    const page = Math.min(1e5, Math.max(1, Math.floor(Number(url.searchParams.get("page"))) || 1)), size = 50;
+    const rows = (await env.DB.prepare(
+      `SELECT u.uid, u.nick, u.joined, u.last, u.banned, u.ban_until, u.warns, u.false_n,
+         (SELECT COUNT(*) FROM items i WHERE i.uid = u.uid AND i.kind = 'post' AND i.deleted = 0) AS posts,
+         (SELECT COUNT(*) FROM items i WHERE i.uid = u.uid AND i.kind = 'reply' AND i.deleted = 0) AS replies
+       FROM users u INDEXED BY users_joined WHERE ${MEMBER} ORDER BY u.joined DESC, u.rowid DESC LIMIT ?2 OFFSET ?3`
+    ).bind(env.OWNER_UID, size + 1, (page - 1) * size).all()).results;
+    return { page, size, more: rows.length > size, members: rows.slice(0, size) };
+  }
   // 전체 회원 다시 세기(시험 · 손으로) — 평소엔 예약 작업(scheduled)이 하루 한 번
   if (path === "/v1/admin/stats" && req.method === "POST") return countMembers(env, now);
   // 회원 한 명(운영 현황 `회원` 탭) — 별명(대소문자 무관) 또는 uid. 탈퇴한 회원은 별명이 없어 uid 로만

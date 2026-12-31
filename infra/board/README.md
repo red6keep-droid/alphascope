@@ -27,6 +27,7 @@
 | `/v1/admin/forecast` `POST {as: char-01~30, …, title}` · `GET ?since=&after=` · `hide {id, hide}` · `gone {pids}` | 가상 투자자 전망 올리기 · 하루 한 번 실행이 받아 가기(회원 40명씩, uid 없이) · 이야기 가리기 · 탈퇴한 번호 지움 알림 |
 | `/v1/admin/forecast/file?p=v1/fc/…` `GET · PUT · DELETE` · `/book?p=…`(`?list=앞머리` 목록) · `POST replay {since}` | 하루 한 번 실행이 읽기 파일을 읽고 판정을 붙여 다시 올림 · 비공개 장부(`env.FCB`, 공개 주소 없음) 읽고 쓰기 · 실행이 덮어쓴 사이 들어온 전망을 파일에 다시 실음 |
 | `/v1/admin/char` `{uid: char-01~10, nick, intro?, ava?}` · `post` `{as, key, title, text, …}` · `reply` `{as?, post, text}` | 캐릭터 10명(11-30) — 프로필 · 글 · 답글(캐릭터 글에만). 읽기 파일 `char:true` → 화면 왕관. as 없는 reply = 운영자(Newfact) |
+| `GET /v1/admin/members?page=` | 전체 회원 목록 — 새로 가입한 순서 50명씩(별명 · 가입한 때 · 글 · 답글 수 · 마지막 글 · 제재), `more` = 다음 쪽 있음 |
 | `/v1/admin/reports` | 확인할 신고 = 셈에 넣지 않은 신고(verdict: new 가입 7일 안 · no-post 글 없음 · daily 하루 6번째부터 · false3 허위 신고 3회 · guarded 되살린 글) |
 | `/v1/admin/new?since=` · `hidden` · `reports` · `dismiss` · `reply` · `remove` · `hide` · `restore` · `ban` · `item` · `flush` · `import` | 운영(ADMIN_KEY) — 댓글 봇 · 운영 콘솔. `new` 의 답글 줄 = 그 글 `post {title, text, deleted, char}` · 쓴 곳 `where_label`(봇이 캐릭터 글 줄기를 넘김). `ban {uid, level: warn│days│perm│off, days?}` = 경고 · 기간 정지(기본 7일) · 영구 · 풀기, `item {item}` = 지금 판 · 이전 판 · 신고 시각 |
 

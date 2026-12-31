@@ -622,12 +622,13 @@ async function fillBoard(dash, env) {
 }
 
 // ---------------------------------------------------------------- 회원 (찾기 · 조치가 필요한 회원 · 회원 한 명 — 2026-11-30)
-// 화면 = build_ops.py 가 넣은 `회원` 탭 틀의 __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · 요약 줄 __MEM_V__ · __MEM_S__ 를
-//   페이지를 보낼 때마다 댓글 서버(/v1/admin/users · user)에서 읽어 채운다. 카드 모양 = <!--MEMBERS_TPL {json} MEMBERS_TPL-->
-//   (원본 = experiments/ops-dashboard/mock_ops_members.py). 찾기 = GET /?member=별명#tab-회원 · 회원 보기 = /?u=uid#tab-회원.
+// 화면 = build_ops.py 가 넣은 `회원` 탭 틀의 __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · <!--MEMBERS_ALL--> · 요약 줄 __MEM_V__ · __MEM_S__ 를
+//   페이지를 보낼 때마다 댓글 서버(/v1/admin/users · user · members)에서 읽어 채운다. 카드 모양 = <!--MEMBERS_TPL {json} MEMBERS_TPL-->
+//   (원본 = experiments/ops-dashboard/mock_ops_members.py). 찾기 = GET /?member=별명#tab-회원 · 회원 보기 = /?u=uid#tab-회원 · 전체 회원 쪽 = /?mp=2#tab-회원.
 //   제재 = 댓글 탭과 같은 POST /board(act=ban) — back=member 면 그 회원 화면으로 돌아온다.
 const MEMBER_TAB = "#tab-%ED%9A%8C%EC%9B%90";   // #tab-회원
 const mday = (ms) => { const d = new Date(Number(ms) + 9 * 3600e3); return `${d.getUTCMonth() + 1}.${d.getUTCDate()}`; };
+const yday = (ms) => `${new Date(Number(ms) + 9 * 3600e3).getUTCFullYear()}.${mday(ms)}`;
 
 function memberState(x, now) {
   if (x.banned) return "영구 정지";
@@ -648,20 +649,22 @@ async function fillMembers(dash, env, url) {
   const q = String(url.searchParams.get("member") || "").trim().slice(0, 40);
   const u = String(url.searchParams.get("u") || "").trim().slice(0, 128);
   const find = t.find.split("__Q__").join(esc(q));
-  let list, one = null, oneErr = "";
+  const mp = Math.max(1, Math.floor(Number(url.searchParams.get("mp"))) || 1);
+  let list, all, one = null, oneErr = "", allErr = "";
   try {
     const want = u ? `/v1/admin/user?uid=${encodeURIComponent(u)}` : q ? `/v1/admin/user?nick=${encodeURIComponent(q)}` : "";
-    [list, one] = await Promise.all([
+    [list, one, all] = await Promise.all([
       boardCall(env, "GET", "/v1/admin/users"),
       want ? boardCall(env, "GET", want).catch((e) => { oneErr = String(e.message || e); return null; }) : null,
+      boardCall(env, "GET", `/v1/admin/members?page=${mp}`).catch((e) => { allErr = String(e.message || e); return null; }),
     ]);
   } catch (e) {
     return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", ""], ["__MN_N__", "?"],
-      ["<!--MEMBERS_NEED-->", `<p style="${t.small}">댓글 서버를 읽지 못했습니다 — ${esc(e.message)}</p>`], ["<!--MEMBERS_ONE-->", ""],
+      ["<!--MEMBERS_NEED-->", `<p style="${t.small}">댓글 서버를 읽지 못했습니다 — ${esc(e.message)}</p>`], ["<!--MEMBERS_ONE-->", ""], ["<!--MEMBERS_ALL-->", ""],
       ["__MEM_V__", pill("warn", "읽지 못함")], ["__MEM_S__", "댓글 서버 · 운영 키 확인"]]);
   }
   const N = list.need || [];
-  const view = (uid) => `/?u=${encodeURIComponent(uid)}${MEMBER_TAB}`;
+  const view = (uid) => `/?u=${encodeURIComponent(uid)}${mp > 1 ? `&mp=${mp}` : ""}${MEMBER_TAB}`;
   const needHtml = N.length ? N.map((x) => {
     const why = [];
     if (x.hidden7) why.push(`가려진 글 ${x.hidden7}개(최근 7일)`);
@@ -704,11 +707,26 @@ async function fillMembers(dash, env, url) {
   } else if (q || u) {
     oneHtml = `<p style="${t.small}margin:16px 0 0;">${esc(q ? `‘${q}’ 회원을 찾지 못했습니다` : "그 회원을 찾지 못했습니다")}${oneErr && !/없습니다/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}.</p>`;
   }
+  // 전체 회원 — 새로 가입한 순서 50명씩
+  let allHtml = `<p style="${t.small}">전체 회원 목록을 읽지 못했습니다${allErr ? ` — ${esc(allErr)}` : ""}.</p>`;
+  if (all) {
+    const M = all.members || [];
+    const rows = M.map((x, i) => {
+      const st = memberState(x, now) || (x.warns ? `경고 ${x.warns}회` : "");
+      const val = { LINE: i ? t.mline : "", HREF: esc(view(x.uid)), NICK: esc(x.nick), STATE: st ? pill("warn", st) : "",
+        JOINED: x.joined ? `${yday(x.joined)} 가입` : "가입일 기록 없음", SUB: esc(`글 ${x.posts} · 답글 ${x.replies}${x.last ? ` · 마지막 글 ${yday(x.last)}` : ""}`) };
+      return t.mrow.replace(/__(LINE|HREF|NICK|STATE|JOINED|SUB)__/g, (_, k) => val[k]);
+    }).join("");
+    const go = (p, s) => `<a href="/?mp=${p}${MEMBER_TAB}" style="${t.line}text-decoration:none;">${s}</a>`;
+    const nav = (mp > 1 ? go(mp - 1, "이전 50명") : "") + (all.more ? go(mp + 1, "다음 50명") : "");
+    allHtml = (M.length ? t.open + rows + t.close : `<p style="${t.small}">${mp > 1 ? "이 쪽에는 회원이 없습니다." : "아직 가입한 회원이 없습니다."}</p>`)
+      + (nav ? `<div style="${t.row}margin:12px 0 0;">${nav}</div>` : "");
+  }
   const at = list.total_at ? `(${boardStamp(list.total_at)} 기준)` : "";   // 전체 회원 = 댓글 서버가 하루 한 번(한국 0시 10분) 세어 둔 값
   const stats = `전체 회원 ${list.total}명${at} · 오늘 가입 ${list.joined_today}명 · 오늘 글 쓴 회원 ${list.writers_today}명`;
   const v = N.length ? pill("warn", `조치가 필요한 회원 ${N.length}명`) : pill("ok", "없음");
   return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", stats], ["__MN_N__", String(N.length)],
-    ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml],
+    ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml], ["<!--MEMBERS_ALL-->", allHtml],
     ["__MEM_V__", v], ["__MEM_S__", `전체 ${list.total}명 · 오늘 가입 ${list.joined_today}명 · 회원 탭`]]);
 }
 

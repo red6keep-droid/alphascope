@@ -422,6 +422,19 @@ await T("전체 회원 = 세어 둔 값 · 다시 세면 늘어남", "같음/+1"
   const b = await USERS(); await call("POST", "/v1/admin/stats", { admin: true }); const c = await USERS();
   return `${b.total === a.total ? "같음" : "다름"}/${c.total - a.total >= 0 ? "+" + (c.total - a.total) : c.total - a.total}`;
 });
+const MEMBERS = async (p = 1) => (await call("GET", `/v1/admin/members?page=${p}`, { admin: true })).body;
+await T("전체 회원 목록은 키 없이 못 봄", 403, async () => st(await call("GET", "/v1/admin/members")));
+await T("전체 회원 목록 = 새로 가입한 순서 · 캐릭터 · 운영자 · 탈퇴 회원 없음", "true/true/false", async () => {
+  const m = (await MEMBERS()).members, j = m.map((x) => x.joined || 0);
+  return `${m.length > 0}/${j.every((v, i) => !i || j[i - 1] >= v)}/${m.some((x) => /^char-/.test(x.uid) || x.uid === OWNER || x.uid === "mw5" || !x.nick)}`;
+});
+await T("전체 회원 목록 = 쪽을 이어 붙이면 전체 수와 같고 겹치지 않음", "true/true", async () => {
+  for (let i = 0; i < 55; i++) await nick(`ml${i}`, `목록회원${i}`);
+  await call("POST", "/v1/admin/stats", { admin: true });
+  const all = []; let p = 1, r; do { r = await MEMBERS(p++); all.push(...r.members.map((x) => x.uid)); } while (r.more);
+  return `${all.length === (await USERS()).total}/${new Set(all).size === all.length && p > 2}`;
+});
+await T("전체 회원 목록 = 글 수", 2, async () => { let p = 1, r, x; do { r = await MEMBERS(p++); x = r.members.find((v) => v.uid === "mw4"); } while (!x && r.more); return x && x.posts; });
 await T("세어 둔 때가 같이 옴", "number", async () => typeof (await USERS()).total_at);
 
 // ── 토론방 모음 파일(12-23) ──────────────────
