@@ -1,6 +1,7 @@
 """가상 투자자 전망 — AI 판단 부르기와 서버에 올리기 (forecast_run 갈래 2 의 judge · post, 기획 4-1a절).
 
-    judge_forecast(f)   전망 후보(forecast_run.forecast(both=True) + mats) → {ok, dir, conf, conf_ai, support, against, note, title, text, model, tries, why}
+    judge_forecast(f)   전망 후보(forecast_run.forecast(both=True) + mats) → {ok, dir, conf, conf_ai, support, against, note, title, text, pieces, model, tries, why}
+                        text = 칸을 이어 붙인 글(서버에 올림) · pieces = AI 가 쓴 칸(open · good · view · other · weigh — 화면 조각 forecast_parts.build 의 재료)
     poster()   서버에 올리는 함수(전망 줄 → 전망 번호) — BOARD_ADMIN_KEY 가 있어야 한다
 
 AI 1회 + 검사(forecast_judge.check)에 걸리면 까닭을 붙여 1회 더. 두 번 다 걸리거나 AI 가 실패하면 ok = False — 그 전망은 싣지 않고 기록에만 남는다.
@@ -14,9 +15,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP]
 import forecast_judge as J  # noqa: E402
+import forecast_parts as P  # noqa: E402
 
 CHAIN = os.environ.get("FC_CHAIN", "json-lite")
-PROMPT_V = 4        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
+PROMPT_V = 6        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
 WAY = {"상승": "up", "하락": "down"}
 _PEOPLE = {}
 
@@ -44,25 +46,28 @@ def judge_input(f):
             "view": f"{f['why']} — 이 조건은 {f['sig']} 쪽 신호", "items": f["mats"]["items"], "rec": f["recs"]}
 
 
-def mend_record(fj, got):
-    """고른 방향의 [지난 기록] 문장을 거의 같게(숫자 하나 · 글자 몇 개) 잘못 옮긴 글은 코드가 센 원래 문장으로 바로잡는다 — 바로잡았으면 True.
-    기록 문장은 AI 가 정하는 것이 아니라 코드가 센 값이라 고쳐도 판단이 바뀌지 않는다. 많이 다르면(풀어 쓰기 · 빠뜨림) 손대지 않고 검사에 걸리게 둔다."""
-    import difflib
-    rec = ((fj["rec"].get(str(got.get("dir"))) or {}).get("sent")) or ""
-    text = got.get("text")
-    if not rec or not isinstance(text, str) or rec in text:
-        return False
-    best = (0.0, 0, 0)
-    for i in [0] + [m + 1 for m in range(len(text)) if text[m] in "\n "]:      # 문단 · 낱말이 시작하는 자리에서만
-        for n in range(len(rec) - 6, len(rec) + 7):
-            if 0 < n and i + n <= len(text):
-                r = difflib.SequenceMatcher(None, rec, text[i:i + n], autojunk=False).ratio()
-                if r > best[0]:
-                    best = (r, i, n)
-    if best[0] < 0.97:
-        return False
-    got["text"] = text[:best[1]] + rec + text[best[1] + best[2]:]
-    return True
+SWAP = ((r"올랐", "상승했"), (r"내렸", "하락했"), (r"팔았", "매도했"), (r"(?<![가-힣])샀", "매수했"))      # 뜻이 같은 낱말 꼴만 — 판단은 바뀌지 않는다
+
+
+def mend_words(got):
+    """글의 `올랐 · 내렸 · 팔았 · 샀`을 `상승했 · 하락했 · 매도했 · 매수했`으로 바꾼다 → 바꿨으면 True. 낱말 꼴만 고치는 것이라 AI 의 방향 · 이유는 그대로다(다시 쓰기 1번을 이 낱말에 쓰지 않게)."""
+    import re
+    done = False
+
+    def fix(t):
+        nonlocal done
+        for a, b in SWAP:
+            t, n = re.subn(a, b, t)
+            done = done or n > 0
+        return t
+    for k in ("title", "open", "view", "weigh"):
+        if isinstance(got.get(k), str):
+            got[k] = fix(got[k])
+    for k in ("good", "other"):
+        for x in got.get(k) or []:
+            if isinstance(x, dict) and isinstance(x.get("t"), str):
+                x["t"] = fix(x["t"])
+    return done
 
 
 def ask(fj, generate):
@@ -74,17 +79,17 @@ def ask(fj, generate):
             got = generate(p)
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "why": [f"AI 실패: {str(e)[:120]}"], "tries": attempt + 1}
-        mended = isinstance(got, dict) and mend_record(fj, got)
-        why, fixed = J.check(fj, got)
+        mended = isinstance(got, dict) and mend_words(got)
+        why, fixed = J.check(fj, got) if isinstance(got, dict) else (["답이 JSON 꼴이 아님"], None)
         if not why:
-            return {"ok": True, **fixed, **({"rec_mended": True} if mended else {}), "title": str(got["title"]).strip(), "text": str(got["text"]).strip(), "tries": attempt + 1, "prompt_v": PROMPT_V}
+            return {"ok": True, **fixed, **({"mended": True} if mended else {}), "title": str(got["title"]).strip(), "pieces": {k: got.get(k) for k in ("open", "good", "view", "other", "weigh")}, "tries": attempt + 1, "prompt_v": PROMPT_V}
     return {"ok": False, "why": why, "tries": 2}
 
 
 def judge_forecast(f):
     from llm_chain import LLMPool
     pool = LLMPool(CHAIN, label=f"forecast-{f['id']}")
-    need = lambda v: None if isinstance(v, dict) and v.get("dir") and v.get("title") and v.get("text") else "dir · title · text 없음"  # noqa: E731
+    need = lambda v: None if isinstance(v, dict) and v.get("dir") and v.get("title") and v.get("open") and v.get("view") else "dir · title · open · view 없음"  # noqa: E731
     out = ask(judge_input(f), lambda p: pool.generate_json(p, temperature=0.6, validate=need))
     return {**out, "model": pool.last_model}
 
@@ -97,7 +102,7 @@ def body(f):
 
 def evidence(f):
     """전망 화면의 `시나리오 근거` 칸에 싣는 줄 — 전망과 같은 쪽만: 계기(투자법 신호가 같은 쪽일 때) · 글이 댄 받침 줄 · 같은 신호의 지난 기록.
-    반대쪽 재료는 글 셋째 문단에 있다. 줄 = {d 날짜, t 내용, k 출처 라벨}."""
+    반대쪽 재료는 글에 있다. 줄 = {d 날짜, t 내용, k 출처 라벨}. parts = 화면 조각(문단 · 묶음 제목 · 그래프 — forecast_parts.build), 있으면 화면이 글 대신 그린다."""
     by = {g["n"]: g for g in f["mats"]["items"]}
     side = WAY[f["dir"]]
     md = lambda d: f"{int(d[5:7])}.{d[8:]}"  # noqa: E731
@@ -115,6 +120,8 @@ def evidence(f):
     if rec.get("n") and rec.get("hit") is not None:
         out["rec"] = f"같은 신호 {rec['n']}번 중 {rec['hit']}번 {f['pct']}% 이상 {f['dir']}"
         out["rec_y"] = {"lead": rec["sent"], "src": "지난 10년 일봉 기준"}
+    if f.get("pieces"):
+        out["parts"] = P.build(f, f["pieces"])
     return out
 
 

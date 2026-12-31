@@ -24,6 +24,7 @@ sys.path[:0] = [HERE, EXP, os.path.join(EXP, "my-stocks"), os.path.join(EXP, "st
 import design_kit as dk  # noqa: E402
 import mock_my_forecast as M  # noqa: E402
 import mock_write_alts as WR  # noqa: E402
+import forecast_parts as FP  # noqa: E402
 import market_calendar as MC  # noqa: E402
 import publish_my_page as MYP  # noqa: E402  — 실제 스크립트 목업 쓰기
 import sectors as S  # noqa: E402
@@ -296,7 +297,8 @@ def kit(mock):
          # 전망을 연 화면 · 목록의 확정 목업 꼴(12-30) — 큰 방향 삼각형 · 근거 줄 출처 라벨 · 근거 칸 제목 · 생각 버튼 아이콘
          "tri": dk.tri_span(True, 26).replace("▲", "%A%"), "triSmall": dk.tri_span(True, 16).replace("▲", "%A%"),
          "srcPill": re.search(r"^<span[^>]*>(.*)</span>$", dk.pill_row(dk.pill("%T%", "neutral", bare=True))).group(1), "pillRow": dk.pill_row("%P%"),
-         "evHead": {"news": M.ev_head("news", "시나리오 근거"), "clock": M.ev_head("clock", "지난 기록")},
+         "evHead": {"up": M.ev_head("news", "시나리오 근거", "up"), "dn": M.ev_head("news", "시나리오 근거", "dn"), "clock": M.ev_head("clock", "지난 기록", "gray")},   # 근거 칸 제목 = 전망 방향 색(12-31)
+         "partHead": {k: FP.head(k, "%T%") for k in FP.HEAD},   # 가상 투자자 글의 묶음 제목(호재 소식 · 악재 소식 · 시장 상황)
          "sideIcon": {"up": dk.soft_icon("trend", bg="#FDE8E8", ink="#B91C1C"), "down": dk.soft_icon("trend_down", bg="#DCE9FC", ink="#1D4ED8")},
          "asker": {k: UPS.format(n) for k, n in ASKER.items()},
          "none": {n: blank(n, mock) for n in NONE}, "intro": my_assets(MYP.MY.fc_empty(here + "?write=1", here), mock), "wait": '<div class="fc-wait" role="status" aria-label="불러오는 중입니다"><span><svg viewBox="0 0 126 116" aria-hidden="true"><path d="M66.228 0H115.534L51.9111 59.1757H0L66.228 0Z" fill="#111"/><path d="M126 53.9424L66.4091 115.131H14.0898L76.0954 53.9424H126Z" fill="#DD0000"/></svg></span></div>',   # 페이지 넘김 로딩 표시와 같은 꼴(흰 원 + 로고, 둘레가 돈다)
@@ -365,6 +367,8 @@ def mock_data(dst):
                 evs[x["id"]] = {"v": 1, "same": [{"d": iso(e["d"]), "t": e["t"], "k": e["k"], **({"y": y(e.get("y"))} if y(e.get("y")) else {})} for e in M.same_side(inv)],
                                 **({"trig": {"d": iso(inv["trig_day"]), "t": inv["trig_t"], **({"y": y(inv.get("trig_y"))} if y(inv.get("trig_y")) else {})}} if (inv["trig_d"] == "up") == inv["up"] else {}),
                                 **({"rec": rec, **({"rec_y": y(inv.get("rec_y"))} if y(inv.get("rec_y")) else {})} if rec else {})}
+                if inv.get("parts"):      # 글 묶음(문단 · 묶음 제목 · 그래프) — forecast_parts.build 가 만든 조각 그대로
+                    evs[x["id"]]["parts"] = inv["parts"]
         else:
             x.update(ava=M.mc.ava_of(nick), conf=M.CONF_OF.get(i, 2))
             why = [{"c": "", "s": l["s"], "t": l["t"], "d": "2026-{:02d}-{:02d}".format(*map(int, l["d"].split(".")))} for l in M.facts(tgt, up, many=i == 0)]
@@ -494,6 +498,9 @@ def main():
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     if a.mock:
+        px = WR._parts_inv()      # 글 묶음 견본(운영 전망 한 줄 + AI 답) — 실제 스크립트가 조각을 그리는지 본다
+        M.INV[px["name"]] = px
+        M.FC.append((px["name"], px["target"], px["up"], px["pct"], px["days"], px["until"], "run", px["text"]))
         n = mock_data(os.path.join(OUT, PUB))
         before, after = mock_board()
         page = body(True)

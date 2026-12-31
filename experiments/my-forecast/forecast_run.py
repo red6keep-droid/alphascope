@@ -577,7 +577,7 @@ def run(data, facts, bots, state, market, bars="", history=None, judge=None, pos
                 continue
             rec = f.pop("recs")[got["dir"]]
             f.update(dir=got["dir"], pct=rec["pct"], n10=rec["n10"], rec=rec, rule_v=RULE_AI,
-                     **{k: got.get(k) for k in ("conf", "conf_ai", "support", "against", "note", "title", "text", "model", "tries", "prompt_v", "rec_mended") if k in got})
+                     **{k: got.get(k) for k in ("conf", "conf_ai", "support", "against", "note", "title", "text", "pieces", "model", "tries", "prompt_v", "mended") if k in got})
             if post:
                 try:
                     f["posted"] = post(f)

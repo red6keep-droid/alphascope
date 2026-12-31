@@ -10,6 +10,7 @@
   가름   굳은 사실(공시 · 실적 · 경제 지표 · 수급 · 증시 데이터) / 소식(뉴스) / 의견(방송 · 인물 발언 · 증권사 · 전망 기사 — 누구 말인지는 문장에 있다).
   쪽     상승 쪽 · 하락 쪽 = 기록에 붙은 방향 그대로. 방향이 없는 줄 = 알아 둘 일.
   싣기   그 대상 자신의 방향 붙은 재료가 하나도 없으면 싣지 않는다(own = 0).
+  시장   한국 종목에는 자기 시장(코스피 · 코스닥)의 값만 — 다른 시장의 수급 줄은 싣지 않는다.
   이름   종목 대상의 글 줄 가운데 일 이름이 다른 회사 이름으로 시작하고 대상 이름이 없는 것은 싣지 않고 cut 에 남긴다.
   공시   한국 공시는 공시 이름 대신 풀어 쓴 문장(cause_market.kr_filing_text — 계약금액 · 매출 대비 · 매수 · 매도 건수 …).
   줄 수  지시문 길이 때문에 쪽마다 굳은 사실은 전부, 글 줄은 늦게 나온 것부터 TALK_N 줄 · 알아 둘 일 FLAT_N 줄. 못 실은 줄은 cut 에 남긴다(기록용).
@@ -69,6 +70,8 @@ def serve(key, day, name, en=""):
             labels = [x for x in ext["src"] if x not in CM.LAYER_PILL.values()]
             if not ext["own"] and (kind == "시장" or not any(x in HARD for x in labels)):
                 continue        # 다른 층의 글 줄은 싣지 않는다(그 대상의 이야기가 아니다)
+            if not ext["own"] and (key.endswith(".KS") and "코스닥" in text and "코스피" not in text or key.endswith(".KQ") and "코스피" in text and "코스닥" not in text):
+                continue        # 시장 층의 값 가운데 그 종목이 속하지 않은 시장의 것(코스피 종목에 코스닥 외국인 수급)
             first = ext["info"][0] if ext["info"] else {}
             if first.get("kind") == "공시" and first.get("rec") == "kr":
                 text = CM.kr_filing_text(first)      # 한국 공시 = 풀어 쓴 이름 + 원문 값(계약금액 · 매수 · 매도 건수 …)

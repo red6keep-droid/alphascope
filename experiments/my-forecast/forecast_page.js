@@ -95,12 +95,24 @@
     var li = (f.why || []).map(function (w) { return fact(w.d, w.t, ''); }).join('')
       + (f.n == null || f.char ? '' : '<li class="mf-past-li"><span>과거 기록 <b>10번 중 ' + f.n + '번</b>' + past(f, name) + '</span></li>');
     var box = f.char ? '<div data-fc-ev="' + esc(f.id) + '"></div>' : li && '<ul class="mf-facts">' + li + '</ul>';
-    return box && '<details class="mf-fold' + (f.char ? ' is-ev' : '') + '" data-acc="1" open' + (f.char ? ' hidden' : '') + '><summary>' + K.evHead.news + K.fold + '</summary>' + box + '</details>';
+    return box && '<details class="mf-fold' + (f.char ? ' is-ev' : '') + '" data-acc="1" open' + (f.char ? ' hidden' : '') + '><summary>' + K.evHead[up(f) ? 'up' : 'dn'] + K.fold + '</summary>' + box + '</details>';
   }
-  function evids(root) {   /* 가상 투자자 전망의 근거 파일 — 없으면(옛 전망 · 못 올린 날) 근거 칸을 두지 않는다 */
+  function parts(ps) {   /* 가상 투자자 글의 조각 — 문단(p) · 묶음 제목(h: 호재 소식 · 악재 소식 · 시장 상황) · 그래프(g: 올릴 때 공용 함수가 그린 HTML 그대로) */
+    return ps.map(function (p) {
+      return p.k === 'p' ? '<div class="mf-why is-full">' + esc(p.t) + '</div>' : p.k === 'h' ? '<div class="mf-part-h">' + fill(K.partHead[p.i] || K.partHead.mkt, { T: esc(p.t) }) + '</div>' : p.k === 'g' ? p.h : '';
+    }).join('');
+  }
+  function evids(root) {   /* 가상 투자자 전망의 근거 파일 — 없으면(옛 전망 · 못 올린 날) 근거 칸을 두지 않는다. 조각(parts)이 있으면 글 자리를 조각으로 바꿔 그린다 */
     $$('[data-fc-ev]', root).forEach(function (box) {
       var id = box.getAttribute('data-fc-ev'); box.removeAttribute('data-fc-ev');
-      Q.once('E' + id, function () { return data('e/' + id + '.json'); }).then(function (e) { var h = e && evid(e, id); if (h) { box.innerHTML = h; box.parentNode.hidden = false; } }, function () {});
+      Q.once('E' + id, function () { return data('e/' + id + '.json'); }).then(function (e) { var h = e && evid(e, id); if (h) { box.innerHTML = h; box.parentNode.hidden = false; }
+        var body = box.closest ? box.closest('.mf-body') : null, why = body && body.querySelector('.mf-why.is-full');
+        if (e && (e.parts || []).length && why) {
+          var host = document.createElement('div'); host.className = 'mf-parts'; host.innerHTML = parts(e.parts);
+          why.parentNode.replaceChild(host, why);
+          if (W.nfGraphMotion) W.nfGraphMotion(host);
+        }
+      }, function () {});
     });
   }
   function thumbs(f) {   /* 생각 버튼 둘 — 아이콘 + `상승 17` · `하락 1`, 늘 상승이 왼쪽. 수와 내가 누른 것은 펼칠 때 채운다(counts) */

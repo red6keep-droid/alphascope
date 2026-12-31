@@ -710,6 +710,10 @@ def types_page():
 
 
 CHAR_CSS = """<style>
+.mf-part-h{margin:30px 0 6px;font-size:17px;line-height:26px;font-weight:700;color:#111;}
+.mf-part-g{margin:14px 0 20px;}
+.mf-why.is-full + .mf-part-g{margin-top:10px;}
+.mf-part-h + .mf-why.is-full,.mf-part-g + .mf-why.is-full{margin-top:0;}
 /* 근거 줄 = 날짜 · 내용 · 내용 바로 뒤 라벨(줄 사이 구분선 없음), 자세한 내용이 있으면 글 바로 뒤 팝업 창 아이콘(누르면 팝업) — 12-30 사용자 */
 .mf-evx .mf-ev-box{margin:0;}   /* 카드 아님(12-30 사용자) */
 .mf-evx .mfx-c{display:flex;align-items:baseline;gap:8px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;cursor:default;}
@@ -782,7 +786,7 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
         rows = [row(inv["trig_day"], inv["trig_t"], "", inv["trig_y"])] if (inv["trig_d"] == "up") == inv["up"] else []   # 신호가 전망과 반대쪽이면 근거로 싣지 않음
         rows += [row(x["d"], x["t"], x["k"], x.get("y")) for x in M.same_side(inv)]
         rec = M.rec_short(inv)
-        past = f'<div class="mf-ev-h">{M.ev_head("clock", "지난 기록")}</div>{box([row("", rec, "", inv["rec_y"])])}' if rec else ""
+        past = f'<div class="mf-ev-h">{M.ev_head("clock", "지난 기록", "gray")}</div>{box([row("", rec, "", inv["rec_y"])])}' if rec else ""
         return wrap(box(rows) + past)
 
     M.EV_HOOK = evid
@@ -791,6 +795,38 @@ def char_page(who, name="가상 투자자 전망을 연 화면", file=None):
         M.name_file = lambda n: file if n == name else nf(n)
     M.open_page(next(f for f in M.FC if f[0] == who), name)
     M.EV_HOOK, M.name_file = None, nf
+
+
+def _parts_inv():
+    """글 묶음 견본 — parts_sample.json = 운영 전망 한 줄(f: 대상 · 그날 값 · 종가 · 재료 · 기록) + AI 답(got). 화면 조각은 운영과 같은 forecast_parts.build 가 만든다."""
+    import forecast_ai as FA
+    import forecast_parts as P
+    x = json.load(open(os.path.join(M.HERE, "parts_sample.json"), encoding="utf-8"))
+    f, got = x["f"], x["got"]
+    f = {**f, "dir": got["dir"], "pieces": got, "support": [r["n"] for r in got["good"]]}
+    e, md = FA.evidence(f), lambda d: f"{int(d[5:7])}.{d[8:]}"
+    up = got["dir"] == "상승"
+    return {"name": f["name"], "ava": FA.person(f["id"]).get("avatar"), "target": f["nm"], "sym": x["sym"], "up": up, "pct": f["pct"], "n": f["n10"], "days": f["days"], "wrote": md(f["day"]), "until": md(f["until"]),
+            "close": f["close"], "chg": 0.0, "conf": f["conf"], "title": got["title"], "text": P.plain(f["mats"]["items"], got["dir"], got), "parts": e["parts"],
+            "trig_t": e["trig"]["t"] if e.get("trig") else "", "trig_d": "up" if f["sig"] == "상승" else "dn", "trig_day": md(f["day"]),
+            "trig_y": {"kind": "text", **(e.get("trig") or {}).get("y", {})}, "rec_y": {"kind": "text", "lead": f["rec"]["sent"], "rows": [["신호가 나온 때", f"{f['rec']['n']}번 가운데 {f['rec']['hit']}번"]] if f["rec"].get("n") else []},
+            "ev": {"same": [{"s": "up" if up else "dn", "t": r["t"], "d": md(r["d"]), "k": r["k"], "y": {"kind": "text", **r["y"]}} for r in e["same"]], "opp": [], "said": [], "flat": []}}
+
+
+def char_parts_page():
+    """가상 투자자 전망을 연 화면 — 글 묶음(12-31 사용자 확정): 투자법 이름 없이 대상의 자리로 열고 · 수치는 그래프로 · `호재 소식` · `악재 소식` · `시장 상황` 묶음 제목(아이콘). 근거 칸은 그대로."""
+    import forecast_parts as P
+    x = _parts_inv()
+    M.INV[x["name"]] = x
+    f = (x["name"], x["target"], x["up"], x["pct"], x["days"], x["until"], "run", x["text"])
+    M.FC.append(f)
+    M.BODY_HOOK = lambda inv: P.html(inv["parts"])
+    try:
+        char_page(x["name"], "가상 투자자 전망을 연 화면 (글 묶음)", "open-char-parts")
+    finally:
+        M.BODY_HOOK = None
+        M.FC.remove(f)
+        del M.INV[x["name"]]
 
 
 def news_check_page():
@@ -859,6 +895,7 @@ if __name__ == "__main__":
     fact_page()   # 회원 전망(SK하이닉스) — mock_my_forecast 가 그린 것 위에 팝업까지 다시 그림
     char_page("새벽수산시장")   # 종목 전망(봉차트 있음)
     char_page("연필깎는쌤", "가상 투자자 전망을 연 화면 (지수)", "open-char-index")   # 지수 전망(조건 = 선 그래프)
+    char_parts_page()   # 글 묶음(12-31 확정)
 
 
 # ── 첫 장면 시안 셋(12-01 사용자: 첫 장면부터 차근차근, 주고받는 느낌) ──

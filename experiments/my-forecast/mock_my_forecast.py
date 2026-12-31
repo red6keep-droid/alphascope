@@ -684,6 +684,7 @@ window.addEventListener('resize',function(){ALL.forEach(function(b){b.__draw();}
 
 
 EV_HOOK = None
+BODY_HOOK = None   # 가상 투자자 글을 묶음 제목 · 그래프로 나눠 그리는 시안 — mock_write_alts.char_parts_page 가 넣는다(견본 줄에 `parts` 가 있을 때만)
 FACT_HOOK = None   # 회원 전망을 연 화면의 근거 칸(줄마다 팝업) — mock_write_alts.fact_page 가 넣는다
 
 
@@ -691,8 +692,14 @@ POP_ICO = ('<svg aria-hidden="true" class="mf-popi" width="18" height="18" viewB
            '<rect x="2" y="2" width="14" height="14" rx="2.5"/><path d="M2 5.8h14M9 8.2v5.4M6.3 10.9h5.4"/></svg>')   # 팝업이 뜬다는 표시 = 머리 줄이 있는 작은 창 + 더하기(12-30 사용자, 겹친 네모는 복사 아이콘처럼 보여 뺌)
 
 
-def ev_head(glyph, text):
-    """근거 칸 제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 글자(12-30 사용자)."""
+EV_TONE = {"up": dk.UP, "dn": dk.DOWN, "gray": "#6B7280"}
+
+
+def ev_head(glyph, text, tone=None):
+    """근거 칸 제목 — 기본형 아이콘(회색 원 22, 글자와 6) + 글자(12-30 사용자).
+    tone(12-31 사용자) = 강조형 아이콘(색 네모 안 흰 그림 — 증시 시황 구획 제목과 같은 꼴, 제목 글자 15 에 맞춰 18) + 같은 색 글자: 상승 전망 up 빨강 · 하락 전망 dn 파랑 · 지난 기록 gray."""
+    if tone:
+        return f'<span style="display:inline-flex;align-items:center;gap:6px;color:{EV_TONE[tone]};">{dk.solid_icon(glyph, EV_TONE[tone], 18)}<span>{text}</span></span>'
     return f'<span style="display:inline-flex;align-items:center;gap:6px;">{dk.soft_icon(glyph)}<span>{text}</span></span>'
 
 
@@ -714,7 +721,7 @@ def evidence(inv, past_li):
     li = "".join(fact_li(d, t, k) for t, d, k in rows)
     rec = rec_short(inv)
     return (f'<ul class="mf-facts">{li}</ul>'
-            + (f'<div class="mf-ev-h">{ev_head("clock", "지난 기록")}</div><p class="mf-ev-p">{esc(rec)}</p>' if rec else ""))
+            + (f'<div class="mf-ev-h">{ev_head("clock", "지난 기록", "gray")}</div><p class="mf-ev-p">{esc(rec)}</p>' if rec else ""))
 
 
 def body_parts(f, full=False):
@@ -726,12 +733,12 @@ def body_parts(f, full=False):
     n = n10(tgt, up, pct, days)
     past = f'<li class="mf-past-li"><span>과거 기록 <b>10번 중 {n}번</b>{dk.tip(past_tip(f, n))}</span></li>'   # 12-02: 과거 기록 = 근거 안 맨 아래 줄
     li += past
-    why_box = (f'<details class="mf-fold" data-acc="1" open><summary>{ev_head("news", "시나리오 근거")}{dk.fold_btn()}</summary>'
+    why_box = (f'<details class="mf-fold" data-acc="1" open><summary>{ev_head("news", "시나리오 근거", "up" if up else "dn")}{dk.fold_btn()}</summary>'
                + (evidence(inv, li) if inv and inv.get("ev") else FACT_HOOK(fs, past) if FACT_HOOK else f'<ul class="mf-facts">{li}</ul>') + '</details>') if full else ""
     fs_btn = ""   # 전체 화면 버튼은 봉차트 카드 안에 있다(12-30 — 줄 위 따로 버튼 뺌)
     return ('<div class="mf-body">' + fs_btn + chart(tgt)
             + (f'<div class="mf-ttl">{esc(inv["title"])}</div>' if inv else "")   # 가상 투자자 글 = 제목 + 세 문단
-            + f'<div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>'
+            + (BODY_HOOK(inv) if BODY_HOOK and full and inv and inv.get("parts") else f'<div class="mf-why{" is-full" if full else " is-story"}">{esc(why)}</div>')
             + why_box
             + f'<div class="mf-react comments">{sides(name + tgt, up)}</div></div>')
 

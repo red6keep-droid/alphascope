@@ -269,19 +269,26 @@ def test_ai_branch():
     seen = []
     def bad(p):
         seen.append(p)
-        return {"dir": "옆", "conf": 2, "support": [1], "against": [], "title": "제목", "text": "글"}
+        return {"dir": "옆", "conf": 2, "title": "제목", "open": "글", "good": [{"n": 1, "t": "글"}], "view": "글", "other": [], "weigh": ""}
     out = A.ask(fj, bad)
     assert not out["ok"] and out["tries"] == 2 and "검사에 걸린 까닭" in seen[1] and "검사에 걸린 까닭" not in seen[0], out
     def boom(p):
         raise RuntimeError("한도")
     assert A.ask(fj, boom) == {"ok": False, "why": ["AI 실패: 한도"], "tries": 1}
-    # 기록 문장을 숫자 하나 틀리게 옮긴 글은 원래 문장으로 바로잡고, 풀어 쓴 글은 손대지 않는다
-    long = {**fj, "rec": {R.UP: {"sent": "지난 10년 동안 이 조건이 새로 맞은 때는 29번 있었고, 그 뒤 20거래일 안에 종가가 5% 이상 상승한 적이 있는 경우는 12번(41.4%)입니다. 조건과 상관없이 모든 거래일을 재면 이 비율은 49.3%입니다.", "pct": 5, "n10": 4}}}
-    sent = long["rec"][R.UP]["sent"]
-    g = {"dir": R.UP, "text": "첫 문단입니다.\n\n둘째 문단입니다.\n\n" + sent.replace("49.3", "49.4") + " 반대로 볼 재료도 있습니다."}
-    assert A.mend_record(long, g) and sent in g["text"] and "49.4" not in g["text"] and g["text"].endswith(" 반대로 볼 재료도 있습니다.") and g["text"].startswith("첫 문단입니다.\n\n둘째"), g
-    g = {"dir": R.UP, "text": "첫 문단입니다.\n\n둘째 문단입니다.\n\n지난 10년 기록을 보면 이 조건 뒤에 상승한 경우가 절반에 조금 못 미쳤습니다. 반대로 볼 재료도 있습니다."}
-    assert not A.mend_record(long, g) and not A.mend_record(long, {"dir": R.UP, "text": "가 " + sent})
+    # 칸으로 받은 답 → 검사 통과 · 글(문단만) · 화면 조각(묶음 제목 + 값이 바뀐 줄의 앞뒤 막대) · 낱말 꼴 바로잡기
+    import forecast_judge as J
+    import forecast_parts as P
+    it = [{"n": 1, "side": "up", "cls": "hard", "kind": "공시", "layer": None, "d0": DAY, "d1": DAY, "text": "공급계약 금액 정정: 100억 원 → 150억 원"},
+          {"n": 2, "side": "down", "cls": "hard", "kind": "수급", "layer": "시장", "d0": DAY, "d1": DAY, "text": "외국인, 코스피에서 순매수에서 순매도로 전환"}]
+    fj2 = {**fj, "items": it}
+    ans = {"dir": R.UP, "conf": 2, "title": "AAA 공급계약 정정", "open": "AAA 주가는 평균보다 위에 있습니다.", "good": [{"n": 1, "t": "11월 30일 공급계약 금액이 정정되어 늘었고 주가도 올랐습니다."}],
+           "view": "받을 금액이 커져 상승할 것으로 봅니다.", "other": [{"n": 2, "t": "11월 30일 외국인이 코스피에서 순매도로 전환했습니다."}], "weigh": "시장 전체의 일이라 회사의 계약을 더 무겁게 봤습니다."}
+    out = A.ask(fj2, lambda p: json.loads(json.dumps(ans)))
+    assert out["ok"] and out["mended"] and "상승했습니다" in out["text"] and out["support"] == [1] and out["against"] == [2] and out["text"].count("\n\n") == 4, out
+    ps = P.build({"mats": {"items": it}, "dir": R.UP, "now": ["200일 평균 90달러보다 11.1% 위"], "close": 100.0, "day": DAY}, out["pieces"])
+    assert [p["k"] for p in ps] == ["p", "g", "h", "p", "g", "p", "h", "p"] and [p["i"] for p in ps if p["k"] == "h"] == ["up", "mkt"] and "공급계약 금액 정정" in ps[4]["h"], [p["k"] for p in ps]
+    why, _ = J.check(fj2, {**ans, "open": "제 투자법의 조건이 맞았어요!"})
+    assert any("모르는 말" in w for w in why) and any("합니다체" in w for w in why), why
     f = {"id": "char-03", "code": "005930", "nm": "삼성전자", "mkt": "kr", "dir": R.DN, "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
     assert A.body(f) == {"as": "char-03", "kind": "stock", "mkt": "kr", "code": "005930", "way": "down", "pct": 5, "days": 20, "conf": 2, "title": "제", "text": "글"}
     assert A.body({**f, "code": "^KS11"})["kind"] == "index"
