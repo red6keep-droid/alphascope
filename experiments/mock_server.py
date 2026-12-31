@@ -183,6 +183,7 @@ LIVE = [
     ("증권사 리포트로 쓴 칼럼 — 시범 2판 (KOSPI가 42% 하락하는 동안, 화장품과 라면은 왜 상승했을까?) — 12-10 칼럼 꼴 확정", ["future-diary/mock_future_broker_pilot.html"]),   # 남은 일 = 주제 고르는 법 · 반자동 초안 (기획 = 비공개 시장-전망-리포트-기획.md 0절)
     ("한국 홈 `Newfact 주요 기사` 카드 (페이지가 있는 Newfact 기사만 · 왼쪽 제목 · 오른쪽 정사각형 사진 68 · 라벨 Newfact 네이비 · 한국 증시 카드 아래) — 12-12 발행", ["news-posts/mock_home_nf_articles.html"]),   # 발행 = 테마 nfPostCard · news-posts.json img 칸. rebuild_mocks JOBS 에 넣지 않음 — 바탕(실제 한국 홈)에 이제 카드가 있어 다시 만들면 두 장. 지금 화면 = `홈 (미국 · 한국)` 대표
     ("종목 차트 전체 화면 `MACD 배경` · 지표 설정 저장 (NAVER — MACD선이 0 위 = 옅은 살구색 · 아래 = 옅은 파랑, 고른 지표는 다음 방문에도 그대로) — 12-09 확정", ["chart-settings/mock_chart_settings.html"]),
+    ("운영 현황 새 탭 구조 (오늘 · 발행 · 시스템 · 회원 · 관리 — 옛 탭 12개를 다시 묶음, 가지 ops-regroup) — 12-31 확인 대기", ["ops-dashboard/mock_ops_regroup.html"]),
     ("운영 현황 AI 탭 `Gemini 혼잡` (오늘 503 비율 vs 지난 13일 · 시간대별 비율 · 혼잡한 날 · 혼잡으로 늦거나 빠진 시황 · 수집기 집계) — 12-09 확정", ["ops-dashboard/mock_ai_busy.html"]),
     ("홈 카드 날짜 — 한 화면 한 날짜 (아침 · 오후 · 휴장, 상황 8개 지금 ↔ 바뀐 뒤) — 12-09 확정", ["home-split/mock_card_dates.html"]),
     ("Newfact 칼럼 (글 화면 = 5편 합병 무산 · 홈 Newfact 칼럼 카드 · 목록 페이지 /p/columns.html) — 12-09 5편 발행 · 3 · 4편 제목 아래 알림 줄", ["future-diary/mock_future_tesla_spacex_off.html", "future-diary/mock_future_home_*", "future-diary/mock_column_list.html"]),   # 기획 = 비공개 미래-일기-기획.md 0절 · 새 편 시안은 같은 폴더 mock_future_* 로 생김
