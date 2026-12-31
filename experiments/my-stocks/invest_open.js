@@ -14,11 +14,11 @@
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
-  /* 보유 종목 가운데 수익률(평균 매수가 대비)이 가장 높은 하나 — 가상 투자자 줄에만(회원은 별명과 성적만 공개에 동의함). 한 줄을 지키려고 긴 이름만 … 로 줄인다 */
+  /* 보유 종목 가운데 수익률(평균 매수가 대비)이 가장 높은 하나 — 가상 투자자 줄에만(회원은 별명과 성적만 공개에 동의함). 한 줄을 지키려고 종목 이름은 붙여 쓰고(이 줄만) 넘치면 … 로 줄인다 */
   function best(b) {
     if (!b) return '';
     var v = b.ret * 100, t = Math.abs(v).toFixed(Math.abs(v) < 9.95 ? 1 : 0);
-    return '<span style="flex:none;"> · </span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(b.n) + '</span><span style="flex:none;"> ' + (+t ? v > 0 ? '+' : '−' : '') + t + '%</span>';
+    return '<span style="flex:none;"> · </span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(b.n.replace(/\s+/g, '')) + '</span><span style="flex:none;"> ' + (+t ? v > 0 ? '+' : '−' : '') + t + '%</span>';
   }
 
   /* 순위 — 체결이 1건이라도 있는 사람만 등수, 첫 거래 전인 사람은 끝에 */
