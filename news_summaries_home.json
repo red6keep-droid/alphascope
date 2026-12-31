@@ -1,89 +1,4 @@
 {
- "2208231b491b": {
-  "lines": [
-   "일라이릴리·아마존·애플 등 5개 종목 추천"
-  ],
-  "tags": [
-   {
-    "scope": "stock",
-    "tickers": [
-     "AMZN"
-    ],
-    "sector": "XLY",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T21:46:44.378429+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "f1720422d77e": {
-  "lines": [
-   "골드만삭스 주가 반등 조건 분석"
-  ],
-  "tags": [
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T12:46:57.265972+00:00",
-  "n_src": 346,
-  "retry": true
- },
- "6e6d2ee5b509": {
-  "lines": [
-   "프린시펄 파이낸셜 그룹 사이버 공격 12일 중단",
-   "바이낸스 암호화폐 해킹 63억 달러 기록",
-   "싱가포르 창이공항 승객 여권 정보 170만 건 유출"
-  ],
-  "tags": [
-   null,
-   null,
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLI",
-    "issue": "CORP_EVENT",
-    "dir": "negative",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T12:46:57.265972+00:00",
-  "n_src": 900
- },
- "417c3848475b": {
-  "lines": [
-   "비트마인 올해 주가 약 51% 하락",
-   "이더리움 가격 올해 48% 하락",
-   "톰 리 비트마인 보상 패키지 1억 8800만 달러 공시",
-   "비트마인 이더리움 미실현 손실 110억 달러 추정"
-  ],
-  "tags": [
-   null,
-   null,
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T12:46:57.265972+00:00",
-  "n_src": 900
- },
- "29484bdb313b": {
-  "lines": [
-   "아랍에미리트 투자자들의 트럼프 가문 암호화폐 은행 지분 49% 포기",
-   "민주당의 의회 조사 착수 움직임에 따른 아랍에미리트 측의 지분 철회"
-  ],
-  "tags": [
-   null,
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T21:46:43.008842+00:00",
-  "n_src": 900
- },
  "f9f132ae2a8d": {
   "lines": [],
   "tags": [],
@@ -91,33 +6,6 @@
   "at": "2026-12-25T12:46:39.630429+00:00",
   "n_src": 361,
   "retry": true
- },
- "649b25d295bd": {
-  "lines": [
-   "인공지능 기반 사이버 공격 증가",
-   "퍼스트마크 캐피털의 사이버보안 분야 투자 확대"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "AI_CAPEX",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-24T21:46:43.008842+00:00",
-  "n_src": 900
  },
  "e837826bda1f": {
   "lines": [
@@ -2068,7 +1956,8 @@
  },
  "660aa0ff6fef": {
   "lines": [
-   "미국 대형 제약사 2027년 예상 실적 기준 16배 거래"
+   "미국 대형 제약사 2027년 예상 실적 기준 주가수익비율 16배 거래",
+   "유럽 제약사 2027년 예상 실적 기준 주가수익비율 13배 기록"
   ],
   "tags": [
    {
@@ -2078,15 +1967,25 @@
     "issue": "EARNINGS",
     "dir": "neutral",
     "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLV",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-31T12:46:54.674870+00:00",
-  "n_src": 900
+  "at": "2026-12-31T21:46:44.646116+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "1dd87d29f052": {
   "lines": [
-   "펜타곤 보고서에서 중국 2025년 대만 분쟁 미군 개입 저지 작전 연습 공개"
+   "미국 국방부 연례 보고서 내 중국군의 대만 분쟁 미군 개입 차단 모의 훈련 공개"
   ],
   "tags": [
    {
@@ -2094,13 +1993,14 @@
     "tickers": [],
     "sector": "XLI",
     "issue": "GEOPOLITICS",
-    "dir": "neutral",
+    "dir": "negative",
     "stage": "done"
    }
   ],
   "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-31T12:46:54.674870+00:00",
-  "n_src": 900
+  "at": "2026-12-31T21:46:43.155301+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "83f217604e80": {
   "lines": [
@@ -2167,6 +2067,171 @@
   ],
   "model": "groq:qwen/qwen3.8-27b",
   "at": "2026-12-31T12:46:57.142167+00:00",
+  "n_src": 900
+ },
+ "e211b21a773f": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-31T21:46:41.903832+00:00",
+  "n_src": 361
+ },
+ "5985c73ae7b6": {
+  "lines": [
+   "트럼프, 정제동 수입에 15% 관세 부과 발표",
+   "미국 동 선물, 7월 이후 최대 10% 급등",
+   "2028년 1월 1일부터 관세율 30%로 인상 예정"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLB",
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-31T21:46:41.903832+00:00",
+  "n_src": 900
+ },
+ "08041edcd603": {
+  "lines": [
+   "존재주택 판매, 1995년 이후 최저치 기록 전망",
+   "30년 고정 모기지 금리, 6.8% 평균 전망"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "REAL_ESTATE",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLRE",
+    "issue": "RATES_FED",
+    "dir": "positive",
+    "stage": "talk"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2026-12-31T21:46:41.903832+00:00",
+  "n_src": 900
+ },
+ "8fbbe720eeff": {
+  "lines": [
+   "사우디 주도 연합군의 홍해 해상 기뢰 26개 발견 및 제거",
+   "후티 반군의 홍해 남부 해역 표류 해상 기뢰 부설"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "positive",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OIL_ENERGY",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T21:46:43.155301+00:00",
+  "n_src": 900
+ },
+ "718fce58b79e": {
+  "lines": [
+   "케빈 해싯 백악관 국가경제위원회 국장의 최근 사이버 보안 위험 감소 평가"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "positive",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T21:46:43.155301+00:00",
+  "n_src": 900
+ },
+ "2e6c663bfe7f": {
+  "lines": [
+   "새로운 메디케이드 근로 요건 1월 1일 시행 예정",
+   "도널드 트럼프 대통령의 법안에 따른 저소득 성인 대상 근로 요건 부과",
+   "다수의 주정부 연방정부에 자격 확인 이행 기간 연장 요청"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "REGULATION",
+    "dir": "neutral",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T21:46:44.646116+00:00",
+  "n_src": 900
+ },
+ "2d2cfaa8bed5": {
+  "lines": [
+   "나이키 2027 회계연도 2분기 주당순이익 0.37달러 기록",
+   "나이키 중화권 시장 10개 분기 연속 매출 감소 기록"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-31T21:46:44.646116+00:00",
   "n_src": 900
  }
 }

@@ -1,6 +1,158 @@
 {
-  "updated_at": "2026-12-31 12:46:57 UTC",
+  "updated_at": "2026-12-31 21:46:44 UTC",
   "items": [
+    {
+      "title": "트럼프 이란 군사 타격 검토",
+      "title_ko": "트럼프 이란 군사 타격 검토",
+      "summary_ko": "트럼프 대통령이 이란에 대한 군사 타격을 검토하면서 지정학적 긴장감이 고조 중",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=ly0Wa9wtWzU",
+      "published": "2026-12-31 20:21:33",
+      "kind": "media",
+      "tag": "지정학",
+      "direction": "negative",
+      "n_channels": 2,
+      "lines": [
+        "뉴욕타임스 : 트럼프 대통령 이번 주 이란 타격 옵션 논의",
+        "워싱턴 근동정책연구소 제임스 제프리 발언 : 대규모 지상군 투입 없이는 실질적 군사적 해결책 없음"
+      ]
+    },
+    {
+      "title": "Oil prices post biggest annual gain in 5 years as Trump weighs renewed Iran strikes",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/oil-price-trump-iran-war-2026.html",
+      "published": "2026-12-31 20:07:56",
+      "title_ko": "트럼프가 이란에 대한 주요 신규 공격을 저울질하고 있다는 보도에 유가가 6% 급등하며 5년 만에 최대 연간 상승률을 기록했습니다",
+      "summary_ko": "도널드 트럼프 대통령이 이란에 대한 주요 신규 타격을 고려 중이라는 보도에 유가 급등",
+      "lines": [
+        "트럼프 대통령의 대יר안 타격 검토 보도에 따른 국제 유가 5.9% 상승",
+        "브렌트유 배럴당 89.31달러 기록",
+        "서부 텍사스산 원유 배럴당 80.88달러 기록"
+      ]
+    },
+    {
+      "title": "Our top and bottom 3 stocks this year — and what the laggards need to get back on track",
+      "title_ko": "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
+      "summary_ko": "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/investingclub/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html",
+      "published": "2026-12-31 19:29:07",
+      "tag": "그 밖",
+      "bundle": 3,
+      "lines": [
+        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
+        "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
+        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
+      ]
+    },
+    {
+      "title": "Copper prices jump the most since July 2025 after Trump’s 15% tariff",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/copper-prices-trump-tariff.html",
+      "published": "2026-12-31 19:21:31",
+      "title_ko": "트럼프의 15% 관세 부과 이후 구리 가격 2025년 7월 이후 최대 폭 급등",
+      "summary_ko": "관세는 1월 1일부터 적용되며 2028년 30%로 인상될 예정",
+      "lines": [
+        "트럼프, 정제동 수입에 15% 관세 부과 발표",
+        "미국 동 선물, 7월 이후 최대 10% 급등",
+        "2028년 1월 1일부터 관세율 30%로 인상 예정"
+      ]
+    },
+    {
+      "title": "2027 housing market forecast: Mortgage rates, home prices and the AI wild card",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/2027-housing-market-forecast-mortgage-rates-home-prices-and-ai.html",
+      "published": "2026-12-31 18:06:35",
+      "title_ko": "2027년 주택 시장 전망: 모기지 금리, 주택 가격 및 인공지능 와일드카드",
+      "summary_ko": "인공지능 붐이 주거용 부동산의 모든 측면을 재편할 수 있음을 전망함",
+      "lines": [
+        "존재주택 판매, 1995년 이후 최저치 기록 전망",
+        "30년 고정 모기지 금리, 6.8% 평균 전망"
+      ]
+    },
+    {
+      "title": "Houthis deploy mines at oil chokepoint in southern Red Sea, Saudi military says",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/houthi-mine-red-sea-saudi-arabia-iran-war.html",
+      "published": "2026-12-31 17:45:33",
+      "title_ko": "후티 반군, 남부 홍해의 석유 요충지에 기뢰 부설했다고 사우디 군 당국 밝혀",
+      "summary_ko": "연합군 대변인은 성명을 통해 기뢰 제거 사실을 발표함",
+      "lines": [
+        "사우디 주도 연합군의 홍해 해상 기뢰 26개 발견 및 제거",
+        "후티 반군의 홍해 남부 해역 표류 해상 기뢰 부설"
+      ]
+    },
+    {
+      "title": "New Medicaid work requirements are about to go into effect. Many states are not ready",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/medicaid-work-requirements-eligibility.html",
+      "published": "2026-12-31 16:20:58",
+      "title_ko": "새로운 메디케이드 근로 요건 시행 임박, 많은 주들이 준비 안 돼",
+      "summary_ko": "주들은 행정적 과제에 직면해 적격 미국인의 건강 보험을 위협할 수 있음",
+      "lines": [
+        "새로운 메디케이드 근로 요건 1월 1일 시행 예정",
+        "도널드 트럼프 대통령의 법안에 따른 저소득 성인 대상 근로 요건 부과",
+        "다수의 주정부 연방정부에 자격 확인 이행 기간 연장 요청"
+      ]
+    },
+    {
+      "title": "연준 금리 인상 기조",
+      "title_ko": "연준 금리 인상 기조",
+      "summary_ko": "연준의 긴축적인 통화 정책이 시장의 밸류에이션 압박 요인으로 작용 중",
+      "source": "블룸버그",
+      "link": "https://www.youtube.com/watch?v=0Kie_HsBPE0",
+      "published": "2026-12-31 16:06:58",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 6,
+      "lines": [
+        "12월 FOMC 의사록 : 인플레이션 목표치 도달 지연에 따른 추가 금리 인상 가능성 시사",
+        "뉴엣지 애널리스트 발언 : 연준의 긴축적인 금융 환경 조성으로 인한 밸류에이션 하락 예상"
+      ]
+    },
+    {
+      "title": "AI 인프라 및 하이퍼스케일러 강세",
+      "title_ko": "AI 인프라 및 하이퍼스케일러 강세",
+      "summary_ko": "AI 인프라와 하이퍼스케일러는 2027년에도 지속적인 성장이 예상되는 핵심 투자처",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=1zpjKfhd-dk",
+      "published": "2026-12-31 15:32:38",
+      "kind": "media",
+      "tag": "AI 투자 · 반도체 수요",
+      "direction": "positive",
+      "n_channels": 3,
+      "lines": [
+        "2026년 상반기 반도체 섹터 70% 상승 기록",
+        "제프리스 브렌트 틸 발언 : 기관 투자자들은 여전히 하이퍼스케일러와 사이버 보안 인프라에 매우 긍정적",
+        "제프리스 브렌트 틸 발언 : AI 에이전트 확산에 따른 사이버 보안 수요 증가 예상",
+        "제프리스 브렌트 틸 발언 : AI 인프라 투자가 2027년에도 지속될 것으로 봄"
+      ]
+    },
+    {
+      "title": "Your boss can put $5,400 toward your student loans in 2027. Here's what to know",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/employer-student-loan-repayment-benefits-2027.html",
+      "published": "2026-12-31 15:23:57",
+      "title_ko": "2027년에는 직장에서 더 많은 학자금 대출 지원을 받을 자격이 생길 수 있습니다. 방법은 다음과 같습니다",
+      "summary_ko": "자녀의 학위를 위해 대출받은 경우 대출 상환에 401(k) 매칭 제공 가능",
+      "lines": [
+        "2027년 고용주의 직원 학자금 대출 지원 비과세 한도 5,400달러 상향",
+        "2026년 5,250달러에서 인상"
+      ]
+    },
+    {
+      "title": "Nike: Just buy it — for less, says Mike Khouw",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/nike-just-buy-it-for-less-says-mike-khouw.html",
+      "published": "2026-12-31 13:28:05",
+      "title_ko": "나이키: 그냥 사세요, 더 저렴하게, 마이크 쿠우의 조언",
+      "summary_ko": "마이크 쿠우는 나이키의 주식 투자 전략을 공유함",
+      "lines": [
+        "나이키 2027 회계연도 2분기 주당순이익 0.37달러 기록",
+        "나이키 중화권 시장 10개 분기 연속 매출 감소 기록"
+      ]
+    },
     {
       "title": "Bombshell court ruling takes down one of crypto’s hottest trades",
       "source": "CNBC",
@@ -11,157 +163,6 @@
       "lines": [
         "뉴욕 연방 법원의 단일 주식 무기한 선물 거래 중단 명령",
         "거래소들의 판결 준수 유예 기간 7일 부여"
-      ]
-    },
-    {
-      "title": "You may qualify for more student loan assistance at work in 2027. Here's how",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/employer-student-loan-repayment-benefits-2027.html",
-      "published": "2026-12-31 12:00:01",
-      "title_ko": "2027년에는 직장에서 더 많은 학자금 대출 지원을 받을 자격이 생길 수 있습니다. 방법은 다음과 같습니다",
-      "summary_ko": "자녀의 학위를 위해 대출받은 경우 대출 상환에 401(k) 매칭 제공 가능",
-      "lines": [
-        "2027년 고용주의 직원 학자금 대출 지원 비과세 한도 5,400달러 상향",
-        "2026년 5,250달러에서 인상"
-      ]
-    },
-    {
-      "title": "Oil prices jump 6% on report Trump is weighing major new strikes on Iran, heads for biggest annual gain in 5 years",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/oil-price-trump-iran-war-2026.html",
-      "published": "2026-12-31 10:34:24",
-      "title_ko": "트럼프가 이란에 대한 주요 신규 공격을 저울질하고 있다는 보도에 유가가 6% 급등하며 5년 만에 최대 연간 상승률을 기록했습니다",
-      "summary_ko": "도널드 트럼프 대통령이 이란에 대한 주요 신규 타격을 고려 중이라는 보도에 유가 급등",
-      "lines": [
-        "트럼프 대통령의 대יר안 타격 검토 보도에 따른 국제 유가 5.9% 상승",
-        "브렌트유 배럴당 89.31달러 기록",
-        "서부 텍사스산 원유 배럴당 80.88달러 기록"
-      ]
-    },
-    {
-      "title": "미국 연준 추가 금리 인상 시사",
-      "title_ko": "미국 연준 추가 금리 인상 시사",
-      "summary_ko": "미국 연준의 12월 FOMC 의사록에서 추가 금리 인상 가능성이 제기되었습니",
-      "source": "매경TV 뉴스",
-      "link": "https://www.youtube.com/watch?v=379N8KlCM44",
-      "published": "2026-12-31 07:58:33",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 6,
-      "lines": [
-        "12월 FOMC 의사록 공개",
-        "미국 연방준비제도 참석자 발언 : 거의 모든 참석자 추가 금리 인상 적절 판단",
-        "미국 기준 금리 4%에서 4.25% 기록",
-        "한국은행 기준 금리 연 3.25% 기록"
-      ]
-    },
-    {
-      "title": "AI 데이터센터 투자 둔화 및 경제적 영향",
-      "title_ko": "AI 데이터센터 투자 둔화 및 경제적 영향",
-      "summary_ko": "AI 관련 컴퓨팅 지출과 데이터센터 투자 열기가 둔화 조짐을 보이며 경제에 부담으로 작용할 전망",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=hO0K980VT7Y",
-      "published": "2026-12-31 07:30:34",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "negative",
-      "n_channels": 2,
-      "lines": [
-        "아카데미 시큐리티 매크로 전략 헤드 발언 : 기업들이 AI 토큰 지출의 실효성에 의문을 품기 시작하면서 컴퓨팅 지출이 둔화될",
-        "큐아이 리서치 CEO 겸 수석 전략가 발언 : 텍사스 등지에서 데이터센터 허가 유예가 이어지는 등 비즈니스 투자가 위축될 경우"
-      ]
-    },
-    {
-      "title": "Booming pharma stocks face a testing year of cheaper GLP-1s, cancer trials, and patent cliffs",
-      "title_ko": "호황을 누리는 제약주는 더 저렴한 GLP-1, 암 임상시험, 특허 만료의 시험적인 해를 맞이하고 있습니다",
-      "summary_ko": "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/pharma-2027-obesity-drugs-cancer.html",
-      "published": "2026-12-31 06:00:01",
-      "tag": "그 밖",
-      "bundle": 2,
-      "lines": [
-        "호황을 누리는 제약주는 더 저렴한 GLP-1, 암 임상시험, 특허 만료의 시험적인 해를 맞이하고 있습니다",
-        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
-      ]
-    },
-    {
-      "title": "Crypto hack losses more than tripled to a record high in 2026 with overall theft at $10 billion",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/crypto-hack-losses-2026.html",
-      "published": "2026-12-31 03:26:20",
-      "title_ko": "2026년 암호화폐 해킹 손실 91억 달러 기록",
-      "summary_ko": "바이낸스가 전체 피해의 대부분을 차지",
-      "lines": [
-        "2026년 암호화폐 해킹 손실 91억 달러 기록",
-        "체이널리시스 2025년 전체 43억 4000만 달러에서 도난 규모 증가 추산 (예상)"
-      ]
-    },
-    {
-      "title": "China's factory activity contracts for a third straight month",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html",
-      "published": "2026-12-31 02:42:53",
-      "title_ko": "중국 비제조업 PMI 50 기록",
-      "summary_ko": "11월의 49.7에서 상승하며 2개월 연속 위축 국면에서 벗어나",
-      "lines": [
-        "중국 12월 비제조업 PMI 50으로 2개월 연속 위축 탈출",
-        "중국 대형 제조업 PMI 50.8로 확장, 중소형은 위축"
-      ]
-    },
-    {
-      "title": "This tiny Asian country is set to be the first to fly tourists in air taxis",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/sri-lanka-tourism-air-taxis-ehang-china.html",
-      "published": "2026-12-30 23:13:14",
-      "title_ko": "이 작은 아시아 국가는 에어택시로 관광객을 태우는 최초의 국가가 될 준비가 되어 있습니다",
-      "summary_ko": "중국 외 지역 최초로 스리랑카로부터 항공운항증명서 수령",
-      "lines": [
-        "중국 이항, 스리랑카서 중국 외 첫 항공운항증명 취득",
-        "스리랑카, 6월 말 시기리야 지역 이항 에어택시 6대 운영 개시"
-      ]
-    },
-    {
-      "title": "Snap agrees to pay up to $500 million in settlement with state AGs over child social media use",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/snap-to-pay-up-to-500-million-in-settlement-child-social-media-use.html",
-      "published": "2026-12-30 22:21:39",
-      "title_ko": "스냅, 아동 소셜미디어 이용 관련 주 법무장관들과의 합의로 최대 5억 달러 지급 합의",
-      "summary_ko": "메타의 주 법무장관 연합과의 역사적인 합의 이후 4개월 만에 스냅도 38개 주 법무장관 연합과의 소송을 합의함",
-      "lines": [
-        "스냅, 아동 소셜미디어 이용 관련 주 검찰총장들과 5억 달러 규모 합의",
-        "스냅, 38개 주와 지역 등에 8년 분할 방식으로 3억 5000만 달러 지급 예정",
-        "네바다주와 별도 합의 금액 포함"
-      ]
-    },
-    {
-      "title": "Short-term Treasury yields inch lower as investors assess Fed minutes",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/us-treasurys-bonds-yields.html",
-      "published": "2026-12-30 21:17:47",
-      "title_ko": "연준 의사록 앞두고 국채 금리 소폭 상승… 트레이더들은 1월 금리 인상 저울질",
-      "summary_ko": "투자자들이 연방준비제도의 12월 회의 의사록 대기 중",
-      "lines": [
-        "10년물 미국 국채 금리 5.0785% 기록",
-        "2년물 미국 국채 금리 4.8703% 기록",
-        "30년물 미국 국채 금리 5.4739% 기록"
-      ]
-    },
-    {
-      "title": "AI 인프라 투자 재평가",
-      "title_ko": "AI 인프라 투자 재평가",
-      "summary_ko": "제이 피터스는 AI 인프라 관련주들의 밸류에이션이 재조정되어 S&P 500 수준이거나 그 아래로 내려왔다고 평가함",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=0G6SAP3psmU",
-      "published": "2026-12-30 19:26:54",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "뉴에ッジ 웰스 제이 피터스 발언 : 핵심 인플레이션이 다소 끈질기게 유지되면서 멀티플에 압박을 가함",
-        "뉴에ッジ 웰스 제이 피터스 발언 : AI 인프라 거래 그룹의 밸류에이션이 상당히 재조정되어 S&P 500 전반과 비슷하거나 그"
       ]
     }
   ]
