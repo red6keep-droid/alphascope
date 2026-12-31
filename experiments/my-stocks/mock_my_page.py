@@ -1503,7 +1503,7 @@ def rank_list(people, split=False):
         rd = f'<span style="font-size:{dk.TINY};font-weight:400;color:{dk.NOTE};margin-left:4px;">2회차</span>' if x.get("rd") == 2 else ""
         line2 = f'<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;word-break:keep-all;">{esc(x["way"]) if split else "Newfact 가상 투자자"}</span>' if bot else ""   # 섞은 순위 = 누구인지만(투자법까지 넣으면 390 폭에서 두 줄), 투자법은 눌러 들어간 화면에
         warn = f"color:{dk.UP};font-weight:700;" if x["top"] >= 80 else ""
-        line3 = "" if first else f'<span style="{small}">최대 하락 {x["dd"]:.1f}% · <span style="{warn}">한 종목 {x["top"]:.0f}%</span></span>'
+        line3 = "" if first else f'<span style="{small}">최대하락 −{x["dd"]:.1f}% · <span style="{warn}">한 종목 {x["top"]:.0f}%</span></span>'
         val = (f'<span style="flex:none;font-size:15px;line-height:24px;color:{dk.NOTE};">첫 거래 전</span>' if first else
                f'<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;">{MS.updown(round(x["r"], 1), f"{abs(x['r']):.1f}%", 16)}</span>')
         rows.append(f'<span data-rk-g="{g}"{" hidden" if g else ""} style="{dk.MULTI_ROW}{sep}">{a}<span style="flex:none;width:28px;{ns}font-weight:800;text-align:center;padding-top:4px;">{num}</span>'
@@ -1542,7 +1542,7 @@ def rank_open(split=False, mode="me", bare=False):
         pool = [x for x in (users if split else people) if x.get("rank")]
         pos, mine = next((i, x["r"]) for i, x in enumerate(pool, 1) if x["kind"] == "me")
         up = rank_card(f"{pos:,}", f"{len(pool):,}", round(pos / len(pool) * 100), MS.updown(mine, f"{abs(mine):.1f}%", 19))
-    tip = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대 하락 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
+    tip = (WHO_TIP + "\n· 순위 : 처음 10억원에서 늘거나 줄어든 비율 순서입니다. 매일 장 마감 뒤 다시 매깁니다.\n· 최대하락 : 그 기간 가장 높았던 날에서 가장 크게 하락한 폭입니다.\n"
            "· 한 종목 : 가장 큰 종목이 자산에서 차지한 비중입니다. 80% 이상은 빨간 글씨입니다.\n· 다시 시작한 회원은 30일이 지나면 순위에 오릅니다.")
     body = (subtabs("rk", [("회원", head("회원 순위") + rank_list(users, True)), ("Newfact 가상 투자자", head("Newfact 가상 투자자 순위") + rank_list(bots, True))], top=8, switch=True)
             if split else head("전체 순위") + rank_list(people)) + foot_tip("매일 장 마감 뒤 갱신", tip)

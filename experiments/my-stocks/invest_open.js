@@ -37,7 +37,7 @@
       var r = x[1], s;
       rank++; if (rank > K.max) return; s = r[key];
       person(r, '<span style="flex:none;width:28px;' + (rank === 1 ? 'font-size:24px;color:' + K.up + ';' : 'font-size:17px;color:#111;') + 'line-height:24px;font-weight:800;text-align:center;padding-top:4px;">' + rank + '</span>', pct(s.ret),
-        '<span style="display:flex;' + K.small + 'white-space:pre;"><span style="flex:none;">최대 하락 ' + Math.abs(s.worst * 100).toFixed(1) + '%</span>' + (r.nick ? '<span style="flex:none;"> · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span></span>' : best(r.best)) + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
+        '<span style="display:flex;' + K.small + 'white-space:pre;"><span style="flex:none;">최대하락 ' + (s.worst <= -0.0005 ? '−' : '') + Math.abs(s.worst * 100).toFixed(1) + '%</span>' + (r.nick ? '<span style="flex:none;"> · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span></span>' : best(r.best)) + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
     });
     top.rows.forEach(function (r) { if (!r.n && rank < K.max) { rank++; person(r, '<span style="flex:none;width:28px;"></span>', '<span style="font-size:15px;font-weight:400;color:' + K.note + ';">첫 거래 전</span>', ''); } });
     return '<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="' + K.multi + '"><span data-grid="2" style="display:block;">' + out.join('') + '</span></span></div>';
