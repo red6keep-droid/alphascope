@@ -294,7 +294,7 @@ def test_ai_branch():
                 {"n": 4, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "분기 영업이익 20% 증가 전망"}]
     ans = {**ans, "good": [{"n": 1, "t": "11월 30일 공급계약 금액이 정정되어 늘었습니다."}]}
     soft = {**ans, "good": [{"n": 3, "t": "11월 30일 유럽 판매 허가를 신청했습니다."}], "view": "팔 수 있는 나라가 늘어 상승할 것으로 봅니다."}
-    assert any("굳은 사실 줄이 있는데" in w for w in J.check({**fj, "items": it3}, soft)[0])
+    assert any("확인된 사실 줄이 있는데" in w for w in J.check({**fj, "items": it3}, soft)[0])
     assert not J.check({**fj, "items": it3}, ans)[0], J.check({**fj, "items": it3}, ans)[0]
     why, _ = J.check({**fj, "items": it3}, {**ans, "view": "분기 영업이익도 20% 늘 전망이라 상승할 것으로 봅니다."})
     assert any("4번" in w and "새로 꺼냄" in w for w in why) and any("`영업이익`" in w for w in why), why

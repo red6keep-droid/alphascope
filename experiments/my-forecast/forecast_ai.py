@@ -18,7 +18,7 @@ import forecast_judge as J  # noqa: E402
 import forecast_parts as P  # noqa: E402
 
 CHAIN = os.environ.get("FC_CHAIN", "json-lite")
-PROMPT_V = 7        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
+PROMPT_V = 8        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
 WAY = {"상승": "up", "하락": "down"}
 _PEOPLE = {}
 
@@ -46,17 +46,17 @@ def judge_input(f):
             "view": f"{f['why']} — 이 조건은 {f['sig']} 쪽 신호", "items": f["mats"]["items"], "rec": f["recs"]}
 
 
-SWAP = ((r"올랐", "상승했"), (r"내렸", "하락했"), (r"팔았", "매도했"), (r"(?<![가-힣])샀", "매수했"))      # 뜻이 같은 낱말 꼴만 — 판단은 바뀌지 않는다
+SWAP = ((r"올랐", "상승했"), (r"내렸", "하락했"), (r"팔았", "매도했"), (r"(?<![가-힣])샀", "매수했"), (r"확실", "뚜렷"), (r"(?:앞으로|향후)\s?\d+\s?거래일\s?(?:동안|간|안에|내에)?\s*", ""))      # 뜻이 같은 낱말 꼴만 — 판단은 바뀌지 않는다
 
 
-def mend_words(got):
-    """글의 `올랐 · 내렸 · 팔았 · 샀`을 `상승했 · 하락했 · 매도했 · 매수했`으로 바꾼다 → 바꿨으면 True. 낱말 꼴만 고치는 것이라 AI 의 방향 · 이유는 그대로다(다시 쓰기 1번을 이 낱말에 쓰지 않게)."""
+def mend_words(got, nm=""):
+    """글의 `앞으로 20거래일 동안`(기간은 글 위에 따로 보인다)을 떼고, `확실`을 `뚜렷`으로 · `대상 자신`을 대상 이름으로, `올랐 · 내렸 · 팔았 · 샀`을 `상승했 · 하락했 · 매도했 · 매수했`으로 바꾼다 → 바꿨으면 True. 낱말 꼴만 고치는 것이라 AI 의 방향 · 이유는 그대로다(다시 쓰기 1번을 이 낱말에 쓰지 않게)."""
     import re
     done = False
 
     def fix(t):
         nonlocal done
-        for a, b in SWAP:
+        for a, b in SWAP + (((r"대상 (?=자신)", nm + " "),) if nm else ()):      # 지시문 말 `대상 자신` → 대상 이름
             t, n = re.subn(a, b, t)
             done = done or n > 0
         return t
@@ -79,7 +79,7 @@ def ask(fj, generate):
             got = generate(p)
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "why": [f"AI 실패: {str(e)[:120]}"], "tries": attempt + 1}
-        mended = isinstance(got, dict) and mend_words(got)
+        mended = isinstance(got, dict) and mend_words(got, fj.get("nm") or "")
         why, fixed = J.check(fj, got) if isinstance(got, dict) else (["답이 JSON 꼴이 아님"], None)
         if not why:
             return {"ok": True, **fixed, **({"mended": True} if mended else {}), "title": str(got["title"]).strip(), "pieces": {k: got.get(k) for k in ("open", "good", "view", "other", "weigh")}, "tries": attempt + 1, "prompt_v": PROMPT_V}
@@ -121,7 +121,7 @@ def evidence(f):
         out["trig"] = {"d": f["day"], "t": "한 달에 한 번 정해 둔 점검일" if f.get("trig") == "check" else f"{f['way']} 조건이 새로 맞음",
                        "y": {"lead": f["cond"].rstrip(".") + ".", "rows": [["그날 값", v] for v in f.get("now") or []], "src": f"{md(f['day'])} 종가 기준"}}
     rec = f.get("rec") or {}
-    if rec.get("n") and rec.get("hit") is not None:
+    if f.get("sig") == f["dir"] and rec.get("n") and rec.get("hit") is not None:      # 지난 기록 = 그 투자법 신호의 기록 — 글이 신호와 같은 방향일 때만(계기 줄과 같은 규칙)
         out["rec"] = f"같은 신호 {rec['n']}번 중 {rec['hit']}번 {f['pct']}% 이상 {f['dir']}"
         out["rec_y"] = {"lead": rec["sent"], "src": "지난 10년 일봉 기준"}
     if f.get("pieces"):

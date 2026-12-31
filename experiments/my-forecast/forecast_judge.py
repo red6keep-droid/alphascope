@@ -1,7 +1,7 @@
 """가상 투자자 전망 — AI 가 방향 · 자신감 · 글을 정하는 지시문 채우기와 답 검사 (재료 = forecast_mats.serve, 기획 0절 `가상 투자자 전망을 다시 짬` · 4-1a절 `글 묶음`).
 
     python experiments/my-forecast/forecast_judge.py --check 전망.json 답.json     # 전망 = [{no, who, tone, invest, nm, price, day, trigger, view, items, rec}] · 답 = {번호: AI 답}
-전망 줄의 rec = {"상승": {pct, n10, sent …}, "하락": {…}} — 두 방향의 폭 · 기록 문장을 코드가 미리 세어 두고, AI 가 고른 방향의 것을 근거 칸에 싣는다(글에는 쓰지 않는다).
+전망 줄의 rec = {"상승": {pct, n10, sent …}, "하락": {…}} — 두 방향의 폭 · 기록 문장을 코드가 미리 세어 두고, 고른 방향의 폭 · `10번 중 n번`을 거기서 읽는다. 기록 문장은 지시문에 넣지 않는다(8판 ~) — 근거 칸의 `지난 기록`은 글의 방향이 투자법 신호와 같을 때만 싣는다(forecast_ai.evidence). 세지 못한 방향은 지시문의 `고를 수 있는 방향`에서 빠진다.
 AI 답 = {dir, conf, title, open 여는 문단, good [{n 재료 번호, t 문장}], view 판단 · 전망, other [{n, t}] 반대쪽, weigh 견줌} — 묶음 제목 · 그래프는 forecast_parts 가 붙인다.
 코드가 하는 일 = 재료 차림 · 문장마다 댄 재료 줄이 재료에 있고 그 쪽인지 · 그 문장이 그 줄을 쓴 것인지(날짜 · 핵심 말) · 대상 자신의 굳은 사실이 있으면 그것을 하나는 골랐는지 · view 칸이 다른 칸에 없는 일을 꺼내지 않았는지 · 자신감이 받침에 못 미치면 내림 · 글의 수치가 재료에 있는지 · 쓰지 않는 말.
 방향과 이유는 AI 가 정한다.
@@ -20,7 +20,7 @@ from forecast_text import numbers  # noqa: E402
 
 DAYS = 20
 LIMIT = {"title_max": 30, "text_max": 800, "sentences": [5, 13]}
-WORDS = (r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|투자자입니다|추천|확실|무조건|반드시|보장|굳은 사실|받침|재료|대상 자신|대상 회사|이어진 과정|\((?:소식|의견)")
+WORDS = (r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|투자자입니다|추천|확실|무조건|반드시|보장|굳은 사실|(?<!뒷)받침|재료|대상 자신|대상 회사|이어진 과정|\((?:소식|의견|확인된 사실)")
 VAGUE = r"긍정적|경쟁력|성장 가능성|도움이 되|기대[됩되]|투자심리|여러 날 이어"      # 어느 소식에나 붙는 이유 · 합친 소식을 기간으로 읽은 말 — 재료 문장에 있는 말은 된다
 OPEN_NO = r"투자법|조건|점검표"      # 여는 문단 = 읽는 사람의 말(그 투자법을 모른다)
 EVENTS = r"실적|매출|영업이익|순이익|계약|수주|공시|배당|자사주|증자|인수|합병|소송|승인|허가|목표가|금리|환율|순매수|순매도"      # view 칸이 꺼내면 안 되는 새 일 — good · open · other 에 없는 것만 걸린다
@@ -30,9 +30,8 @@ WAYS = ("상승", "하락")
 def prompt(f):
     with open(os.path.join(HERE, "forecast_judge_prompt.txt"), encoding="utf-8") as fp:
         t = fp.read()
-    rec = lambda w: (f["rec"].get(w) or {}).get("sent") or "(세지 못함 — 이 방향은 고르지 않음)"  # noqa: E731
     return t.format(who=f.get("who") or "", tone=f.get("tone") or "담담한 말투", invest=f.get("invest") or "(없음)", days=DAYS, nm=f["nm"], date=f"{int(f['day'][5:7])}월 {int(f['day'][8:])}일", price=f["price"], trigger=f["trigger"], view=f.get("view") or "(없음)",
-                    up=M.lines(f["items"], "up"), down=M.lines(f["items"], "down"), flat=M.lines(f["items"], "flat"), rec_up=rec("상승"), rec_down=rec("하락"))
+                    up=M.lines(f["items"], "up"), down=M.lines(f["items"], "down"), flat=M.lines(f["items"], "flat"), dirs=" · ".join(w for w in WAYS if f["rec"].get(w)))
 
 
 def linked(g, para, skip=()):
@@ -78,7 +77,7 @@ def strays(f, got, skip=()):
         ws = {w for w in M.LG.words(g["text"], skip) if not w.isdigit() and _hit(w, view) and not _hit(w, known)}
         if set(numbers(g["text"])) & set(numbers(view)) - seen or len(ws) >= 2 or any(len(w) > 3 for w in ws):
             why.append(f"view 칸이 good 에 쓰지 않은 {g['n']}번(`{g['text'][:24]}`)의 일을 새로 꺼냄")
-    why += [f"view 칸이 good 에 쓰지 않은 일 `{m}`을 새로 꺼냄" for m in dict.fromkeys(re.findall(EVENTS, view)) if m not in known]
+    why += [f"view 칸이 good 에 쓰지 않은 일 `{m}`을 새로 꺼냄" for m in dict.fromkeys(re.findall(EVENTS, view)) if m not in known and not (m == "실적" and re.search("매출|영업이익|순이익", known))]      # `실적` = 매출 · 이익을 묶어 부른 말
     return why
 
 
@@ -101,7 +100,7 @@ def pairs(f, way, got, text):
     if own(way) and used("good") and all(g.get("layer") for g in used("good")):
         why.append("그 회사 자신의 같은 쪽 재료가 있는데 고른 줄이 모두 업종 · 시장 값")
     elif any(g["cls"] == "hard" for g in own(way)) and used("good") and not any(g["cls"] == "hard" and not g.get("layer") for g in used("good")):
-        why.append(f"{f['nm']} 자신의 같은 쪽 굳은 사실 줄이 있는데 good 칸에 고른 줄이 모두 소식 · 의견")
+        why.append(f"{f['nm']} 자신의 같은 쪽 확인된 사실 줄이 있는데 good 칸에 고른 줄이 모두 소식 · 의견")
     if used("other") and own(WAYS[1 - WAYS.index(way)]) and all(g.get("layer") for g in used("other")):
         why.append("그 회사 자신의 반대쪽 재료가 있는데 고른 줄이 모두 업종 · 시장 값")
     if used("other") and not str(got.get("weigh") or "").strip():
@@ -140,8 +139,9 @@ def check(f, got):  # 공용과 다른 일: 전망 글 답(방향 · 자신감 �
     if not agn and any(M.SIDE.get(g["side"]) not in (None, way) for g in f["items"]):
         why.append("반대쪽 재료가 있는데 other 칸이 빔")
     why += pairs(f, way, got, text)
-    ok = set(numbers(src))
-    why += [f"재료에 없는 수치 {x}" for x in dict.fromkeys(numbers(f"{title} {text}")) if x not in ok]
+    ok = {x.replace(",", "") for x in numbers(src)}
+    ok |= {x.split(".")[0] for x in ok}      # 쉼표 없이 쓴 수(`2738억`) · 소수 아래를 뗀 수(`405.3%` → `405%`)는 재료의 그 수치다
+    why += [f"재료에 없는 수치 {x}" for x in dict.fromkeys(numbers(f"{title} {text}")) if x.replace(",", "") not in ok]
     why += [f"쓰지 않는 말 `{m}`" for m in dict.fromkeys(re.findall(WORDS, f"{title} {text}")) if not any(m in g["text"] for g in f["items"]) and m not in f["nm"]]      # 재료 문장에 든 말(`2차전지 재료` · `주식 매매`)은 된다
     why += [f"이유가 두루뭉술한 말 `{m}`" for m in dict.fromkeys(re.findall(VAGUE, text)) if m not in src or m == "여러 날 이어"]
     if re.search(r"[가-힣](?:어요|아요|네요|에요|해요|세요|지요|죠)[.!?]|!", text):
