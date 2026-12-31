@@ -778,7 +778,7 @@ def hero_part(img, sky, title, sub, btn, note="", img_fmt=None, font_css=None, f
             f'<div style="background:linear-gradient(to bottom,{sky} 0,{sky} 55%,#fff 100%);text-align:center;padding:0 12px 28px;">'
             f'<div{" " + title_attr if title_attr else ""} style="font-size:38px;line-height:48px;font-weight:400;font-synthesis:none;font-family:\'{family}\',\'Noto Sans KR\',system-ui,-apple-system,sans-serif;color:#0F172A;margin-top:{title_top}px;position:relative;word-break:keep-all;letter-spacing:-0.5px;">{title}</div>'
             f'<div style="font-size:18px;line-height:27px;font-weight:700;color:#0F172A;margin:10px 0 0;">{sub}</div>'
-            + btn + (foot_note(note, center=True, margin="30px 0 0") if note else "") + '</div></div>')
+            + btn + (foot_note(note, center=True, margin="22px 0 0") if note else "") + '</div></div>')
 
 
 def hold_hero(recv):
