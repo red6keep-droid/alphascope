@@ -80,7 +80,7 @@ def home_data(d):
             "page": page_url(d["day"]) if KP.events(d) else None, "rows": out, "li": LI, "tpl": tpl, "tpl_labels": tpl_l, "labels": labels, "css": css}
 
 
-LI = f"margin:0;padding:{KP.GAP_TOP}px {dk.ALIGN_PX}px {KP.GAP_TOP}px;line-height:{dk.LH_BODY};box-shadow:inset 0 1px 0 #E2E8F0;"   # 줄 칸 = 날짜별 페이지 목록 줄
+LI = f"margin:0;padding:{KP.GAP_TOP}px 0;line-height:{dk.LH_BODY};box-shadow:inset 0 1px 0 #E2E8F0;"   # 줄 칸 = 날짜별 페이지 목록 줄, 좌우 여백만 0 — 미국 홈 뉴스 줄(.news-item)과 같은 시작선
 
 
 def card(d):

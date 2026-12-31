@@ -1040,9 +1040,10 @@ _PILL_SPACE = re.compile(r">\s+<")
 
 def pill_row(labels_html, outer=0):
     """라벨 여럿을 한 묶음으로 — 라벨끼리 PILL_PAIR_GAP, 묶음 바깥 좌우 outer px(글자 사이에 놓이면 PILL_GAP).
-    라벨마다 붙은 바깥 여백 · 사이 띄어쓰기는 지운다(pill · 엔비디아 _pill · 링크 라벨 모두)."""
-    inner = _PILL_SPACE.sub("><", _PILL_MARGIN.sub("margin:0;", labels_html or ""))
-    return (f'<span style="display:inline-flex;align-items:center;gap:{PILL_PAIR_GAP}px;margin:0 {outer}px;vertical-align:middle;white-space:nowrap;">{inner}</span>'
+    라벨마다 붙은 바깥 여백 · 사이 띄어쓰기는 지운다(pill · 엔비디아 _pill · 링크 라벨 모두).
+    세로 보정(PILL_MID)은 라벨이 아니라 묶음에 한 번 — 보정이 있는 pill 과 없는 방향 라벨(dir_box)이 섞여도 높이가 같다."""
+    inner = _PILL_SPACE.sub("><", _PILL_MARGIN.sub("margin:0;", labels_html or "")).replace(PILL_MID, "")
+    return (f'<span style="display:inline-flex;align-items:center;gap:{PILL_PAIR_GAP}px;margin:0 {outer}px;{PILL_MID}vertical-align:middle;white-space:nowrap;">{inner}</span>'
             if inner else "")
 
 
