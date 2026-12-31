@@ -710,7 +710,7 @@ def types_page():
 
 
 CHAR_CSS = """<style>
-.mf-part-h{margin:30px 0 6px;font-size:17px;line-height:26px;font-weight:700;color:#111;}
+.mf-part-h{margin:55px 0 16px;font-size:20px;line-height:26px;font-weight:700;color:#111;}   /* 칼럼 소제목(휴대폰에서 보이는 값)과 같게 */
 .mf-part-g{margin:14px 0 20px;}
 .mf-why.is-full + .mf-part-g{margin-top:10px;}
 .mf-part-h + .mf-why.is-full,.mf-part-g + .mf-why.is-full{margin-top:0;}

@@ -144,8 +144,8 @@ def build(f, got):
 
 
 def head(key, text):
-    """묶음 제목 — 기본형 아이콘(호재 = 연빨강 · 악재 = 연파랑 · 시장 상황 = 회색) + 글자."""
-    return f'<span style="display:inline-flex;align-items:center;gap:6px;">{dk.soft_icon(HEAD[key][0], **HEAD_TONE[key])}<span>{_html.escape(text)}</span></span>'
+    """묶음 제목 — 칼럼 소제목과 같은 크기(기본형 아이콘 원 30 · 글자와 10, 글자 크기 · 여백은 .mf-part-h). 아이콘 색 = 호재 연빨강 · 악재 연파랑 · 시장 상황 회색."""
+    return f'<span style="display:flex;align-items:center;gap:10px;">{dk.soft_icon(HEAD[key][0], 30, **HEAD_TONE[key])}<span>{_html.escape(text)}</span></span>'
 
 
 def html(parts):
