@@ -2,7 +2,7 @@
 
     python experiments/mock-invest/bots_public.py --state DIR --data DIR --out DIR [--rules FILE] [--hold DIR]
 
-  <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율 · 체결 수 n) + 같은 기간 지수 + 날마다 지수 종가(idx)
+  <out>/bots.json        순위 줄(기간마다 수익률 · 가장 크게 잃은 폭 · 가장 큰 종목 비중 · 빌린 돈 비율 · 체결 수 n · 수익률이 가장 높은 보유 종목 best) + 같은 기간 지수 + 날마다 지수 종가(idx)
   bots.json 에는 독자 모의투자(브라우저 정산)의 재료도 있다 — fx = {날짜: {시장: 그 정산에 쓴 원/달러}} · div = 한국 배당 [열쇠, 코드, 배당락일, 1주당](배당결정 공시, --divs 폴더가 있을 때)
   <out>/bots/<id>.json   그 지갑의 보유 종목 · 체결된 거래(종목 이름 n · 로고 파일 lg 를 함께) · 날마다 내 돈 · 세금 · 대출
   <out>/hold/<id>.json   그 사람의 보유 종목 지갑(--hold = hold_run.py 의 상태 폴더) — 같은 꼴 + put 넣은 금액 · unit 날마다 수익률(입금은 수익으로 세지 않음). bots.json 의 hold = 이 파일이 있다는 표시
@@ -121,12 +121,16 @@ def build(state, data, rules, divs="", hold=False):
             st = S.stats(win, base, moved)
             per[key] = {"from": start, "ret": round(st["ret"], 6), "worst": round(st["worst"], 4),
                         "top_w": round(st["top_w"], 4), "lev": round(st["lev"], 4)}
-        rows.append({"id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"],
+        row = {"id": wid, "name": names.get(wid, ""), "start": w["start"], "end": w["end"],
                      "equity": mine[-1]["equity"],
-                     "n": sum(1 for x in rec if x["kind"] in TRADES), **per})
+                     "n": sum(1 for x in rec if x["kind"] in TRADES), **per}
+        rows.append(row)
         pos = [{"t": c, "m": p["mkt"], **stocks.get((p["mkt"], c), {}), "qty": p["qty"], "avg": round(p["avg"], 2), "last": p["last"], "day": p["last_day"],
                 "since": p.get("day0"), "ret": round(p["last"] / p["avg"] - 1, 6),
                 "krw": round(p["qty"] * p["last"] * (fx if p["mkt"] == "us" else 1))} for c, p in w["pos"].items()]
+        if pos:   # 순위 줄에 보이는 종목 하나 = 지금 보유 종목 가운데 수익률(평균 매수가 대비)이 가장 높은 것
+            top = max(pos, key=lambda p: p["ret"])
+            row["best"] = {"n": top.get("n") or top["t"], "ret": top["ret"]}
         days_eq = {}
         for x in mine:
             days_eq[x["day"]] = x["equity"]

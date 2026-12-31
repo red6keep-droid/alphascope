@@ -14,6 +14,13 @@
   function pct(v, px) { return ud(Math.round(v * 1000), Math.abs(v * 100).toFixed(1) + '%', px || 16); }
   function face(p, z) { return '<img src="' + (p.src || K.face + p.a + '.webp') + '" alt="" width="' + z + '" height="' + z + '" style="flex:none;display:block;width:' + z + 'px;height:' + z + 'px;border-radius:50%;">'; }
 
+  /* 보유 종목 가운데 수익률(평균 매수가 대비)이 가장 높은 하나 — 가상 투자자 줄에만(회원은 별명과 성적만 공개에 동의함). 한 줄을 지키려고 긴 이름만 … 로 줄인다 */
+  function best(b) {
+    if (!b) return '';
+    var v = b.ret * 100, t = Math.abs(v).toFixed(Math.abs(v) < 9.95 ? 1 : 0);
+    return '<span style="flex:none;"> · </span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(b.n) + '</span><span style="flex:none;"> ' + (+t ? v > 0 ? '+' : '−' : '') + t + '%</span>';
+  }
+
   /* 순위 — 체결이 1건이라도 있는 사람만 등수, 첫 거래 전인 사람은 끝에 */
   function rankList(top, key) {   // 독자 줄 = nick 이 있는 줄. 50위(K.max)까지 처음부터 모두 보인다(접지 않음)
     var on = top.rows.concat(top.people).filter(function (r) { return r.n; }), rank = 0, out = [], pub = IV.pub();
@@ -21,16 +28,16 @@
     line.sort(function (a, b) { return b[0] - a[0]; });
     function attr(bg) { return ' data-rk-row style="' + K.row + (out.length ? K.sep : '') + (bg || '') + '"'; }
     function person(r, num, right, sub) {
-      var p = r.nick ? { n: r.nick, src: r.ava ? K.ava + r.ava + '.webp' : window.NFBoard ? window.NFBoard.avatar(r) : K.ava + 'a01.webp' } : K.who[r.id], mine = pub && r.pid === pub.pid, box = 'style="display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;">';
+      var p = r.nick ? { n: r.nick, src: r.ava ? K.ava + r.ava + '.webp' : window.NFBoard ? window.NFBoard.avatar(r) : K.ava + 'a01.webp' } : K.who[r.id], mine = pub && r.pid === pub.pid, box = 'style="flex:1;display:flex;align-items:flex-start;gap:10px;min-width:0;text-decoration:none;color:inherit;">';
       out.push('<span' + attr(mine ? 'background:#FFF7ED;' : '') + '>' + (r.nick ? '<span ' + box : '<a href="' + (mine ? K.here + '?v=me' : K.here + '?n=' + r.id) + '" ' + box) + num + face(p, 32) +
-        '<span style="min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + (r.nick ? r.run > 1 ? '<span style="font-size:14px;font-weight:400;color:' + K.note + ';">' + r.run + '회차</span>' : '' : K.crown) + '</span>' +
-        (p.m ? '<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">' + esc(p.m) + '</span>' : '') + sub + '</span>' + (r.nick ? '</span>' : '</a>') + '<span style="flex:none;font-size:16px;line-height:24px;font-weight:700;">' + right + '</span></span>');
+        '<span style="flex:1;min-width:0;"><span style="display:flex;align-items:center;gap:4px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + esc(p.n) + (r.nick ? r.run > 1 ? '<span style="font-size:14px;font-weight:400;color:' + K.note + ';">' + r.run + '회차</span>' : '' : K.crown) + '<span style="flex:none;margin-left:auto;padding-left:8px;">' + right + '</span></span>' +   // 수익률 = 이름 줄 오른쪽 끝(아랫줄이 카드 끝까지 쓰게)
+        (p.m ? '<span style="display:block;font-size:15px;line-height:22px;color:#333;white-space:normal;">' + esc(p.m) + '</span>' : '') + sub + '</span>' + (r.nick ? '</span>' : '</a>') + '</span>');
     }
     line.forEach(function (x) {
       var r = x[1], s;
       rank++; if (rank > K.max) return; s = r[key];
       person(r, '<span style="flex:none;width:28px;' + (rank === 1 ? 'font-size:24px;color:' + K.up + ';' : 'font-size:17px;color:#111;') + 'line-height:24px;font-weight:800;text-align:center;padding-top:4px;">' + rank + '</span>', pct(s.ret),
-        '<span style="display:block;' + K.small + 'white-space:normal;">최대 손실 ' + Math.abs(s.worst * 100).toFixed(1) + '% · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span>' + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
+        '<span style="display:flex;' + K.small + 'white-space:pre;"><span style="flex:none;">최대 하락 ' + Math.abs(s.worst * 100).toFixed(1) + '%</span>' + (r.nick ? '<span style="flex:none;"> · <span style="' + (s.top_w >= 0.8 ? 'color:' + K.up + ';font-weight:700;' : '') + '">한 종목 ' + (s.top_w * 100).toFixed(0) + '%</span></span>' : best(r.best)) + (s.lev ? ' · 빌린 금액 ' + (s.lev * 100).toFixed(0) + '%' : '') + '</span>');
     });
     top.rows.forEach(function (r) { if (!r.n && rank < K.max) { rank++; person(r, '<span style="flex:none;width:28px;"></span>', '<span style="font-size:15px;font-weight:400;color:' + K.note + ';">첫 거래 전</span>', ''); } });
     return '<div data-cards="1" style="margin:0 0 8px;"><span data-rk-list style="' + K.multi + '"><span data-grid="2" style="display:block;">' + out.join('') + '</span></span></div>';
