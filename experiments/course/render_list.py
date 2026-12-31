@@ -27,7 +27,7 @@ VARIANTS = {   # 이름 → (펼친 카드 바탕, 테두리 · 줄, 과정 이�
 }
 CARD_THEME = {0: "green", 1: "yellow"}   # 시안: 과정 카드마다 펼친 색 — 입문 녹색 · 1과정(착각) 노랑, 나머지 흰색
 ICON_PX = 40   # 32 → 40 · 입문 편 줄 앞 아이콘(사용자 그림 icons/ep_입문-NN.webp, 없으면 점선 자리) — 장면 그림 조각은 뺌
-TWO_LINE = {   # 입문 편 제목 두 줄 — 끊는 자리
+TWO_LINE = {   # 폰에서 편 제목 두 줄 — 끊는 자리(PC 는 한 줄)
     "입문-01-주식이란.md": ("주식이 뭔가요?", "주가는 왜 날마다 바뀌나요?"),
     "입문-02-얼마로-시작.md": ("얼마가 있어야 시작하나요?", "잃으면 어떻게 되나요?"),
     "입문-03-계좌와-주문.md": ("계좌는 어디서 만들고", "주문은 어떻게 넣나요?"),
@@ -123,7 +123,7 @@ def course_card(k, name, intro, eps, urls):
                 t = "\n".join(TWO_LINE[f])
         if url:
             rows.append(f'<a href="{html.escape(url)}" data-row-link="1" style="display:flex;align-items:center;gap:0;padding:12px {dk.ALIGN_PX}px;border-top:1px solid {line};text-decoration:none;color:inherit;">'
-                        f'{num}<span style="flex:1 1 auto;min-width:0;font-size:17px;line-height:26px;font-weight:700;color:#111;word-break:keep-all;">{html.escape(t).replace(chr(10), "<br>")}</span>'
+                        f'{num}<span style="flex:1 1 auto;min-width:0;font-size:17px;line-height:26px;font-weight:700;color:#111;word-break:keep-all;">{html.escape(t).replace(chr(10), " <br>")}</span>'
                         f'<span style="flex:none;margin-left:8px;color:#6B7280;">{CHEV.replace('width="16" height="16"', 'width="14" height="14"') if VARIANT else CHEV}</span></a>')
         else:
             rows.append(f'<div style="display:flex;align-items:center;padding:12px {dk.ALIGN_PX}px;border-top:1px solid {line};">'
@@ -161,7 +161,9 @@ def page(urls):
             f'<p data-seo-lead="1" style="margin:0;font-size:17px;line-height:26px;color:#333;word-break:keep-all;">{INTRO_NEW if VARIANT else INTRO}</p></div>')
     cards = "".join(course_card(k, *c, urls) for k, c in enumerate(COURSES))
     # 접기 표시 — 사파리 기본 삼각형 숨김 · 펼치면 화살표 위로 (글 안 style 한 줄, 테마 붙여넣기 없이)
+    # PC(901 이상) = 편 제목 한 줄 · 카드 아래 여백 고정(테마 pc-layout.js 가 접힌 편 목록 길이만큼 넣던 것을 막음)
     cards = ('<style>details[data-course]>summary::-webkit-details-marker{display:none}'
+             '@media (min-width:901px){details[data-course] a[data-row-link] br{display:none}html body .post-body details[data-course][data-pcpad]{padding-bottom:3px!important}}'
              'details[data-course] .study-fold svg{transition:transform .15s}details[data-course][open] .study-fold svg{transform:rotate(180deg)}'
              + ("".join(f'details[data-course="{k + 1}"][open]{{background:{VARIANTS[v][0]}!important;border-color:{VARIANTS[v][1]}!important}}'   # 시안: 펼친 카드만 색, 과정마다
                         f'details[data-course="{k + 1}"][open] .study-fold{{border-color:{VARIANTS[v][1]}!important;background:{dk.lighten(VARIANTS[v][0])}!important}}'

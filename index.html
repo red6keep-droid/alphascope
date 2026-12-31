@@ -8655,12 +8655,14 @@ body, body * { word-break: normal !important; overflow-wrap: break-word !importa
           var bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && !/^rgb\(255, 255, 255\)$/.test(cs.backgroundColor);
           return bd || bg;
         }
+        /* 접힌 카드(details)의 숨은 내용인지 — 크롬은 접혀서 안 보이는 글자도 펼친 자리의 위치를 돌려준다 */
+        function shut(e) { for (var d = e.closest('details:not([open])'); d; d = d.parentElement.closest('details:not([open])')) { var s = d.querySelector(':scope > summary'); if (d !== e && !(s && s.contains(e))) return true; } return false; }
         /* 카드 안 글자 · 버튼이 카드 가장자리에서 떨어진 거리(왼 · 오 · 위 · 아래) — 여백 0 인 줄 목록 카드(줄마다 여백)를 강조 카드와 같은 거리로 맞출 때 */
         function inset(c) {
           var r = c.getBoundingClientRect(), v = [1e9, 1e9, 1e9, 1e9], w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), n;
           function add(q) { if (!q.width) return; v[0] = Math.min(v[0], q.left - r.left); v[1] = Math.min(v[1], r.right - q.right); v[2] = Math.min(v[2], q.top - r.top); v[3] = Math.min(v[3], r.bottom - q.bottom); }
-          while ((n = w.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest('svg')) continue; var g = document.createRange(); g.selectNodeContents(n); [].forEach.call(g.getClientRects(), add); }
-          [].forEach.call(c.querySelectorAll('button, img, [style*="width:31px"], [aria-hidden="true"]:not(svg *)'), function (e) { add(e.getBoundingClientRect()); });   /* 아이콘 동그라미(aria-hidden)도 글자처럼 */
+          while ((n = w.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest('svg') || shut(n.parentElement)) continue; var g = document.createRange(); g.selectNodeContents(n); [].forEach.call(g.getClientRects(), add); }
+          [].forEach.call(c.querySelectorAll('button, img, [style*="width:31px"], [aria-hidden="true"]:not(svg *)'), function (e) { if (!shut(e)) add(e.getBoundingClientRect()); });   /* 아이콘 동그라미(aria-hidden)도 글자처럼 */
           return v[0] < 1e9 ? v : null;
         }
         /* 글 제목 — 강좌 · 칼럼(맨 위 h1) · Newfact 뉴스(맨 위 기사 제목) · 증시 전망 글 · Hot Issue(맨 위 질문 제목) */
