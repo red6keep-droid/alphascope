@@ -275,7 +275,8 @@
     if (this.n > this.maxN()) { this.n = Math.min(this.maxN(), this.bars.length); this.end = Math.max(this.end, this.n); }
     var land = this.isLand();   // 가로로 돌린 전체 화면 = 아래 칸 없음 · 머리 한 줄 · 화면에 꽉
     var maRows = 1;   // 누른 날 이동평균 값은 정보 창으로 옮김 — 범례는 늘 한 줄
-    var TOPS = this.full ? 30 + 20 * maRows : 22;   // 전체 화면 위 띠 = 범례 줄 20 + 누른 날 검은 날짜 칸 22   // 전체 화면 = 이동평균 범례와 최고 글자 사이 15 더
+    var legTwo = !!(this.d.buy && (this.d.marks || []).length);   // 같은 종목의 거래가 여럿이면 거래 범례를 둘째 줄에 — 그만큼 그래프를 아래로
+    var TOPS = (this.full ? 30 + 20 * maRows : 22) + (legTwo ? 20 : 0);   // 전체 화면 위 띠 = 범례 줄 20 + 누른 날 검은 날짜 칸 22   // 전체 화면 = 이동평균 범례와 최고 글자 사이 15 더
     var lowerH = this.on.lower === 'none' || !this.full || land ? 0 : 90, priceH = 264, gap = lowerH ? 31 : 0;   // 36 → 31 gap = 거래량 범례 줄
     if (this.full) {
       var rest = window.innerHeight - this.wrap.getBoundingClientRect().top - this.restore.offsetHeight - 16;
@@ -301,6 +302,10 @@
     }
     if (this.auto) {   // 직접 확대 · 축소하기 전에는 늘 봉 한 칸 DEF_SLOT 이상(몸통 5) — 가격 칸 폭을 잰 뒤에 봉 수를 정하고, 글꼴 · 가격 자릿수로 그 폭이 바뀌면 다시 맞춘다
       var fit = Math.max(this.minN(), Math.floor((W - this.axisW) / DEF_SLOT)); this.fitW = this.root.clientWidth;
+      if (this.d.buy) {   // 거래한 날이 모두 보이게 — 가장 이른 거래일 앞 3봉까지(많아도 130봉)
+        var d0 = [this.d.buy].concat(this.d.marks || []).map(function (k) { return k.day; }).sort()[0], i0 = 0; while (i0 < this.bars.length - 1 && this.bars[i0 + 1][0] <= d0) i0++;
+        var need = Math.min(130, this.bars.length, this.end - i0 + 3); if (need > fit) { fit = need; if (this.n < need) { this.n = need; return this.draw(); } }
+      }
       if (this.n > fit) { this.n = fit; return this.draw(); }
     }
     pw = W - this.axisW; slot = pw / this.n; X = function (i) { return Math.floor((i - s) * slot + slot / 2) + 0.5; };
@@ -513,6 +518,7 @@
         return '<span style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;color:' + col + ';white-space:nowrap;"><span style="width:2px;height:12px;background:' + col + ';"></span>' + word + ' ' + (ds.length > 3 ? ds.length + '번' : ds.map(function (d) { return d.slice(5).replace('-', '.'); }).join(' · ')) + '</span>';
       };
       BUYLEG = legOf('buy', (this.d.marks || []).length ? '매수' : '매수한 날', UP) + legOf('sell', '매도', DN);
+      if (legTwo) BUYLEG = '<span style="flex-basis:100%;height:0;"></span><span style="display:inline-flex;margin-left:-10px;">' + BUYLEG + '</span>';
     }
     var mas = [5, 20, 60, 120, 200].filter(function (n) { return maShow(n); });
     if (sel !== null && !this.full) { this.legend.style.display = 'none';   // 작은 화면 누르는 동안 = 범례 숨김(위 검은 날짜 칸 자리)
