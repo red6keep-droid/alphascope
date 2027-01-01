@@ -118,7 +118,8 @@ window.NFFav = function (C) {
     s.setAttribute('data-fav-det', ''); var f = 'why/' + a[0] + '/' + a[1] + '/' + a[2] + '.json';
     (WHY[f] || (WHY[f] = file(f))).then(function (j) {
       var bs = j[a[3]], h = bs && detHtml(bs, C.spec[a[4]] || []), m = s.parentNode.querySelector('[data-fav-more]'); if (!h || !s.isConnected) return;
-      s.innerHTML = h[0]; if (m) m.innerHTML = h[1]; m = s.parentNode.querySelector('[data-fav-say]'); if (m) m.innerHTML = h[2];
+      var old = bs.every(function (b) { return b.text; });   // 옛 매수 = 이유 문장만 있다 → 아래는 앞의 꼴 그대로
+      if (!old) { s.innerHTML = h[0]; if (m) m.innerHTML = h[1]; } m = s.parentNode.querySelector('[data-fav-say]'); if (m) m.innerHTML = h[2];
     }).catch(function () { WHY[f] = null; });
   }
   function chart() {

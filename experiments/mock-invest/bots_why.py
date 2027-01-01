@@ -259,6 +259,44 @@ def say(d, m):
     return re.sub(r"(.)였습니다", lambda x: x.group(1) + ("이었습니다" if _closed(x.group(1)) else "였습니다"), out)
 
 
+LOOSE = ("i", "gate", "sector", "kr", "us")      # 옛 이유 글에 없을 수 있는 자리 — 없으면 그 문장만 뺀다
+
+
+def say_old(way, why, etf, m):
+    """자세한 이유(det)가 없는 옛 매수의 이유 문장 — 기록의 이유 글(`주가수익비율 5.9 · 주가순자산비율 0.4`)에서 값을 읽어 같은 틀에 넣는다.
+    투자법의 값 자리가 하나라도 안 맞으면 빈 글(그때 투자법이 지금과 달랐을 수 있다). 순서 · 지수 값처럼 옛 글에 없는 자리는 그 문장만 뺀다."""
+    t = WHY.get(way)
+    if isinstance(t, tuple):
+        t = t[0 if etf else 1]
+    if not t or not why:
+        return ""
+    parts, flat = [p.strip() for p in why.split(" · ")], {}
+    for p in parts:
+        for pat, keys in ((r"미국 (.+) 업종 20거래일 순유입 (-?[\d.]+억 달러)$", ("sec", "secv")), (r"지수 움직임이 1년 평균의 ([\d.]+)배$", ("calm",)), (r"자산의 ([\d.]+)%$", ("level",)),
+                          (r"한국 지수 \d+거래일 ([+-]?[\d.]+)%$", ("kr",)), (r"미국 지수 \d+거래일 ([+-]?[\d.]+)%$", ("us",))):
+            g = re.match(pat, p)
+            if g:
+                flat.update(zip(keys, g.groups()))
+    for k in ("kr", "us"):
+        if k in flat:
+            flat[k] = num(float(flat[k])) + "%"
+    out = []
+    for one in re.findall(r"[^.]*(?:\d\.\d[^.]*)*\.", t):       # 문장 하나씩(소수점은 문장 끝이 아니다)
+        ok = True
+        for key in re.findall(r"\{([^}]+)\}", one):
+            g = key.partition(":")[0] in T.WORDS and re.search(r"(?:^| · )" + re.escape(T.label(key)) + r" (-?[\d.]+)(?= · |$)", why)
+            v = flat.get(key) or (value(m, key, float(g.group(1))) if g else None)
+            if key == "peg" and g:          # 옛 글은 소수 한 자리라 1 아래 값이 0 으로 뭉개진다 → 그 문장을 뺀다
+                v, g = None, "loose"
+            if v is None and key not in LOOSE and g != "loose":
+                return ""
+            ok &= v is not None
+            one = one.replace("{" + key + "}", str(v))
+        if ok:
+            out.append(one.strip())
+    return re.sub(r"(.)였습니다", lambda x: x.group(1) + ("이었습니다" if _closed(x.group(1)) else "였습니다"), " ".join(out))
+
+
 def blocks(det, m, names, order, fill=None, more=None):
     """det → 화면 묶음. order = 주문 줄(day · code · qty) · fill = 체결 줄(없으면 예정 주문) · more = by_trade 가 기록에서 센 묶음 {id: 줄들}."""
     more = more or {}
@@ -286,14 +324,14 @@ def _out(rule, m, avg, day0, cal):
 
 
 def by_trade(rec, daily, rule, names, cal):
-    """한 지갑의 기록 줄(날짜 순)에서 체결된 매수마다 묶음을 만든다 → {"체결한 날|시장|코드": 묶음들}. det 가 없는 옛 주문은 건너뛴다.
+    """한 지갑의 기록 줄(날짜 순)에서 체결된 매수마다 묶음을 만든다 → {"체결한 날|시장|코드": 묶음들}. det 가 없는 옛 주문은 이유 문장 하나만(say_old).
     daily = 그 지갑의 평가 줄 · rule = 그 지갑의 규칙 줄 · names = {(시장, 코드): {n 이름}}."""
     name_of = lambda m: {c: v.get("n") or c for (mk, c), v in names.items() if mk == m}  # noqa: E731
     eq = {(x["day"], x["mkt"]): x for x in daily}
     pos, wait, sold, puts, out = {}, {}, [], [], {}
     for x in rec:
         k, key = x["kind"], (x.get("mkt"), x.get("code"))
-        if k == "주문" and x.get("side") == "buy" and x.get("det"):
+        if k == "주문" and x.get("side") == "buy" and not x.get("tax"):
             wait[key] = x
         elif k == "입금":
             puts.append(x)
@@ -314,6 +352,11 @@ def by_trade(rec, daily, rule, names, cal):
             p["qty"], p["n"] = p["qty"] + x["qty"], p["n"] + 1
             o = wait.pop(key, None)
             if not o or o["day"] >= x["day"]:
+                continue
+            if not o.get("det"):        # 옛 매수 — 이유 문장만(나머지는 화면이 앞의 꼴로 그린다)
+                text = say_old(rule.get("name"), o.get("why"), o.get("etf"), x["mkt"])
+                if text:
+                    out[f"{x['day']}|{x['mkt']}|{x['code']}"] = [{"id": "why", "h": "매수 이유", "text": text}]
                 continue
             e, label = eq.get((x["day"], m)), name_of(m)
             after = [["매수", "처음 매수" if p["n"] == 1 else f"추가 매수 · {p['n']}번째 매수"]]
