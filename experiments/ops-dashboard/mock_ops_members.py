@@ -58,7 +58,7 @@ def find_form(value=""):
 def members_tab_tpl():
     """실제 운영 현황(build_ops.py) 탭 틀 — Worker(infra/ops-console fillMembers)가 페이지를 보낼 때마다 채운다.
     자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · <!--MEMBERS_ALL-->, 요약 줄 __MEM_V__ · __MEM_S__."""
-    return (dk.h2("회원", tab="회원") + M.p(LEAD) + "__MEM_FIND__"
+    return (dk.h2("회원", tab="회원") + M.note(LEAD + " 화면을 열 때마다 새로 읽습니다.") + "<div>__MEM_FIND__</div>"   # div 로 감싼다 — 찾기 칸(display:flex)이 서브탭의 hidden 을 이겨 다른 서브탭에도 보이지 않게
             + f'<div style="{MB.SMALL}margin:0 0 18px;">__MEM_STATS__</div>'
             + "<!--MEMBERS_ONE-->" + head("조치가 필요한 회원 __MN_N__명", NEED_TIP) + "<!--MEMBERS_NEED-->"
             + head("전체 회원 — 새로 가입한 순서") + "<!--MEMBERS_ALL-->")
@@ -70,7 +70,7 @@ def members_tpl():
     card = dk.dcard("__BODY__")
     i = card.index("__BODY__")
     rows = M.white_card([(f"__N{k}__", f"__V{k}__", f"__S{k}__") for k in range(ONE_ROWS)], left=40)
-    t = {"open": card[:i], "close": card[i + len("__BODY__"):], "small": MB.SMALL, "dark": MB.BTN_DARK, "line": MB.BTN_LINE, "sel": MB.SEL,
+    t = {"open": card[:i], "close": card[i + len("__BODY__"):], "small": MB.SMALL, "dark": MB.BTN_DARK, "line": MB.BTN_LINE, "aux": MB.BTN_AUX, "sel": MB.SEL,
          "row": MB.ROW, "tip": dk.tip_label("제재", MB.BAN_TIP), "warn": M.warn("__T__"), "ok": M.ok("__T__"), "ban": MB.BAN_OPTIONS,
          "head": head("__NICK__ 회원 정보"), "rows": rows, "fold": dk.fold("최근 쓴 글 보기", "__POSTS__"),
          "find": find_form("__Q__"), "mrow": MEM_ROW, "mline": MEM_LINE}
@@ -121,7 +121,7 @@ def all_members():
             r = r.replace(f"__{k}__", v)
         rows += r
     return (head("전체 회원 — 새로 가입한 순서") + dk.dcard(rows)
-            + f'<div style="{MB.ROW}margin:12px 0 0;"><a href="#" style="{MB.BTN_LINE}text-decoration:none;">다음 50명</a></div>')
+            + f'<div style="{MB.ROW}margin:12px 0 0;"><a href="#" style="{MB.BTN_AUX}text-decoration:none;">다음 50명</a></div>')
 
 
 def stickers(t):
@@ -132,7 +132,7 @@ def stickers(t):
 def need_card(nick, state, why):
     return dk.dcard(f'<div style="{MB.ROW}justify-content:space-between;">'
                     f'<span><b style="font-size:16px;line-height:24px;color:#111;">{esc(nick)}</b> {state}</span>'
-                    f'<a href="#one" style="{MB.BTN_LINE}margin:0;text-decoration:none;">회원 보기</a></div>'
+                    f'<a href="#one" style="{MB.BTN_AUX}text-decoration:none;">회원 보기</a></div>'
                     f'<div style="{MB.SMALL}margin:6px 0 0;">{esc(why)}</div>')
 
 
@@ -160,7 +160,7 @@ def one_member():
 def members_tab():
     find = find_form("반도체곰")
     stats = f'<div style="{MB.SMALL}margin:0 0 18px;">전체 회원 1,284명 · 오늘 가입 12명 · 오늘 글 쓴 회원 96명</div>'
-    return (dk.h2("회원", tab="회원") + M.p(LEAD) + find + stats
+    return (dk.h2("회원", tab="회원") + M.note(LEAD) + find + stats
             + one_member()
             + head(f"조치가 필요한 회원 {len(NEED)}명", NEED_TIP)
             + "".join(need_card(*n) for n in NEED)
