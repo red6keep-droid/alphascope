@@ -54,10 +54,11 @@ def p(text):
     return f'<p style="font-size:{dk.BODY};line-height:{dk.LH_BODY};color:#333;margin:0 0 12px;word-break:keep-all;">{esc(text)}</p>'
 
 
-def note(text):
-    """안내 글 — ⓘ 14 + 14/20 회색, 카드 밖이라 12 들여쓰기 (가이드라인 11절 안내 글). 본문(19/35)으로 쓰지 않는다."""
-    return (f'<p style="margin:0 0 14px;{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">'
-            f'{dk.INFO_ICON}{esc(text)}</p>')
+def note(text, margin="0 0 14px", raw=False):
+    """안내 글 — ⓘ 14 + 14/20 회색, 카드 밖이라 12 들여쓰기 (가이드라인 11절 안내 글). 본문(19/35)으로 쓰지 않는다.
+    margin = 카드 사이에 끼는 안내는 위 여백을 준다. raw = text 가 이미 HTML(색 글자 · 링크)."""
+    return (f'<p style="margin:{margin};{dk.GUIDE_IND}font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};word-break:keep-all;">'
+            f'{dk.INFO_ICON}{text if raw else esc(text)}</p>')
 
 
 def white_card(rows, fold_at=None, noun="", left=60):

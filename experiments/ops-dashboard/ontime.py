@@ -438,14 +438,15 @@ def _cell(x):
     return f'<span style="color:{col};font-weight:{700 if st == "late" else 400};">{_link(url, _hm(t))}{sub}</span>'
 
 
-MONTH_COL = 46   # 월 표 날짜 칸 폭 — 넘치면 표만 옆으로 넘김, 서비스 칸은 고정
+DAY_COL = 48   # 날짜 칸 폭(폰 360 에서 다섯 칸이 딱 보임) — 넘치면 표만 옆으로 넘김(처음엔 최신 쪽 = 오른쪽 끝, 운영 화면 스크립트 data-end-right), 서비스 칸은 고정
+NAME_COL = 90   # 서비스 칸 폭
 
 
-def _grid_table(res, now, days, wide=False):
-    """줄 = 서비스(기준 시각 순), 칸 = 날짜(최신 오른쪽). wide = 월 표 — 칸 폭 고정 · 옆으로 넘김 · 서비스 칸 고정."""
-    stick = "position:sticky;left:0;z-index:1;background:#fff;" if wide else ""
-    th = (f'<th style="{stick}width:78px;padding:8px 2px 8px 12px;text-align:left;font-weight:400;font-size:12px;line-height:16px;color:{NOTE_C};">서비스 · 기준</th>'
-          + "".join(f'<th style="{f"width:{MONTH_COL}px;" if wide else ""}padding:8px 1px;text-align:center;font-weight:400;font-size:12px;line-height:16px;color:{"#111" if d == now.date() else NOTE_C};">'
+def _grid_table(res, now, days):
+    """줄 = 서비스(기준 시각 순), 칸 = 날짜(최신 오른쪽). 칸 폭 고정 · 옆으로 넘김 · 서비스 칸 고정 — 7일 표도 폰 폭에서는 넘긴다(시각 다섯 글자가 서로 붙지 않게)."""
+    stick = "position:sticky;left:0;z-index:1;background:#fff;"
+    th = (f'<th style="{stick}width:{NAME_COL}px;padding:8px 2px 8px 12px;text-align:left;font-weight:400;font-size:12px;line-height:16px;color:{NOTE_C};">서비스 · 기준</th>'
+          + "".join(f'<th style="width:{DAY_COL}px;padding:8px 1px;text-align:center;font-weight:400;font-size:12px;line-height:16px;color:{"#111" if d == now.date() else NOTE_C};">'
                     f'{_md(d)}<br>{WEEK[d.weekday()]}</th>' for d in days))
     rows = ""
     for svc, ds in res:
@@ -455,11 +456,9 @@ def _grid_table(res, now, days, wide=False):
                  f'{esc(svc["short"])}<br><span style="font-size:11px;color:{NOTE_C};">{svc["at"]}{mark}</span></td>'
                  + "".join(f'<td style="border-top:1px solid {LINE};padding:7px 1px;text-align:center;font-size:12px;line-height:16px;white-space:nowrap;">{_cell(by.get(d))}</td>'
                            for d in days) + "</tr>")
-    width = f"width:{90 + MONTH_COL * len(days)}px;min-width:100%;" if wide else "width:100%;"
-    tbl = (f'<table style="display:table;{width}border-collapse:collapse;table-layout:fixed;">'
+    tbl = (f'<table style="display:table;width:{NAME_COL + DAY_COL * len(days)}px;min-width:100%;border-collapse:collapse;table-layout:fixed;">'
            f'<tr>{th}</tr>{rows}</table>')   # display:table — 테마 .post-body table{display:block} 이 표를 좁게 만든다
-    if wide:
-        tbl = f'<span style="display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;">{tbl}</span>'
+    tbl = f'<span data-end-right="1" style="display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;">{tbl}</span>'
     return f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{tbl}</span></div>'
 
 
@@ -467,23 +466,23 @@ def grid(res, now, gid="ot"):
     """`7일` 표 + 월로 보기 버튼.
     버튼 = 7일 · 이번 달 · 지난 달들(기록 시작 START 부터, 최신 먼저). 월 표 = 그달 1일 ~ 말일(이번 달은 오늘까지), 옆으로 넘김.
     자바스크립트 없이 라디오 + CSS 로 바꾼다 — gid 는 시장 탭마다 달라야 한다(한 페이지에 둘)."""
-    views = [("7일", [now.date() - dt.timedelta(days=i) for i in range(GRID_DAYS - 1, -1, -1)], False)]
+    views = [("7일", [now.date() - dt.timedelta(days=i) for i in range(GRID_DAYS - 1, -1, -1)])]
     m = now.date().replace(day=1)
     while m >= START.replace(day=1):
         nxt = (m + dt.timedelta(days=32)).replace(day=1)
         end = min(nxt - dt.timedelta(days=1), now.date())
         views.append((f"{m.month}월" if m.year == now.year else f"{m.year % 100}년 {m.month}월",
-                      [m + dt.timedelta(days=i) for i in range((end - m).days + 1)], True))
+                      [m + dt.timedelta(days=i) for i in range((end - m).days + 1)]))
         m = (m - dt.timedelta(days=1)).replace(day=1)
     css = (f".{gid} input{{position:absolute;opacity:0;pointer-events:none;}}.{gid} .otp{{display:none;}}"
-           f".{gid} .otb label{{display:inline-block;margin:0 6px 0 0;padding:4px 12px;border:1px solid {LINE};border-radius:999px;"
-           f"font-size:13px;line-height:18px;color:{NOTE_C};background:#fff;cursor:pointer;}}"
+           f".{gid} .otb label{{display:inline-block;margin:0 6px 0 0;padding:3px 10px;border:1px solid #D5DAE0;border-radius:8px;"
+           f"font-size:13px;line-height:19px;font-weight:700;color:{NOTE_C};background:#fff;cursor:pointer;}}"
            + "".join(f"#{gid}-{k}:checked~.otps>.otp{k}{{display:block;}}"
-                     f"#{gid}-{k}:checked~.otb label[for={gid}-{k}]{{color:#fff;background:#111;border-color:#111;}}" for k in range(len(views))))
+                     f"#{gid}-{k}:checked~.otb label[for={gid}-{k}]{{color:#111;border-color:#111;box-shadow:0 0 0 1px rgba(17,17,17,.2);}}" for k in range(len(views))))
     radios = "".join(f'<input type="radio" name="{gid}" id="{gid}-{k}"{" checked" if k == 0 else ""}>' for k in range(len(views)))
     bar = (f'<div class="otb" style="margin:0 0 8px;padding-left:{dk.ALIGN_PX}px;">'
-           + "".join(f'<label for="{gid}-{k}">{esc(nm)}</label>' for k, (nm, _, _) in enumerate(views)) + "</div>")
-    panes = "".join(f'<div class="otp otp{k}">{_grid_table(res, now, ds, wide)}</div>' for k, (_, ds, wide) in enumerate(views))
+           + "".join(f'<label for="{gid}-{k}">{esc(nm)}</label>' for k, (nm, _) in enumerate(views)) + "</div>")
+    panes = "".join(f'<div class="otp otp{k}">{_grid_table(res, now, ds)}</div>' for k, (_, ds) in enumerate(views))
     return f'<div class="{gid}"><style>{css}</style>{radios}{bar}<div class="otps">{panes}</div></div>'
 
 
@@ -495,8 +494,8 @@ def std_table(res, now):
     """기준 탭 표 — 기준 · 서비스(독자 약속 / 내부, 무엇으로 재나) · 요일 · 보통(최근 14일 가운데 값) · 정시(최근 14일). 기준 시각 순, 접지 않는다."""
     cut = now.date() - dt.timedelta(days=13)
     th = "".join(f'<th style="padding:8px 4px;{al}font-weight:400;font-size:12px;line-height:16px;color:{NOTE_C};">{h}</th>'
-                 for h, al in (("기준", "text-align:left;padding-left:12px;width:44px;"), ("서비스", "text-align:left;"), ("요일", "text-align:center;width:46px;"),
-                               ("보통", "text-align:center;width:44px;"), ("정시", "text-align:center;width:40px;padding-right:12px;")))
+                 for h, al in (("기준", "text-align:left;padding-left:12px;width:54px;"), ("서비스", "text-align:left;"), ("요일", "text-align:center;width:42px;"),
+                               ("보통", "text-align:center;width:46px;"), ("정시", "text-align:center;width:50px;padding-right:12px;")))   # 칸 폭 = 가장 긴 값(08:00 · 화~토 · 14/14)이 한 줄에 드는 값, 나머지는 서비스 이름에
     rows = ""
     for svc, ds in res:
         since = max([cut] + [u for u, _ in START_BEFORE.get(svc["key"], [])])   # 예약 시각이 바뀐 서비스는 바뀐 날부터 — 옛 일정 탓 주황이 섞이지 않게
@@ -508,12 +507,12 @@ def std_table(res, now):
         mcol = GOOD if times and times[(len(times) - 1) // 2] <= lim else (BAD if times else NOTE_C)
         n_on = sum(x[1] == "on" for x in recent)
         kind = ('<span style="color:#111;">독자 약속</span>' if svc["reader"] else f'<span style="color:{GRAY};">내부</span>')
-        td = f'border-top:1px solid {LINE};padding:8px 4px;font-size:13px;line-height:18px;vertical-align:top;'
-        rows += (f'<tr><td style="{td}padding-left:12px;font-weight:700;color:#111;">{a}</td>'
-                 f'<td style="{td}color:#333;word-break:keep-all;">{esc(svc["name"])}<br><span style="font-size:11px;color:{NOTE_C};">{kind} · {HOW[svc["src"][0]]}</span></td>'
+        td = f'border-top:1px solid {LINE};padding:8px 4px;font-size:13px;line-height:19px;vertical-align:top;'
+        rows += (f'<tr><td style="{td}padding-left:12px;font-weight:700;color:#111;white-space:nowrap;">{a}</td>'
+                 f'<td style="{td}color:#333;word-break:keep-all;">{esc(svc["name"])}<br><span style="font-size:11px;line-height:17px;color:{NOTE_C};">{kind} · {HOW[svc["src"][0]]}</span></td>'
                  f'<td style="{td}text-align:center;color:#333;white-space:nowrap;">{DAYS.get(svc["due"], "")}</td>'
-                 f'<td style="{td}text-align:center;color:{mcol};">{med}</td>'
-                 f'<td style="{td}text-align:center;padding-right:12px;color:#333;">{f"{n_on}/{len(recent)}" if recent else "—"}</td></tr>')
+                 f'<td style="{td}text-align:center;color:{mcol};white-space:nowrap;">{med}</td>'
+                 f'<td style="{td}text-align:center;padding-right:12px;color:#333;white-space:nowrap;">{f"{n_on}/{len(recent)}" if recent else "—"}</td></tr>')
     tbl = (f'<table style="display:table;width:100%;border-collapse:collapse;table-layout:fixed;"><tr>{th}</tr>{rows}</table>')
     return f'<div data-cards="1" style="margin:0 0 8px;"><span style="{dk.MULTI}">{tbl}</span></div>'
 
@@ -616,7 +615,15 @@ def cause_parts(res, reasons, now):
 
 
 def _note(text):
-    return (f'<p style="margin:4px 0 12px;padding-left:{dk.ALIGN_PX}px;font-size:13px;line-height:19px;color:{NOTE_C};word-break:keep-all;">{text}</p>')
+    """표 · 카드 아래 안내 글 — ⓘ + 14/20 회색(가이드라인 11절). text = HTML."""
+    return M.note(text, margin="4px 0 12px", raw=True)
+
+
+def thin_labels(labels, n=6):
+    """촘촘한 선의 가로축 이름 — n 개쯤만 남기고 나머지는 빈 글자. 마지막 날은 꼭 남기고, 그 앞 이름이 한 칸보다 가깝거나 같으면 뺀다(끝 값 숫자 자리만큼 그림이 좁아 겹친다)."""
+    gap = max(1, -(-len(labels) // n))
+    last = len(labels) - 1
+    return [lb if (i % gap == 0 and last - i > gap) or i == last else "" for i, lb in enumerate(labels)]
 
 
 def _inner_title(t):
@@ -685,9 +692,7 @@ def page_body(res, reasons, now, in_tab=False):
         cmp_note = "비교 대상 = 지난달 같은 날까지의 누적(모두)"
     else:
         cmp_note = f"비교 대상 없음 — 기록이 {START.month}.{START.day}부터라 지난달이 없습니다"
-    # 가로축 = 카드 폭에 다 넣고(넘겨 보기 X) 날짜는 6개쯤만 — 마지막 날은 꼭, 그 앞 이름이 너무 붙으면 뺀다
-    gap = max(1, -(-len(days) // 6))
-    xlab = [_md(d) if (i % gap == 0 and len(days) - 1 - i >= gap / 2) or i == len(days) - 1 else "" for i, d in enumerate(days)]
+    xlab = thin_labels([_md(d) for d in days])   # 가로축 = 카드 폭에 다 넣고(넘겨 보기 X) 날짜는 6개쯤만
     title = f"기준 시각을 넘긴 횟수 ({now.month}월 누적, 번)"
     if len(days) < 2:   # 1일 = 점 하나라 선을 못 그림
         cumc = white_card([(title, warn(f"{series[0][1][-1]}번") if series[0][1][-1] else ok("0번"), "오늘 1일 — 내일부터 선으로")])
@@ -695,9 +700,8 @@ def page_body(res, reasons, now, in_tab=False):
         cumc = chart_top(dk.trend_card(title, xlab, series,
                                        lambda v: f"{v:.0f}", legend_note=f"늦음 + 안 나감 · 기준 {GRACE_MIN}분 뒤까지 정시", ends_only=True), top=0)
     cumc += _note(f"매달 1일부터 새로 셉니다. {cmp_note}. 지난 달들의 늦은 날 하나하나는 미국 · 한국 탭 `원인` 목록에 그대로 있습니다.")
-    legend = (f'<p style="margin:4px 0 12px;padding-left:{dk.ALIGN_PX}px;font-size:13px;line-height:19px;color:{NOTE_C};word-break:keep-all;">'
-              f'<span style="color:{GOOD};">초록 = 정시</span> · <span style="color:{BAD};font-weight:700;">주황 = 늦음 · 없음</span> · '
-              f'회색 = 제외 · 대기 · 점 = 나오지 않는 날. 시각을 누르면 그 글 · 커밋 · 실행이 열립니다. `내부` = 독자에게 알리지 않은 기준.</p>')
+    legend = _note(f'<span style="color:{GOOD};">초록 = 정시</span> · <span style="color:{BAD};font-weight:700;">주황 = 늦음 · 없음</span> · '
+                   f'회색 = 제외 · 대기 · 점 = 나오지 않는 날. 시각을 누르면 그 글 · 커밋 · 실행이 열립니다. `내부` = 독자에게 알리지 않은 기준.')
     if in_tab:   # 운영 현황 머리 카드가 따로 있으므로 이 탭은 질문 줄 + 시장별 오늘 상태부터
         top = dk.h2("발행 시간", tab="발행 시간") + head + white_card(mk_rows)
         cum_head = dk.sub_label("누적")

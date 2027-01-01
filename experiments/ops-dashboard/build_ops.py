@@ -309,7 +309,7 @@ def busy_section(now, hist, why_cache):
 
 
 def _busy_note(text):
-    return f'<div style="font-size:12px;color:{dk.NOTE};margin:10px 2px 4px;">{esc(text)}</div>'
+    return M.note(text, margin="12px 0 8px")   # 카드 사이 안내 글 — ⓘ + 14/20 회색
 
 
 def kv_conf():
@@ -777,7 +777,7 @@ def record_tab(now, heads, I):
     pts = sorted(hist.items())[-30:]
     size_html = ""
     if len(pts) >= 2:
-        size_html = chart_top(dk.trend_card("gh-pages 크기 (MB)", [d[5:].replace("-", ".").lstrip("0") for d, _ in pts],
+        size_html = chart_top(dk.trend_card("gh-pages 크기 (MB)", ontime.thin_labels([d[5:].replace("-", ".").lstrip("0") for d, _ in pts]),
                                             [("gh-pages", [v for _, v in pts], dk.CHART_MAIN, "solid"),
                                              ("jsDelivr 제한", [50] * len(pts), dk.CHART_CMP, "dash")], lambda v: f"{v:.0f}"))
     size_row = [("gh-pages 크기", V(f"{size[0]:.1f}MB") if size else warn("읽지 못함"),
@@ -820,7 +820,7 @@ def records_status_card(now, st=None):
     bt = parse_time(bk.get("made"))
     back = [("기록 사본", V(f"{(bk.get('gz') or 0) / 1e6:.1f}MB") if bk else warn("읽지 못함"),
              f"{bk.get('where', '')} · {md(bt)} {hm(bt)} · 가장 큰 파일 {((bk.get('biggest') or {}).get('gz') or 0) / 1e6:.1f}MB" if bk and bt else "")]
-    return (dk.sub_label("기록 현황") + (f'<p style="margin:0 0 8px;font-size:13px;line-height:19px;color:#6B7280;">{esc(note)} · 값 = 마지막으로 쌓인 날, 아래 줄 = 처음 ~ 마지막 · 쌓인 양 · 자산 · 브랜치</p>' if note else "")
+    return (dk.sub_label("기록 현황") + (M.note(f"{note} · 값 = 마지막으로 쌓인 날, 아래 줄 = 처음 ~ 마지막 · 쌓인 양 · 자산 · 브랜치", margin="0 0 8px") if note else "")
             + white_card(rows, fold_at=5, noun="기록") + white_card(back))
 
 
@@ -986,7 +986,10 @@ def go_text(tab, sub=""):
 
 def go_card(rows, **kw):
     """rows = [(이름, 값HTML, 보조, go)] — go 가 있는 줄은 줄 전체가 그 탭 · 서브탭으로 가는 링크(가이드라인 10절 줄 전체 링크, 누르면 OPS_JS 가 탭을 고른다)."""
-    html = white_card([(n, v, s + (" · " if s and go else "") + (go_text(*go) if go else "")) for n, v, s, go in rows], **kw)
+    def _where(n, go):
+        return go_text(*go) if go and (go[1] or go[0] != n) else ""
+
+    html = white_card([(n, v, s + (" · " if s and _where(n, go) else "") + _where(n, go)) for n, v, s, go in rows], **kw)
     key = '<span style="display:flex;justify-content:space-between'
     bits = html.split(key)
     assert len(bits) == len(rows) + 1, "카드 줄 수가 다름"
@@ -1050,8 +1053,9 @@ def regroup(now, today, parts):
     탭 세 층(가이드라인 12절): 1단 빨간 막대 탭 → 2단 테두리 탭(data-sub) → 3단 캡슐(data-sub3).
     발행 = 오늘 · 미국 · 한국 · 누적 · 전망 / 시스템 = 화면 · 수집 · AI · 한도 · 기록 / 회원 = 신고 · 가린 글 · 회원 / 관리 = 메모."""
     ot_head, ot_subs = _split_subs(parts["발행 시간"])   # 머리 = `기준 시각에 나갔나?` + 시장별 오늘 상태, 조각 = 미국 · 한국 · 누적
-    runs_btn = (f'<p style="margin:12px 0 0;"><a href="/runs" style="display:inline-flex;align-items:center;box-sizing:border-box;height:38px;padding:8px 12px;'
-                f'border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;">날짜별 실행 보기</a></p>')
+    runs_btn = (f'<div style="margin:12px 0 0;"><a href="/runs" data-row-link="1" style="display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box;height:38px;padding:8px 12px;'
+                f'border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;">'
+                f'<span>날짜별 실행 보기</span>{dk.OUT_ICON}</a></div>')   # div 로 감싼다 — 서브탭의 hidden 이 먹게
     publish = (dk.h2("발행", tab="발행", line=False) + ot_head
                + dk.sub_label("오늘") + _flat(parts["발행"]) + runs_btn
                + "".join(x.replace("<div ", '<div data-sub="1" ', 1) for x in ot_subs)
@@ -1077,14 +1081,18 @@ OPS_CSS = (".rt-sub{display:flex;gap:0!important;margin:0 0 12px;border-bottom:0
            ".rt-sub .rt-subtab:first-child{border-radius:7px 0 0 7px}.rt-sub .rt-subtab:last-child{border-radius:0 7px 7px 0}"
            '.rt-sub .rt-subtab[aria-selected="true"]{z-index:1;color:#111;font-weight:700;border-color:#111}'
            ".rt-sub[data-mid] .rt-subtab{padding:11px 14px;font-size:15px;line-height:20px}"
-           ".ops-sw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 12px}.ops-sw .mkt-tabs{margin:0}"
+           ".ops-sw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 12px}"
+           ".ops-sw .mkt-tabs{margin:0;min-width:0;overflow-x:auto;scrollbar-width:none}.ops-sw .mkt-tabs::-webkit-scrollbar{display:none}"
+           ".ops-sw .mkt-tabs .seg{flex:none;white-space:nowrap}.ops-sw>span{flex:none;font-size:0!important;margin-right:0!important}"   # 캡슐 옆 툴팁은 아이콘만(글자 `읽는 법` 은 숨김 — 캡슐 셋과 한 줄에 들게)
            ".ops-off{display:none!important}")
 
 OPS_JS = """(function(){
   function pick(cls,name){var b=[].slice.call(document.querySelectorAll(cls)).filter(function(x){return (cls==='.rt-tab'||x.offsetParent!==null)&&x.textContent.replace(/\\(.*\\)$/,'').trim()===name;})[0];if(b)b.click();return !!b;}
   function go(tab,sub){if(tab)pick('.rt-tab',tab);if(sub)setTimeout(function(){pick('.rt-subtab',sub);sync();},0);window.scrollTo(0,0);}
   var rows=[];
-  function sync(){rows.forEach(function(r){r.row.classList.toggle('ops-off',r.items[0].head.hidden);});}
+  function ends(){[].forEach.call(document.querySelectorAll('[data-end-right]'),function(x){if(x.offsetParent!==null&&!x.getAttribute('data-end-done')){x.scrollLeft=x.scrollWidth;x.setAttribute('data-end-done','1');}});}
+  function sync(){rows.forEach(function(r){r.row.classList.toggle('ops-off',r.items[0].head.hidden);});ends();}
+  function isQ(n){return !!n&&n.tagName==='DIV'&&!n.hasAttribute('data-cards')&&!!n.firstElementChild&&n.firstElementChild.matches('details[data-acc]');}
   function build(){
     var groups=[],cur=null,last=null;
     [].slice.call(document.querySelectorAll('[data-sub3]')).forEach(function(h){
@@ -1097,16 +1105,20 @@ OPS_JS = """(function(){
     });
     groups.forEach(function(g){
       if(g.items.length<2)return;
+      var first=g.items[0].head,own=false;
+      g.items.forEach(function(it,i){if(!i)return;var pv=g.items[i-1].nodes,q=pv[pv.length-1];if(isQ(q)&&q.nextElementSibling===it.head){pv.pop();it.nodes.unshift(q);own=true;}});
+      if(own&&isQ(first.previousElementSibling)){first=first.previousElementSibling;g.items[0].nodes.unshift(first);}
       var row=document.createElement('div');row.className='ops-sw';
       var box=document.createElement('div');box.className='mkt-tabs seg-row';box.setAttribute('role','tablist');row.appendChild(box);
-      function sel(i){g.items.forEach(function(it,j){it.b.setAttribute('aria-selected',String(i===j));it.nodes.forEach(function(n){n.classList.toggle('ops-off',i!==j);});if(it.tip)it.tip.classList.toggle('ops-off',i!==j);});}
+      function sel(i){g.items.forEach(function(it,j){it.b.setAttribute('aria-selected',String(i===j));it.nodes.forEach(function(n){n.classList.toggle('ops-off',i!==j);});if(it.tip)it.tip.classList.toggle('ops-off',i!==j);});ends();}
       g.items.forEach(function(it,i){
         var name=(it.head.querySelector('span > span')||it.head).textContent.trim();
         var b=document.createElement('button');b.className='seg';b.type='button';b.setAttribute('role','tab');b.textContent=name;b.onclick=function(){sel(i);};box.appendChild(b);it.b=b;
         var tip=it.head.querySelector('span > span + span');if(tip){it.tip=tip;row.appendChild(tip);}
         it.head.style.display='none';
       });
-      g.items[0].head.parentNode.insertBefore(row,g.items[0].head);
+      first.parentNode.insertBefore(row,first);
+      if(own)row.style.marginTop='0';
       g.row=row;rows.push(g);sel(0);
     });
     sync();
@@ -1116,8 +1128,9 @@ OPS_JS = """(function(){
     if(a){e.preventDefault();var p=a.getAttribute('data-go').split('|');go(p[0],p[1]);return;}
     if(e.target.closest&&e.target.closest('.rt-tab,.rt-subtab'))setTimeout(sync,0);
   });
+  document.addEventListener('change',function(){setTimeout(ends,0);});
   window.addEventListener('load',function(){build();var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);sync();},0);});
-})();"""   # 3단 캡슐 줄 만들기 · `오늘` 줄에서 그 탭으로 가기 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
+})();"""   # 3단 캡슐 줄 만들기(소제목 바로 앞 질문 카드는 그 캡슐에 딸림) · 옆으로 넘기는 표는 처음에 최신 쪽 · `오늘` 줄에서 그 탭으로 가기 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
 
 
 def shell(body, now, title="운영 현황"):
