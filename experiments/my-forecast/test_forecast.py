@@ -322,6 +322,9 @@ def test_ai_branch():
     ev = A.evidence({**f, "day": "2026-12-01", "support": [2], "pieces": {"good": [{"n": 2, "t": "가"}], "other": [{"n": 1, "t": "나"}]},
                      "mats": {"items": [g(1, "up"), g(2, "down"), g(3, "down"), g(4, "up", "시장"), g(5, "flat")], "cut_rows": [{"side": "down", "d0": "2026-11-30", "d1": "2026-11-30", "text": "넘친 줄"}]}})
     assert [(m["i"], [r["t"] for r in m["rows"]]) for m in ev["more"]] == [("down", ["줄 3", "넘친 줄"]), ("mkt", ["줄 4"]), ("flat", ["줄 5"])], ev["more"]
+    # 올린 뒤 바로잡은 글 = 화면 조각 끝에 정정 한 줄
+    fx = A.evidence({**f, "day": "2026-12-01", "support": [2], "pieces": {"open": "여는 글", "good": [{"n": 2, "t": "가"}], "other": []}, "mats": {"items": [g(2, "down")]}, "fix": [{"day": "2027-01-01", "t": "정정 한 줄"}]})
+    assert fx["parts"][-1] == {"k": "p", "t": "정정 한 줄"} and fx["parts"][0]["t"] == "여는 글", fx["parts"]
     # 가상 투자자 글의 기준일 = 올린 시각에 이미 끝난 마지막 장
     at = int(dt.datetime(2026, 12, 1, 22, 0, tzinfo=dt.timezone.utc).timestamp() * 1000)       # 12-01 장이 끝난 뒤
     row = lambda **k: {"id": "a-1", "pid": "a", "kind": "stock", "mkt": "us", "code": "AAA", "way": "up", "pct": 5, "days": 20, "at": at, "rule": 1, **k}  # noqa: E731

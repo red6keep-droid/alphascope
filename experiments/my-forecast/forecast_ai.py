@@ -125,7 +125,7 @@ def evidence(f):
         out["rec"] = f"같은 신호 {rec['n']}번 중 {rec['hit']}번 {f['pct']}% 이상 {f['dir']}"
         out["rec_y"] = {"lead": rec["sent"], "src": "지난 10년 일봉 기준"}
     if f.get("pieces"):
-        out["parts"] = P.build(f, f["pieces"])
+        out["parts"] = P.build(f, f["pieces"]) + [{"k": "p", "t": x["t"]} for x in f.get("fix") or []]      # fix = 올린 뒤 틀린 사실을 바로잡은 기록 [{day, t 글 끝에 붙인 한 줄, was 앞 문장}]
     used = {x.get("n") for k in ("good", "other") for x in (f.get("pieces") or {}).get(k) or [] if isinstance(x, dict)} | set(f.get("support") or []) | set(f.get("against") or [])
     rest = [g for g in f["mats"]["items"] if g["n"] not in used] + [g for g in f["mats"].get("cut_rows") or [] if not g.get("why")]      # why 가 붙은 줄 = 다른 회사의 일로 뺀 것(기록에만 남긴다)
     part = lambda g: "mkt" if g.get("layer") else g["side"]  # noqa: E731
@@ -175,7 +175,7 @@ def _serve(f, data):
 
 
 def backfill(state, data):
-    """이미 올린 전망(기록 줄에 `posted`)의 근거 파일을 다시 올린다 → 올린 수. 재료 줄에 출처 라벨이 없는 옛 줄은 그날 재료를 다시 차려 같은 문장의 라벨을 붙인다.
+    """이미 올린 전망(기록 줄에 `posted`)의 근거 파일을 다시 올린다 → 올린 수. 기록 줄에 `fix`(틀린 사실을 바로잡은 기록)가 있으면 서버의 글도 기록 줄의 글로 맞춘다. 재료 줄에 출처 라벨이 없는 옛 줄은 그날 재료를 다시 차려 같은 문장의 라벨을 붙인다.
     python forecast_ai.py --evidence <forecast30 폴더> --data <종목 자료 폴더> (재료 장부 = 원격 state, BOARD_ADMIN_KEY)"""
     import glob
     api, n = _ledger(), 0
@@ -188,9 +188,11 @@ def backfill(state, data):
                 src = {g["text"]: g["src"] for g in _serve(f, data)["items"]}
                 for g in f["mats"]["items"]:
                     g["src"] = src.get(g["text"]) or []
+            if f.get("fix"):      # 틀린 사실을 바로잡은 글 — 서버의 글도 기록 줄의 것으로 맞춘다
+                api.call("POST", "/v1/admin/forecast/rewrite", {"id": f["posted"], "title": f["title"], "text": f["text"], "conf": f["conf"]})
             api.call("PUT", f"/v1/admin/forecast/file?p=v1/fc/e/{f['posted']}.json", evidence(f))
             n += 1
-            print(f"[forecast] 근거 파일 {f['posted']} · {f['nm']}")
+            print(f"[forecast] 근거 파일 {f['posted']} · {f['nm']}" + (" · 바로잡은 글" if f.get("fix") else ""))
     return n
 
 
