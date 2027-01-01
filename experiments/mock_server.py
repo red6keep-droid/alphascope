@@ -126,7 +126,7 @@ ARCHIVE_SEED = [
 # 11-26 대조: 업계상황 탭 · Newfact 뉴스(글 · 홈 카드 · 사실) · 종목 새 카드 넷 · 회사 소개 안내 줄 · 늦은 날 상자 · 푸터 링크 = 블로그에 있음 → 발행 예정에서 뺌.
 PLAN = [   # (기능 이름, 남은 일 — 한 줄, 파일 패턴 "폴더/파일")
     ("가상 투자자 매수 이유 자세히 — 거래 탭 매수 줄의 `매수 이유` 를 누르면 조건과 그날 값 · 함께 견준 종목 · 매수한 날 · 수량을 정한 셈 (순위에서 투자자를 누른 뒤 거래 탭)", "1-1 확인 대기 · 코드 = 가지 invest-why · 확정하면 합치고 모의투자 · MY 페이지 다시 발행", ["my-stocks/mock_invest-why.html"]),
-    ("운영 현황 새 탭 구조 — 오늘 · 발행 · 시스템 · 회원 · 관리 (옛 탭 12개를 다시 묶음)", "확정(01-01) · main 에 합침 · 운영 Worker 배포 끝 → 다음 = 2단계", ["ops-dashboard/mock_ops_regroup.html"], "확정"),
+    ("운영 현황 회원 칸 — 회원이 많을 때 (전체 목록 대신 찾기 · 숫자 · 조치 필요 · 새 가입 · 활동, 회원 한 명에 구글 이메일 · 회원 탭 → 회원)", "01-01 확인 대기 · 화면만 만든 시안 · 확정하면 댓글 서버 · 운영 Worker 연결", ["ops-dashboard/mock_ops_members.html"]),
     ("금융주 `회사는 돈을 더 벌고 있나?` 카드 — 매출 대신 분기 순이익 막대 (KB금융 · 신한지주 · 하나금융지주 · 삼성생명 · 삼성화재 · 카카오뱅크, 실적 탭 첫 카드)", "확정(12-29) · 발행 코드 main → 다음 15:50 실행 뒤 블로그 확인", ["kr-stocks/mock_fin_profit_105560.html"], "확정"),
     ("MY 일정 알림 D-3 · 알림 화면 (전체 메뉴에 알림 · 설정 아이콘 · 보유 종목 위 시장 일정 · 종목 줄 실적 발표)", "발행 끝(12-28) · 남은 것 = 테마 붙여넣기(전체 메뉴의 알림 · 설정 아이콘) · 매수예정 · 매도예정 공개 여부", ["my-stocks/mock_my-alert.html"]),
     ("공유 썸네일 — 공용 그림 16장 · 글마다 다른 카드 30장(칼럼 · 이슈 · 증시 전망) · 개별 화면 84장(투자자 · 투자법 · 강좌)", "확정(12-28) · 그림과 글 발행 끝 → 테마 붙여넣기(사용자) 뒤 개별 투자자 · 투자법 공유 확인", ["share-cards/mock_share_cards.html"]),
@@ -174,6 +174,7 @@ PLAN_NOMOCK = [   # 목업 파일이 이 PC 에 없는 발행 예정 기능 — 
 # 블로그에 있는 기능 — 대표 목업만.
 # 종목 100여 개 · 지난 시안 · 게시용 본문은 표에 안 적어 자동으로 `쓰지 않는 목업` (주소로는 그대로 열림).
 LIVE = [
+    ("운영 현황 새 탭 구조 — 오늘 · 발행 · 시스템 · 회원 · 관리 (옛 탭 12개를 다시 묶음) — 01-01 확정 · 운영 화면 반영", ["ops-dashboard/mock_ops_regroup.html"]),
     ("왜 이런 움직임일까? 카드 (미국 증시 · 한국 증시 · 엔비디아 · 삼성전자) — 12-30 발행", ["cause-records/mock_cause_us_fit.html", "cause-records/mock_cause_kr_fit.html", "cause-records/mock_cause_nvda_fit.html", "cause-records/mock_cause_samsung_fit.html"]),   # 기획 = 비공개 가격-원인-판정.md 0-3
     ("내 전망 · 투자자 전망 (처음 화면 → 전망 글쓰기 → 내 전망 = 탭 둘 `내 시나리오 기록` · `내 전망 분석`, 투자자 전망 = 모두의 목록) — 12-30 확정 · 발행", ["my-forecast/mock_myfc-live-empty.html", "my-forecast/mock_myfc-live-write.html", "my-forecast/mock_myfc-live-many.html", "my-forecast/mock_myfc-live.html"]),   # 기획 = 비공개 내가-생각한-전망-시나리오-기획.md 12절
     ("빈 화면 공통 규칙 (모의투자 자산 그래프 · 거래 · 수익 · 성적표, MY 투자분석, 종목 모아보기 관심 — 버튼 없이 제목 · 설명 · 캐릭터) — 12-29 확정 · 발행", ["my-stocks/mock_empty-screens.html", "my-stocks/mock_invest-live-empty.html", "my-stocks/mock_invest-live-wait.html"]),   # 규칙 = 비공개 디자인-가이드라인.md 2절 12번
