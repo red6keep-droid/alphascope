@@ -8,7 +8,8 @@
   <out>/hold/<id>.json   그 사람의 보유 종목 지갑(--hold = hold_run.py 의 상태 폴더) — 같은 꼴 + put 넣은 금액 · unit 날마다 수익률(입금은 수익으로 세지 않음). bots.json 의 hold = 이 파일이 있다는 표시
   <out>/home.json        홈 `모의투자 순위` 카드 — 순위 화면이 처음 보이는 기간(1m)의 상위 3명 {id, n 이름, a 얼굴, m 투자법, ret}. 이름표 = texts/people.json
   <out>/how/<투자법>.html · intro/<사람>.html  투자법 · 투자자 소개 글 조각 — texts/ 폴더 그대로(만드는 곳 = my-stocks/publish_invest_page.py --texts)
-  두 지갑 파일의 orders = 다음 거래일 종가에 체결될 예정 주문 [{day 주문일, mkt, code, side buy | sell, qty, why, ref 주문일 종가, n, lg}] — 화면의 `매수예정` · `매도예정`. 환전 주문은 넣지 않는다.
+  두 지갑 파일의 orders = 다음 거래일 종가에 체결될 예정 주문 [{day 주문일, mkt, code, side buy | sell, qty, why, ref 주문일 종가, n, lg, det}] — 화면의 `매수예정` · `매도예정`. 환전 주문은 넣지 않는다.
+  <out>/why/<bots | hold>/<id>/<연>-<월>.json  체결된 매수의 자세한 이유 {"체결한 날|시장|코드": 묶음들} — 화면이 거래 이유 창을 열 때만 읽는다(bots_why.py). 지갑 파일의 why = 그 파일이 있는 달들, 예정 주문의 det = 같은 묶음
 화면은 이 파일만 읽는다(열쇠 = 지갑 id · 종목 코드).
 """
 import argparse
@@ -22,6 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import bots_run  # noqa: E402
+import bots_why  # noqa: E402
 import hold_run  # noqa: E402
 import settle as S  # noqa: E402
 import strategy as T  # noqa: E402
@@ -83,9 +85,10 @@ def _idx(boards, days):
 
 
 def _order(o, boards, stocks):
-    """예정 주문 한 줄 — 안에서만 쓰는 표시(tax · etf · mark · no …)는 뺀다."""
+    """예정 주문 한 줄 — 안에서만 쓰는 표시(tax · etf · mark · no …)는 뺀다. 매수 주문의 자세한 이유(det)는 화면 묶음으로 바꿔 싣는다."""
     ref = boards[o["mkt"]].close_on(o["code"], o["day"])
-    return {k: o[k] for k in ("day", "mkt", "code", "side", "qty", "why") if o.get(k)} | ({"ref": ref} if ref else {}) | stocks.get((o["mkt"], o["code"]), {})
+    det = {"det": bots_why.blocks(o["det"], o["mkt"], {c: v.get("n") or c for (m, c), v in stocks.items() if m == o["mkt"]}, o)} if o.get("det") and o["side"] == "buy" else {}
+    return {k: o[k] for k in ("day", "mkt", "code", "side", "qty", "why") if o.get(k)} | ({"ref": ref} if ref else {}) | stocks.get((o["mkt"], o["code"]), {}) | det
 
 
 def _kr_divs(folder, board, last):
@@ -97,7 +100,7 @@ def _kr_divs(folder, board, last):
 
 
 def build(state, data, rules, divs="", hold=False):
-    """→ (순위 파일, 지갑 파일들). hold = 보유 종목 지갑 — 시작 금액이 규칙마다 다르고(start) 입금이 있다."""
+    """→ (순위 파일, 지갑 파일들, 자세한 매수 이유 {지갑: {달: {열쇠: 묶음들}}}). hold = 보유 종목 지갑 — 시작 금액이 규칙마다 다르고(start) 입금이 있다."""
     wallets = T._load(os.path.join(state, "wallets.json")) or {}
     records = _lines(os.path.join(state, "records"))
     daily = _lines(os.path.join(state, "daily"))
@@ -106,7 +109,7 @@ def build(state, data, rules, divs="", hold=False):
     seeds = {r["id"]: r["start"] for r in rules} if hold else {}
     stocks = _stocks(data)
     last = max((x["day"] for x in daily), default=None)
-    rows, files = [], {}
+    rows, files, whys, by_id = [], {}, {}, {r["id"]: r for r in rules}
     for wid, w in wallets.items():
         mine = [x for x in daily if x["id"] == wid]
         if not mine:
@@ -150,6 +153,12 @@ def build(state, data, rules, divs="", hold=False):
                      "fx": sum(x.get("cost", 0) for x in rec if x["kind"] == "환전"),
                      "interest": sum(x.get("amt", 0) for x in rec if x["kind"] == "이자")},
         }
+        why = bots_why.by_trade(rec, mine, by_id.get(wid) or {}, stocks, bots_run.market_calendar)
+        if why:
+            whys[wid] = collections.defaultdict(dict)
+            for k, v in why.items():
+                whys[wid][k[:7]][k] = v
+            files[wid]["why"] = sorted(whys[wid])
         if hold:
             unit = {x["day"]: round(S.stats(mine[:i], seed, rec)["ret"], 6) for i, x in enumerate(mine, 1)}
             files[wid] |= {"put": w["in"], "unit": sorted(unit.items())}
@@ -163,7 +172,7 @@ def build(state, data, rules, divs="", hold=False):
     for x in daily:
         fx[x["day"]][x["mkt"]] = x["fx"]
     return {"day": {m: boards[m].day for m in boards}, "last": last, "seed": SEED, "bench": bench, "fx": fx, "div": _kr_divs(divs, boards["kr"], last),
-            "idx": _idx(boards, sorted({x["day"] for x in daily})), "rows": rows}, files
+            "idx": _idx(boards, sorted({x["day"] for x in daily})), "rows": rows}, files, whys
 
 
 def home(top, people):
@@ -181,13 +190,15 @@ def main():
     ap.add_argument("--divs", default="")
     ap.add_argument("--hold", default="", help="보유 종목 지갑의 상태 폴더")
     a = ap.parse_args()
-    top, files = build(a.state, a.data, (T._load(a.rules) or {}).get("rules") or [], a.divs)
-    mine = build(a.hold, a.data, hold_run.rules(), hold=True)[1] if a.hold else {}
+    top, files, whys = build(a.state, a.data, (T._load(a.rules) or {}).get("rules") or [], a.divs)
+    _, mine, hwhys = build(a.hold, a.data, hold_run.rules(), hold=True) if a.hold else ({}, {}, {})
     if mine:
         top["hold"] = 1
     for d in ("bots", "hold"):
         os.makedirs(os.path.join(a.out, d), exist_ok=True)
-    for name, obj in [("bots.json", top), ("home.json", home(top, T._load(os.path.join(HERE, "texts", "people.json"))))] + [(f"bots/{k}.json", v) for k, v in files.items()] + [(f"hold/{k}.json", v) for k, v in mine.items()]:
+    deep = [(f"why/{d}/{wid}/{month}.json", v) for d, ws in (("bots", whys), ("hold", hwhys)) for wid, months in ws.items() for month, v in months.items()]
+    for name, obj in [("bots.json", top), ("home.json", home(top, T._load(os.path.join(HERE, "texts", "people.json"))))] + [(f"bots/{k}.json", v) for k, v in files.items()] + [(f"hold/{k}.json", v) for k, v in mine.items()] + deep:
+        os.makedirs(os.path.dirname(os.path.join(a.out, name)), exist_ok=True)
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
     shutil.copytree(os.path.join(HERE, "texts"), a.out, dirs_exist_ok=True)

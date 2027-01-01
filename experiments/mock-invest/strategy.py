@@ -65,6 +65,10 @@ WORDS = {"cap": "시가총액", "close": "종가", "chg": "그날 등락", "vol"
          "rsi": "RSI", "hi": "거래일 최고가 대비", "cross": "평균선 엇갈린 지", "lo": "거래일 최저가 대비",
          "off_lo": "1년 최저가 대비", "ma": "일 평균끼리 견줌", "xdown": "평균선 아래로 엇갈린 지",
          "box": "거래일 최고 · 최저 종가 폭", "calm": "거래일 움직임 비율", **F.WORDS}
+# 값 이름 끝 → 단위. 거래 이유 줄(why)의 숫자와 매수 이유 자세히(bots_why)가 함께 쓴다 — 화면은 my-stocks/fav_kit.py 가 넘긴다
+UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 전망 한 달 변화", "%"), ("분기 영업이익 증감", "%"), ("분기 순이익 증감", "%"), ("분기 매출 증감", "%"), ("자본수익률", "%"), ("이익수익률", "%"), ("매출총이익 ÷ 자산", "%"),
+        ("최고가 대비", "%"), ("최저가 대비", "%"), ("거래량 배수", "배"), ("그날 등락", "%"), ("자사주 매입 비율", "%"), ("흑자 분기", "번"), ("영업이익률", "%"), ("평소 하루 움직임", "%"),
+        ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일"), ("재무 건전성 점수", "점")]
 TAX_WORDS = {"loss": "세금 — 손실로 이익 줄이기", "fill": "세금 — 공제 채우기"}
 TAX_FILL = 0.9          # 공제 채우기는 모자란 금액의 이만큼만(체결 가격 · 결제일 환율이 달라지는 몫)
 
@@ -184,12 +188,15 @@ class Board:
         raise ValueError(f"모르는 값 이름: {key}:{arg}")
 
 
+def label(name):
+    """값 이름 → 읽는 말 — `ret:60` → `60거래일 수익률`."""
+    key, _, arg = name.partition(":")
+    return f"{arg.replace(',', ' · ')}{WORDS[key]}" if arg else WORDS[key]
+
+
 def fact(name, v):
     """산 이유 줄에 적는 사실 한 조각 — `60거래일 수익률 12.3`."""
-    key, _, arg = name.partition(":")
-    if key == "cap":
-        return "시가총액 순"
-    return f"{arg.replace(',', ' · ')}{WORDS[key]} {v:.1f}" if arg else f"{WORDS[key]} {v:.1f}"
+    return "시가총액 순" if name == "cap" else f"{label(name)} {v:.1f}"
 
 
 def universe(boards, fx):
@@ -274,17 +281,21 @@ def best_orders(rule, wallet, board, equity, fx, cal, waiting):
         return []
     top, got = found
     memo = " · ".join(f"{'한국' if k == 'kr' else '미국'} 지수 {rule['pick']['best']}거래일 {v:+.1f}%" for k, v in got.items())
+    price = board.file(code)["c"]
+    det = {"way": rule.get("name"), "etf": True, "best": {"n": rule["pick"]["best"], "got": {k: round(v, 4) for k, v in got.items()}}, "st": {"px": price}}
     if code in wallet["pos"]:
         if top != m:
             return [{"mkt": m, "code": code, "side": "sell", "qty": wallet["pos"][code]["qty"], "why": memo}]
         rate = fx if m == "us" else 1
         more = int((wallet["krw"] + wallet["usd"] * fx) * (1 - (S.FX_COST if m == "us" else 0)) / (1 + S.FEE[m]) // (board.file(code)["c"] * rate))
-        return [{"mkt": m, "code": code, "side": "buy", "qty": more, "why": "넣은 금액으로 추가 매수", "etf": True}] if rule.get("topup") and more > 0 and due({"when": "monthly"}, m, board.day, wallet["start"], cal) else []
+        return [{"mkt": m, "code": code, "side": "buy", "qty": more, "why": "넣은 금액으로 추가 매수", "etf": True, "det": {"way": rule.get("name"), "etf": True, "when": {"k": "top"}, "st": {"px": price}}}] if rule.get("topup") and more > 0 and due({"when": "monthly"}, m, board.day, wallet["start"], cal) else []
     if top != m or wallet["pos"]:       # 다른 나라 펀드가 아직 매도되지 않았으면 다음 정산 날로
         return []
     qty = int(equity * rule["size"]["etf"] / 100 // (board.file(code)["c"] * (fx if m == "us" else 1)))
     swap = [{"side": "fx", "from": "usd", "amt": wallet["usd"], "why": memo}] if m == "kr" and wallet["usd"] > 0 else []
-    return swap + [{"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo, "etf": True}] if qty > 0 else []
+    det |= {"when": {"k": "first" if m not in wallet["done"] else "due", "w": rule["when"]},
+            "size": {"r": rule["size"], "eq": round(equity), "tgt": round(equity * rule["size"]["etf"] / 100), "have": 0, "px": price, **({"fx": fx} if m == "us" else {})}}
+    return swap + [{"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo, "etf": True, "det": det}] if qty > 0 else []
 
 
 def tax_day(day, cal):
@@ -361,20 +372,25 @@ def lacks(rule, board, codes, lead=None):
     return None if not names else board.facts.lacks(names, codes) if board.facts else "재무 · 전망 · 소식 재료 없음"
 
 
-def pick(rule, board, codes, lead=None):
-    """고르기 → [(코드, 사실 한 줄)]. 같은 값이면 시가총액이 큰 종목이 앞. lead = 업종을 보는 다른 시장의 재료."""
-    p = rule["pick"]
+def pick(rule, board, codes, lead=None, seen=None):
+    """고르기 → [(코드, 사실 한 줄)]. 같은 값이면 시가총액이 큰 종목이 앞. lead = 업종을 보는 다른 시장의 재료.
+    seen = 빈 dict 를 주면 고른 종목마다 고른 과정을 채운다 {코드: {cond 조건마다 [값 이름, 견줌, 기준, 그날 값] · sort [값 이름, 그날 값, 큰 순인가] 또는 rank [[값 이름, 방향, 그날 값, 순위]] + sum 순위 합
+      · pool 후보 종목 수 · ok 조건을 통과한 종목 수 · i 몇 번째 · top 고르는 종목 수 · near 바로 앞 · 뒤 순위 [[순위, 코드, 값]] · etf 상장지수펀드 · sec 업종 고르기}}"""
+    p, seen = rule["pick"], {} if seen is None else seen
     if "etf" in p:
         out = [(c, "상장지수펀드") for c in p["etf"].get(board.m) or [] if board.fresh(c)]
-        return out + (pick({"pick": {k: v for k, v in p.items() if k != "etf"}}, board, codes) if p.get("top") else [])
+        seen.update({c: {"etf": True} for c, _ in out})
+        return out + (pick({"pick": {k: v for k, v in p.items() if k != "etf"}}, board, codes, seen=seen) if p.get("top") else [])
     if "sector_top" in p:
         t = p["sector_top"]
         unit = (lambda v: f"{v:+.1f}%") if t["by"] == "day_pct" else (lambda v: f"20거래일 순유입 {v / 1e8:.1f}억 달러")
         out = []
-        for name, v in ((lead or board).facts.sectors(t["by"]) or [])[:t["n"]]:
+        secs = (lead or board).facts.sectors(t["by"]) or []
+        for name, v in secs[:t["n"]]:
             if v > 0:
-                sub = {"pick": {"sector": [name], "top": t["each"]}}
-                out += [(c, f"미국 {name} 업종 {unit(v)}") for c, _ in pick(sub, board, codes)]
+                sub, mine = {"pick": {"sector": [name], "top": t["each"]}}, {}
+                out += [(c, f"미국 {name} 업종 {unit(v)}") for c, _ in pick(sub, board, codes, seen=mine)]
+                seen.update({c: {**d, "sec": {"by": t["by"], "n": t["n"], "pick": name, "all": [[s, round(x, 4)] for s, x in secs]}} for c, d in mine.items()})
         return out
     cap = lambda c: board.value(c, "cap") or 0  # noqa: E731
     pool = sorted((c for c in codes if c in board.rows and board.fresh(c)
@@ -382,21 +398,24 @@ def pick(rule, board, codes, lead=None):
                    and board.rows[c].get("s") not in (p.get("not_sector") or ())), key=cap, reverse=True)
     if p.get("pool"):
         pool = pool[:p["pool"]]
-    out = []
+    out, how = [], {}
     for c in pool:
-        facts, ok = [], True
+        facts, ok, conds = [], True, []
         for name, op, want in p.get("where") or []:
             v = board.value(c, name)
             if v is None or not OPS[op](v, want):
                 ok = False
                 break
             facts.append(fact(name, v))
+            conds.append([name, op, want, round(v, 4)])
         if not ok:
             continue
+        how[c] = {"cond": conds} if conds else {}
         if p.get("rank"):
             vals = [board.value(c, n) for n, _ in p["rank"]]
             if None not in vals:
                 out.append((vals, cap(c), c, " · ".join(dict.fromkeys(facts + [fact(n, v) for (n, _), v in zip(p["rank"], vals)]))))
+                how[c]["rank"] = [[n, way, round(v, 4)] for (n, way), v in zip(p["rank"], vals)]
             continue
         key = board.value(c, p.get("sort", "cap"))
         if key is None:
@@ -405,15 +424,24 @@ def pick(rule, board, codes, lead=None):
             facts.append(fact(p["sort"], key))
         facts = list(dict.fromkeys(facts))
         out.append((key, cap(c), c, " · ".join(facts) or "시가총액 순"))
+        how[c]["sort"] = [p.get("sort", "cap"), round(key, 4), bool(p.get("desc", True))]
     if p.get("rank"):       # 값마다 순위(1 = 가장 좋음, 같은 값은 같은 순위)를 더해 작은 순
         tot = {x[2]: 0 for x in out}
         for i, (_, way) in enumerate(p["rank"]):
             order = sorted((x[0][i] for x in out), reverse=way == "high")
             for x in out:
                 tot[x[2]] += order.index(x[0][i]) + 1
+                how[x[2]]["rank"][i].append(order.index(x[0][i]) + 1)
+        for c in tot:
+            how[c]["sum"] = tot[c]
         out = [(-tot[c], k, c, f"{f} · 순위 합 {tot[c]}") for _, k, c, f in out]
     out.sort(key=lambda x: (x[0] if p.get("desc", True) else -x[0], x[1]), reverse=True)
-    return [(c, f) for _, _, c, f in out[:p.get("top") or len(out)]]
+    top = out[:p.get("top") or len(out)]
+    near = lambda j: [j + 1, out[j][2], how[out[j][2]]["sum"] if p.get("rank") else how[out[j][2]]["sort"][1]]  # noqa: E731
+    for i, (_, _, c, _) in enumerate(top):
+        seen[c] = {**how[c], "pool": len(pool), "ok": len(out), "i": i + 1, **({"top": p["top"]} if p.get("top") else {}),
+                   "near": [near(j) for j in (i - 1, i + 1) if 0 <= j < len(out)]}
+    return [(c, f) for _, _, c, f in top]
 
 
 def markets_now(rule, wallet, equity):
@@ -497,6 +525,19 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
 
     equity = S.value(wallet, fx)["equity"]
     rule, ms = grown(rule, equity), markets_now(rule, wallet, equity)
+    seen, order_of = {}, {}
+
+    def det(code, when, size=None):
+        """매수 주문에 붙이는 자세한 이유 — 투자법 이름(way) + 고른 과정(pick 의 seen) + 왜 그날(when) + 수량을 정한 셈(size) + 지수 조건(gate) + 그날 종목 상태(st). 기록의 `주문` 줄에 남는다."""
+        if not order_of and codes:
+            order_of.update({c: i for i, c in enumerate(sorted((c for c in codes if c in board.rows), key=lambda c: -(board.rows[c].get("c") or 0)), 1)})
+        row, g = board.rows.get(code) or {}, rule.get("gate")
+        st = {"px": board.file(code)["c"], "chg": row.get("r"), "hi": row.get("h"), "vol": row.get("v"), "sec": row.get("s"),
+              "cap_i": order_of.get(code), "cap_n": len(order_of) if code in order_of else None}
+        return {"way": rule.get("name"), **seen.get(code, {}), "when": when, **({"size": size} if size else {}),
+                **({"gate": [g["name"], g["op"], g["value"], round(board.bench_value(g["name"]), 4)]} if g else {}),
+                "st": {k: v for k, v in st.items() if v is not None}}
+
     if m not in ms and not held:
         return []
     if rule["pick"].get("best"):
@@ -541,8 +582,10 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             qty = int((target - p["qty"] * price) // price)
             if qty > 0:
                 selling.add(code)
-                orders.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "count": "adds",
-                               "why": f"평균 매수 가격보다 {chg:.1f}%"})
+                orders.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "count": "adds", "why": f"평균 매수 가격보다 {chg:.1f}%",
+                               "det": det(code, {"k": "add", "chg": round(chg, 4), "nth": p.get("adds", 0) + 1, **add},
+                                          {"r": {"kind": "pct", "pct": add["pct"]}, "eq": round(equity), "tgt": round(target), "have": round(p["qty"] * price), "px": c,
+                                           **({"fx": fx} if m == "us" else {}), **({"cap20": True} if not rule.get("over20") and target >= equity * ONE_STOCK_MAX else {})})})
 
     if m == "us" and not lead:
         for o in tax_orders(rule, wallet, board, day, fx, cal, waiting | selling):
@@ -562,7 +605,10 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         ms = markets_now(rule, wallet, 0)
     share = (rule.get("alloc") or {}).get(m, 1 / len(ms))
     picks = ([(c, "넣은 금액으로 추가 매수") for c in held if board.fresh(c)] if top
-             else pick(rule, board, affordable(rule, board, codes, held, equity, share, rate), lead))
+             else pick(rule, board, affordable(rule, board, codes, held, equity, share, rate), lead, seen))
+    when = ({"k": "top"} if top else {"k": "lead", "src": lead.m, "w": rule["when"]} if lead
+            else {"k": "first" if m not in wallet["done"] else "due", "w": rule["when"]})
+    cash = round(wallet["krw"] + wallet["usd"] * fx)
     names = {c for c, _ in picks}
     if not top and any(ex["kind"] == "dropped" for ex in rule.get("exit") or []):
         for code, p in held.items():
@@ -581,7 +627,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             return orders
         level = next(k for top, k in size["levels"] if top is None or v <= top)
     if size["kind"] == "cash" and (m in wallet["done"] or size.get("wait")):      # 첫 정산 날에는 같은 금액으로 나눠 담고, 그 뒤로는 들어온 현금으로
-        return orders + cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, waiting | selling, equity)
+        return orders + [{**o, "det": det(o["code"], when, {"r": size, "eq": round(equity), "cash": cash, "px": board.file(o["code"])["c"], **({"fx": fx} if m == "us" else {})})}
+                         for o in cash_orders(rule, wallet, board, day, fx, picks, held, ms, room, waiting | selling, equity)]
     caps = sum(board.value(c, "cap") or 0 for c, _ in picks) or 1
     for code, memo in picks:
         if code in waiting or code in selling:
@@ -609,14 +656,18 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             target = have + equity * size["pct"] / 100
         if rule.get("credit") and m == "kr" and level is None:
             target /= S.LOAN_OWN
-        if not rule.get("over20"):
-            target = min(target, equity * ONE_STOCK_MAX)
+        capped = not rule.get("over20") and target > equity * ONE_STOCK_MAX
+        if capped:
+            target = equity * ONE_STOCK_MAX
         qty = int((target - have) // price)
         if qty < 0 and rule.get("trim") and not top:
             sell(code, -qty, "비율 맞추기")
         elif qty > 0 and (code in held or room > 0):
             room -= code not in held
             orders.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo,
+                           "det": det(code, when, {"r": size, "eq": round(equity), "cash": cash, "n": len(picks), "share": round(share, 4), "tgt": round(target), "have": round(have),
+                                                   "px": board.file(code)["c"], **({"fx": fx} if m == "us" else {}), **({"cap20": True} if capped else {}),
+                                                   **({"calm": round(v, 4), "level": level} if level is not None else {})}),
                            **({"etf": True} if code in board.etf else {}),
                            **({"credit": True} if rule.get("credit") and m == "kr" and level is None else {})})
     if level is not None and level > 1 and rule.get("credit"):      # 현금과 오늘 매도할 금액으로 모자란 만큼만 빌린다 — 금액이 큰 매수부터 대출로
