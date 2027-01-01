@@ -1,0 +1,4 @@
+{"note": "정산이 읽지 않는 규칙 — 정산은 rules_members.json 만 읽는다.",
+ "rules": [
+  {"id": "char-31", "name": "주간 반전 투자", "markets": ["kr", "us"], "when": "daily", "pick": {"where": [["black", ">=", 4], ["opm", ">", 10]], "sort": "opm", "dip": {"days": 5, "k": 1.5, "base": 200, "watch": 20, "up": 3, "span": 20, "x": 0.8}}, "size": {"kind": "pct", "pct": 5}, "max": 10, "each": 5, "add": {"drop": 5, "pct": 5, "times": 1}, "exit": [{"kind": "days", "n": 40}, {"kind": "goal", "x": 1, "part": 0.5}, {"kind": "goal", "x": 2, "if": "took"}]}
+ ]}
