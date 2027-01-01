@@ -131,7 +131,7 @@ def list_title(t):
 
 # 가입한 기간 고르기 — MY 보유 종목 · 모의투자의 수익률 기간과 같은 꼴(my-stocks/mock_my_page.period_bar):
 # 캡슐 스위치 `오늘 · 7일 · 30일 · 직접 입력` + 오른쪽에 달력 아이콘과 고른 기간, `직접 입력` 을 고르면 아래에 날짜 두 칸.
-# 다른 점 = 이 화면은 Worker 가 그려 보내므로 캡슐이 주소(?mr=)로 가는 버튼이고, 직접 입력은 두 날짜가 다 차면 바로 보낸다.
+# 다른 점 = 이 화면은 Worker 가 그려 보내므로 캡슐이 주소(?mr=)로 가는 버튼이고, 직접 입력은 날짜 두 칸 아래 `조회` 버튼으로 보낸다(날짜를 치는 도중에 보내지지 않게).
 PERIODS = [("today", "오늘"), ("7", "7일"), ("30", "30일")]   # ?mr= 값. 직접 입력 = custom(+ mf · mt)
 PERIOD_IN = "height:41px;box-sizing:border-box;padding:0 8px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;font-size:15px;color:#111;min-width:0;flex:1 1 0;"   # = mock_my_page.PERIOD_IN
 CAL_ICON = ('<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block;">'
@@ -151,7 +151,7 @@ def period_bar(on="__TPL__", rng="__RANGE__", mf="__MF__", mt="__MT__"):
             "onclick=\"var g=this.closest('[data-mperiod]'),c=g.querySelector('[data-rcustom]');c.hidden=false;"
             "[].forEach.call(g.querySelectorAll('.seg'),function(b){b.setAttribute('aria-selected','false');});this.setAttribute('aria-selected','true');"
             "g.querySelector('[data-rtext]').parentNode.style.display='none';\">직접 입력</button>")
-    box = lambda k, lab, v: (f'<span style="position:relative;display:block;flex:1 1 0;min-width:0;">'   # noqa: E731
+    box = lambda k, lab, v: (f'<span style="position:relative;display:block;flex:1 1 0;min-width:130px;">'   # noqa: E731 — 130 = 날짜가 안 잘리는 폭(폰 360 에서 두 칸이 한 줄, 조회 버튼은 아랫줄 오른쪽)
                              f'<span style="position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;color:{dk.NOTE};pointer-events:none;z-index:1;">{CAL_ICON}</span>'
                              f'<input type="date" name="{k}" value="{v}" data-rd="{k}" aria-label="{lab}" required style="{PERIOD_IN}display:block;width:100%;min-width:0;max-width:100%;padding-left:30px;border-color:#6B7280;-webkit-appearance:none;appearance:none;"></span>')
     hid = "__CHID__" if tpl else ("" if on == "custom" else " hidden")
@@ -160,8 +160,8 @@ def period_bar(on="__TPL__", rng="__RANGE__", mf="__MF__", mt="__MT__"):
             f'<form method="get" {ACT} style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;">'
             f'<div class="mkt-tabs seg-row" role="tablist" aria-label="가입한 기간" style="margin:0;">{seg}</div>'
             f'<span style="margin-left:auto;display:{rshow};align-items:center;gap:4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};white-space:nowrap;">{CAL_ICON}<span data-rtext>{rng}</span></span></form>'
-            f'<form method="get" {ACT} data-rcustom{hid} onchange="if(this.mf.value&amp;&amp;this.mt.value)this.submit();" style="display:flex;align-items:center;gap:8px;"><input type="hidden" name="mr" value="custom">{box("mf", "시작 날짜", mf)}'
-            f'<span style="color:{dk.NOTE};">~</span>{box("mt", "끝 날짜", mt)}</form></div>')
+            f'<form method="get" {ACT} data-rcustom{hid} style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><input type="hidden" name="mr" value="custom">{box("mf", "시작 날짜", mf)}'
+            f'<span style="color:{dk.NOTE};">~</span>{box("mt", "끝 날짜", mt)}<button type="submit" style="{MB.BTN_DARK}margin:0 0 0 auto;flex:none;">조회</button></form></div>')
 
 
 def mail_line(mail="__MAIL__"):

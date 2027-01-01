@@ -451,8 +451,13 @@ await T("가입한 기간으로 보기 = 50명씩 · 이어 붙이면 기간 수
   const one = (await call("GET", `/v1/admin/members?day=${to}`, { admin: true })).body;
   return `${r.size === 50}/${all.length === r.total && new Set(all).size === all.length}/${r.total >= one.total && one.total > 0}`;
 });
-await T("기간은 31일까지 · from 만 주면 안 됨", "400/400/200", async () =>
-  `${st(await call("GET", "/v1/admin/members?from=2026-01-01&to=2026-02-15", { admin: true }))}/${st(await call("GET", "/v1/admin/members?from=2026-01-01", { admin: true }))}/${st(await call("GET", "/v1/admin/members?from=2026-01-01&to=2026-01-31", { admin: true }))}`);
+await T("긴 기간도 됨 · 거꾸로 된 기간 · from 만 주면 안 됨", "200/400/400", async () =>
+  `${st(await call("GET", "/v1/admin/members?from=2026-01-01&to=2026-06-30", { admin: true }))}/${st(await call("GET", "/v1/admin/members?from=2026-02-01&to=2026-01-01", { admin: true }))}/${st(await call("GET", "/v1/admin/members?from=2026-01-01", { admin: true }))}`);
+await T("석 달 기간 = 그 안에 가입한 회원이 다 셈에 듦", true, async () => {
+  const to = KDAY(clock), from = KDAY(clock - 90 * 86400e3);
+  const r = (await call("GET", `/v1/admin/members?from=${from}&to=${to}`, { admin: true })).body;
+  return r.total >= (await USERS()).joined_today && r.total > 0;
+});
 await T("최근 7일 글 쓴 회원 · 많이 쓴 순서", "true/true", async () => {
   const u = await USERS(), n = u.top_writers.map((x) => x.posts + x.replies);
   return `${u.writers_7d >= u.top_writers.length && u.top_writers.length > 0}/${n.every((v, i) => !i || n[i - 1] >= v)}`;

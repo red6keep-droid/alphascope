@@ -1186,13 +1186,13 @@ async function admin(env, req, path, now) {
   // 전체 회원 목록(운영 현황 `회원` 탭) — 새로 가입한 순서로 한 쪽 50명(?page=1~). 가입일 색인을 따라 읽고, 가입 기록이 없는 옛 회원은 맨 뒤.
   // 싣는 것 = 서버에 있는 값만(별명 · 가입한 때 · 글 수 · 마지막 글 · 제재). 이름 · 이메일은 서버에 없다
   if (req.method === "GET" && path === "/v1/admin/members") {
-    // 가입한 기간으로(2027-01-01, 전체를 넘겨 보지 않게) — ?from=&to= 한국 날짜(둘 다 그날 포함, 31일까지) 또는 ?day= 하루. 그 기간 회원만 50명씩 + 기간 전체 수
+    // 가입한 기간으로(2027-01-01, 전체를 넘겨 보지 않게) — ?from=&to= 한국 날짜(둘 다 그날 포함) 또는 ?day= 하루. 그 기간 회원만 50명씩 + 기간 전체 수
     const DRE = /^(\d{4})-(\d{2})-(\d{2})$/, kst0 = (m) => Date.UTC(+m[1], +m[2] - 1, +m[3]) - 9 * 3600e3;
     const dm = DRE.exec(url.searchParams.get("day") || ""), fm = DRE.exec(url.searchParams.get("from") || ""), tm = DRE.exec(url.searchParams.get("to") || "");
     if (dm || fm || tm) {
       if (!dm && !(fm && tm)) fail(400, "range", "from 과 to 를 함께 주세요.");
       const t0 = kst0(dm || fm), t1 = kst0(dm || tm) + DAY;
-      if (!(t1 > t0) || t1 - t0 > 31 * DAY) fail(400, "range", "기간은 하루에서 31일까지입니다.");
+      if (!(t1 > t0) || t1 - t0 > 3660 * DAY) fail(400, "range", "기간을 다시 확인해 주세요.");   // 길이는 막지 않는다 — 한 번에 읽는 것은 50명씩이라 기간이 길어도 같다
       const page = Math.min(1e4, Math.max(1, Math.floor(Number(url.searchParams.get("page"))) || 1)), size = dm ? 30 : 50;
       const [cnt, list] = await env.DB.batch([
         env.DB.prepare(`SELECT COUNT(*) AS n FROM users u INDEXED BY users_joined WHERE u.joined >= ?2 AND u.joined < ?3 AND ${MEMBER}`).bind(env.OWNER_UID, t0, t1),

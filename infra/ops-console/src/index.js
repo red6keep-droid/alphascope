@@ -719,7 +719,7 @@ async function fillMembers(dash, env, url) {
   const q = String(url.searchParams.get("member") || "").trim().slice(0, 254);
   const u = String(url.searchParams.get("u") || "").trim().slice(0, 128);
   const today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
-  // 가입한 기간 ?mr= today(기본) · 7 · 30 · custom(직접 입력 ?mf= ~ ?mt=, 31일까지) → 댓글 서버에 from ~ to(한국 날짜)
+  // 가입한 기간 ?mr= today(기본) · 7 · 30 · custom(직접 입력 ?mf= ~ ?mt=, 길이 제한 없음 · 목록은 50명씩) → 댓글 서버에 from ~ to(한국 날짜)
   const kd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
   const DRE = /^\d{4}-\d{2}-\d{2}$/, ms0 = (d) => Date.parse(d + "T00:00:00+09:00");
   const md2 = (d) => `${d.slice(0, 4) === today.slice(0, 4) ? "" : d.slice(0, 4) + "."}${+d.slice(5, 7)}.${d.slice(8, 10)}`;
@@ -731,7 +731,6 @@ async function fillMembers(dash, env, url) {
     if (!DRE.test(a) || !DRE.test(b) || !Number.isFinite(ms0(a)) || !Number.isFinite(ms0(b))) mr = "today";
     else {
       if (a > b) [a, b] = [b, a];
-      if (ms0(b) - ms0(a) > 30 * 86400e3) { a = kd(ms0(b) - 30 * 86400e3); cut = " 한 번에 31일까지 볼 수 있어 끝 날짜에서 31일만 보여 줍니다."; }
       from = a; to = b;
     }
   }

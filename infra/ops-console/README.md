@@ -43,7 +43,7 @@ GitHub 로그인(/login)은 그대로 남긴다(예비 입구).
 | 기록 | 상태 저장소 7개 브랜치(워크플로가 시각만 받음) · 공개 3개 브랜치 · gh-pages 크기 |
 | 전망 | gh-pages hypo.json 진행 중 · 끝난 수 |
 | 댓글 | **페이지를 열 때마다** 새 댓글 서버(newfact-board, 서비스 연결 `BOARD`)의 `/v1/admin/hidden` · `reports` — 가려진 글(되살리기 · 지우기 · 쓴 사람 제재) · 확인할 신고(가리기 · 문제없음). 버튼 = `POST /board`(같은 주소 양식만) → 운영 키 비밀값 `BOARD_ADMIN_KEY`(댓글 서버 ADMIN_KEY · GitHub 시크릿과 같은 값, 2026-11-30). 틀 · 카드 조각 원본 = `experiments/ops-dashboard/mock_ops_board.py` |
-| 회원 | **페이지를 열 때마다** 댓글 서버의 `/v1/admin/users` · `user` · `members?from=&to=` — 찾기(별명 · 구글 이메일) · 숫자 셋 · 조치가 필요한 회원 · 회원 한 명 · 새 가입(하루 가입 수 14일 막대 · 가입한 기간으로 보기 = 캡슐 `오늘 · 7일 · 30일 · 직접 입력`(31일까지), 50명씩, `?mr=7&mp=2` · `?mr=custom&mf=2026-12-01&mt=2026-12-31`) · 활동(최근 7일 글 많이 쓴 회원 · 신고 많이 받은 회원). 전체 회원을 넘겨 보는 목록은 없다(2027-01-01). 틀 · 카드 조각 원본 = `experiments/ops-dashboard/mock_ops_members.py` |
+| 회원 | **페이지를 열 때마다** 댓글 서버의 `/v1/admin/users` · `user` · `members?from=&to=` — 찾기(별명 · 구글 이메일) · 숫자 셋 · 조치가 필요한 회원 · 회원 한 명 · 새 가입(하루 가입 수 14일 막대 · 가입한 기간으로 보기 = 캡슐 `오늘 · 7일 · 30일 · 직접 입력`(날짜 두 칸 + 조회, 길이 제한 없음), 50명씩, `?mr=7&mp=2` · `?mr=custom&mf=2026-12-01&mt=2026-12-31`) · 활동(최근 7일 글 많이 쓴 회원 · 신고 많이 받은 회원). 전체 회원을 넘겨 보는 목록은 없다(2027-01-01). 틀 · 카드 조각 원본 = `experiments/ops-dashboard/mock_ops_members.py` |
 | 구글 이메일 | 회원 한 명을 열 때만 Firebase(Identity Toolkit `accounts:lookup`)에서 읽어 그 화면에 보여 주고 저장하지 않는다. 비밀값 `FIREBASE_SA`(Firebase 서비스 계정 키 JSON 전문, `npx wrangler secret put FIREBASE_SA`) + 공개 값 `MEMBER_EMAIL_FROM`(개인정보처리방침 시행일 — 그 전에는 읽지 않음). 둘 중 하나라도 없으면 이메일 줄 · 이메일로 찾기가 꺼진다 |
 
 배포: `npx wrangler deploy` (사용자 확인 뒤). Secrets 는 그대로 — 새 값은 [vars] 의 공개 값 셋뿐(FIREBASE_PROJECT_ID · ADMIN_FIREBASE_UIDS · BLOG_ORIGIN).
