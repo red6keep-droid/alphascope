@@ -1,20 +1,94 @@
 {
-  "updated_at": "2026-12-31 21:46:44 UTC",
+  "updated_at": "2027-01-01 12:46:37 UTC",
   "items": [
     {
-      "title": "트럼프 이란 군사 타격 검토",
-      "title_ko": "트럼프 이란 군사 타격 검토",
-      "summary_ko": "트럼프 대통령이 이란에 대한 군사 타격을 검토하면서 지정학적 긴장감이 고조 중",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=ly0Wa9wtWzU",
-      "published": "2026-12-31 20:21:33",
+      "title": "Will the Iran war end in 2027? Why experts see a prolonged standoff",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/01/will-the-iran-war-end-in-2027.html",
+      "published": "2027-01-01 08:05:30",
+      "title_ko": "2027년 이란 전쟁 끝날까? 전문가들이 장기 대치로 보는 이유",
+      "summary_ko": "지난 6월 합의 무산 이후 제재와 해상 봉쇄를 둘러싼 갈등 지속",
+      "lines": [
+        "2026년 2월 28일 미국과 이스라엘의 이란 주요 전투 작전 개시",
+        "6월 미국과 이란의 종전 합의 무산"
+      ]
+    },
+    {
+      "title": "연준 2027년 금리 인상 전망",
+      "title_ko": "연준 2027년 금리 인상 전망",
+      "summary_ko": "연준이 1월과 3월에 금리를 인상하면서 1분기 시장에 큰 부담으로 작용할 것",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=xkc20ejv1K8",
+      "published": "2027-01-01 05:30:08",
+      "kind": "media",
+      "tag": "금리 · 연준",
+      "direction": "negative",
+      "n_channels": 3,
+      "lines": [
+        "댄 나일스 발언 : 연준이 1월과 3월에 적어도 2차례 금리를 인상할 것으로 봄",
+        "댄 나일스 발언 : 3월 금리 인상 이후 연준이 금리 인상을 중단할 것으로 예상"
+      ]
+    },
+    {
+      "title": "The strongest El Niño in decades is set to push up shipping and food prices in 2027",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/01/el-nino-shipping-costs-food-prices-2027.html",
+      "published": "2027-01-01 05:01:01",
+      "title_ko": "수십 년 만에 가장 강력한 엘니뇨, 2027년 운송비 및 식품 가격 상승 유발 전망",
+      "summary_ko": "작물 생산 차질 및 화물 운송 경로 복잡화로 비용 상승 우려",
+      "lines": [
+        "1950년 이후 최고 수준의 엘니뇨 발생",
+        "동태평양 해수면 온도 3.6도 상승 전망"
+      ]
+    },
+    {
+      "title": "쿠바 정밀 타격 및 이란 연계 무기 개발",
+      "title_ko": "쿠바 정밀 타격 및 이란 연계 무기 개발",
+      "summary_ko": "미국이 쿠바의 드론 및 미사일 시설을 정밀 타격한 가운데 이란과의 연계 가능성과 중동발 지정학적 리스크가 고조되고 있음",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=jBk2_xVF69I",
+      "published": "2027-01-01 00:00:06",
       "kind": "media",
       "tag": "지정학",
-      "direction": "negative",
+      "direction": "neutral",
+      "n_channels": 3,
+      "lines": [
+        "미국 정부가 쿠바의 공세적 드론 및 미사일 프로그램을 겨냥해 정밀 타격을 단행함",
+        "렉싱턴 부사장 발언 : 쿠바가 드론 위협을 통해 미국에 맞서려 한 것은 국가 안보 위협으로 작용함",
+        "헤리티지 재단 선임연구원 발언 : 이란이 쿠바에 드론과 군사 전문가를 배치해 호르무즈 해협 외 지역으로 갈등을 확대하려 함"
+      ]
+    },
+    {
+      "title": "Trump hikes Canada auto tariffs to 35%",
+      "title_ko": "트럼프, 캐나다산 자동차 관세 35%로 인상",
+      "summary_ko": "FAA, 인공지능 기업 에어 스페이스 인텔리전스 지분 인수 잠정 계약 체결",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html",
+      "published": "2026-12-31 23:22:08",
+      "tag": "그 밖",
+      "bundle": 5,
+      "lines": [
+        "트럼프, 캐나다산 자동차 관세 35%로 인상",
+        "FAA, 인공지능 기업 에어 스페이스 인텔리전스 지분 인수 잠정 계약 체결",
+        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
+        "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
+        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
+      ]
+    },
+    {
+      "title": "구리 관세 부과 및 주택 건설업체 영향",
+      "title_ko": "구리 관세 부과 및 주택 건설업체 영향",
+      "summary_ko": "트럼프 대통령의 구리 관세 부과로 건설 비용 증가와 마진 압박이 우려",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=a4_z5ZLtkmY",
+      "published": "2026-12-31 22:14:25",
+      "kind": "media",
+      "tag": "관세 · 무역",
+      "direction": "positive",
       "n_channels": 2,
       "lines": [
-        "뉴욕타임스 : 트럼프 대통령 이번 주 이란 타격 옵션 논의",
-        "워싱턴 근동정책연구소 제임스 제프리 발언 : 대규모 지상군 투입 없이는 실질적 군사적 해결책 없음"
+        "트럼프 대통령 연말 구리 관세 부과",
+        "리얼 매크로 제프 커리 발언 : 미국이 구리의 절반을 수입하는 상황에서 미국과 중국 간 핵심 광물 무역 전쟁으로 인플레이션"
       ]
     },
     {
@@ -28,21 +102,6 @@
         "트럼프 대통령의 대יר안 타격 검토 보도에 따른 국제 유가 5.9% 상승",
         "브렌트유 배럴당 89.31달러 기록",
         "서부 텍사스산 원유 배럴당 80.88달러 기록"
-      ]
-    },
-    {
-      "title": "Our top and bottom 3 stocks this year — and what the laggards need to get back on track",
-      "title_ko": "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
-      "summary_ko": "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html",
-      "published": "2026-12-31 19:29:07",
-      "tag": "그 밖",
-      "bundle": 3,
-      "lines": [
-        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
-        "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
-        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
       ]
     },
     {
@@ -83,86 +142,15 @@
       ]
     },
     {
-      "title": "New Medicaid work requirements are about to go into effect. Many states are not ready",
+      "title": "Energy investing outlook for 2027: Four themes to watch",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/medicaid-work-requirements-eligibility.html",
-      "published": "2026-12-31 16:20:58",
-      "title_ko": "새로운 메디케이드 근로 요건 시행 임박, 많은 주들이 준비 안 돼",
-      "summary_ko": "주들은 행정적 과제에 직면해 적격 미국인의 건강 보험을 위협할 수 있음",
+      "link": "https://www.cnbc.com/2026/12/31/energy-investing-outlook-for-2027-four-themes-to-watch.html",
+      "published": "2026-12-31 17:02:05",
+      "title_ko": "2027년 에너지 투자 전망: 주목해야 할 4가지 테마",
+      "summary_ko": "태양광, 풍력, 원자력, 배터리 저장 주식의 매수세 회복 여부 관심",
       "lines": [
-        "새로운 메디케이드 근로 요건 1월 1일 시행 예정",
-        "도널드 트럼프 대통령의 법안에 따른 저소득 성인 대상 근로 요건 부과",
-        "다수의 주정부 연방정부에 자격 확인 이행 기간 연장 요청"
-      ]
-    },
-    {
-      "title": "연준 금리 인상 기조",
-      "title_ko": "연준 금리 인상 기조",
-      "summary_ko": "연준의 긴축적인 통화 정책이 시장의 밸류에이션 압박 요인으로 작용 중",
-      "source": "블룸버그",
-      "link": "https://www.youtube.com/watch?v=0Kie_HsBPE0",
-      "published": "2026-12-31 16:06:58",
-      "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 6,
-      "lines": [
-        "12월 FOMC 의사록 : 인플레이션 목표치 도달 지연에 따른 추가 금리 인상 가능성 시사",
-        "뉴엣지 애널리스트 발언 : 연준의 긴축적인 금융 환경 조성으로 인한 밸류에이션 하락 예상"
-      ]
-    },
-    {
-      "title": "AI 인프라 및 하이퍼스케일러 강세",
-      "title_ko": "AI 인프라 및 하이퍼스케일러 강세",
-      "summary_ko": "AI 인프라와 하이퍼스케일러는 2027년에도 지속적인 성장이 예상되는 핵심 투자처",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=1zpjKfhd-dk",
-      "published": "2026-12-31 15:32:38",
-      "kind": "media",
-      "tag": "AI 투자 · 반도체 수요",
-      "direction": "positive",
-      "n_channels": 3,
-      "lines": [
-        "2026년 상반기 반도체 섹터 70% 상승 기록",
-        "제프리스 브렌트 틸 발언 : 기관 투자자들은 여전히 하이퍼스케일러와 사이버 보안 인프라에 매우 긍정적",
-        "제프리스 브렌트 틸 발언 : AI 에이전트 확산에 따른 사이버 보안 수요 증가 예상",
-        "제프리스 브렌트 틸 발언 : AI 인프라 투자가 2027년에도 지속될 것으로 봄"
-      ]
-    },
-    {
-      "title": "Your boss can put $5,400 toward your student loans in 2027. Here's what to know",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/employer-student-loan-repayment-benefits-2027.html",
-      "published": "2026-12-31 15:23:57",
-      "title_ko": "2027년에는 직장에서 더 많은 학자금 대출 지원을 받을 자격이 생길 수 있습니다. 방법은 다음과 같습니다",
-      "summary_ko": "자녀의 학위를 위해 대출받은 경우 대출 상환에 401(k) 매칭 제공 가능",
-      "lines": [
-        "2027년 고용주의 직원 학자금 대출 지원 비과세 한도 5,400달러 상향",
-        "2026년 5,250달러에서 인상"
-      ]
-    },
-    {
-      "title": "Nike: Just buy it — for less, says Mike Khouw",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/nike-just-buy-it-for-less-says-mike-khouw.html",
-      "published": "2026-12-31 13:28:05",
-      "title_ko": "나이키: 그냥 사세요, 더 저렴하게, 마이크 쿠우의 조언",
-      "summary_ko": "마이크 쿠우는 나이키의 주식 투자 전략을 공유함",
-      "lines": [
-        "나이키 2027 회계연도 2분기 주당순이익 0.37달러 기록",
-        "나이키 중화권 시장 10개 분기 연속 매출 감소 기록"
-      ]
-    },
-    {
-      "title": "Bombshell court ruling takes down one of crypto’s hottest trades",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/30/bombshell-court-ruling-takes-down-one-of-cryptos-hottest-trades.html",
-      "published": "2026-12-31 12:27:24",
-      "title_ko": "폭탄 같은 법원 판결로 암호화폐의 가장 인기 있는 거래 중 하나가 중단되었습니다",
-      "summary_ko": "법적 소송이 진행되는 동안 승인을 보류",
-      "lines": [
-        "뉴욕 연방 법원의 단일 주식 무기한 선물 거래 중단 명령",
-        "거래소들의 판결 준수 유예 기간 7일 부여"
+        "2027년 에너지 투자 저목표 선언",
+        "LNG 유조선 2첵 큐바 우회 항해"
       ]
     }
   ]

@@ -2073,8 +2073,9 @@
   "lines": [],
   "tags": [],
   "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-31T21:46:41.903832+00:00",
-  "n_src": 361
+  "at": "2027-01-01T12:46:35.908816+00:00",
+  "n_src": 361,
+  "retry": true
  },
  "5985c73ae7b6": {
   "lines": [
@@ -2169,21 +2170,22 @@
  },
  "718fce58b79e": {
   "lines": [
-   "케빈 해싯 백악관 국가경제위원회 국장의 최근 사이버 보안 위험 감소 평가"
+   "NSA, 기업 보안 시스템 업그레이드 및 양자 내성 암호화 전환 촉구"
   ],
   "tags": [
    {
-    "scope": "sector",
+    "scope": "market",
     "tickers": [],
-    "sector": "XLK",
+    "sector": null,
     "issue": "REGULATION",
-    "dir": "positive",
+    "dir": "negative",
     "stage": "done"
    }
   ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-31T21:46:43.155301+00:00",
-  "n_src": 900
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2027-01-01T12:46:35.908816+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "2e6c663bfe7f": {
   "lines": [
@@ -2232,6 +2234,98 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2026-12-31T21:46:44.646116+00:00",
+  "n_src": 900
+ },
+ "bb353413b18d": {
+  "lines": [
+   "2026년 2월 28일 미국과 이스라엘의 이란 주요 전투 작전 개시",
+   "6월 미국과 이란의 종전 합의 무산"
+  ],
+  "tags": [
+   null,
+   null
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-01T12:46:32.043110+00:00",
+  "n_src": 900
+ },
+ "73112bb83fb3": {
+  "lines": [
+   "1950년 이후 최고 수준의 엘니뇨 발생",
+   "동태평양 해수면 온도 3.6도 상승 전망"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLI",
+    "issue": "OTHER",
+    "dir": "negative",
+    "stage": "talk"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-01T12:46:32.043110+00:00",
+  "n_src": 900
+ },
+ "f4c8e1b271c3": {
+  "lines": [
+   "캐나다산 승용차 관세 35%로 인상"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "TARIFF_TRADE",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-01T12:46:32.043110+00:00",
+  "n_src": 900
+ },
+ "87350b338230": {
+  "lines": [],
+  "tags": [],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2027-01-01T12:46:35.908816+00:00",
+  "n_src": 900
+ },
+ "4ca95e7aca26": {
+  "lines": [
+   "2027년 에너지 투자 저목표 선언",
+   "LNG 유조선 2첵 큐바 우회 항해"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "OTHER",
+    "dir": "neutral",
+    "stage": "talk"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-01T12:46:37.089161+00:00",
   "n_src": 900
  }
 }
