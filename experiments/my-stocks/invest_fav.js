@@ -162,7 +162,7 @@ window.NFFav = function (C) {
     its.forEach(function (t) { if (box.querySelector('[data-news-pop-body="' + t.k + '"]')) return; var d = D.createElement('div'); d.setAttribute('data-news-pop-body', t.k); d.setAttribute('data-news-pop-title', (t.x.n || t.x.code) + ' ' + t.x.kind); d.hidden = true; d.innerHTML = popBody(t.id, t.x, t.src); box.appendChild(d); });
   }
   function box(x) {   // 가상 투자자의 거래 탭 매수 줄을 펼쳤을 때의 그래프 자리 + 접기 화살표 — 펼치는 순간 그래프를 붙인다(graph)
-    var m = x.mkt; return { chev: C.foldChev, body: '<div data-fav-chart="' + esc([m, x.code, x.px, md(x.day) + ' 매수 ' + n0(x.qty) + '주 × ' + money(m, x.px), x.n || x.code, x.day, 'buy'].join('|')) + '"></div>' };
+    var m = x.mkt; return { chev: C.foldBox, body: '<div data-fav-chart="' + esc([m, x.code, x.px, md(x.day) + ' 매수 ' + n0(x.qty) + '주 × ' + money(m, x.px), x.n || x.code, x.day, 'buy'].join('|')) + '"></div>' };
   }
   function kind(x) { return (KIT || (KIT = window.NFKit(C))).rtag(esc(x.kind), true); }   // 라벨 — 매수예정 · 매도예정 · 매수 · 매도
 
