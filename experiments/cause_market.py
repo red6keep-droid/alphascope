@@ -368,7 +368,9 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         g = next((g for g in groups if c["talk"] and g["talk"] and g["k"] == c["k"] and (len(w & g["w"]) >= 2 or (c.get("story") and c["story"] in g["stories"]))), None)
         if g is None:
             groups.append(g := {**c, "w": w, "lab": [], "stories": set(), "info": []})
-        if any(x.get("facts") for x in c["info"]) and not any(x.get("facts") for x in g["info"]):
+        if c["own"] and not g["own"]:
+            g["text"], g["when"] = c["text"], c["when"]   # 자기 층 줄이 위층 줄과 합쳐지면 자기 줄의 문장 · 때를 앞세운다 — 시장 · 업종 이야기의 문장이 그 대상의 재료로 읽히지 않게
+        elif any(x.get("facts") for x in c["info"]) and not any(x.get("facts") for x in g["info"]) and (c["own"] or not g["own"]):
             g["text"] = c["text"]   # 사실 문장이 있는 사건의 이름을 앞세운다 — 누르면 뜨는 설명 글의 제목이 된다
         g["info"] = g["info"] + c["info"]
         g["stories"].add(c.get("story"))
