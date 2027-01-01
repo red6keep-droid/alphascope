@@ -76,7 +76,7 @@ def strays(f, got, skip=()):
         if g["n"] in picked:
             continue
         ws = {w for w in M.LG.words(g["text"], skip) if not w.isdigit() and _hit(w, view) and not _hit(w, known)}
-        if set(numbers(g["text"])) & set(numbers(view)) - seen or len(ws) >= 2 or any(len(w) > 3 for w in ws):
+        if set(numbers(g["text"])) & set(numbers(view)) - seen or len(ws) >= 2 or any(len(w) > 3 and w[:-1] in view + view.replace(" ", "") for w in ws):      # 긴 낱말 하나로 볼 때는 끝 한 글자만 뗀다(`회사채와`를 `회사`로 읽지 않게)
             why.append(f"view 칸이 good 에 쓰지 않은 {g['n']}번(`{g['text'][:24]}`)의 일을 새로 꺼냄")
     why += [f"view 칸이 good 에 쓰지 않은 일 `{m}`을 새로 꺼냄" for m in dict.fromkeys(re.findall(EVENTS, view)) if m not in known and not (m == "실적" and re.search("매출|영업이익|순이익", known))]      # `실적` = 매출 · 이익을 묶어 부른 말
     return why
