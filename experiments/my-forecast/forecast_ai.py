@@ -127,7 +127,7 @@ def evidence(f):
     if f.get("pieces"):
         out["parts"] = P.build(f, f["pieces"])
     used = {x.get("n") for k in ("good", "other") for x in (f.get("pieces") or {}).get(k) or [] if isinstance(x, dict)} | set(f.get("support") or []) | set(f.get("against") or [])
-    rest = [g for g in f["mats"]["items"] if g["n"] not in used] + list(f["mats"].get("cut_rows") or [])
+    rest = [g for g in f["mats"]["items"] if g["n"] not in used] + [g for g in f["mats"].get("cut_rows") or [] if not g.get("why")]      # why 가 붙은 줄 = 다른 회사의 일로 뺀 것(기록에만 남긴다)
     part = lambda g: "mkt" if g.get("layer") else g["side"]  # noqa: E731
     more = [{"i": i, "h": h, "rows": [line(g) for g in sorted((g for g in rest if part(g) == i), key=lambda g: g["d1"], reverse=True)]} for i, h in MORE]
     if any(m["rows"] for m in more):
@@ -152,30 +152,40 @@ def poster():
     return post
 
 
-def backfill(state, data):
-    """이미 올린 전망(기록 줄에 `posted`)의 근거 파일을 다시 올린다 → 올린 수. 재료 줄에 출처 라벨이 없는 옛 줄은 그날 재료를 다시 차려 같은 문장의 라벨을 붙인다.
-    python forecast_ai.py --evidence <forecast30 폴더> --data <종목 자료 폴더> (재료 장부 = 원격 state, BOARD_ADMIN_KEY)"""
-    import glob
+def _ledger():
+    """재료 장부(원격 `state` 의 기록 브랜치들)를 받아 읽을 자리로 두고, 서버 운영 호출을 돌려준다."""
     import tempfile
     import cause_market
-    import forecast_mats
     import state_git
     from readers_fc import Api
     tmp = tempfile.mkdtemp(prefix="fc-ledger-")
     cause_market.fetch_records(tmp)
     state_git.ROOT = tmp
-    api, n = Api(os.environ.get("BOARD_API") or "https://api.newfact.app", os.environ["BOARD_ADMIN_KEY"]), 0
+    return Api(os.environ.get("BOARD_API") or "https://api.newfact.app", os.environ["BOARD_ADMIN_KEY"])
+
+
+def _serve(f, data):
+    """기록 줄의 대상 · 그날로 재료를 다시 차린다(forecast_mats.serve)."""
+    import forecast_mats
+    key = "kr" if f["code"] == "^KS11" else "us" if f["code"].startswith("^") else f["code"]
+    if f["mkt"] == "kr" and not f["code"].startswith("^"):
+        with open(os.path.join(data, "kr", f["code"] + ".json"), encoding="utf-8") as fp:
+            key = f["code"] + (".KQ" if json.load(fp).get("mk") == "KOSDAQ" else ".KS")
+    return forecast_mats.serve(key, f["day"], f["nm"], f.get("en") or "")
+
+
+def backfill(state, data):
+    """이미 올린 전망(기록 줄에 `posted`)의 근거 파일을 다시 올린다 → 올린 수. 재료 줄에 출처 라벨이 없는 옛 줄은 그날 재료를 다시 차려 같은 문장의 라벨을 붙인다.
+    python forecast_ai.py --evidence <forecast30 폴더> --data <종목 자료 폴더> (재료 장부 = 원격 state, BOARD_ADMIN_KEY)"""
+    import glob
+    api, n = _ledger(), 0
     for path in sorted(glob.glob(os.path.join(state, "records", "*.jsonl"))):
         for line in open(path, encoding="utf-8"):
             f = json.loads(line)
             if f.get("kind") != "전망" or not f.get("posted") or not f.get("mats"):
                 continue
             if any("src" not in g for g in f["mats"]["items"]):
-                key = "kr" if f["code"] == "^KS11" else "us" if f["code"].startswith("^") else f["code"]
-                if f["mkt"] == "kr" and not f["code"].startswith("^"):
-                    with open(os.path.join(data, "kr", f["code"] + ".json"), encoding="utf-8") as fp:
-                        key = f["code"] + (".KQ" if json.load(fp).get("mk") == "KOSDAQ" else ".KS")
-                src = {g["text"]: g["src"] for g in forecast_mats.serve(key, f["day"], f["nm"], f.get("en") or "")["items"]}
+                src = {g["text"]: g["src"] for g in _serve(f, data)["items"]}
                 for g in f["mats"]["items"]:
                     g["src"] = src.get(g["text"]) or []
             api.call("PUT", f"/v1/admin/forecast/file?p=v1/fc/e/{f['posted']}.json", evidence(f))
@@ -184,10 +194,64 @@ def backfill(state, data):
     return n
 
 
+GOT = ("conf", "conf_ai", "support", "against", "note", "title", "text", "pieces", "model", "tries", "prompt_v", "mended")      # AI 판단이 전망 줄에 남기는 칸(forecast_run 갈래 2 와 같은 칸)
+
+
+def rewrite(state, data, rounds=3):
+    """진행 중인 전망 가운데 옛 지시문으로 쓴 글을 지금 지시문 · 지금 재료 차림으로 다시 쓰고 서버의 글 · 근거 파일을 바꾼다 → (다시 쓴 수, 못 쓴 전망 번호).
+    대상 · 방향 · 폭 · 기간 · 쓴 때는 그대로다 — 글 · 제목 · 자신감 · 고른 재료만 바뀐다(방향은 그 전망의 것 하나만 고를 수 있게 준다). 검사에 걸리면 rounds 번까지 다시 묻고, 끝내 걸리면 그 전망은 그대로 둔다.
+    기록 줄은 그 자리에서 고쳐 쓰고 `rewrote`(다시 쓴 날 · 앞 글의 지시문 판)를 남긴다 — 앞 글은 bots-state 이력에 있다.
+    python forecast_ai.py --rewrite <forecast30 폴더> --data <종목 자료 폴더>"""
+    import datetime
+    import glob
+    api, n, bad = _ledger(), 0, []
+    with open(os.path.join(state, "open.json"), encoding="utf-8") as fp:
+        live = json.load(fp)
+    by = {x["no"]: x for x in live}
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d")
+    for path in sorted(glob.glob(os.path.join(state, "records", "*.jsonl"))):
+        with open(path, encoding="utf-8") as fp:
+            rows = [json.loads(x) for x in fp if x.strip()]
+        for f in rows:
+            if f.get("kind") != "전망" or not f.get("posted") or f["no"] not in by or f.get("prompt_v") == PROMPT_V:
+                continue
+            mats = _serve(f, data)
+            cand = {**f, "recs": {f["dir"]: f["rec"]}, "mats": {"from": mats["from"], "own": mats["own"], "items": mats["items"], "cut": len(mats["cut"]), "cut_rows": mats["cut"]}}
+            got = {"ok": False, "why": ["자기 재료 없음"]}
+            for _ in range(rounds if mats["own"] else 0):
+                got = judge_forecast(cand)
+                if got.get("ok"):
+                    break
+            if not got.get("ok"):
+                bad.append(f["no"])
+                print(f"::warning::[forecast] 다시 쓰지 못함 {f['no']} · {f['nm']} — {' / '.join(got.get('why') or [])[:300]}")
+                continue
+            old = f.get("prompt_v")
+            for k in GOT:
+                f.pop(k, None)
+            f.update(mats=cand["mats"], rewrote={"day": today, "from_v": old}, **{k: got[k] for k in GOT if k in got})
+            by[f["no"]]["conf"] = f["conf"]
+            api.call("POST", "/v1/admin/forecast/rewrite", {"id": f["posted"], "title": f["title"], "text": f["text"], "conf": f["conf"]})
+            api.call("PUT", f"/v1/admin/forecast/file?p=v1/fc/e/{f['posted']}.json", evidence(f))
+            n += 1
+            print(f"[forecast] 다시 씀 {f['posted']} · {f['nm']} · {f['title']} · 자신감 {f['conf']} · {f.get('model')} · {f.get('tries')}번째")
+            with open(path, "w", encoding="utf-8") as fp:      # 한 편마다 적는다 — 서버 글과 기록이 어긋난 채 끝나지 않게
+                fp.writelines(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n" for x in rows)
+            with open(os.path.join(state, "open.json"), "w", encoding="utf-8") as fp:
+                json.dump(live, fp, ensure_ascii=False, separators=(",", ":"))
+    return n, bad
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--evidence", required=True)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--evidence", help="근거 파일만 다시 올림 — forecast30 폴더")
+    g.add_argument("--rewrite", help="옛 지시문으로 쓴 진행 중 전망의 글을 다시 써서 바꿈 — forecast30 폴더")
     ap.add_argument("--data", required=True)
     a = ap.parse_args()
+    if a.rewrite:
+        done, bad = rewrite(a.rewrite, a.data)
+        print("[forecast] 다시 쓴 글", done, "편 · 못 쓴 전망", bad)
+        sys.exit(1 if bad else 0)
     print("[forecast] 근거 파일", backfill(a.evidence, a.data), "개")

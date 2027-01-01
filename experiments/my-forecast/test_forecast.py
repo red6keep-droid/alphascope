@@ -289,6 +289,10 @@ def test_ai_branch():
     assert [p["k"] for p in ps] == ["p", "g", "h", "p", "g", "p", "h", "p"] and [p["i"] for p in ps if p["k"] == "h"] == ["up", "mkt"] and "공급계약 금액 정정" in ps[4]["h"], [p["k"] for p in ps]
     why, _ = J.check(fj2, {**ans, "open": "제 투자법의 조건이 맞았어요!"})
     assert any("모르는 말" in w for w in why) and any("합니다체" in w for w in why), why
+    # 여는 문단의 자리 말 = 계기의 그날 값에 그 값이 있을 때만(지시문 예시를 옮겨 쓴 글)
+    long = {**ans, "open": "주가는 긴 흐름의 평균보다 위에 있습니다."}
+    assert any("그날 값에 없는 값(200일 평균)" in w for w in J.check({**fj2, "trigger": "그날 값: 20일 평균 7.71달러, 60일 평균 7.61달러"}, long)[0])
+    assert not any("그날 값에 없는" in w for w in J.check({**fj2, "trigger": "그날 값: 200일 평균 90달러보다 11.1% 위"}, long)[0])
     # 대상 자신의 굳은 사실을 두고 소식만 고른 글 · view 칸이 다른 칸에 없는 일을 꺼낸 글
     it3 = it + [{"n": 3, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "유럽 판매 허가 신청"},
                 {"n": 4, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "분기 영업이익 20% 증가 전망"}]
@@ -312,6 +316,21 @@ def test_ai_branch():
     rows = [row(char=True), row(id="b-1", pid="b")]
     based, _, _ = M.settle(rows, Board([100, 103, 106], "2026-12-02"), Hist())
     assert [(r["id"], r["day"], r["close"]) for r in based] == [("a-1", "2026-12-01", 103), ("b-1", "2026-12-02", 106)], based
+
+
+def test_rated_other():
+    # 목표가 · 투자의견 줄 = 대상 이름이 없고 다른 회사 이름이 있으면 그 회사의 일(쉼표 앞 · 증권사 이름은 말한 곳) · 그렇게 뺀 줄은 근거 칸의 접힌 묶음에 싣지 않는다
+    import forecast_ai as A
+    import forecast_mats as M
+    o = {"애플", "현대차", "카카오페이", "골드만삭스", "테슬라"}
+    assert M.rated_other("CNBC, 애플의 2027년 상반기 목표 주가 400달러 제시", o, ("화이자",))
+    assert M.rated_other("현대차증권 카카오페이 본업 신사업 확장 목표가 상향", o, ("삼성전자",))
+    assert not M.rated_other("골드만삭스, 목표가 475달러 → 490달러로 상향", o, ("테슬라",))
+    assert not M.rated_other("골드만삭스, 테슬라 목표가 상향", o, ("테슬라",))
+    assert not M.rated_other("애플 신제품 출시", o, ("화이자",))
+    row = lambda t, **k: {"side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": t, "src": ["뉴스"], **k}  # noqa: E731
+    ev = A.evidence({"dir": R.UP, "sig": "하락", "mats": {"items": [], "cut_rows": [row("줄 수로 못 실은 일"), row("애플 목표 주가 상향", why="다른 회사의 목표가 · 투자의견")]}})
+    assert [x["t"] for m in ev["more"] for x in m["rows"]] == ["줄 수로 못 실은 일"], ev
 
 
 if __name__ == "__main__":

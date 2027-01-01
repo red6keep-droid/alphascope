@@ -644,6 +644,14 @@ await T("가상 투자자 전망도 셋이면 가림 · 제목도 빠짐", "true
 await T("허위 신고 3회인 회원 = 전망 신고도 셈에서 뺌", "3/false3", async () => { const x = (await cf({ code: "PEP" })).body.item; await frep("o1", x.id); return `${await falseN("o1")}/${(await adm("reports")).find((i) => i.item === x.id).verdict}`; });
 await T("탈퇴 = 받은 신고도 목록에서 사라짐", 0, async () => { await call("DELETE", "/v1/me", { uid: "fa2" }); return [...await adm("reports"), ...await adm("hidden")].filter((i) => (i.item || i.id) === q1.id).length; });
 
+// ── 가상 투자자 글 고쳐 쓰기(12-31) ─────────
+group = "전망 고쳐 쓰기";
+const rw = (id, over = {}) => call("POST", "/v1/admin/forecast/rewrite", { admin: true, body: { id, title: "새 제목", text: "새 문단", conf: 3, ...over } });
+let rx;
+await T("글 · 제목 · 자신감만 바뀌고 번호 · 쓴 때는 그대로", "200/새 제목/새 문단/3/true/새 제목/3", async () => { clock += DAY; const x = rx = (await cf({ code: "INTC" })).body.item; const r = await rw(x.id); const f = (await file("v1/fc/t/us/INTC.json")).body.items[0];
+  return `${r.status}/${r.body.item.title}/${r.body.item.text}/${r.body.item.conf}/${r.body.item.id === x.id && r.body.item.at === x.at && r.body.item.way === x.way}/${f.title}/${f.conf}`; });
+await T("회원 글 · 없는 전망 · 틀린 자신감 · 운영 키 없이", "403/404/400/403", async () => { await nick("frw", "고쳐쓰기"); const m = (await fc("frw", { code: "IBM" })).body.item; return `${st(await rw(m.id))}/${st(await rw("aaaaaaaaaaaa-zzzzzzzz"))}/${st(await rw(rx.id, { conf: 5 }))}/${st(await call("POST", "/v1/admin/forecast/rewrite", { body: { id: rx.id } }))}`; });
+
 // ── 전망에 고른 이유(12-30) — 이유 파일은 이 시험이 WHY_PORT 에서 낸다(run.sh 가 WHY_BASE 를 여기로) ─────────
 group = "전망 이유";
 const WHY = { v: 1, d: "2026-12-30", r: [{ k: "aaaaaaaa", c: "회사 실적", s: "up", t: "회사 매출이 늘고 있습니다", d: "2026-12-29", b: "(12.29) 데이터 기준" }, { k: "bbbbbbbb", c: "주가 움직임", s: "dn", t: "지금 문장", d: "2026-12-29" }],

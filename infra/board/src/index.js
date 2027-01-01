@@ -695,9 +695,9 @@ async function fcAdd(env, it, now) {
     fcEdit(env, FC_FEED, (f) => ({ v: 1, ...f, ...fcTop(it, f && f.items, FC_NEW), updated: now })),
   ]);
 }
-// 이미 실린 전망 한 줄을 바꿔 싣는다(가리기 · 되살리기). 결과 칸(하루 한 번 실행이 붙인 것)은 그대로 둔다
+// 이미 실린 전망 한 줄을 바꿔 싣는다(가리기 · 되살리기 · 고쳐 쓰기). 결과 칸(하루 한 번 실행이 붙인 것)은 그대로 둔다
 async function fcSwap(env, it, now) {
-  const swap = (list) => (list || []).map((x) => (x.id === it.id ? { ...x, text: it.text, title: it.title, hidden: it.hidden } : x));
+  const swap = (list) => (list || []).map((x) => (x.id === it.id ? { ...x, text: it.text, title: it.title, conf: it.conf, hidden: it.hidden } : x));
   const items = (f) => (f ? { ...f, items: swap(f.items), updated: now } : undefined);
   await Promise.all([
     fcEdit(env, fcMember(it.pid), (f) => (f ? { ...f, open: swap(f.open), done: swap(f.done), updated: now } : undefined)),
@@ -842,6 +842,18 @@ async function fcHide(env, now, id, hide) {
   const r = await env.FC.prepare("UPDATE fc SET hidden = ?3, guard = CASE WHEN ?3 = 0 THEN 1 ELSE guard END WHERE pid = ?1 AND at = ?2 RETURNING *").bind(old.pid, old.at, hide ? 1 : 0).first();
   if (!r) fail(404, "gone", "없는 전망입니다.");
   if (!hide && !old.guard) await env.DB.prepare("UPDATE users SET false_n = false_n + 1 WHERE uid IN (SELECT uid FROM reports WHERE item = ? AND counted = 1)").bind(id).run();
+  const item = fcView(r, await userRow(env, old.uid));
+  await fcSwap(env, item, now);
+  return { item };
+}
+// 가상 투자자 글 고쳐 쓰기 {id, title, text, conf} — 글의 틀이 바뀌어 다시 쓴 글로 바꿀 때(운영 키로만). 대상 · 방향 · 폭 · 기간 · 쓴 때는 그대로다
+async function fcRewrite(env, now, b) {
+  const [old] = await fcRows(env, [b.id]);
+  if (!old) fail(404, "gone", "없는 전망입니다.");
+  if ((await userRow(env, old.uid)).role !== "char") fail(403, "member", "가상 투자자 글만 고칠 수 있습니다.");
+  const conf = [1, 2, 3].includes(b.conf) ? b.conf : fail(400, "bad", "자신감 이(가) 틀렸습니다.");
+  const title = clean(str(b.title, "제목", 1, FC_TITLE)), text = clean(str(b.text, "이야기", 1, FC_TEXT));
+  const r = await env.FC.prepare("UPDATE fc SET title = ?3, text = ?4, conf = ?5 WHERE pid = ?1 AND at = ?2 RETURNING *").bind(old.pid, old.at, title, text, conf).first();
   const item = fcView(r, await userRow(env, old.uid));
   await fcSwap(env, item, now);
   return { item };
@@ -1204,6 +1216,7 @@ async function admin(env, req, path, now) {
   // 전망(12-29): 가상 투자자 글 올리기(as = char-01 ~ 30 · 하루 수 · 20초 없음) · 가리기 · 탈퇴한 번호 지움 알림
   if (path === "/v1/admin/forecast") return fcCreate(env, await charOf(env, b.as), now, b, true);
   if (path === "/v1/admin/forecast/hide") return fcHide(env, now, b.id, b.hide !== false);
+  if (path === "/v1/admin/forecast/rewrite") return fcRewrite(env, now, b);
   if (path === "/v1/admin/forecast/sweep") return fcSweep(env);
   if (path === "/v1/admin/forecast/gone") return fcGoneAck(env, b);
   if (path === "/v1/admin/forecast/replay") return fcReplay(env, now, b);

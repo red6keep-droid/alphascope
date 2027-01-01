@@ -3,6 +3,7 @@ name: Forecast redo (가상 투자자 전망 다시 내기 · 손으로)
 # 그날 마감 뒤 실행(mock-invest.yml)이 이미 지나간 날의 가상 투자자 전망을 다시 낸다 — 손으로만 돈다.
 # bots-state 의 forecast30/ 을 적어 준 커밋(그날 실행 직전)의 것으로 되돌린 뒤, 지금 종목 자료로 forecast_run.py --judge 를 돌리고 저장한다.
 # 되돌리기 전 기록은 bots-state 이력에 남는다(force 없음). 종목 자료의 날짜가 되돌린 상태의 마지막 날보다 새로워야 새 전망이 나온다.
+# rewrite = 되돌리지 않고, 이미 올린 진행 중 전망 가운데 옛 지시문으로 쓴 글만 지금 지시문으로 다시 써서 서버의 글 · 근거 파일을 바꾼다(대상 · 방향 · 폭 · 기간 · 쓴 때는 그대로).
 
 on:
   workflow_dispatch:
@@ -20,6 +21,10 @@ on:
         description: 검사를 넘은 글을 서버에 올림(공개)
         type: boolean
         default: false
+      rewrite:
+        description: 이미 올린 진행 중 전망의 글을 지금 지시문으로 다시 써서 바꿈(from 은 비움 · 시장 칸은 쓰지 않음)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,6 +40,7 @@ env:
   MARKET: ${{ inputs.market }}
   FROM: ${{ inputs.from }}
   POST: ${{ inputs.post }}
+  REWRITE: ${{ inputs.rewrite }}
 
 jobs:
   redo:
@@ -49,6 +55,7 @@ jobs:
         run: |
           [ -z "$STATE_DEPLOY_KEY" ] && { echo "::error::STATE_DEPLOY_KEY 없음"; exit 1; }
           [ -z "$FROM" ] || echo "$FROM" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::커밋 꼴이 아님"; exit 1; }
+          [ "$REWRITE" != "true" ] || [ -z "$FROM" ] || { echo "::error::다시 쓰기는 from 을 비운다"; exit 1; }
           mkdir -p ~/.ssh && printf '%s\n' "$STATE_DEPLOY_KEY" > ~/.ssh/state_key && chmod 600 ~/.ssh/state_key
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           printf 'Host state-repo\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/state_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
@@ -76,6 +83,7 @@ jobs:
           for m in kr us; do git fetch -q --depth 1 origin "quick-$m" && git archive FETCH_HEAD "$m" | tar -x -C /tmp/qd; done
           bash experiments/mock-invest/fetch_facts.sh state-repo:red6keep-droid/alphascope-state.git /tmp/facts
           git remote add state state-repo:red6keep-droid/alphascope-state.git 2>/dev/null || true
+          if [ "$REWRITE" = "true" ]; then python experiments/my-forecast/forecast_ai.py --rewrite "$FCST" --data /tmp/qd || echo 1 > /tmp/rewrite-bad; exit 0; fi
           if [ -z "$FROM" ]; then python experiments/my-forecast/forecast_ai.py --evidence "$FCST" --data /tmp/qd; exit 0; fi
           AI="--judge"; [ "$POST" = "true" ] || AI="--judge --no-post"
           python experiments/my-forecast/forecast_run.py --data /tmp/qd --facts /tmp/facts --bots "$STATE" --state "$FCST" --market "$MARKET" $AI
@@ -89,3 +97,5 @@ jobs:
           git commit -q -m "bots forecast30 다시 내기 $MARKET $(TZ=Asia/Seoul date '+%F %H:%M')"
           git push -q origin HEAD:bots-state
           echo "올림: bots-state forecast30"
+      - name: 다시 쓰지 못한 글이 있으면 빨간 표시(다시 쓴 글의 기록은 위에서 저장됨)
+        run: "[ ! -e /tmp/rewrite-bad ]"

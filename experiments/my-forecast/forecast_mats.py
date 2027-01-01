@@ -15,6 +15,8 @@
   싣기   그 대상 자신의 방향 붙은 재료가 하나도 없으면 싣지 않는다(own = 0). 수상 · 인증 · 평가 등급 줄(WEAK)은 여기에 세지 않는다 — 그것뿐인 대상은 전망을 싣지 않는다.
   시장   한국 종목에는 자기 시장(코스피 · 코스닥)의 값만 — 다른 시장의 수급 줄은 싣지 않는다.
   이름   종목 대상의 글 줄 가운데 일 이름이 다른 회사 이름으로 시작하고 대상 이름이 없는 것은 싣지 않고 cut 에 남긴다.
+         목표가 · 투자의견 줄에 대상 이름이 없고 다른 회사 이름이 있으면(`CNBC, 애플의 목표 주가 400달러 제시`) 그 회사의 일이라 같은 자리로 보낸다 — 쉼표 앞(말한 곳)과 증권사 이름은 세지 않는다.
+         이렇게 뺀 줄(cut 의 why)은 기록에만 남고 화면의 `글에 담지 않은 소식`에는 싣지 않는다(forecast_ai.evidence).
   공시   한국 공시는 공시 이름 대신 풀어 쓴 문장(cause_market.kr_filing_text — 계약금액 · 매출 대비 · 매수 · 매도 건수 …).
   앞 단계 법안 절차는 기간(DAYS)보다 STEP_BACK 거래일 앞의 미국 글 줄까지 세어, 기간 전에 지난 단계도 `이어진 과정`에 싣는다. 재료 줄 자체는 기간 안의 것만.
   사슬   공시 줄이 앞 공시에 이어진 것이면(공시 사슬 기록 chains 의 link = 이음) 문장 끝에 `(10월 2일 공시에서 이어진 일)` — 그 일을 처음 공시한 날. 종목 대상만.
@@ -41,6 +43,7 @@ WEAK = ("A18",)      # 재료 지도에서 대상의 사업 · 실적 · 계약 
 CLS = {"hard": "확인된 사실", "news": "소식", "said": "의견"}
 SIDE = {"up": "상승", "down": "하락"}
 CONF = {1: "살짝이요", 2: "꽤 자신 있어요", 3: "확신해요!"}
+RATED = re.compile(r"목표\s?주?가|투자의견")      # 누구의 값인지가 문장에 있어야 하는 줄
 HOLD = re.compile(r"(.+ 주식 (?:매수|매도)) (\d+)건$")     # cause_market.kr_filing_text 의 지분 공시 문장
 
 
@@ -103,6 +106,14 @@ def chain_start(key, d0, day):
     return out
 
 
+def rated_other(text, others, mine):
+    """목표가 · 투자의견 줄이 다른 회사의 것인가 — 대상 이름이 없고, 쉼표 앞(말한 곳)을 뗀 글에 다른 회사 이름으로 시작하는 낱말(조사 두 글자까지)이 있음. 증권사 이름(`현대차증권`)은 말한 곳이라 세지 않는다."""
+    if not RATED.search(text) or any(n and n in text for n in mine):
+        return False
+    body = text.split(",", 1)[-1]
+    return any(w == o or w.startswith(o) and len(w) - len(o) <= 2 for w in re.findall(r"[0-9A-Za-z가-힣&]+", body) if "증권" not in w for o in others if len(o) > 1)
+
+
 MARKET_NAME = {"kr": "코스피", "us": "S&P 500"}
 _FAR = {}
 
@@ -142,6 +153,9 @@ def serve(key, day, name, en="", raw=False):
             if others and not any(x in HARD for x in labels) and lead in others and not any(n and n in text for n in mine):
                 cut0.append({"side": side, "d0": d["day"], "d1": d["day"], "text": text, "why": "다른 회사 이름으로 시작하는 일"})
                 continue        # 일 이름이 다른 회사로 시작하고 대상 이름이 없다 — 여러 회사를 한 일로 묶은 기사에서 온 줄(그 대상의 일로 읽히지 않는다)
+            if others and not any(x in HARD for x in labels) and rated_other(text, others, mine):
+                cut0.append({"side": side, "d0": d["day"], "d1": d["day"], "text": text, "why": "다른 회사의 목표가 · 투자의견"})
+                continue
             if not any(x in HARD for x in labels) and (WR.PRICE_TALK.search(text) or WR.ASKING.search(text) or WR.PICKING.search(text)):
                 continue        # 가격 그 자체 · 묻는 글 · 종목을 고르는 글은 재료가 아니다(전망을 적는 화면의 이유 찾기와 같은 규칙)
             k = kind_of(ext["info"], labels)
