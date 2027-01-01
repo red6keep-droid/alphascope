@@ -619,11 +619,17 @@ def _note(text):
     return M.note(text, margin="4px 0 12px", raw=True)
 
 
-def thin_labels(labels, n=6):
-    """촘촘한 선의 가로축 이름 — n 개쯤만 남기고 나머지는 빈 글자. 마지막 날은 꼭 남기고, 그 앞 이름이 한 칸보다 가깝거나 같으면 뺀다(끝 값 숫자 자리만큼 그림이 좁아 겹친다)."""
-    gap = max(1, -(-len(labels) // n))
+def thin_labels(labels, n=5):
+    """촘촘한 선의 가로축 이름 — 처음 · 마지막과 그 사이를 고르게 나눈 n 개만 남기고 나머지는 빈 글자.
+    양 끝 이름은 그림 안쪽으로 밀려 그려지므로, 이웃 이름과의 간격이 그림 폭의 23% 보다 좁으면 개수를 줄인다(폰 폭 360 에서 잰 값)."""
     last = len(labels) - 1
-    return [lb if (i % gap == 0 and last - i > gap) or i == last else "" for i, lb in enumerate(labels)]
+    if last < n:
+        return list(labels)
+    k = n - 1
+    while k > 1 and (last // k) / last < 0.23:
+        k -= 1
+    keep = {round(j * last / k) for j in range(k + 1)}
+    return [lb if i in keep else "" for i, lb in enumerate(labels)]
 
 
 def _inner_title(t):
@@ -692,7 +698,7 @@ def page_body(res, reasons, now, in_tab=False):
         cmp_note = "비교 대상 = 지난달 같은 날까지의 누적(모두)"
     else:
         cmp_note = f"비교 대상 없음 — 기록이 {START.month}.{START.day}부터라 지난달이 없습니다"
-    xlab = thin_labels([_md(d) for d in days])   # 가로축 = 카드 폭에 다 넣고(넘겨 보기 X) 날짜는 6개쯤만
+    xlab = thin_labels([_md(d) for d in days])   # 가로축 = 카드 폭에 다 넣고(넘겨 보기 X) 날짜는 5개쯤만
     title = f"기준 시각을 넘긴 횟수 ({now.month}월 누적, 번)"
     if len(days) < 2:   # 1일 = 점 하나라 선을 못 그림
         cumc = white_card([(title, warn(f"{series[0][1][-1]}번") if series[0][1][-1] else ok("0번"), "오늘 1일 — 내일부터 선으로")])
