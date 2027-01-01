@@ -127,7 +127,7 @@ def evidence(f):
     if f.get("pieces"):
         out["parts"] = P.build(f, f["pieces"])
     used = {x.get("n") for k in ("good", "other") for x in (f.get("pieces") or {}).get(k) or [] if isinstance(x, dict)} | set(f.get("support") or []) | set(f.get("against") or [])
-    rest = [g for g in f["mats"]["items"] if g["n"] not in used] + list(f["mats"].get("cut_rows") or [])
+    rest = [g for g in f["mats"]["items"] if g["n"] not in used] + [g for g in f["mats"].get("cut_rows") or [] if not g.get("why")]      # why 가 붙은 줄 = 다른 회사의 일로 뺀 것(기록에만 남긴다)
     part = lambda g: "mkt" if g.get("layer") else g["side"]  # noqa: E731
     more = [{"i": i, "h": h, "rows": [line(g) for g in sorted((g for g in rest if part(g) == i), key=lambda g: g["d1"], reverse=True)]} for i, h in MORE]
     if any(m["rows"] for m in more):
