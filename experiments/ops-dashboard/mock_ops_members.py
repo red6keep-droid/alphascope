@@ -1,6 +1,6 @@
 """운영 현황 `회원` 탭 — 회원 찾기 · 조치가 필요한 회원 · 회원 한 명 · 전체 회원 목록 (목업, 예시 회원 · 숫자는 지어낸 것).
 
-    python experiments/ops-dashboard/mock_ops_members.py             → output/mock_ops_members.html (회원 탭만)
+    python experiments/ops-dashboard/mock_ops_members.py             → output/mock_ops_members.html (회원 탭 — 기간 고르기 · 회원 한 명 · 목록으로가 실제처럼 눌림)
     python experiments/ops-dashboard/mock_ops_members.py --live <받은 운영 화면> [결과 폴더]   → mock_ops_members.html
         = 회원이 많을 때의 시안을 지금 운영 화면(새 탭 구조)의 회원 칸에 끼운 것. 받은 화면 = KV dash:html
     python experiments/ops-dashboard/mock_ops_members.py --preview   → output/mock_ops_preview.html
@@ -343,20 +343,22 @@ def back_row(href="__BACK__"):
     return f'<div style="{MB.ROW}margin:12px 0 0;"><a href="{href}" data-mem-back="1" style="{MB.BTN_AUX}text-decoration:none;">회원 목록으로</a></div>'
 
 
-def members_tab(one=False):
+def members_tab(one=False, period="today"):
     nums = M.white_card([("전체 회원", "10,284명", "오늘 0시 10분에 센 값"),
                          ("오늘 가입", "12명", "지난 7일 하루 평균 13명"),
                          ("최근 7일 글 쓴 회원", "412명", "전체 회원 100명 중 4명")], left=60)
     chart = M.chart_top(join_chart(JOIN_DAYS), top=0)
     if one:   # 회원 한 명 화면 = 찾기 + 목록으로 + 그 회원만
-        return dk.h2("회원", tab="회원") + "<div>" + find_form2("반도체곰") + "</div>" + back_row() + one_member2()
+        return dk.h2("회원", tab="회원") + "<div>" + find_form2() + "</div>" + back_row() + one_member2()
+    rng, mf, n = {"today": ("1.01 ~ 1.01", "2027-01-01", 2), "7": ("12.26 ~ 1.01", "2026-12-26", 5),
+                  "30": ("12.03 ~ 1.01", "2026-12-03", 5), "custom": ("", "", 5)}[period]
     return (dk.h2("회원", tab="회원") + M.note(LEAD2) + "<div>" + find_form2() + "</div>" + nums
             + head("새 가입", cap=True)
             + chart
             + list_title("가입한 기간으로 보기")
-            + period_bar("7", "12.26 ~ 1.01", "2026-12-26", "2027-01-01")
-            + rows_card(JOINED)
-            + M.note("최근 7일에 가입한 회원 84명 가운데 1 ~ 5번째. 줄을 누르면 그 회원 정보를 엽니다.", margin="8px 0 0")
+            + period_bar(period, rng, mf, "2027-01-01")
+            + rows_card(JOINED[:n])
+            + M.note("예시 회원입니다. 줄을 누르면 그 회원 정보를 엽니다.", margin="8px 0 0")
             + head(f"조치 필요 {len(NEED)}명", NEED_TIP, cap=True)
             + "".join(need_card(*n) for n in NEED)
             + head("활동", cap=True)
@@ -367,14 +369,35 @@ def members_tab(one=False):
             + M.note("회원마다 최근 7일 값입니다. 10명까지 보여 줍니다.", margin="8px 0 0"))
 
 
+# 목업 한 파일이 실제 화면처럼 주소(?mr= · ?u= · ?member= · #tab-회원)를 따라 바뀐다 — 화면마다 <template> 하나, 테마 스크립트보다 먼저 골라 끼운다
+PICK_JS = """(function(){var q=new URLSearchParams(location.search),r=q.get('mr')||'today',k=(q.has('u')||q.has('member'))?'one':r,t=document.getElementById('mem-'+k)||document.getElementById('mem-today');
+var f=document.importNode(t.content,true),keep='';['mr','mf','mt'].forEach(function(n){if(q.get(n))keep+='&'+n+'='+encodeURIComponent(q.get(n));});
+['mf','mt'].forEach(function(n){var i=f.querySelector('input[name='+n+']');if(i&&k==='custom')i.value=q.get(n)||'';});
+[].forEach.call(f.querySelectorAll('a[href="#one"]'),function(a){a.href='?u=1'+keep+'#tab-회원';});
+var b=f.querySelector('[data-mem-back]');if(b)b.href='?sub=회원'+keep+'#tab-회원';
+document.currentScript.replaceWith(f);if(!location.hash)history.replaceState(null,'',location.search+'#tab-회원');})();"""
+
+
 def main():
+    import build_ops as B   # 탭 세 층 · 화면 스크립트를 실제 운영 화면과 같은 것으로
+    import datetime as dt
     os.makedirs(OUT, exist_ok=True)
-    summary = M.white_card([("회원", M.warn(f"조치가 필요한 회원 {len(NEED)}명"), "전체 1,284명 · 오늘 가입 12명 · 회원 탭")])
-    body = dk.sub_label("요약 탭에 더해지는 줄") + summary + members_tab() + dk.sub_label("회원 한 명을 열었을 때") + members_tab(one=True).replace('__BACK__', '#')
-    body = dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE)
-    path = dk.write_mock(body, os.path.join(OUT, "mock_ops_members.html"), NAME)
-    page = open(path, encoding="utf-8").read()   # 목업은 로그인을 안 쓴다 — 테마에 든 Firebase 웹 키 값은 비운다(댓글 목업 KEY_RE 와 같이)
-    open(path, "w", encoding="utf-8").write(re.sub(r"(apiKey:\s*')[^']*(')", r"\1\2", page))
+    only = M.note("이 목업은 회원 칸만 봅니다.")
+
+    def view(tab):
+        people = (dk.h2("회원", tab="회원", line=False) + dk.sub_label("회원") + B._cut_h2(tab).replace(' data-sub="1"', "")
+                  + dk.sub_label("신고") + only + dk.sub_label("가린 글") + only)
+        tabs = "".join(dk.h2(n, tab=n, line=False) + only for n in ("오늘", "발행", "시스템")) + people + dk.h2("관리", tab="관리", line=False) + only
+        return dk.align_titles(dk.WRAP_OPEN + tabs + dk.WRAP_CLOSE).replace('action="/#', 'action="#')
+    views = {k: view(members_tab(period=k)) for k in ("today", "7", "30", "custom")}
+    views["one"] = view(members_tab(one=True))
+    body = "".join(f'<template id="mem-{k}">{h}</template>' for k, h in views.items()) + f"<script>{PICK_JS}</script>"
+    page = B.shell(body, dt.datetime(2027, 1, 1, 17, 0))
+    page = re.sub(r'<p style="margin:24px 0 0;[^>]*>1\.1 17:00 만듦.*?</p>', "", page, flags=re.S)
+    page = page.replace("<title>운영 현황</title>", f"<title>{NAME}</title>", 1)
+    page = re.sub(r"(apiKey:\s*')[^']*(')", r"\1\2", page)   # 목업은 로그인을 안 쓴다 — 테마에 든 Firebase 웹 키 값은 비운다
+    path = os.path.join(OUT, "mock_ops_members.html")
+    open(path, "w", encoding="utf-8").write(page)
     print(f"[{NAME}] {path}")
 
 

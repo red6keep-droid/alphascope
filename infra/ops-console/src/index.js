@@ -799,7 +799,8 @@ async function fillMembers(dash, env, url) {
       ["한 신고", `${one.reports_made}건`, `허위 신고 ${x.false_n}회`],
       ["별명 바꾼 날", x.nick_at ? mday(x.nick_at) : "—", x.nick_at ? `다음 변경 가능 ${mday(x.nick_at + 30 * 86400e3)}` : ""],
     ];
-    const card = rows.reduce((h, [n, v, s], k) => put(h, [[`__N${k}__`, esc(n)], [`__V${k}__`, v], [`__S${k}__`, esc(s)]]), t.rows);
+    const noSub = (h, k) => h.replace(new RegExp(`<span style="display:inline-block;width:1px;[^"]*"></span>__S${k}__`), "");   // 보조 글이 없으면 세로줄도 뺀다
+    const card = rows.reduce((h, [n, v, s], k) => put(s ? h : noSub(h, k), [[`__N${k}__`, esc(n)], [`__V${k}__`, v], [`__S${k}__`, esc(s)]]), t.rows);
     // 구글 이메일 — 이 회원을 연 지금만 읽는다(캐릭터 · 탈퇴한 회원은 로그인 계정이 없거나 지워짐)
     let mailHtml = "";
     if (!x.char) {

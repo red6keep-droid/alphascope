@@ -1094,7 +1094,11 @@ OPS_JS = """(function(){
   function keepNav(){var t=on('.rt-tab');if(!t)return;var m=mem(),o=m[t]||{caps:{}},s=on('.rt-subtab'),c=on('.ops-sw .seg');if(s)o.sub=s;if(c)o.caps[s||'']=c;m[t]=o;try{sessionStorage.setItem('ops-nav',JSON.stringify(m));}catch(e){}}
   function back(){var q=new URLSearchParams(location.search),one=q.has('member')||q.has('u'),lst=q.has('mr')||q.has('mp'),o=mem()[on('.rt-tab')]||{caps:{}};
     var s=q.get('sub')||((one||lst)?'회원':'')||o.sub||'';if(s)pick('.rt-subtab',s);sync();
-    var c=(!one&&lst)?'새 가입':((o.caps||{})[s||on('.rt-subtab')]||'');if(c)pick('.ops-sw .seg',c);sync();keepNav();}
+    var k=(o.caps||{})[s||on('.rt-subtab')]||'',c=(!one&&lst)?((q.has('sub')&&k)||'새 가입'):k;if(c)pick('.ops-sw .seg',c);sync();keepNav();
+    if(!one&&lst)toList();}
+  function toList(){var m=document.querySelector('[data-mperiod]'),t=m&&m.previousElementSibling;if(t&&t.tagName==='STYLE')t=t.previousElementSibling;t=t||m;if(!t||t.offsetParent===null)return;
+    var h=document.querySelector('.pr-sticky'),b=document.querySelector('.rt-tab').closest('.rt-tabs').parentNode,top=(h?h.getBoundingClientRect().height:0)+b.getBoundingClientRect().height+14;
+    window.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+window.pageYOffset-top));}
   function go(tab,sub){if(tab)pick('.rt-tab',tab);if(sub)setTimeout(function(){pick('.rt-subtab',sub);sync();},0);window.scrollTo(0,0);}
   var rows=[];
   function ends(){[].forEach.call(document.querySelectorAll('[data-end-right]'),function(x){if(x.offsetParent!==null&&!x.getAttribute('data-end-done')){x.scrollLeft=x.scrollWidth;x.setAttribute('data-end-done','1');}});}
@@ -1137,7 +1141,7 @@ OPS_JS = """(function(){
   });
   document.addEventListener('change',function(){setTimeout(ends,0);});
   window.addEventListener('load',function(){build();setTimeout(back,0);});
-})();"""   # 3단 캡슐 줄 만들기(소제목 바로 앞 질문 카드는 그 캡슐에 딸림) · 옆으로 넘기는 표는 처음에 최신 쪽 · `오늘` 줄에서 그 탭으로 가기 · 화면이 새로 열려도 보던 2단 탭 · 캡슐로(주소가 정한 자리 먼저 — 기간 · 쪽 = `회원` 의 `새 가입`, 그다음 이 창에서 마지막에 고른 자리) — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
+})();"""   # 3단 캡슐 줄 만들기(소제목 바로 앞 질문 카드는 그 캡슐에 딸림) · 옆으로 넘기는 표는 처음에 최신 쪽 · `오늘` 줄에서 그 탭으로 가기 · 화면이 새로 열려도 보던 2단 탭 · 캡슐로(주소가 정한 자리 먼저 — 기간 · 쪽 = `회원` 의 `새 가입`, 그다음 이 창에서 마지막에 고른 자리 · `회원 목록으로`(sub 가 붙은 주소)는 보던 캡슐 먼저) · 기간 · 쪽으로 열면 `가입한 기간으로 보기` 목록까지 내려 줌 — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
 
 
 def shell(body, now, title="운영 현황"):
