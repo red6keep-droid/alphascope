@@ -18,7 +18,7 @@ import forecast_judge as J  # noqa: E402
 import forecast_parts as P  # noqa: E402
 
 CHAIN = os.environ.get("FC_CHAIN", "json-lite")
-PROMPT_V = 8        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
+PROMPT_V = 9        # 지시문(forecast_judge_prompt.txt)이 바뀌면 올린다 — 전망 줄에 적힌다
 WAY = {"상승": "up", "하락": "down"}
 _PEOPLE = {}
 
@@ -42,7 +42,7 @@ def judge_input(f):
         trigger = f"{_md(f['day'])}은 제가 한 달에 한 번 정해 둔 점검일. 점검하는 조건: {f['cond']}. 그날 값: {now}"
     else:
         trigger = f"제가 쓰는 투자법 `{f['way']}`의 조건이 {_md(f['day'])}에 새로 맞음. 조건: {f['cond']}. 그날 값: {now}"
-    return {"no": f["no"], "who": f["name"], "tone": p.get("tone"), "invest": p.get("invest"), "nm": f["nm"], "price": f["price"], "day": f["day"], "trigger": trigger,
+    return {"no": f["no"], "who": f["name"], "tone": p.get("tone"), "invest": p.get("invest"), "method": f.get("way"), "nm": f["nm"], "price": f["price"], "day": f["day"], "trigger": trigger,
             "view": f"{f['why']} — 이 조건은 {f['sig']} 쪽 신호", "items": f["mats"]["items"], "rec": f["recs"]}
 
 

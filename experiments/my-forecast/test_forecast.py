@@ -293,10 +293,22 @@ def test_ai_branch():
     long = {**ans, "open": "주가는 긴 흐름의 평균보다 위에 있습니다."}
     assert any("그날 값에 없는 값(200일 평균)" in w for w in J.check({**fj2, "trigger": "그날 값: 20일 평균 7.71달러, 60일 평균 7.61달러"}, long)[0])
     assert not any("그날 값에 없는" in w for w in J.check({**fj2, "trigger": "그날 값: 200일 평균 90달러보다 11.1% 위"}, long)[0])
+    # good 문장이 재료 줄을 날짜만 붙여 옮긴 글 · `20거래일 평균`은 전망 기간이 아님
+    moved = {**ans, "good": [{"n": 1, "t": "11월 30일 공급계약 금액이 정정되었다는 소식이 있었습니다."}]}
+    assert any("옮기기만" in w for w in J.check(fj2, moved)[0]) and not any("옮기기만" in w for w in J.check(fj2, ans)[0])
+    assert not any("전망 기간" in w for w in J.check(fj2, {**ans, "open": "AAA 주가는 20거래일 평균보다 위에 있습니다."})[0])
+    assert any("전망 기간" in w for w in J.check(fj2, {**ans, "view": "받을 금액이 커져 20거래일 동안 상승할 것으로 봅니다."})[0])
+    # 제목 = 투자법 이름 · 가벼운 재료(수상 · 인증 · 평가 등급)로 삼지 않음
+    assert any("투자법 이름 `상대 모멘텀`" in w for w in J.check({**fj2, "method": "상대 모멘텀 투자"}, {**ans, "title": "AAA 상대 모멘텀 상승"})[0])
+    assert not any("투자법 이름" in w for w in J.check({**fj2, "method": "상대 모멘텀 투자"}, ans)[0])
+    itw = it + [{"n": 3, "side": "up", "cls": "news", "kind": "A18", "layer": None, "d0": DAY, "d1": DAY, "text": "AAA 첫 공정거래 등급평가 획득"}]
+    light = {**ans, "good": ans["good"] + [{"n": 3, "t": "11월 30일 공정거래 등급평가를 처음 획득해 거래처의 믿음이 커집니다."}]}
+    assert any("가벼운 재료(3번" in w for w in J.check({**fj2, "items": itw}, {**light, "title": "AAA 공정거래 등급 획득"})[0])
+    assert not any("가벼운 재료" in w for w in J.check({**fj2, "items": itw}, light)[0])
     # 대상 자신의 굳은 사실을 두고 소식만 고른 글 · view 칸이 다른 칸에 없는 일을 꺼낸 글
     it3 = it + [{"n": 3, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "유럽 판매 허가 신청"},
                 {"n": 4, "side": "up", "cls": "news", "kind": "뉴스", "layer": None, "d0": DAY, "d1": DAY, "text": "분기 영업이익 20% 증가 전망"}]
-    ans = {**ans, "good": [{"n": 1, "t": "11월 30일 공급계약 금액이 정정되어 늘었습니다."}]}
+    ans = {**ans, "good": [{"n": 1, "t": "11월 30일 공급계약 금액이 정정되어 늘었습니다. 회사가 받을 몫이 커집니다."}]}
     soft = {**ans, "good": [{"n": 3, "t": "11월 30일 유럽 판매 허가를 신청했습니다."}], "view": "팔 수 있는 나라가 늘어 상승할 것으로 봅니다."}
     assert any("확인된 사실 줄이 있는데" in w for w in J.check({**fj, "items": it3}, soft)[0])
     assert not J.check({**fj, "items": it3}, ans)[0], J.check({**fj, "items": it3}, ans)[0]

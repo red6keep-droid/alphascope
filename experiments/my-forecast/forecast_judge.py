@@ -1,9 +1,9 @@
 """가상 투자자 전망 — AI 가 방향 · 자신감 · 글을 정하는 지시문 채우기와 답 검사 (재료 = forecast_mats.serve, 기획 0절 `가상 투자자 전망을 다시 짬` · 4-1a절 `글 묶음`).
 
-    python experiments/my-forecast/forecast_judge.py --check 전망.json 답.json     # 전망 = [{no, who, tone, invest, nm, price, day, trigger, view, items, rec}] · 답 = {번호: AI 답}
+    python experiments/my-forecast/forecast_judge.py --check 전망.json 답.json     # 전망 = [{no, who, tone, invest, method, nm, price, day, trigger, view, items, rec}] · 답 = {번호: AI 답}
 전망 줄의 rec = {"상승": {pct, n10, sent …}, "하락": {…}} — 두 방향의 폭 · 기록 문장을 코드가 미리 세어 두고, 고른 방향의 폭 · `10번 중 n번`을 거기서 읽는다. 기록 문장은 지시문에 넣지 않는다(8판 ~) — 근거 칸의 `지난 기록`은 글의 방향이 투자법 신호와 같을 때만 싣는다(forecast_ai.evidence). 세지 못한 방향은 지시문의 `고를 수 있는 방향`에서 빠진다.
 AI 답 = {dir, conf, title, open 여는 문단, good [{n 재료 번호, t 문장}], view 판단 · 전망, other [{n, t}] 반대쪽, weigh 견줌} — 묶음 제목 · 그래프는 forecast_parts 가 붙인다.
-코드가 하는 일 = 재료 차림 · 문장마다 댄 재료 줄이 재료에 있고 그 쪽인지 · 그 문장이 그 줄을 쓴 것인지(날짜 · 핵심 말) · 대상 자신의 굳은 사실이 있으면 그것을 하나는 골랐는지 · view 칸이 다른 칸에 없는 일을 꺼내지 않았는지 · 여는 문단의 자리 말(긴 흐름의 평균 · 1년 최고가)이 계기의 그날 값에 있는지 · 자신감이 받침에 못 미치면 내림 · 글의 수치가 재료에 있는지 · 쓰지 않는 말.
+코드가 하는 일 = 재료 차림 · 문장마다 댄 재료 줄이 재료에 있고 그 쪽인지 · 그 문장이 그 줄을 쓴 것인지(날짜 · 핵심 말) · 대상 자신의 굳은 사실이 있으면 그것을 하나는 골랐는지 · view 칸이 다른 칸에 없는 일을 꺼내지 않았는지 · 여는 문단의 자리 말(긴 흐름의 평균 · 1년 최고가)이 계기의 그날 값에 있는지 · good 문장이 재료 줄을 옮기기만 하지 않았는지 · 제목이 투자법 이름 · 가벼운 재료로 되지 않았는지 · 자신감이 받침에 못 미치면 내림 · 글의 수치가 재료에 있는지 · 쓰지 않는 말.
 방향과 이유는 AI 가 정한다.
 """
 import json
@@ -19,7 +19,7 @@ import forecast_parts as P  # noqa: E402
 from forecast_text import numbers  # noqa: E402
 
 DAYS = 20
-LIMIT = {"title_max": 30, "text_max": 800, "sentences": [5, 13]}
+LIMIT = {"title_max": 30, "text_max": 900, "sentences": [5, 15]}
 WORDS = (r"샀|팔았|올랐|내렸|까닭|매매|다만|올라온|떨어[졌진지]|투자자입니다|추천|확실|무조건|반드시|보장|굳은 사실|(?<!뒷)받침|재료|대상 자신|대상 회사|이어진 과정|\((?:소식|의견|확인된 사실)")
 VAGUE = r"긍정적|경쟁력|성장 가능성|도움이 되|기대[됩되]|투자심리|여러 날 이어"      # 어느 소식에나 붙는 이유 · 합친 소식을 기간으로 읽은 말 — 재료 문장에 있는 말은 된다
 OPEN_NO = r"투자법|조건|점검표"      # 여는 문단 = 읽는 사람의 말(그 투자법을 모른다)
@@ -42,6 +42,16 @@ def linked(g, para, skip=()):
     ws = M.LG.words(g["text"], skip)
     hit = sum(1 for w in ws if _hit(w, para))
     return hit >= min(2, len(ws)) or any(len(w) > 3 and w in para + para.replace(" ", "") for w in ws)      # 긴 낱말 하나(`위탁생산계약`)는 그것만으로 그 일이다
+
+
+SAYING = r"소식|전해|알려|발표|밝혔|밝혀|있었|있습|확인|했습|됐습|되었|하여|따르면|규모|기록"      # 일을 전하는 말 — 이것만 보탠 문장은 재료 줄을 옮긴 것이다
+
+
+def bare(g, para, skip=()):
+    """그 문장이 재료 줄을 옮기기만 했는가 — 날짜 · 대상 이름 · 재료 줄에 있는 말(앞 두 글자가 같으면 같은 말) · 일을 전하는 말을 빼고 남는 낱말이 둘이 안 됨."""
+    left = [w for w in re.findall(r"[0-9A-Za-z가-힣]+", para) if len(w) > 1 and not re.fullmatch(r"\d+[월일]", w) and not any(a and a in w for a in skip)
+            and w[:2] not in g["text"] and not re.match(SAYING, w)]
+    return len(left) < 2
 
 
 def next_step(g):
@@ -94,6 +104,8 @@ def pairs(f, way, got, text):
                 why.append(f"{name} 칸의 {x.get('n') if isinstance(x, dict) else x}번은 {want} 쪽 재료가 아님 · 없는 번호")
             elif md(g) not in t or not linked(g, t, skip):
                 why.append(f"{name} 칸 {g['n']}번(`{g['text'][:24]}`) 문장이 그 줄의 날짜 · 핵심 말을 쓰지 않음")
+            elif key == "good" and bare(g, t, skip):
+                why.append(f"{name} 칸 {g['n']}번 문장이 재료 줄을 옮기기만 함 — 그 일이 {f['nm']}의 무엇을 어떻게 바꾸는지를 둘째 문장으로 붙임")
             elif (nxt := next_step(g)) and not step_said(nxt, t):
                 why.append(f"{name} 칸 {g['n']}번 문장에 그 일의 다음 단계(`{M.steps_text([nxt])}`)가 없음")
     own = lambda side: [g for g in f["items"] if not g.get("layer") and M.SIDE.get(g["side"]) == side]  # noqa: E731
@@ -112,6 +124,20 @@ def pairs(f, way, got, text):
             for pat, need in OPEN_NEED if (m := re.search(pat, str(got.get("open") or ""))) and need not in str(f.get("trigger") or "")]
     ends = [" ".join(x.split()[-2:]) for x in re.split(r"(?<=[다요])\.\s*", text.replace("\n", " ").strip()) if x.strip()]
     why += [f"같은 맺음말 `{e}`을 {ends.count(e)}번 되풀이" for e in dict.fromkeys(ends) if ends.count(e) > 2]
+    return why
+
+
+def title_off(f, got, title, skip=()):
+    """제목이 재료가 아닌 것으로 됐는가 → 걸린 까닭 목록. ① 투자법 이름(`상대 모멘텀 투자`의 `상대 모멘텀`)이 제목에 있음 ② good 에 고른 가벼운 재료 줄(forecast_mats.WEAK — 수상 · 인증 · 평가 등급)의 낱말 둘 이상이 제목에 있음."""
+    why, flat = [], title.replace(" ", "")
+    core = re.sub(r"\s*(?:투자|매매)$", "", str(f.get("method") or "")).strip()
+    if core and core.replace(" ", "") in flat:
+        why.append(f"제목에 투자법 이름 `{core}` — 읽는 사람은 그 투자법을 모름. 제목은 대상 이름 + good 에 쓴 재료 하나")
+    by = {g["n"]: g for g in f["items"]}
+    for x in got.get("good") or []:
+        g = by.get(x.get("n")) if isinstance(x, dict) else None
+        if g and g["kind"] in M.WEAK and sum(1 for w in M.LG.words(g["text"], skip) if not w.isdigit() and _hit(w, title)) >= 2:
+            why.append(f"제목이 가벼운 재료({g['n']}번 `{g['text'][:24]}`)로 됨 — 수상 · 인증 · 평가 등급은 제목으로 삼지 않고 good 의 다른 재료로 씀")
     return why
 
 
@@ -149,13 +175,14 @@ def check(f, got):  # 공용과 다른 일: 전망 글 답(방향 · 자신감 �
     why += [f"이유가 두루뭉술한 말 `{m}`" for m in dict.fromkeys(re.findall(VAGUE, text)) if m not in src or m == "여러 날 이어"]
     if re.search(r"[가-힣](?:어요|아요|네요|에요|해요|세요|지요|죠)[.!?]|!", text):
         why.append("합니다체가 아님 · 느낌표")
-    if f"{DAYS}거래일" in text:
+    if re.search(rf"{DAYS}거래일(?! ?평균)", text):      # `20거래일 평균`은 평균의 이름이다
         why.append("전망 기간을 글에 다시 씀")
     if re.search(r"목표\s?주?가", text) and not re.search(r"목표\s?주?가", src):
         why.append("재료에 없는 목표가")
     head = f["nm"].split("(")[0].split(" ")
     if head[0] not in title and not ("(" in f["nm"] and (head[1] in title or f["nm"].split("(")[1].rstrip(")") in title)):
         why.append("제목에 대상 이름이 없음")
+    why += title_off(f, got, title, tuple(head))
     return why, {"dir": way, "conf": conf, "conf_ai": got.get("conf"), "support": sup, "against": agn, "note": note, "text": text}
 
 
