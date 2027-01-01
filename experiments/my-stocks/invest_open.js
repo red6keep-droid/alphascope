@@ -101,7 +101,7 @@
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
       flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? X.retry('종가를 불러오지 못했습니다') : K.blank.flow.replace('%N%', ''),
       why: me ? null : function (l) {   // 가상 투자자의 매수 줄 — 매수 이유 팝업(관심 투자자 거래 내역과 같은 창)
-        return l.x ? FAV.pop(id, l.x, { w: HOLD ? 'hold' : 'bots', why: w.why, sid: K.who[id][HOLD ? 'hold' : 'how'][0][1] }) : '';
+        return l.x ? FAV.box(l.x) : null;
       },
       divTip: K.divTip, alerts: AL_ON(function (x) { return AL.shown(x); }), bell: AL_ON(function (m) { return AL.bell(m); }), bellOn: AL_ON(function (m) { return AL.open(m); }), top: AL_ON(function (m) { return AL.open(m) ? AL.top(m) : ''; }),
       divs: function (f, t) { return w.events.filter(function (e) { return e.kind === '배당' && e.day >= f && e.day <= t; }).map(function (e) { return { x: { m: e.mkt || (/^\d/.test(e.code) ? 'kr' : 'us'), t: e.code }, d: e.day, q: e.qty, v: e.per, net: e.net }; }).reverse(); },

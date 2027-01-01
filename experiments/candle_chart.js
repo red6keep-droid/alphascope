@@ -433,7 +433,7 @@
       }
     }
     // 오른쪽 가격 칸 = 보이는 맨 오른쪽 봉 종가(삼각형 머리), 색 = 그 봉의 전날 대비
-    if (buyTagY !== null) { g.fillStyle = '#fff'; g.fillRect(pw + 1, Math.round(buyTagY) - 19, W - pw - 1, 38); tag(buyTagY, fmt(buy.price, self.dec), UP); }   // 눈금 숫자와 겹치지 않게 자리를 비우고 그린다
+    if (buyTagY !== null) { g.fillStyle = '#fff'; g.fillRect(pw + 1, Math.round(buyTagY) - 19, W - pw - 1, 38); g.fillStyle = UP; g.font = '700 ' + TFS + 'px ' + font; g.textAlign = 'left'; g.fillText(fmt(buy.price, self.dec), pw + TX, Math.round(buyTagY) + 0.5); g.font = FS + 'px ' + font; }   // 매수 가격 = 눈금 자리에 빨간 굵은 숫자(칸 없이) — 눈금 숫자와 겹치지 않게 자리를 비우고 적는다
     if (tagB) { var tp = this.bars[this.end - 2]; tag(tagY, fmt(tagB[4], self.dec), !tp || tagB[4] >= tp[4] ? UP : DN); }
     // 거래량 칸 — 범례(`거래량 987,136` + 닫기) · 막대 · 오른쪽 눈금(250k · 1.5m)
     var top2 = TOPS + priceH + gap;
@@ -460,11 +460,11 @@
     // 날짜 축
     if (this.full) { g.fillStyle = '#F1F5F9'; g.fillRect(0, H - XH, W, XH); }   // 작은 화면 = 회색 면 없음
     g.font = AFS + 'px ' + font; g.textAlign = 'center';
-    labs.forEach(function (l) { g.font = (l[2] ? '600 ' : '') + AFS + 'px ' + font; g.fillStyle = l[2] ? INK : NOTE; g.fillText(l[1], Math.min(Math.max(l[0], 20), pw - 20), H - XH / 2 + 0.5); });
+    labs.forEach(function (l) { if (buyI >= 0 && Math.abs(l[0] - X(buyI)) < 44) return;   // 매수한 날 날짜 칸과 겹치는 눈금 글자는 적지 않는다
+      g.font = (l[2] ? '600 ' : '') + AFS + 'px ' + font; g.fillStyle = l[2] ? INK : NOTE; g.fillText(l[1], Math.min(Math.max(l[0], 20), pw - 20), H - XH / 2 + 0.5); });
     if (buyI >= 0) {   // 매수한 날 — 아래 눈금의 빨간 날짜 칸
       var bd = buy.day.slice(5).replace('-', '.'); g.font = '600 ' + AFS + 'px ' + font;
       var bdw = Math.ceil(g.measureText(bd).width) + 10, bdx = Math.round(Math.min(Math.max(X(buyI) - bdw / 2, 0), pw - bdw));
-      g.fillStyle = self.full ? '#F1F5F9' : '#fff'; g.fillRect(bdx - 22, H - XH + 1, bdw + 44, XH - 1);   // 가까운 날짜 눈금 글자를 지운다
       g.fillStyle = UP; g.fillRect(bdx, H - XH + 1, bdw, XH - 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(bd, bdx + bdw / 2, H - XH / 2 + 0.5);
     }
     // 누른 날 — 검은 점선 십자선 + 위 · 아래 날짜 칸 + 오른쪽 가격 칸
