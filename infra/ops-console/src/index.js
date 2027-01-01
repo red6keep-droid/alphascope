@@ -719,17 +719,23 @@ async function fillMembers(dash, env, url) {
   const q = String(url.searchParams.get("member") || "").trim().slice(0, 254);
   const u = String(url.searchParams.get("u") || "").trim().slice(0, 128);
   const today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
-  // 가입한 기간 ?mr= today(기본) · 7 · 30 · YYYY-MM(그 달, 지금까지 12달) → 댓글 서버에 from ~ to(한국 날짜)
+  // 가입한 기간 ?mr= today(기본) · 7 · 30 · custom(직접 입력 ?mf= ~ ?mt=, 31일까지) → 댓글 서버에 from ~ to(한국 날짜)
   const kd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
-  const months = Array.from({ length: 12 }, (_, k) => { const d = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 - k, 1)); return d.toISOString().slice(0, 7); });
+  const DRE = /^\d{4}-\d{2}-\d{2}$/, ms0 = (d) => Date.parse(d + "T00:00:00+09:00");
+  const md2 = (d) => `${d.slice(0, 4) === today.slice(0, 4) ? "" : d.slice(0, 4) + "."}${+d.slice(5, 7)}.${d.slice(8, 10)}`;
   const mrRaw = String(url.searchParams.get("mr") || "");
-  const mr = mrRaw === "7" || mrRaw === "30" || months.includes(mrRaw) ? mrRaw : "today";
-  let from = today, to = today, span = "오늘";
-  if (mr === "7" || mr === "30") { from = kd(now - (Number(mr) - 1) * 86400e3); span = `최근 ${mr}일에`; }
-  else if (mr !== "today") {
-    const last = new Date(Date.UTC(+mr.slice(0, 4), +mr.slice(5, 7), 0)).toISOString().slice(0, 10);
-    from = `${mr}-01`; to = last > today ? today : last; span = `${+mr.slice(0, 4)}년 ${+mr.slice(5, 7)}월에`;
+  let mr = ["7", "30", "custom"].includes(mrRaw) ? mrRaw : "today", from = today, to = today, cut = "";
+  if (mr === "7" || mr === "30") from = kd(now - (Number(mr) - 1) * 86400e3);
+  else if (mr === "custom") {
+    let a = String(url.searchParams.get("mf") || ""), b = String(url.searchParams.get("mt") || "");
+    if (!DRE.test(a) || !DRE.test(b) || !Number.isFinite(ms0(a)) || !Number.isFinite(ms0(b))) mr = "today";
+    else {
+      if (a > b) [a, b] = [b, a];
+      if (ms0(b) - ms0(a) > 30 * 86400e3) { a = kd(ms0(b) - 30 * 86400e3); cut = " 한 번에 31일까지 볼 수 있어 끝 날짜에서 31일만 보여 줍니다."; }
+      from = a; to = b;
+    }
   }
+  const range = `${md2(from)} ~ ${md2(to)}`, span = mr === "today" ? "오늘" : mr === "custom" ? `${range} 에` : `최근 ${mr}일에`;
   const mp = Math.max(1, Math.floor(Number(url.searchParams.get("mp"))) || 1);
   const find = put(t.find, [["__Q__", esc(q)]]).split("별명으로 찾기").join(mail.on ? "별명 · 이메일로 찾기" : "별명으로 찾기").replace('maxlength="40"', 'maxlength="254"');
   const fail = (e) => put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", ""], ["__MN_N__", "?"],
@@ -756,7 +762,8 @@ async function fillMembers(dash, env, url) {
     ]);
   } catch (e) { return fail(e); }
 
-  const keep = `${mr !== "today" ? `&mr=${mr}` : ""}${mp > 1 ? `&mp=${mp}` : ""}`;
+  const mrq = mr === "today" ? "" : mr === "custom" ? `&mr=custom&mf=${from}&mt=${to}` : `&mr=${mr}`;
+  const keep = `${mrq}${mp > 1 ? `&mp=${mp}` : ""}`;
   const view = (uid) => `/?u=${encodeURIComponent(uid)}${keep}${MEMBER_TAB}`;
   const line = (x, i, right, sub) => {
     const st = memberState(x, now) || (x.warns ? `경고 ${x.warns}회` : "");
@@ -835,16 +842,15 @@ async function fillMembers(dash, env, url) {
   if (joined) {
     const M = joined.members || [], size = joined.size || 50, start = (mp - 1) * size;
     const stamp = (ms) => (mr === "today" ? boardStamp(ms).split(" ")[1] : boardStamp(ms));
-    const go = (p2, s2) => `<a href="/?mr=${mr}&mp=${p2}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s2}</a>`;
+    const go = (p2, s2) => `<a href="/?mp=${p2}${mrq}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s2}</a>`;
     const nav = (mp > 1 ? go(mp - 1, `이전 ${size}명`) : "") + (joined.more ? go(mp + 1, `다음 ${size}명`) : "");
     joinList = (M.length ? t.open + M.map((x, i) => line(x, i, stamp(x.joined), `글 ${x.posts} · 답글 ${x.replies}`)).join("") + t.close
-        + note(`${span} 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${start + 1} ~ ${start + M.length}번째` : ""}. 줄을 누르면 그 회원 정보가 위에 열립니다.`)
+        + note(`${span} 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${start + 1} ~ ${start + M.length}번째` : ""}. 줄을 누르면 그 회원 정보가 위에 열립니다.${cut}`)
       : small(mp > 1 ? "이 쪽에는 회원이 없습니다." : `${esc(span)} 가입한 회원이 없습니다.`))
       + (nav ? `<div style="${t.row}margin:12px 0 0;">${nav}</div>` : "");
   }
-  const isMonth = mr.length === 7;
-  const period = put(t.period || "", [["__ON_today__", mr === "today" ? t.pon : ""], ["__ON_7__", mr === "7" ? t.pon : ""], ["__ON_30__", mr === "30" ? t.pon : ""], ["__MSEL__", isMonth ? t.pon : ""],
-    ["__MONTHS__", '<option value="">달 고르기</option>' + months.map((v) => `<option value="${v}"${v === mr ? " selected" : ""}>${+v.slice(0, 4)}년 ${+v.slice(5, 7)}월</option>`).join("")]]);
+  const period = put(t.period || "", [...["today", "7", "30", "custom"].map((k) => [`__SEL_${k}__`, String(mr === k)]),
+    ["__CHID__", mr === "custom" ? "" : " hidden"], ["__RSHOW__", mr === "custom" ? "none" : "inline-flex"], ["__RANGE__", esc(range)], ["__MF__", from], ["__MT__", to]]);
   const joinHtml = (D.length === 14 && t.chart ? joinChart(t, D) : "") + title("가입한 기간으로 보기") + period + joinList;
 
   // 활동 — 최근 7일
