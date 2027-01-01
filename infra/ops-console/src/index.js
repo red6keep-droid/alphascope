@@ -719,7 +719,23 @@ async function fillMembers(dash, env, url) {
   const q = String(url.searchParams.get("member") || "").trim().slice(0, 254);
   const u = String(url.searchParams.get("u") || "").trim().slice(0, 128);
   const today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("mday") || "") ? url.searchParams.get("mday") : today;
+  // 가입한 기간 ?mr= today(기본) · 7 · 30 · custom(직접 입력 ?mf= ~ ?mt=, 31일까지) → 댓글 서버에 from ~ to(한국 날짜)
+  const kd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+  const DRE = /^\d{4}-\d{2}-\d{2}$/, ms0 = (d) => Date.parse(d + "T00:00:00+09:00");
+  const md2 = (d) => `${d.slice(0, 4) === today.slice(0, 4) ? "" : d.slice(0, 4) + "."}${+d.slice(5, 7)}.${d.slice(8, 10)}`;
+  const mrRaw = String(url.searchParams.get("mr") || "");
+  let mr = ["7", "30", "custom"].includes(mrRaw) ? mrRaw : "today", from = today, to = today, cut = "";
+  if (mr === "7" || mr === "30") from = kd(now - (Number(mr) - 1) * 86400e3);
+  else if (mr === "custom") {
+    let a = String(url.searchParams.get("mf") || ""), b = String(url.searchParams.get("mt") || "");
+    if (!DRE.test(a) || !DRE.test(b) || !Number.isFinite(ms0(a)) || !Number.isFinite(ms0(b))) mr = "today";
+    else {
+      if (a > b) [a, b] = [b, a];
+      if (ms0(b) - ms0(a) > 30 * 86400e3) { a = kd(ms0(b) - 30 * 86400e3); cut = " 한 번에 31일까지 볼 수 있어 끝 날짜에서 31일만 보여 줍니다."; }
+      from = a; to = b;
+    }
+  }
+  const range = `${md2(from)} ~ ${md2(to)}`, span = mr === "today" ? "오늘" : mr === "custom" ? `${range} 에` : `최근 ${mr}일에`;
   const mp = Math.max(1, Math.floor(Number(url.searchParams.get("mp"))) || 1);
   const find = put(t.find, [["__Q__", esc(q)]]).split("별명으로 찾기").join(mail.on ? "별명 · 이메일로 찾기" : "별명으로 찾기").replace('maxlength="40"', 'maxlength="254"');
   const fail = (e) => put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", ""], ["__MN_N__", "?"],
@@ -742,11 +758,12 @@ async function fillMembers(dash, env, url) {
     [list, one, joined] = await Promise.all([
       boardCall(env, "GET", "/v1/admin/users"),
       want ? boardCall(env, "GET", want).catch((e) => { oneErr = String(e.message || e); return null; }) : null,
-      boardCall(env, "GET", `/v1/admin/members?day=${day}&page=${mp}`).catch((e) => { joinErr = String(e.message || e); return null; }),
+      boardCall(env, "GET", `/v1/admin/members?from=${from}&to=${to}&page=${mp}`).catch((e) => { joinErr = String(e.message || e); return null; }),
     ]);
   } catch (e) { return fail(e); }
 
-  const keep = `${day !== today ? `&mday=${day}` : ""}${mp > 1 ? `&mp=${mp}` : ""}`;
+  const mrq = mr === "today" ? "" : mr === "custom" ? `&mr=custom&mf=${from}&mt=${to}` : `&mr=${mr}`;
+  const keep = `${mrq}${mp > 1 ? `&mp=${mp}` : ""}`;
   const view = (uid) => `/?u=${encodeURIComponent(uid)}${keep}${MEMBER_TAB}`;
   const line = (x, i, right, sub) => {
     const st = memberState(x, now) || (x.warns ? `경고 ${x.warns}회` : "");
@@ -820,20 +837,21 @@ async function fillMembers(dash, env, url) {
     ["최근 7일 글 쓴 회원", `${w7.toLocaleString("en-US")}명`, list.total ? `전체 회원 100명 중 ${per}명` : ""],
   ].reduce((h, [n, v, s2], k) => put(h, [[`__N${k}__`, esc(n)], [`__V${k}__`, esc(v)], [`__S${k}__`, esc(s2)]]), t.nums) : "";
 
-  // 새 가입 — 날짜별 가입 수 + 가입한 날로 보기(그날 회원만 30명씩)
-  const dayLabel = mday(Date.parse(day + "T00:00:00+09:00"));
-  let joinList = small(`그날 가입한 회원을 읽지 못했습니다${joinErr ? ` — ${esc(joinErr)}` : ""}.`);
+  // 새 가입 — 날짜별 가입 수 + 가입한 기간으로 보기(오늘 · 7일 · 30일 · 달, 그 기간 회원만 50명씩)
+  let joinList = small(`가입한 회원을 읽지 못했습니다${joinErr ? ` — ${esc(joinErr)}` : ""}.`);
   if (joined) {
-    const M = joined.members || [], size = joined.size || 30, from = (mp - 1) * size;
-    const hm = (ms) => { const d = new Date(Number(ms) + 9 * 3600e3); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
-    const go = (p2, s2) => `<a href="/?mday=${day}&mp=${p2}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s2}</a>`;
+    const M = joined.members || [], size = joined.size || 50, start = (mp - 1) * size;
+    const stamp = (ms) => (mr === "today" ? boardStamp(ms).split(" ")[1] : boardStamp(ms));
+    const go = (p2, s2) => `<a href="/?mp=${p2}${mrq}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s2}</a>`;
     const nav = (mp > 1 ? go(mp - 1, `이전 ${size}명`) : "") + (joined.more ? go(mp + 1, `다음 ${size}명`) : "");
-    joinList = (M.length ? t.open + M.map((x, i) => line(x, i, hm(x.joined), `글 ${x.posts} · 답글 ${x.replies}`)).join("") + t.close
-        + note(`${dayLabel} 에 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${from + 1} ~ ${from + M.length}번째` : ""}. 줄을 누르면 그 회원 정보가 위에 열립니다.`)
-      : small(mp > 1 ? "이 쪽에는 회원이 없습니다." : `${esc(dayLabel)} 에 가입한 회원이 없습니다.`))
+    joinList = (M.length ? t.open + M.map((x, i) => line(x, i, stamp(x.joined), `글 ${x.posts} · 답글 ${x.replies}`)).join("") + t.close
+        + note(`${span} 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${start + 1} ~ ${start + M.length}번째` : ""}. 줄을 누르면 그 회원 정보가 위에 열립니다.${cut}`)
+      : small(mp > 1 ? "이 쪽에는 회원이 없습니다." : `${esc(span)} 가입한 회원이 없습니다.`))
       + (nav ? `<div style="${t.row}margin:12px 0 0;">${nav}</div>` : "");
   }
-  const joinHtml = (D.length === 14 && t.chart ? joinChart(t, D) : "") + title("가입한 날로 보기") + put(t.dayform || "", [["__D__", day]]) + joinList;
+  const period = put(t.period || "", [...["today", "7", "30", "custom"].map((k) => [`__SEL_${k}__`, String(mr === k)]),
+    ["__CHID__", mr === "custom" ? "" : " hidden"], ["__RSHOW__", mr === "custom" ? "none" : "inline-flex"], ["__RANGE__", esc(range)], ["__MF__", from], ["__MT__", to]]);
+  const joinHtml = (D.length === 14 && t.chart ? joinChart(t, D) : "") + title("가입한 기간으로 보기") + period + joinList;
 
   // 활동 — 최근 7일
   const W = list.top_writers || [], R = list.top_reported || [];

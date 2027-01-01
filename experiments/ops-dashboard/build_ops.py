@@ -1129,7 +1129,7 @@ OPS_JS = """(function(){
     if(e.target.closest&&e.target.closest('.rt-tab,.rt-subtab'))setTimeout(sync,0);
   });
   document.addEventListener('change',function(){setTimeout(ends,0);});
-  window.addEventListener('load',function(){build();var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp')||q.has('mday'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);if(!q.has('u')&&!q.has('member')&&(q.has('mday')||q.has('mp')))pick('.ops-sw .seg','새 가입');sync();},0);});
+  window.addEventListener('load',function(){build();var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp')||q.has('mr'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);if(!q.has('u')&&!q.has('member')&&(q.has('mr')||q.has('mp')))pick('.ops-sw .seg','새 가입');sync();},0);});
 })();"""   # 3단 캡슐 줄 만들기(소제목 바로 앞 질문 카드는 그 캡슐에 딸림) · 옆으로 넘기는 표는 처음에 최신 쪽 · `오늘` 줄에서 그 탭으로 가기 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
 
 
