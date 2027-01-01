@@ -80,7 +80,7 @@
         }
         var x = r.x, c = at[x.mkt + x.code] || (at[x.mkt + x.code] = { q: 0, a: 0 }), pa = c.a, buy = x.kind === '매수', gone = !buy && x.kind !== '매도' && x.kind !== '강제 매도';
         if (buy) { c.a = (c.q * c.a + x.qty * x.px) / (c.q + x.qty); c.q += x.qty; } else c.q = Math.max(0, c.q - x.qty);
-        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, w: x.why || '', x: gone ? null : x, n: gone ? GONE : buy && x.say ? x.say : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
+        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, w: x.why || '', x: gone ? null : x, n: gone ? GONE : x.say ? x.say : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
       });
     var fx = {}; fx[w.equity.length ? w.equity[w.equity.length - 1][0] : w.start] = w.fx;
     return { h: w.pos.map(function (x) { return { m: x.m, t: x.t, q: x.qty, a: x.avg }; }), log: log, cash: null, fx: fx };

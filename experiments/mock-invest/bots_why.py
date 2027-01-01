@@ -297,6 +297,55 @@ def say_old(way, why, etf, m):
     return re.sub(r"(.)였습니다", lambda x: x.group(1) + ("이었습니다" if _closed(x.group(1)) else "였습니다"), " ".join(out))
 
 
+def _josa(text, a, b):
+    """받침에 맞는 조사 — _josa("수익률", "은", "는")."""
+    return a if _closed(text[-1]) else b
+
+
+def say_sell(why, m, kind="매도", rule=None):
+    """매도 이유 문장 — 매도 주문의 이유 글(`매수가보다 -10.2%` · `고른 목록에서 빠짐`)을 읽어 만든다. 모르는 글이면 빈 글(화면은 기록 글을 그대로 적는다)."""
+    why = why or ""
+    if kind == "강제 매도":
+        return "빌린 금액에 견준 담보 비율이 두 거래일 이어서 기준 아래여서 강제로 매도됐습니다."
+    if why == T.TAX_WORDS["loss"]:
+        return "올해 확정한 이익에 붙는 양도소득세를 줄이려고, 손실이 난 수량을 매도했습니다."
+    if why == T.TAX_WORDS["fill"]:
+        return "양도소득세가 붙지 않는 한 해 공제 금액을 채우려고, 이익이 난 수량을 매도했습니다."
+    if why == "지수가 조건 아래":
+        return f"{INDEX.get(m, '지수')} 지수가 투자법이 정한 기준 아래로 내려가서 매도했습니다."
+    if why == "고른 목록에서 빠짐":
+        return "종목을 다시 고르는 날, 투자법의 조건으로 고른 목록에 들지 못해서 매도했습니다."
+    if why == "비율 맞추기":
+        return "자산에서 차지하는 비율이 정해 둔 비율보다 커져서, 넘는 만큼 매도했습니다."
+    g = re.match(r"통과한 조건 (\d+)개$", why)
+    if g:
+        return f"투자법의 조건 가운데 {g.group(1)}개만 통과해, 계속 보유하는 기준에 못 미쳐서 매도했습니다."
+    g = re.match(r"매수가보다 ([+-]?)([\d.]+)%$", why)
+    if g:
+        pct = num(float(g.group(2)))
+        return (f"평균 매수 가격보다 {pct}% 상승해, 투자법이 정한 이익 실현 기준에 이르러 매도했습니다." if g.group(1) == "+"
+                else f"평균 매수 가격보다 {pct}% 하락해, 투자법이 정한 손실 한도에 이르러 매도했습니다.")
+    g = re.match(r"매수한 지 (\d+)거래일$", why)
+    if g:
+        return f"매수한 지 {g.group(1)}거래일이 지나, 투자법이 정한 보유 기간이 끝나서 매도했습니다."
+    got = dict(re.findall(r"(한국|미국) 지수 \d+거래일 ([+-]?[\d.]+)%", why))
+    if len(got) == 2:
+        n = re.search(r"지수 (\d+)거래일", why).group(1)
+        here, there = ("한국", "미국") if m == "kr" else ("미국", "한국")
+        nums = f"최근 {n}거래일 동안 한국 지수는 {num(float(got['한국']))}%, 미국 지수는 {num(float(got['미국']))}% 움직였습니다. "
+        if max(float(v) for v in got.values()) <= 0:
+            return nums + "두 지수 모두 상승하지 않아서 매도했습니다."
+        return nums + f"{there} 지수가 {here} 지수보다 더 상승해서 매도했습니다."
+    g = re.match(r"(.+) (-?[\d.]+)$", why)
+    if g:
+        text, v = g.group(1), float(g.group(2))
+        ex = next((e for e in (rule or {}).get("exit") or [] if e["kind"] == "where" and T.label(e["name"]) == text), None)
+        val = num(v) + next((u for tail, u in T.UNIT if text.endswith(tail)), "")
+        base = f"({value(m, ex['name'], ex['value'])}{OP[ex['op']]})" if ex else ""
+        return f"매도한 날 {text}{_josa(text, '은', '는')} {val}{'였' if val.endswith('%') else _josa(val, '이었', '였')}습니다. 투자법이 정한 매도 기준{base}에 해당해 매도했습니다."
+    return ""
+
+
 def blocks(det, m, names, order, fill=None, more=None):
     """det → 화면 묶음. order = 주문 줄(day · code · qty) · fill = 체결 줄(없으면 예정 주문) · more = by_trade 가 기록에서 센 묶음 {id: 줄들}."""
     more = more or {}

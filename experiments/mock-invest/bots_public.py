@@ -154,6 +154,11 @@ def build(state, data, rules, divs="", hold=False):
                      "interest": sum(x.get("amt", 0) for x in rec if x["kind"] == "이자")},
         }
         why = bots_why.by_trade(rec, mine, by_id.get(wid) or {}, stocks, bots_run.market_calendar)
+        for t in files[wid]["trades"]:          # 매도 줄에 바로 적는 매도 이유 문장
+            if t["kind"] in bots_why.SELLS:
+                text = bots_why.say_sell(t.get("why"), t["mkt"], t["kind"], by_id.get(wid))
+                if text:
+                    t["say"] = text
         if why:
             whys[wid] = collections.defaultdict(dict)
             for k, v in why.items():
