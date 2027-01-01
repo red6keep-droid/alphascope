@@ -7,8 +7,10 @@
         = output/ops.html(먼저 `GITHUB_TOKEN=$(gh auth token) python experiments/ops-dashboard/build_ops.py` — 업로드 없이)
           의 탭 줄 `댓글` 다음에 회원 탭을 끼우고, Worker 가 채우는 댓글 탭 자리는 목업 예시로. 실제 운영 내용이 들어가므로 git 에 올리지 않는다(.gitignore).
 
-실제로 만들 때 = 댓글 탭처럼 운영 현황 Worker(infra/ops-console)가 페이지를 열 때마다 댓글 서버(infra/board D1 users · items · reports)를
-운영 키로 읽어 채운다. 새 수집 · AI · 알림 0. 이메일 · 로그인 계정 정보는 서버에 없고 화면에도 싣지 않는다.
+실제 화면 = 운영 현황 Worker(infra/ops-console)가 페이지를 열 때마다 댓글 서버(infra/board D1 users · items · reports)를
+운영 키로 읽어 채운다. 새 수집 · AI · 알림 0.
+회원이 많을 때(2027-01-01): 전체를 넘겨 보는 목록은 없다 — 찾기 · 숫자 · 조치 필요 · 새 가입(날짜별 가입 수 · 가입한 날로 보기) · 활동(최근 7일).
+구글 이메일 = 댓글 서버에 없다. 회원 한 명을 열 때만 Worker 가 Firebase 에서 읽어 그 화면에 보여 주고 저장하지 않는다(개인정보처리방침 시행일부터).
 제재 단계 · 툴팁은 댓글 탭(mock_ops_board.py)과 같은 것을 쓴다 — 서버 동작이 바뀌면 그 파일 하나만 고친다.
 """
 import os
@@ -59,13 +61,97 @@ def find_form(value=""):
             f'<button type="submit" style="{MB.BTN_DARK}margin:0;">찾기</button></form>')
 
 
+JOIN_N = 14   # 하루 가입 수 막대 수(댓글 서버 /v1/admin/users 의 days 와 같게)
+PLOT_BASE, PLOT_FULL = 120.0, 113.0   # 공용 막대 그래프의 바닥 선 위치 · 눈금 끝까지의 높이(px) — 아래 join_chart_tpl 이 실제 조각에서 다시 확인한다
+
+
+def join_chart_tpl():
+    """하루 가입 수 막대 그래프 틀 — 공용 그래프 조각(chart_card)을 그대로 쓰되 값 자리만 비운다.
+    자리: __BT{k}__ · __BH{k}__(막대 위치 · 높이 px) · __LT{k}__ · __LV{k}__(값 글자 위치 · 값) · __LX{k}__(날짜) · __TK0__ ~ __TK4__(눈금 0 ~ 끝).
+    Worker(joinChart) · 아래 join_chart 가 같은 셈으로 채운다: 눈금 끝 = 값을 다 담는 보기 좋은 수, 높이 = 값 / 눈금 끝 × PLOT_FULL."""
+    # 값 310 = 눈금 0 ~ 400 다섯 줄이 나오는 값(눈금 글자 자리도 세 자리 수 폭)
+    h = M.QC.chart_card(f"하루 가입 수 (명, 최근 {JOIN_N}일)", [(f"00.{k:02d}", [310]) for k in range(JOIN_N)], [M.QC.amber],
+                        [lambda v: "#111"], [], fmt=lambda v: f"{v:.0f}")
+    n = [0]
+
+    def bar(m):
+        assert abs(float(m.group(1)) + float(m.group(2)) - PLOT_BASE) < 0.2 and abs(float(m.group(2)) - 310 / 400 * PLOT_FULL) < 0.2, "공용 그래프 치수가 바뀜 — PLOT_BASE · PLOT_FULL 을 맞춘다"
+        k = n[0]
+        n[0] += 1
+        return f"top:__BT{k}__px;height:__BH{k}__px;background:"
+    h = re.sub(r"top:([\d.]+)px;height:([\d.]+)px;background:(?=#F59E0B)", bar, h)
+    assert n[0] == JOIN_N
+    n[0] = 0
+
+    def lab(m):
+        k = n[0]
+        n[0] += 1
+        return f"left:calc({m.group(1)}% + -16px);width:32px;top:__LT{k}__px;height:15px;{m.group(2)}>__LV{k}__<"
+    h = re.sub(r"left:calc\(([\d.]+)% \+ -[\d.]+px\);width:[\d.]+px;top:[\d.]+px;height:15px;([^>]*)>310<", lab, h)
+    assert n[0] == JOIN_N
+    for k in range(JOIN_N):
+        assert f">00.{k:02d}<" in h
+        h = h.replace(f">00.{k:02d}<", f">__LX{k}__<")   # 틀을 만들 때의 이름 = 날짜와 같은 다섯 글자(칸 폭이 이름 길이로 정해진다)
+    n[0] = 0
+
+    def tick(m):
+        k = n[0]
+        n[0] += 1
+        return f'{m.group(1)}>__TK{k}__<'
+    h = re.sub(r'(font-size:10px;color:#6B7280;")>\d+<', tick, h)
+    assert n[0] == 5
+    return h
+
+
+def nice_top(mx):
+    """눈금 끝 — 네 칸으로 나눠 값을 다 담는 가장 작은 보기 좋은 수(칸 = 1 · 2 · 5 × 10ⁿ)."""
+    step, k = 1, 0
+    while step * 4 * 0.89 < mx:   # 막대 위 값 글자 자리(19px)를 남긴다
+        k += 1
+        step = (1, 2, 5)[k % 3] * 10 ** (k // 3)
+    return step * 4
+
+
+def join_chart(days):
+    """days = [(날짜 글자, 가입 수)] JOIN_N 개 — 틀을 채운다(Worker joinChart 와 같은 셈)."""
+    h, top = join_chart_tpl(), nice_top(max(n for _, n in days))
+    for k, (d, n) in enumerate(days):
+        bh = round(n / top * PLOT_FULL, 1)
+        for a, v in ((f"__BT{k}__", f"{PLOT_BASE - bh:.1f}"), (f"__BH{k}__", f"{bh:.1f}"), (f"__LT{k}__", f"{PLOT_BASE - bh - 19:.1f}"), (f"__LV{k}__", str(n)), (f"__LX{k}__", d)):
+            h = h.replace(a, v)
+    for k in range(5):
+        h = h.replace(f"__TK{k}__", str(top // 4 * k))
+    return h
+
+
+def list_title(t):
+    """캡슐 안 목록 제목 — 카드 밖 작은 제목."""
+    return f'<div style="font-size:16px;line-height:24px;color:#111;font-weight:700;margin:20px 0 8px;padding-left:{dk.ALIGN_PX}px;">{t}</div>'
+
+
+def day_form(day="__D__"):
+    """가입한 날 고르기 — GET /?mday=날짜#tab-회원. 그날 가입한 회원만 읽는다(전체를 넘겨 보지 않음)."""
+    return (f'<div><form method="get" action="/#tab-%ED%9A%8C%EC%9B%90" style="display:flex;align-items:center;margin:0 0 8px;">'
+            f'<input type="date" name="mday" value="{day}" aria-label="가입한 날" style="{FIND_IN}">'
+            f'<button type="submit" style="{MB.BTN_DARK}margin:0;">보기</button></form></div>')
+
+
+def mail_line(mail="__MAIL__"):
+    """회원 한 명 제목 아래 — 구글 이메일(그 회원을 열 때만 Firebase 에서 읽음 · 저장 X)."""
+    return f'<div style="{MB.SMALL}margin:-4px 0 10px;padding-left:{dk.ALIGN_PX}px;overflow-wrap:anywhere;">{mail}</div>'
+
+
+NUMS = 3   # 숫자 카드 줄 수(전체 회원 · 오늘 가입 · 최근 7일 글 쓴 회원)
+
+
 def members_tab_tpl():
     """실제 운영 현황(build_ops.py) 탭 틀 — Worker(infra/ops-console fillMembers)가 페이지를 보낼 때마다 채운다.
-    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · <!--MEMBERS_ALL-->, 요약 줄 __MEM_V__ · __MEM_S__."""
-    return (dk.h2("회원", tab="회원") + M.note(LEAD + " 화면을 열 때마다 새로 읽습니다.") + "<div>__MEM_FIND__</div>"   # div 로 감싼다 — 찾기 칸(display:flex)이 서브탭의 hidden 을 이겨 다른 서브탭에도 보이지 않게
-            + f'<div style="{MB.SMALL}margin:0 0 18px;">__MEM_STATS__</div>'
-            + "<!--MEMBERS_ONE-->" + head("조치가 필요한 회원 __MN_N__명", NEED_TIP) + "<!--MEMBERS_NEED-->"
-            + head("전체 회원 — 새로 가입한 순서") + "<!--MEMBERS_ALL-->")
+    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_ONE--> · <!--MEMBERS_NEED--> · <!--MEMBERS_JOIN--> · <!--MEMBERS_ACT-->, 요약 줄 __MEM_V__ · __MEM_S__."""
+    return (dk.h2("회원", tab="회원") + M.note(LEAD2 + " 화면을 열 때마다 새로 읽습니다.") + "<div>__MEM_FIND__</div>"   # div 로 감싼다 — 찾기 칸(display:flex)이 서브탭의 hidden 을 이겨 다른 서브탭에도 보이지 않게
+            + "__MEM_STATS__"
+            + "<!--MEMBERS_ONE-->" + head("조치 필요 __MN_N__명", NEED_TIP, cap=True) + "<!--MEMBERS_NEED-->"
+            + head("새 가입", cap=True) + "<!--MEMBERS_JOIN-->"
+            + head("활동", cap=True) + "<!--MEMBERS_ACT-->")
 
 
 def members_tpl():
@@ -74,10 +160,13 @@ def members_tpl():
     card = dk.dcard("__BODY__")
     i = card.index("__BODY__")
     rows = M.white_card([(f"__N{k}__", f"__V{k}__", f"__S{k}__") for k in range(ONE_ROWS)], left=40)
+    nums = M.white_card([(f"__N{k}__", f"__V{k}__", f"__S{k}__") for k in range(NUMS)], left=60)
     t = {"open": card[:i], "close": card[i + len("__BODY__"):], "small": MB.SMALL, "dark": MB.BTN_DARK, "line": MB.BTN_LINE, "aux": MB.BTN_AUX, "sel": MB.SEL,
          "row": MB.ROW, "tip": dk.tip_label("제재", MB.BAN_TIP), "warn": M.warn("__T__"), "ok": M.ok("__T__"), "ban": MB.BAN_OPTIONS,
          "head": head("__NICK__ 회원 정보"), "rows": rows, "fold": dk.fold("최근 쓴 글 보기", "__POSTS__"),
-         "find": find_form("__Q__"), "mrow": MEM_ROW, "mline": MEM_LINE}
+         "find": find_form("__Q__"), "mrow": MEM_ROW, "mline": MEM_LINE,
+         "nums": nums, "chart": M.chart_top(join_chart_tpl(), top=0), "base": PLOT_BASE, "full": PLOT_FULL,
+         "ltitle": list_title("__T__"), "dayform": day_form(), "note": M.note("__T__", margin="8px 0 0"), "mail": mail_line()}
     return "<!--MEMBERS_TPL " + json.dumps(t, ensure_ascii=False) + " MEMBERS_TPL-->"
 
 
@@ -174,7 +263,7 @@ def members_tab_old():
 # ── 회원이 많을 때의 화면(2027-01-01 시안) ─────────────────────────────────────────────
 # 전체 회원을 넘겨 보는 목록은 두지 않는다. 목록은 물음의 답으로만 나온다 — 조치가 필요한가 · 새로 누가 가입했나 · 누가 쓰고 있나.
 # 한 사람은 찾기(별명 · 이메일)로 간다. 이메일은 회원 한 명 화면에만 보인다(목록 줄에는 싣지 않음).
-LEAD2 = "회원 한 명은 별명이나 구글 이메일로 찾습니다. 아래 목록은 조치가 필요한 회원, 새로 가입한 회원, 요즘 글을 쓰는 회원만 보여 줍니다."
+LEAD2 = "회원 한 명은 찾기로 엽니다. 아래 목록은 조치가 필요한 회원, 새로 가입한 회원, 요즘 글을 쓰는 회원만 보여 줍니다."
 ONE_MAIL = "semibear.kr@example.com"
 JOIN_DAYS = [("12.19", 7), ("12.20", 5), ("12.21", 9), ("12.22", 11), ("12.23", 8), ("12.24", 6), ("12.25", 4),
              ("12.26", 10), ("12.27", 31), ("12.28", 12), ("12.29", 9), ("12.30", 8), ("12.31", 14), ("1.01", 12)]
@@ -187,16 +276,16 @@ JOINED = [
     ("첫월급투자", "", "01:14", "글 0 · 답글 2"),
 ]
 WRITERS = [
-    ("반도체곰", M.warn("경고 2회"), "글 41 · 답글 88", "가려진 글 2개 · 받은 신고 9건"),
-    ("배당모으기", "", "글 18 · 답글 40", "가려진 글 0개 · 받은 신고 0건"),
-    ("환율보는사람", "", "글 15 · 답글 22", "가려진 글 0개 · 받은 신고 1건"),
-    ("장마감일기", "", "글 12 · 답글 9", "가려진 글 0개 · 받은 신고 0건"),
-    ("이차전지홀더", "", "글 9 · 답글 31", "가려진 글 1개 · 받은 신고 3건"),
+    ("반도체곰", M.warn("경고 2회"), "글 41 · 답글 88", "가려진 글 2개"),
+    ("배당모으기", "", "글 18 · 답글 40", "가려진 글 없음"),
+    ("환율보는사람", "", "글 15 · 답글 22", "가려진 글 없음"),
+    ("장마감일기", "", "글 12 · 답글 9", "가려진 글 없음"),
+    ("이차전지홀더", "", "글 9 · 답글 31", "가려진 글 1개"),
 ]
 REPORTED = [
-    ("수익보장맨", M.warn("12.30까지 정지"), "신고 14건", "셈에 넣은 신고 11건 · 가려진 글 3개"),
-    ("반도체곰", M.warn("경고 2회"), "신고 9건", "셈에 넣은 신고 7건 · 가려진 글 2개"),
-    ("이차전지홀더", "", "신고 3건", "셈에 넣은 신고 1건 · 가려진 글 1개"),
+    ("수익보장맨", M.warn("12.30까지 정지"), "신고 14건", "셈에 넣은 신고 11건"),
+    ("반도체곰", M.warn("경고 2회"), "신고 9건", "셈에 넣은 신고 7건"),
+    ("이차전지홀더", "", "신고 3건", "셈에 넣은 신고 1건"),
 ]
 
 
@@ -210,35 +299,20 @@ def rows_card(rows):
     return dk.dcard(out)
 
 
-def list_title(t):
-    """캡슐 안 목록 제목 — 카드 밖 작은 제목."""
-    return f'<div style="font-size:16px;line-height:24px;color:#111;font-weight:700;margin:20px 0 8px;padding-left:{dk.ALIGN_PX}px;">{esc(t)}</div>'
-
-
 def find_form2(value=""):
     return find_form(value).replace("별명으로 찾기", "별명 · 이메일로 찾기")
 
 
-def day_form(day="2027-01-01"):
-    """가입한 날 고르기 — 그날 가입한 회원만 읽는다(전체를 넘겨 보지 않음)."""
-    return (f'<div><form method="get" action="/#tab-%ED%9A%8C%EC%9B%90" style="display:flex;align-items:center;margin:0 0 8px;">'
-            f'<input type="date" name="mday" value="{day}" aria-label="가입한 날" style="{FIND_IN}">'
-            f'<button type="submit" style="{MB.BTN_DARK}margin:0;">보기</button></form></div>')
-
-
 def one_member2():
-    mail = (f'<div style="{MB.SMALL}margin:-4px 0 10px;padding-left:{dk.ALIGN_PX}px;overflow-wrap:anywhere;">'
-            f'구글 이메일 <b style="color:#111;font-weight:700;">{esc(ONE_MAIL)}</b></div>')
     h = head(f'{ONE["nick"]} 회원 정보')
-    return one_member().replace(h, h + mail, 1)
+    return one_member().replace(h, h + mail_line(f'구글 이메일 <b style="color:#111;font-weight:700;">{esc(ONE_MAIL)}</b>'), 1)
 
 
 def members_tab():
     nums = M.white_card([("전체 회원", "10,284명", "오늘 0시 10분에 센 값"),
                          ("오늘 가입", "12명", "지난 7일 하루 평균 13명"),
                          ("최근 7일 글 쓴 회원", "412명", "전체 회원 100명 중 4명")], left=60)
-    chart = M.chart_top(M.QC.chart_card("하루 가입 수 (명, 최근 14일)", [(d, [n]) for d, n in JOIN_DAYS], [M.QC.amber],
-                                        [lambda v: "#111"], [], fmt=lambda v: f"{v:.0f}"), top=0)
+    chart = M.chart_top(join_chart(JOIN_DAYS), top=0)
     return (dk.h2("회원", tab="회원") + M.note(LEAD2) + "<div>" + find_form2("반도체곰") + "</div>" + nums
             + one_member2()
             + head(f"조치 필요 {len(NEED)}명", NEED_TIP, cap=True)
@@ -246,16 +320,15 @@ def members_tab():
             + head("새 가입", cap=True)
             + chart
             + list_title("가입한 날로 보기")
-            + day_form()
+            + day_form("2027-01-01")
             + rows_card(JOINED)
-            + M.note("1.01 에 가입한 회원 12명 가운데 5명. 줄을 누르면 그 회원 정보가 위에 열립니다.", margin="8px 0 0")
-            + f'<div style="{MB.ROW}margin:12px 0 0;"><a href="#" style="{MB.BTN_AUX}text-decoration:none;">다음 30명</a></div>'
+            + M.note("1.01 에 가입한 회원 12명. 줄을 누르면 그 회원 정보가 위에 열립니다.", margin="8px 0 0")
             + head("활동", cap=True)
             + list_title("최근 7일 글을 많이 쓴 회원")
             + rows_card(WRITERS)
             + list_title("최근 7일 신고를 많이 받은 회원")
             + rows_card(REPORTED)
-            + M.note("회원마다 최근 7일 값입니다. 10명까지만 보여 줍니다.", margin="8px 0 0"))
+            + M.note("회원마다 최근 7일 값입니다. 10명까지 보여 줍니다.", margin="8px 0 0"))
 
 
 def main():

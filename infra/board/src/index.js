@@ -1152,7 +1152,7 @@ async function admin(env, req, path, now) {
   // 열 때마다 회원 표 전체를 훑지 않는다: 전체 회원 = 하루 한 번 세어 둔 값(stats) · 오늘 가입 = 가입일 색인 · 조치 목록 = 부분 색인 둘
   if (req.method === "GET" && path === "/v1/admin/users") {
     const today = Math.floor((now + 9 * 3600e3) / DAY), t0 = today * DAY - 9 * 3600e3, w7 = now - 7 * DAY;
-    const [joined, writers, need, st] = await env.DB.batch([
+    const [joined, writers, need, st, days, active, w7n, reported] = await env.DB.batch([
       env.DB.prepare(`SELECT COUNT(*) AS n FROM users u INDEXED BY users_joined WHERE u.joined >= ?2 AND ${MEMBER}`).bind(env.OWNER_UID, t0),
       env.DB.prepare(`SELECT COUNT(DISTINCT i.uid) AS n FROM items i JOIN users u ON u.uid = i.uid WHERE i.created >= ?2 AND ${MEMBER}`).bind(env.OWNER_UID, t0),
       // 조치가 필요한 회원 = 지금 정지 중 · 경고 2회 이상 · 허위 신고 2회 이상 · 최근 7일에 쓴 글이 2개 이상 가려짐
@@ -1165,13 +1165,42 @@ async function admin(env, req, path, now) {
           AND (u.banned = 1 OR u.ban_until > ?2 OR u.warns >= 2 OR u.false_n >= 2 OR COALESCE(h7.n, 0) >= 2)
         ORDER BY u.banned DESC, u.ban_until DESC, u.warns DESC LIMIT 100`).bind(env.OWNER_UID, now, w7),
       env.DB.prepare("SELECT v, at FROM stats WHERE k = 'members'"),
+      // 회원이 많을 때(2027-01-01): 전체를 넘겨 보는 대신 날짜별 가입 수(14일) · 최근 7일에 쓴 회원 · 활동 순위 — 모두 날짜 색인을 따라 읽는다
+      env.DB.prepare(`SELECT CAST((u.joined + 32400000) / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM users u INDEXED BY users_joined
+        WHERE u.joined >= ?2 AND ${MEMBER} GROUP BY d ORDER BY d`).bind(env.OWNER_UID, (today - 13) * DAY - 9 * 3600e3),
+      env.DB.prepare(`SELECT i.uid, u.nick, u.banned, u.ban_until, u.warns, u.false_n,
+          SUM(CASE WHEN i.kind = 'post' THEN 1 ELSE 0 END) AS posts, SUM(CASE WHEN i.kind = 'reply' THEN 1 ELSE 0 END) AS replies, SUM(i.hidden) AS hidden
+        FROM items i INDEXED BY items_created JOIN users u ON u.uid = i.uid WHERE i.created >= ?2 AND i.deleted = 0 AND ${MEMBER}
+        GROUP BY i.uid ORDER BY COUNT(*) DESC, MAX(i.created) DESC LIMIT 10`).bind(env.OWNER_UID, w7),
+      env.DB.prepare(`SELECT COUNT(DISTINCT i.uid) AS n FROM items i INDEXED BY items_created JOIN users u ON u.uid = i.uid WHERE i.created >= ?2 AND i.deleted = 0 AND ${MEMBER}`).bind(env.OWNER_UID, w7),
+      env.DB.prepare(`SELECT i.uid, u.nick, u.banned, u.ban_until, u.warns, u.false_n, COUNT(*) AS reports, SUM(r.counted) AS counted
+        FROM reports r JOIN items i ON i.id = r.item JOIN users u ON u.uid = i.uid WHERE r.created >= ?2 AND ${MEMBER}
+        GROUP BY i.uid ORDER BY reports DESC, MAX(r.created) DESC LIMIT 10`).bind(env.OWNER_UID, w7),
     ]);
     const total = st.results[0] || await countMembers(env, now);   // 예약 작업이 아직 한 번도 안 돌았으면 지금 한 번 세어 둔다
-    return { total: total.v, total_at: total.at, joined_today: (joined.results[0] || {}).n || 0, writers_today: (writers.results[0] || {}).n || 0, need: need.results };
+    const byDay = new Map(days.results.map((x) => [x.d, x.n]));
+    return { total: total.v, total_at: total.at, joined_today: (joined.results[0] || {}).n || 0, writers_today: (writers.results[0] || {}).n || 0, need: need.results,
+      days: Array.from({ length: 14 }, (_, k) => ({ day: (today - 13 + k) * DAY, n: byDay.get(today - 13 + k) || 0 })),   // day = 그 한국 날짜의 UTC 0시(ms)
+      writers_7d: (w7n.results[0] || {}).n || 0, top_writers: active.results, top_reported: reported.results };
   }
   // 전체 회원 목록(운영 현황 `회원` 탭) — 새로 가입한 순서로 한 쪽 50명(?page=1~). 가입일 색인을 따라 읽고, 가입 기록이 없는 옛 회원은 맨 뒤.
   // 싣는 것 = 서버에 있는 값만(별명 · 가입한 때 · 글 수 · 마지막 글 · 제재). 이름 · 이메일은 서버에 없다
   if (req.method === "GET" && path === "/v1/admin/members") {
+    const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(url.searchParams.get("day") || "");
+    if (dm) {   // 가입한 날(한국 날짜)로 — 그날 가입한 회원만 30명씩 + 그날 전체 수(2027-01-01, 전체를 넘겨 보지 않게)
+      const t0 = Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) - 9 * 3600e3, t1 = t0 + DAY;
+      const page = Math.min(1e4, Math.max(1, Math.floor(Number(url.searchParams.get("page"))) || 1)), size = 30;
+      const [cnt, list] = await env.DB.batch([
+        env.DB.prepare(`SELECT COUNT(*) AS n FROM users u INDEXED BY users_joined WHERE u.joined >= ?2 AND u.joined < ?3 AND ${MEMBER}`).bind(env.OWNER_UID, t0, t1),
+        env.DB.prepare(`SELECT u.uid, u.nick, u.joined, u.last, u.banned, u.ban_until, u.warns, u.false_n,
+            (SELECT COUNT(*) FROM items i WHERE i.uid = u.uid AND i.kind = 'post' AND i.deleted = 0) AS posts,
+            (SELECT COUNT(*) FROM items i WHERE i.uid = u.uid AND i.kind = 'reply' AND i.deleted = 0) AS replies
+          FROM users u INDEXED BY users_joined WHERE u.joined >= ?2 AND u.joined < ?3 AND ${MEMBER}
+          ORDER BY u.joined DESC, u.rowid DESC LIMIT ?4 OFFSET ?5`).bind(env.OWNER_UID, t0, t1, size + 1, (page - 1) * size),
+      ]);
+      const rows = list.results;
+      return { day: dm[0], page, size, total: (cnt.results[0] || {}).n || 0, more: rows.length > size, members: rows.slice(0, size) };
+    }
     const page = Math.min(1e5, Math.max(1, Math.floor(Number(url.searchParams.get("page"))) || 1)), size = 50;
     const rows = (await env.DB.prepare(
       `SELECT u.uid, u.nick, u.joined, u.last, u.banned, u.ban_until, u.warns, u.false_n,

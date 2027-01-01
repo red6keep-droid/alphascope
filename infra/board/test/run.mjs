@@ -436,6 +436,21 @@ await T("전체 회원 목록 = 쪽을 이어 붙이면 전체 수와 같고 겹
 });
 await T("전체 회원 목록 = 글 수", 2, async () => { let p = 1, r, x; do { r = await MEMBERS(p++); x = r.members.find((v) => v.uid === "mw4"); } while (!x && r.more); return x && x.posts; });
 await T("세어 둔 때가 같이 옴", "number", async () => typeof (await USERS()).total_at);
+// 2027-01-01: 회원이 많을 때 — 날짜별 가입 수 · 가입한 날로 보기 · 활동 순위
+const KDAY = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+await T("가입 수 = 14일 · 마지막 칸이 오늘 가입 수", "14/true", async () => { const u = await USERS(); return `${u.days.length}/${u.days[13].n === u.joined_today}`; });
+await T("가입한 날로 보기 = 그날 수 · 30명씩 · 이어 붙이면 그날 수", "true/true/true", async () => {
+  const day = KDAY(clock), all = []; let p = 1, r;
+  do { r = (await call("GET", `/v1/admin/members?day=${day}&page=${p++}`, { admin: true })).body; all.push(...r.members.map((x) => x.uid)); } while (r.more);
+  return `${r.total === (await USERS()).joined_today}/${all.length === r.total && new Set(all).size === all.length}/${p > 2 && r.size === 30}`;
+});
+await T("가입한 날로 보기 = 다른 날은 비어 있음", "0/0", async () => { const r = (await call("GET", "/v1/admin/members?day=2001-01-01", { admin: true })).body; return `${r.total}/${r.members.length}`; });
+await T("최근 7일 글 쓴 회원 · 많이 쓴 순서", "true/true", async () => {
+  const u = await USERS(), n = u.top_writers.map((x) => x.posts + x.replies);
+  return `${u.writers_7d >= u.top_writers.length && u.top_writers.length > 0}/${n.every((v, i) => !i || n[i - 1] >= v)}`;
+});
+await T("많이 쓴 회원 줄 = 가려진 글 수", 2, async () => { const x = (await USERS()).top_writers.find((v) => v.uid === "mw4"); return x ? x.hidden : "없음"; });
+await T("신고 많이 받은 회원 = 배열 · 10명까지", true, async () => { const r = (await USERS()).top_reported; return Array.isArray(r) && r.length <= 10; });
 
 // ── 토론방 모음 파일(12-23) ──────────────────
 group = "토론방 모음";

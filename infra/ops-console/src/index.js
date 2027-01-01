@@ -648,6 +648,64 @@ function memberState(x, now) {
   return "";
 }
 
+// ── 구글 이메일(2027-01-01) — 댓글 서버에는 없다. 회원 한 명을 열 때만 Firebase(로그인 정보가 있는 곳)에서 읽어 그 화면에 보여 주고 어디에도 저장하지 않는다.
+// 비밀값 FIREBASE_SA = Firebase 서비스 계정 키(JSON 전문). 공개 값 MEMBER_EMAIL_FROM = 개인정보처리방침에 이메일 이용 목적을 더한 시행일(YYYY-MM-DD, 한국 날짜) — 그 전에는 읽지 않는다.
+const MAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
+function mailState(env, now) {
+  const from = String(env.MEMBER_EMAIL_FROM || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return { on: false, why: "" };
+  const t0 = Date.parse(from + "T00:00:00+09:00");
+  if (now < t0) return { on: false, why: `구글 이메일은 ${yday(t0)}부터 보입니다(개인정보처리방침 시행일).` };
+  if (!env.FIREBASE_SA) return { on: false, why: "구글 이메일을 읽을 Firebase 키가 아직 없습니다." };
+  return { on: true, why: "" };
+}
+const b64u = (x) => btoa(typeof x === "string" ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let fbToken = { v: "", until: 0 };   // 접근 토큰은 이 Worker 메모리에만(1시간짜리 · 50분 쓰고 새로)
+async function firebaseToken(env) {
+  const now = Date.now();
+  if (fbToken.v && now < fbToken.until) return fbToken.v;
+  const sa = JSON.parse(env.FIREBASE_SA);
+  const iat = Math.floor(now / 1000);
+  const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64u(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform",
+    aud: "https://oauth2.googleapis.com/token", iat, exp: iat + 3600 }));
+  const der = Uint8Array.from(atob(String(sa.private_key).replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${head}.${claim}`));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${head}.${claim}.${b64u(sig)}` });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error(`Firebase 키 확인 실패(${r.status})`);
+  fbToken = { v: d.access_token, until: now + 50 * 60e3 };
+  return fbToken.v;
+}
+// 한 명 찾기 — by = { localId: [uid] } 또는 { email: [주소] }. 없으면 null
+async function firebaseUser(env, by) {
+  const project = String(env.FIREBASE_PROJECT_ID || "").trim();
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(project)}/accounts:lookup`, {
+    method: "POST", headers: { Authorization: `Bearer ${await firebaseToken(env)}`, "Content-Type": "application/json" }, body: JSON.stringify(by) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Firebase 응답 ${r.status}`);
+  const u = (d.users || [])[0];
+  return u ? { uid: String(u.localId || ""), email: String(u.email || "") } : null;
+}
+
+// 하루 가입 수 막대 — 틀(mock_ops_members.join_chart_tpl)의 값 자리를 채운다. 셈은 그 파일 join_chart 와 같게
+function joinChart(t, days) {
+  const mx = Math.max(0, ...days.map((x) => Number(x.n) || 0));
+  let step = 1, k = 0;
+  while (step * 4 * 0.89 < mx) { k++; step = [1, 2, 5][k % 3] * 10 ** Math.floor(k / 3); }
+  const top = step * 4, base = Number(t.base), full = Number(t.full);
+  let h = t.chart;
+  days.forEach((x, i) => {
+    const n = Number(x.n) || 0, bh = Math.round(n / top * full * 10) / 10;
+    [[`__BT${i}__`, (base - bh).toFixed(1)], [`__BH${i}__`, bh.toFixed(1)], [`__LT${i}__`, (base - bh - 19).toFixed(1)], [`__LV${i}__`, String(n)], [`__LX${i}__`, mday(x.day - 9 * 3600e3)]]
+      .forEach(([a, v]) => { h = h.split(a).join(v); });
+  });
+  for (let i = 0; i < 5; i++) h = h.split(`__TK${i}__`).join(String(step * i));
+  return h;
+}
+
 async function fillMembers(dash, env, url) {
   const m = dash.match(/<!--MEMBERS_TPL ([\s\S]*?) MEMBERS_TPL-->/);
   if (!m) return dash;
@@ -655,26 +713,50 @@ async function fillMembers(dash, env, url) {
   try { t = JSON.parse(m[1]); } catch { return dash; }
   const pill = (k, s) => t[k].replace("__T__", () => esc(s));
   const put = (html, pairs) => pairs.reduce((h, [k, v]) => h.split(k).join(v), html);
+  const small = (s) => `<p style="${t.small}">${s}</p>`;
   const now = Date.now();
-  const q = String(url.searchParams.get("member") || "").trim().slice(0, 40);
+  const mail = mailState(env, now);
+  const q = String(url.searchParams.get("member") || "").trim().slice(0, 254);
   const u = String(url.searchParams.get("u") || "").trim().slice(0, 128);
-  const find = t.find.split("__Q__").join(esc(q));
+  const today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("mday") || "") ? url.searchParams.get("mday") : today;
   const mp = Math.max(1, Math.floor(Number(url.searchParams.get("mp"))) || 1);
-  let list, all, one = null, oneErr = "", allErr = "";
+  const find = put(t.find, [["__Q__", esc(q)]]).split("별명으로 찾기").join(mail.on ? "별명 · 이메일로 찾기" : "별명으로 찾기").replace('maxlength="40"', 'maxlength="254"');
+  const fail = (e) => put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", ""], ["__MN_N__", "?"],
+    ["<!--MEMBERS_NEED-->", small(`댓글 서버를 읽지 못했습니다 — ${esc(e.message)}`)], ["<!--MEMBERS_ONE-->", ""], ["<!--MEMBERS_JOIN-->", ""], ["<!--MEMBERS_ACT-->", ""],
+    ["__MEM_V__", pill("warn", "읽지 못함")], ["__MEM_S__", "댓글 서버 · 운영 키 확인"]]);
+
+  // 찾기 = 별명, `@` 가 있으면 구글 이메일 → Firebase 에서 계정 번호를 찾아 그 회원으로
+  let list, joined, one = null, oneErr = "", joinErr = "", byMail = "";
   try {
-    const want = u ? `/v1/admin/user?uid=${encodeURIComponent(u)}` : q ? `/v1/admin/user?nick=${encodeURIComponent(q)}` : "";
-    [list, one, all] = await Promise.all([
+    let want = u ? `/v1/admin/user?uid=${encodeURIComponent(u)}` : "";
+    if (!want && q) {
+      if (MAIL_RE.test(q)) {
+        if (!mail.on) oneErr = mail.why || "구글 이메일로 찾기는 아직 쓸 수 없습니다.";
+        else {
+          const f = await firebaseUser(env, { email: [q] }).catch((e) => { oneErr = String(e.message || e); return null; });
+          if (f && f.uid) { want = `/v1/admin/user?uid=${encodeURIComponent(f.uid)}`; byMail = f.email; }
+        }
+      } else want = `/v1/admin/user?nick=${encodeURIComponent(q.slice(0, 40))}`;
+    }
+    [list, one, joined] = await Promise.all([
       boardCall(env, "GET", "/v1/admin/users"),
       want ? boardCall(env, "GET", want).catch((e) => { oneErr = String(e.message || e); return null; }) : null,
-      boardCall(env, "GET", `/v1/admin/members?page=${mp}`).catch((e) => { allErr = String(e.message || e); return null; }),
+      boardCall(env, "GET", `/v1/admin/members?day=${day}&page=${mp}`).catch((e) => { joinErr = String(e.message || e); return null; }),
     ]);
-  } catch (e) {
-    return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", ""], ["__MN_N__", "?"],
-      ["<!--MEMBERS_NEED-->", `<p style="${t.small}">댓글 서버를 읽지 못했습니다 — ${esc(e.message)}</p>`], ["<!--MEMBERS_ONE-->", ""], ["<!--MEMBERS_ALL-->", ""],
-      ["__MEM_V__", pill("warn", "읽지 못함")], ["__MEM_S__", "댓글 서버 · 운영 키 확인"]]);
-  }
+  } catch (e) { return fail(e); }
+
+  const keep = `${day !== today ? `&mday=${day}` : ""}${mp > 1 ? `&mp=${mp}` : ""}`;
+  const view = (uid) => `/?u=${encodeURIComponent(uid)}${keep}${MEMBER_TAB}`;
+  const line = (x, i, right, sub) => {
+    const st = memberState(x, now) || (x.warns ? `경고 ${x.warns}회` : "");
+    const val = { LINE: i ? t.mline : "", HREF: esc(view(x.uid)), NICK: esc(x.nick || "탈퇴한 회원"), STATE: st ? pill("warn", st) : "", JOINED: esc(right), SUB: esc(sub) };
+    return t.mrow.replace(/__(LINE|HREF|NICK|STATE|JOINED|SUB)__/g, (_, k) => val[k]);
+  };
+  const title = (s) => put(t.ltitle, [["__T__", esc(s)]]);
+  const note = (s) => put(t.note, [["__T__", esc(s)]]);
+
   const N = list.need || [];
-  const view = (uid) => `/?u=${encodeURIComponent(uid)}${mp > 1 ? `&mp=${mp}` : ""}${MEMBER_TAB}`;
   const needHtml = N.length ? N.map((x) => {
     const why = [];
     if (x.hidden7) why.push(`가려진 글 ${x.hidden7}개(최근 7일)`);
@@ -684,15 +766,15 @@ async function fillMembers(dash, env, url) {
     return t.open + `<div style="${t.row}justify-content:space-between;"><span><b style="font-size:16px;line-height:24px;color:#111;">${esc(x.nick || "탈퇴한 회원")}</b> ${st ? pill("warn", st) : ""}</span>`
       + `<a href="${esc(view(x.uid))}" style="${t.aux || t.line}text-decoration:none;">회원 보기</a></div>`
       + `<div style="${t.small}margin:6px 0 0;">${esc(why.join(" · "))}</div>` + t.close;
-  }).join("") : `<p style="${t.small}">조치가 필요한 회원이 없습니다.</p>`;
+  }).join("") : small("조치가 필요한 회원이 없습니다.");
 
   let oneHtml = "";
   if (one && one.user) {
     const x = one.user, st = memberState(x, now);
-    const joined = x.joined ? mday(x.joined) : "—", days = x.joined ? Math.max(0, Math.floor((now - x.joined) / 86400e3) + 1) : 0;
+    const joinedAt = x.joined ? mday(x.joined) : "—", days = x.joined ? Math.max(0, Math.floor((now - x.joined) / 86400e3) + 1) : 0;
     const rows = [
       ["상태", st ? pill("warn", st) : pill("ok", "정상"), x.left ? "탈퇴함" : st && !/^경고/.test(st) && x.warns ? `경고 ${x.warns}회` : /정지/.test(st) ? "" : "정지 없음"],
-      ["가입", joined, days ? `${days}일째` : x.joined ? "" : "기록 없음(옛 회원)"],
+      ["가입", joinedAt, days ? `${days}일째` : x.joined ? "" : "기록 없음(옛 회원)"],
       ["쓴 글 · 답글", `글 ${one.posts} · 답글 ${one.replies}`, `오늘 ${x.today}개`],
       ["가려진 글", `${one.hidden}개`, ""],
       ["받은 신고", `${one.reports_got}건`, `셈에 넣은 신고 ${one.reports_counted}건`],
@@ -700,8 +782,17 @@ async function fillMembers(dash, env, url) {
       ["별명 바꾼 날", x.nick_at ? mday(x.nick_at) : "—", x.nick_at ? `다음 변경 가능 ${mday(x.nick_at + 30 * 86400e3)}` : ""],
     ];
     const card = rows.reduce((h, [n, v, s], k) => put(h, [[`__N${k}__`, esc(n)], [`__V${k}__`, v], [`__S${k}__`, esc(s)]]), t.rows);
+    // 구글 이메일 — 이 회원을 연 지금만 읽는다(캐릭터 · 탈퇴한 회원은 로그인 계정이 없거나 지워짐)
+    let mailHtml = "";
+    if (!x.char) {
+      if (!mail.on) mailHtml = mail.why ? esc(mail.why) : "";
+      else {
+        const addr = byMail || await firebaseUser(env, { localId: [x.uid] }).then((f) => (f && f.email) || "", (e) => `!${e.message || e}`);
+        mailHtml = addr.startsWith("!") ? `구글 이메일을 읽지 못했습니다 — ${esc(addr.slice(1))}` : addr ? `구글 이메일 <b style="color:#111;font-weight:700;">${esc(addr)}</b>` : "구글 이메일 기록 없음";
+      }
+    }
     const opts = t.ban.map(([v, s]) => `<option value="${v}">${esc(v ? s : "제재 고르기 —")}</option>`).join("");
-    const ban = x.char ? `<p style="${t.small}">Newfact 캐릭터 — 제재 대상이 아닙니다.</p>`
+    const ban = x.char ? small("Newfact 캐릭터 — 제재 대상이 아닙니다.")
       : `<form method="post" action="/board" style="${t.row}margin:4px 0 12px;"><input type="hidden" name="act" value="ban"><input type="hidden" name="back" value="member">`
         + `<input type="hidden" name="uid" value="${esc(x.uid)}"><select name="level" aria-label="제재" style="${t.sel}">${opts}</select>`
         + `<button type="submit" style="${t.dark}" onclick="var s=this.form.level;if(!s.value)return false;return confirm('이 회원에게 '+s.options[s.selectedIndex].text+' — 할까요?');">적용</button>${t.tip}</form>`;
@@ -712,31 +803,49 @@ async function fillMembers(dash, env, url) {
       const text = p.deleted ? "(지운 글)" : (p.kind === "reply" ? "답글 · " : "") + (p.title ? `${p.title} — ` : "") + (p.text || "");
       return `<div style="padding:10px 0;border-top:1px solid #E2E8F0;"><div style="${t.small}">${boardStamp(p.created)} · <a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(p))} 댓글 보기</a>${mark}</div>`
         + `<div style="font-size:15px;line-height:22px;color:#374151;margin:2px 0 0;">${richText(text, 140)}</div></div>`;
-    }).join("") || `<p style="${t.small}">쓴 글이 없습니다.</p>`;
-    oneHtml = '<div id="member-one"></div>' + t.head.split("__NICK__").join(esc(x.nick || "탈퇴한 회원")) + card + ban + t.fold.split("__POSTS__").join(`<div style="padding:0 2px;">${posts}</div>`);
+    }).join("") || small("쓴 글이 없습니다.");
+    oneHtml = '<div id="member-one"></div>' + t.head.split("__NICK__").join(esc(x.nick || "탈퇴한 회원")) + (mailHtml && t.mail ? put(t.mail, [["__MAIL__", mailHtml]]) : "")
+      + card + ban + t.fold.split("__POSTS__").join(`<div style="padding:0 2px;">${posts}</div>`);
   } else if (q || u) {
-    oneHtml = `<p style="${t.small}margin:16px 0 0;">${esc(q ? `‘${q}’ 회원을 찾지 못했습니다` : "그 회원을 찾지 못했습니다")}${oneErr && !/없습니다/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}.</p>`;
+    const what = q ? `‘${q}’ 회원을 찾지 못했습니다` : "그 회원을 찾지 못했습니다";
+    oneHtml = `<p style="${t.small}margin:16px 0 0;">${esc(what)}${oneErr && !/없습니다$/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}${/[.]$/.test(oneErr) ? "" : "."}</p>`;
   }
-  // 전체 회원 — 새로 가입한 순서 50명씩
-  let allHtml = `<p style="${t.small}">전체 회원 목록을 읽지 못했습니다${allErr ? ` — ${esc(allErr)}` : ""}.</p>`;
-  if (all) {
-    const M = all.members || [];
-    const rows = M.map((x, i) => {
-      const st = memberState(x, now) || (x.warns ? `경고 ${x.warns}회` : "");
-      const val = { LINE: i ? t.mline : "", HREF: esc(view(x.uid)), NICK: esc(x.nick), STATE: st ? pill("warn", st) : "",
-        JOINED: x.joined ? `${yday(x.joined)} 가입` : "가입일 기록 없음", SUB: esc(`글 ${x.posts} · 답글 ${x.replies}${x.last ? ` · 마지막 글 ${yday(x.last)}` : ""}`) };
-      return t.mrow.replace(/__(LINE|HREF|NICK|STATE|JOINED|SUB)__/g, (_, k) => val[k]);
-    }).join("");
-    const go = (p, s) => `<a href="/?mp=${p}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s}</a>`;
-    const nav = (mp > 1 ? go(mp - 1, "이전 50명") : "") + (all.more ? go(mp + 1, "다음 50명") : "");
-    allHtml = (M.length ? t.open + rows + t.close : `<p style="${t.small}">${mp > 1 ? "이 쪽에는 회원이 없습니다." : "아직 가입한 회원이 없습니다."}</p>`)
+
+  // 숫자 셋
+  const D = list.days || [], prev7 = D.slice(-8, -1), avg = prev7.length ? Math.round(prev7.reduce((a, x) => a + (Number(x.n) || 0), 0) / prev7.length) : 0;
+  const w7 = Number(list.writers_7d) || 0, per = list.total ? Math.round(w7 / list.total * 100) : 0;
+  const at = list.total_at ? `${boardStamp(list.total_at)}에 센 값` : "";   // 전체 회원 = 댓글 서버가 하루 한 번(한국 0시 10분) 세어 둔 값
+  const nums = t.nums ? [["전체 회원", `${Number(list.total).toLocaleString("en-US")}명`, at],
+    ["오늘 가입", `${list.joined_today}명`, prev7.length ? `지난 7일 하루 평균 ${avg}명` : ""],
+    ["최근 7일 글 쓴 회원", `${w7.toLocaleString("en-US")}명`, list.total ? `전체 회원 100명 중 ${per}명` : ""],
+  ].reduce((h, [n, v, s2], k) => put(h, [[`__N${k}__`, esc(n)], [`__V${k}__`, esc(v)], [`__S${k}__`, esc(s2)]]), t.nums) : "";
+
+  // 새 가입 — 날짜별 가입 수 + 가입한 날로 보기(그날 회원만 30명씩)
+  const dayLabel = mday(Date.parse(day + "T00:00:00+09:00"));
+  let joinList = small(`그날 가입한 회원을 읽지 못했습니다${joinErr ? ` — ${esc(joinErr)}` : ""}.`);
+  if (joined) {
+    const M = joined.members || [], size = joined.size || 30, from = (mp - 1) * size;
+    const hm = (ms) => { const d = new Date(Number(ms) + 9 * 3600e3); return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+    const go = (p2, s2) => `<a href="/?mday=${day}&mp=${p2}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s2}</a>`;
+    const nav = (mp > 1 ? go(mp - 1, `이전 ${size}명`) : "") + (joined.more ? go(mp + 1, `다음 ${size}명`) : "");
+    joinList = (M.length ? t.open + M.map((x, i) => line(x, i, hm(x.joined), `글 ${x.posts} · 답글 ${x.replies}`)).join("") + t.close
+        + note(`${dayLabel} 에 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${from + 1} ~ ${from + M.length}번째` : ""}. 줄을 누르면 그 회원 정보가 위에 열립니다.`)
+      : small(mp > 1 ? "이 쪽에는 회원이 없습니다." : `${esc(dayLabel)} 에 가입한 회원이 없습니다.`))
       + (nav ? `<div style="${t.row}margin:12px 0 0;">${nav}</div>` : "");
   }
-  const at = list.total_at ? `(${boardStamp(list.total_at)} 기준)` : "";   // 전체 회원 = 댓글 서버가 하루 한 번(한국 0시 10분) 세어 둔 값
-  const stats = `전체 회원 ${list.total}명${at} · 오늘 가입 ${list.joined_today}명 · 오늘 글 쓴 회원 ${list.writers_today}명`;
+  const joinHtml = (D.length === 14 && t.chart ? joinChart(t, D) : "") + title("가입한 날로 보기") + put(t.dayform || "", [["__D__", day]]) + joinList;
+
+  // 활동 — 최근 7일
+  const W = list.top_writers || [], R = list.top_reported || [];
+  const actHtml = title("최근 7일 글을 많이 쓴 회원")
+    + (W.length ? t.open + W.map((x, i) => line(x, i, `글 ${x.posts} · 답글 ${x.replies}`, x.hidden ? `가려진 글 ${x.hidden}개` : "가려진 글 없음")).join("") + t.close : small("최근 7일에 글을 쓴 회원이 없습니다."))
+    + title("최근 7일 신고를 많이 받은 회원")
+    + (R.length ? t.open + R.map((x, i) => line(x, i, `신고 ${x.reports}건`, `셈에 넣은 신고 ${x.counted || 0}건`)).join("") + t.close : small("최근 7일에 신고를 받은 회원이 없습니다."))
+    + note("회원마다 최근 7일 값입니다. 10명까지 보여 줍니다.");
+
   const v = N.length ? pill("warn", `조치가 필요한 회원 ${N.length}명`) : pill("ok", "없음");
-  return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", stats], ["__MN_N__", String(N.length)],
-    ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml], ["<!--MEMBERS_ALL-->", allHtml],
+  return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", nums], ["__MN_N__", String(N.length)],
+    ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml], ["<!--MEMBERS_JOIN-->", joinHtml], ["<!--MEMBERS_ACT-->", actHtml], ["<!--MEMBERS_ALL-->", ""],
     ["__MEM_V__", v], ["__MEM_S__", `전체 ${list.total}명 · 오늘 가입 ${list.joined_today}명`]]);
 }
 
