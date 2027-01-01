@@ -9,7 +9,7 @@
 
 실제 화면 = 운영 현황 Worker(infra/ops-console)가 페이지를 열 때마다 댓글 서버(infra/board D1 users · items · reports)를
 운영 키로 읽어 채운다. 새 수집 · AI · 알림 0.
-회원이 많을 때(2027-01-01): 전체를 넘겨 보는 목록은 없다 — 찾기 · 숫자 · 조치 필요 · 새 가입(날짜별 가입 수 · 가입한 날로 보기) · 활동(최근 7일).
+회원이 많을 때(2027-01-01): 전체를 넘겨 보는 목록은 없다 — 찾기 · 숫자 · 조치 필요 · 새 가입(날짜별 가입 수 · 가입한 기간으로 보기 = 오늘 · 7일 · 30일 · 달) · 활동(최근 7일).
 구글 이메일 = 댓글 서버에 없다. 회원 한 명을 열 때만 Worker 가 Firebase 에서 읽어 그 화면에 보여 주고 저장하지 않는다(개인정보처리방침 시행일부터).
 제재 단계 · 툴팁은 댓글 탭(mock_ops_board.py)과 같은 것을 쓴다 — 서버 동작이 바뀌면 그 파일 하나만 고친다.
 """
@@ -129,11 +129,23 @@ def list_title(t):
     return f'<div style="font-size:16px;line-height:24px;color:#111;font-weight:700;margin:20px 0 8px;padding-left:{dk.ALIGN_PX}px;">{t}</div>'
 
 
-def day_form(day="__D__"):
-    """가입한 날 고르기 — GET /?mday=날짜#tab-회원. 그날 가입한 회원만 읽는다(전체를 넘겨 보지 않음)."""
-    return (f'<div><form method="get" action="/#tab-%ED%9A%8C%EC%9B%90" style="display:flex;align-items:center;margin:0 0 8px;">'
-            f'<input type="date" name="mday" value="{day}" aria-label="가입한 날" style="{FIND_IN}">'
-            f'<button type="submit" style="{MB.BTN_DARK}margin:0;">보기</button></form></div>')
+# 가입한 기간 고르기 — 그래프 버튼 꼴(가이드라인 6절: 흰 바탕, 고른 것 = 1px #111 + 바깥 띠). 발행 시간의 기간 버튼과 같은 값
+PBTN = ("display:inline-block;box-sizing:border-box;padding:3px 10px;border:1px solid #D5DAE0;border-radius:8px;background:#fff;color:#6B7280;"
+        "font-size:13px;line-height:19px;font-weight:700;text-decoration:none;white-space:nowrap;margin:0 6px 0 0;")
+PBTN_ON = "color:#111;border-color:#111;box-shadow:0 0 0 1px rgba(17,17,17,.2);"
+PERIODS = [("today", "오늘"), ("7", "7일"), ("30", "30일")]   # Worker 가 주소 ?mr= 로 읽는다. 그 밖 = 달(YYYY-MM)
+
+
+def period_bar(on="today", months=(), month=""):
+    """기간 버튼 셋 + 달 고르기 — GET /?mr=today|7|30|YYYY-MM#tab-회원. 그 기간에 가입한 회원만 읽는다(전체를 넘겨 보지 않음).
+    Worker 는 이 조각의 자리(__ON_키__ · __MONTHS__ · __MSEL__)를 채운다."""
+    btns = "".join(f'<a href="/?mr={k}#tab-%ED%9A%8C%EC%9B%90" style="{PBTN}{PBTN_ON if on == k else ""}">{esc(n)}</a>' if on != "__TPL__"
+                   else f'<a href="/?mr={k}#tab-%ED%9A%8C%EC%9B%90" style="{PBTN}__ON_{k}__">{esc(n)}</a>' for k, n in PERIODS)
+    opts = "__MONTHS__" if on == "__TPL__" else ('<option value="">달 고르기</option>' + "".join(f'<option value="{v}"{" selected" if v == month else ""}>{esc(n)}</option>' for v, n in months))
+    sel_on = "__MSEL__" if on == "__TPL__" else (PBTN_ON if month else "")
+    return (f'<div><form method="get" action="/#tab-%ED%9A%8C%EC%9B%90" style="display:flex;flex-wrap:wrap;align-items:center;row-gap:8px;margin:0 0 10px;padding-left:{dk.ALIGN_PX}px;">{btns}'
+            f'<select name="mr" aria-label="가입한 달" onchange="if(this.value)this.form.submit();" style="font:inherit;font-size:13px;line-height:19px;font-weight:700;padding:3px 6px;'
+            f'border:1px solid #D5DAE0;border-radius:8px;background:#fff;color:#6B7280;margin:0;{sel_on}">{opts}</select></form></div>')
 
 
 def mail_line(mail="__MAIL__"):
@@ -166,7 +178,7 @@ def members_tpl():
          "head": head("__NICK__ 회원 정보"), "rows": rows, "fold": dk.fold("최근 쓴 글 보기", "__POSTS__"),
          "find": find_form("__Q__"), "mrow": MEM_ROW, "mline": MEM_LINE,
          "nums": nums, "chart": M.chart_top(join_chart_tpl(), top=0), "base": PLOT_BASE, "full": PLOT_FULL,
-         "ltitle": list_title("__T__"), "dayform": day_form(), "note": M.note("__T__", margin="8px 0 0"), "mail": mail_line()}
+         "ltitle": list_title("__T__"), "period": period_bar("__TPL__"), "pon": PBTN_ON, "note": M.note("__T__", margin="8px 0 0"), "mail": mail_line()}
     return "<!--MEMBERS_TPL " + json.dumps(t, ensure_ascii=False) + " MEMBERS_TPL-->"
 
 
@@ -269,11 +281,11 @@ JOIN_DAYS = [("12.19", 7), ("12.20", 5), ("12.21", 9), ("12.22", 11), ("12.23", 
              ("12.26", 10), ("12.27", 31), ("12.28", 12), ("12.29", 9), ("12.30", 8), ("12.31", 14), ("1.01", 12)]
 # (별명, 상태, 오른쪽 글, 보조 줄)
 JOINED = [
-    ("새벽개미", "", "11:42", "글 0 · 답글 0"),
-    ("배당모으기", "", "10:05", "글 2 · 답글 5"),
-    ("미장직장인", "", "08:51", "글 1 · 답글 0"),
-    ("코스피관찰", "", "07:30", "글 0 · 답글 0"),
-    ("첫월급투자", "", "01:14", "글 0 · 답글 2"),
+    ("새벽개미", "", "1.1 11:42", "글 0 · 답글 0"),
+    ("배당모으기", "", "1.1 10:05", "글 2 · 답글 5"),
+    ("미장직장인", "", "12.31 08:51", "글 1 · 답글 0"),
+    ("코스피관찰", "", "12.30 07:30", "글 0 · 답글 0"),
+    ("첫월급투자", "", "12.29 01:14", "글 0 · 답글 2"),
 ]
 WRITERS = [
     ("반도체곰", M.warn("경고 2회"), "글 41 · 답글 88", "가려진 글 2개"),
@@ -319,10 +331,10 @@ def members_tab():
             + "".join(need_card(*n) for n in NEED)
             + head("새 가입", cap=True)
             + chart
-            + list_title("가입한 날로 보기")
-            + day_form("2027-01-01")
+            + list_title("가입한 기간으로 보기")
+            + period_bar("7", [("2027-01", "2027년 1월"), ("2026-12", "2026년 12월"), ("2026-11", "2026년 11월")])
             + rows_card(JOINED)
-            + M.note("1.01 에 가입한 회원 12명. 줄을 누르면 그 회원 정보가 위에 열립니다.", margin="8px 0 0")
+            + M.note("최근 7일에 가입한 회원 84명 가운데 1 ~ 5번째. 줄을 누르면 그 회원 정보가 위에 열립니다.", margin="8px 0 0")
             + head("활동", cap=True)
             + list_title("최근 7일 글을 많이 쓴 회원")
             + rows_card(WRITERS)
