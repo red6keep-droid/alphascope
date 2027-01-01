@@ -159,6 +159,10 @@ def build(state, data, rules, divs="", hold=False):
             for k, v in why.items():
                 whys[wid][k[:7]][k] = v
             files[wid]["why"] = sorted(whys[wid])
+            for t in files[wid]["trades"]:      # 거래 줄에 바로 적는 매수 이유 문장
+                b = why.get(f"{t['day']}|{t['mkt']}|{t['code']}") if t["kind"] == "매수" else None
+                if b and b[0].get("text"):
+                    t["say"] = b[0]["text"]
         if hold:
             unit = {x["day"]: round(S.stats(mine[:i], seed, rec)["ret"], 6) for i, x in enumerate(mine, 1)}
             files[wid] |= {"put": w["in"], "unit": sorted(unit.items())}

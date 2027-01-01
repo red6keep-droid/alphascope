@@ -306,6 +306,10 @@
     pw = W - this.axisW; slot = pw / this.n; X = function (i) { return Math.floor((i - s) * slot + slot / 2) + 0.5; };
     var avg = this.d.avg, avgIn = avg && avg.price >= lo - (hi - lo) * 0.3 && avg.price <= hi + (hi - lo) * 0.3;
     if (avgIn) look(avg.price);
+    var buy = this.d.buy, buyI = -1;   // 매수한 날 표시 {day, price, text} — 그날이 든 봉(주 · 월봉이면 그 주 · 달)
+    if (buy) for (var qb = this.end - 1; qb >= s; qb--) if (this.bars[qb][0] <= buy.day) { buyI = qb; break; }
+    var buyIn = buyI >= 0 && buy.price >= lo - (hi - lo) * 0.3 && buy.price <= hi + (hi - lo) * 0.3;
+    if (buyIn) look(buy.price);
     if (this.log && lo <= 0) this.log = false;
     var useLog = false;   // 작은 화면 = Linear · Log 버튼 없음
     var T = useLog ? Math.log : function (v) { return v; }, iT = useLog ? Math.exp : function (v) { return v; };
@@ -410,7 +414,26 @@
       g.fillStyle = VIO; g.fillText(lab, lx, ly2);   // 보라 글자 + 증감 색
       g.fillStyle = diff > 0 ? UP : diff < 0 ? DN : INK; g.fillText(dtx, lx + w1, ly2);
     }
+    // 매수한 날 — 빨간 세로선(가격 칸 위 ~ 날짜 눈금) · 매수 가격 빨간 가로 점선 · 만나는 자리 점 · 글자(날짜 · 수량 · 가격) · 오른쪽 빨간 가격 칸. 아래 눈금의 날짜 칸은 날짜 축 뒤에 그린다
+    var buyTagY = null;
+    if (buyI >= 0) {
+      var bx = X(buyI), by = buyIn ? Y(buy.price) : null;
+      g.strokeStyle = UP; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, TOPS); g.lineTo(bx, H - XH); g.stroke();
+      if (buyIn) {
+        g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, by); g.lineTo(pw, by); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 4, 0, 6.3); g.fill(); g.fillStyle = UP; g.beginPath(); g.arc(bx, by, 3, 0, 6.3); g.fill();
+        buyTagY = by; if (Math.abs(by - tagY) < 21) buyTagY = tagY + (by <= tagY ? -21 : 21);   // 종가 칸과 겹치면 그 위 · 아래로
+      }
+      if (buy.text) {   // 글자 = 세로선 오른쪽(자리가 없으면 왼쪽), 가로선 위(최고 · 최저 글자와 겹치면 아래)
+        g.font = '600 12px ' + font; g.textAlign = 'left';
+        var bw2 = Math.ceil(g.measureText(buy.text).width), btx = bx + 8 + bw2 + 4 <= pw ? bx + 8 : Math.max(2, bx - 8 - bw2), bty = Math.round((by === null ? TOPS + 12 : by) - 12);
+        var bhit = function (y) { return (self._hl || []).some(function (r) { return btx < r[0] + r[2] && btx + bw2 > r[0] && Math.abs(y - r[1]) < 15; }); };
+        if (bty < TOPS + 10 || bhit(bty)) bty = Math.round((by === null ? TOPS + 12 : by) + 13);
+        g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(btx - 3, bty - 9, bw2 + 6, 18); g.fillStyle = UP; g.fillText(buy.text, btx, bty);
+      }
+    }
     // 오른쪽 가격 칸 = 보이는 맨 오른쪽 봉 종가(삼각형 머리), 색 = 그 봉의 전날 대비
+    if (buyTagY !== null) { g.fillStyle = '#fff'; g.fillRect(pw + 1, Math.round(buyTagY) - 19, W - pw - 1, 38); tag(buyTagY, fmt(buy.price, self.dec), UP); }   // 눈금 숫자와 겹치지 않게 자리를 비우고 그린다
     if (tagB) { var tp = this.bars[this.end - 2]; tag(tagY, fmt(tagB[4], self.dec), !tp || tagB[4] >= tp[4] ? UP : DN); }
     // 거래량 칸 — 범례(`거래량 987,136` + 닫기) · 막대 · 오른쪽 눈금(250k · 1.5m)
     var top2 = TOPS + priceH + gap;
@@ -438,6 +461,12 @@
     if (this.full) { g.fillStyle = '#F1F5F9'; g.fillRect(0, H - XH, W, XH); }   // 작은 화면 = 회색 면 없음
     g.font = AFS + 'px ' + font; g.textAlign = 'center';
     labs.forEach(function (l) { g.font = (l[2] ? '600 ' : '') + AFS + 'px ' + font; g.fillStyle = l[2] ? INK : NOTE; g.fillText(l[1], Math.min(Math.max(l[0], 20), pw - 20), H - XH / 2 + 0.5); });
+    if (buyI >= 0) {   // 매수한 날 — 아래 눈금의 빨간 날짜 칸
+      var bd = buy.day.slice(5).replace('-', '.'); g.font = '600 ' + AFS + 'px ' + font;
+      var bdw = Math.ceil(g.measureText(bd).width) + 10, bdx = Math.round(Math.min(Math.max(X(buyI) - bdw / 2, 0), pw - bdw));
+      g.fillStyle = self.full ? '#F1F5F9' : '#fff'; g.fillRect(bdx - 22, H - XH + 1, bdw + 44, XH - 1);   // 가까운 날짜 눈금 글자를 지운다
+      g.fillStyle = UP; g.fillRect(bdx, H - XH + 1, bdw, XH - 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(bd, bdx + bdw / 2, H - XH / 2 + 0.5);
+    }
     // 누른 날 — 검은 점선 십자선 + 위 · 아래 날짜 칸 + 오른쪽 가격 칸
     var cr = this.cross, sel = cr && cr.i >= s && cr.i < this.end ? cr.i : null;
     if (sel !== null) {
@@ -468,16 +497,17 @@
     }).join('');
     if (land) this.price.innerHTML += ' <span style="font-size:13px;margin-left:10px;">' + this.ohlc.innerHTML + '</span>';
     // 왼쪽 위 = 이동평균 범례(숫자 = 선 색) + 닫기 — 누르면 그날 이동평균 값 표
+    var BUYLEG = buy ? '<span style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;color:' + UP + ';white-space:nowrap;"><span style="width:2px;height:12px;background:' + UP + ';"></span>매수한 날 ' + buy.day.slice(5).replace('-', '.') + '</span>' : '';
     var mas = [5, 20, 60, 120, 200].filter(function (n) { return maShow(n); });
     if (sel !== null && !this.full) { this.legend.style.display = 'none';   // 작은 화면 누르는 동안 = 범례 숨김(위 검은 날짜 칸 자리)
     } else if (mas.length) {
-      this.legend.style.top = '0px'; this.legend.style.display = 'flex'; this.legend.style.maxWidth = '70%';
+      this.legend.style.top = '0px'; this.legend.style.display = 'flex'; this.legend.style.maxWidth = buy ? '100%' : '70%';
       this.legend.innerHTML = '<span style="color:' + INK + ';margin-right:5px;">이동평균</span>' + mas.map(function (n) { return '<span style="color:' + MA_COL[n] + ';margin-right:4px;">' + n + '</span>'; }).join('') +
-        '<button type="button" aria-label="이동평균 끄기" data-x="ma" style="' + CHIP + '">' + X_SVG + '</button>';
+        '<button type="button" aria-label="이동평균 끄기" data-x="ma" style="' + CHIP + '">' + X_SVG + '</button>' + BUYLEG;
       this.legend.querySelector('[data-x]').onclick = function () { self.maOn = false; self.draw(); };
     } else if (!this.maOn) {   // 닫은 자리에 `+ 이동평균`
       this.legend.style.top = '0px'; this.legend.style.display = 'flex';
-      this.legend.innerHTML = '<button type="button" data-x="ma" style="font:inherit;font-size:13px;line-height:19px;padding:0 8px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;color:' + NOTE + ';cursor:pointer;">+ 이동평균</button>';
+      this.legend.innerHTML = '<button type="button" data-x="ma" style="font:inherit;font-size:13px;line-height:19px;padding:0 8px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;color:' + NOTE + ';cursor:pointer;">+ 이동평균</button>' + BUYLEG;
       this.legend.querySelector('[data-x]').onclick = function () { self.maOn = true; self.topBar(); self.draw(); };
     } else { this.legend.style.display = 'none'; }
     this.scaleB.innerHTML = (this.log ? 'Log' : 'Linear') + ' <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" style="vertical-align:0;"><path d="M2 4l3 3 3-3"/></svg>';

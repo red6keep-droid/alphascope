@@ -93,6 +93,8 @@ window.NFFav = function (C) {
     src = src || { w: 'bots', why: (WS[id] || {}).why };
     var ym = x.day.slice(0, 7), lazy = !x.od && x.kind === '매수' && (src.why || []).indexOf(ym) >= 0 ? [src.w, id, ym, [x.day, x.mkt, x.code].join('|'), src.sid || id].join('~') : '', now = x.det ? detHtml(x.det, C.spec[src.sid || id] || []) : null;
     var p = C.who[id], buy = x.kind.indexOf('매수') === 0, od = !!x.od, m = x.mkt;
+    if (src.graph) return '<span data-fav-head hidden><span style="display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;vertical-align:middle;margin-left:-10px;">' + logo(x, 28) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(x.n || x.code) + '</span></span></span>' +
+      '<div data-fav-chart="' + esc([m, x.code, x.px, md(x.day) + ' 매수 ' + n0(x.qty) + '주 × ' + money(m, x.px), x.n || x.code, x.day, 'buy'].join('|')) + '"></div>';   // 그래프로 보기 = 제목 줄 + 그래프만(매수한 날 · 가격 · 수량은 그래프 위에)
     var row = function (k, v) { return '<span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:16px;line-height:24px;"><span style="flex:none;color:#333;">' + k + '</span><span style="min-width:0;color:#111;font-weight:700;text-align:right;word-break:keep-all;">' + v + '</span></span>'; };
     var head = bhead;
     var ws = why(x.why).split(' · ').filter(Boolean), sp = C.spec[src.sid || id] || [], ix = buy ? [0, 1, 2] : [3, 4], px = od ? x.ref : x.px;
@@ -132,7 +134,8 @@ window.NFFav = function (C) {
       var b = f.bars, pxEl = s.closest('.news-pop').querySelector('.rt-pop-title [data-fav-px]'), X = window.NFKit(api.hold), di = -1; b.forEach(function (z, i) { if (z[0] <= a[5]) di = i; });
       if (pxEl && di > 0) { var cl = +a[2] || b[di][4], ch = (cl / b[di - 1][4] - 1) * 100, sg = Math.abs(ch) < 0.05 ? 0 : ch; pxEl.innerHTML = X.ud(sg, Math.abs(ch).toFixed(1) + '%', 16) + X.ud(sg, money(m, cl), 16, true); }   // 등락 = 그날 가격이 앞 거래일 종가보다
       var r = NC.mount('data-favc', a.join('|'), a[4], m === 'us' ? 2 : 0, f.bars, ''); if (!r || !r.__c) return;
-      if (a[2]) r.__c.d.avg = { price: +a[2], label: a[3] }; s.appendChild(r); NC.show(r, 'D');
+      if (a[6] === 'buy') r.__c.d.buy = { day: a[5], price: +a[2], text: a[3] }; else if (a[2]) r.__c.d.avg = { price: +a[2], label: a[3] };
+      s.appendChild(r); NC.show(r, 'D');
     }).catch(function () {});
   }
 
@@ -157,9 +160,9 @@ window.NFFav = function (C) {
     var box = D.getElementById('nf-fav-pops'); if (!box) { box = D.createElement('div'); box.id = 'nf-fav-pops'; box.hidden = true; D.body.appendChild(box); }
     its.forEach(function (t) { if (box.querySelector('[data-news-pop-body="' + t.k + '"]')) return; var d = D.createElement('div'); d.setAttribute('data-news-pop-body', t.k); d.setAttribute('data-news-pop-title', (t.x.n || t.x.code) + ' ' + t.x.kind); d.hidden = true; d.innerHTML = popBody(t.id, t.x, t.src); box.appendChild(d); });
   }
-  function pop(id, x, src) {   // 한 거래의 팝업 글을 만들어 두고 그 창을 여는 링크(`매수 이유 >`)를 준다 — 가상 투자자의 거래 탭 매수 줄
-    var k = [src.w, id, x.day, x.mkt, x.code, x.kind].join('|'); pops([{ id: id, x: x, k: k, src: src }]);
-    return '<a role="button" tabindex="0" data-news-pop="' + esc(k) + '" data-fav-open style="display:inline-flex;align-items:center;gap:2px;min-height:32px;font-size:14px;line-height:20px;color:#6B7280;text-decoration:none;cursor:pointer;white-space:nowrap;">매수 이유' + C.chev + '</a>';
+  function pop(id, x, src) {   // 한 거래의 그래프 창을 만들어 두고 그 창을 여는 링크(`그래프로 보기 >`)를 준다 — 가상 투자자의 거래 탭 매수 줄
+    src.graph = 1; var k = [src.w, id, x.day, x.mkt, x.code, x.kind].join('|'); pops([{ id: id, x: x, k: k, src: src }]);
+    return '<a role="button" tabindex="0" data-news-pop="' + esc(k) + '" data-fav-open style="display:inline-flex;align-items:center;gap:2px;min-height:32px;font-size:14px;line-height:20px;color:#6B7280;text-decoration:none;cursor:pointer;white-space:nowrap;">그래프로 보기' + C.chev + '</a>';
   }
   function kind(x) { return (KIT || (KIT = window.NFKit(C))).rtag(esc(x.kind), true); }   // 라벨 — 매수예정 · 매도예정 · 매수 · 매도
 
