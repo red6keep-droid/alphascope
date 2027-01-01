@@ -80,7 +80,7 @@
         }
         var x = r.x, c = at[x.mkt + x.code] || (at[x.mkt + x.code] = { q: 0, a: 0 }), pa = c.a, buy = x.kind === '매수', gone = !buy && x.kind !== '매도' && x.kind !== '강제 매도';
         if (buy) { c.a = (c.q * c.a + x.qty * x.px) / (c.q + x.qty); c.q += x.qty; } else c.q = Math.max(0, c.q - x.qty);
-        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, w: x.why || '', x: buy ? x : null, n: gone ? GONE : buy && x.say ? x.say : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
+        log.push({ d: x.day, k: buy ? 'buy' : 'sell', m: x.mkt, t: x.code, q: x.qty, p: x.px, pa: pa, rq: c.q, ra: c.a, fe: x.fee || 0, tx: x.tax || 0, w: x.why || '', x: gone ? null : x, n: gone ? GONE : x.say ? x.say : (x.kind === '강제 매도' ? '강제 매도 · ' : '') + why(x.why) });
       });
     var fx = {}; fx[w.equity.length ? w.equity[w.equity.length - 1][0] : w.start] = w.fx;
     return { h: w.pos.map(function (x) { return { m: x.m, t: x.t, q: x.qty, a: x.avg }; }), log: log, cash: null, fx: fx };
@@ -100,7 +100,7 @@
       basis: function (fx) { return X.tip((me ? '' : K.whoSay[HOLD ? 1 : 0] + '\n') + K.basisTip) + '<span style="white-space:nowrap;">종가 기준 · 1달러 ' + n0(fx) + '원 ·</span> <span style="white-space:nowrap;">추세 200일 평균선</span>'; },
       flowAll: w.trades.length ? { days: days, me: w.unit ? w.unit.map(function (e) { return X.r1(e[1] * 100); }) : w.equity.map(function (e) { return X.r1((e[1] / w.seed - 1) * 100); }), mk: null } : null,
       flowNames: { all: '자산', us: '미국 종목', kr: '한국 종목' }, flowAllName: HOLD ? '수익률(%)' : '처음 10억원 대비 수익률(%)', flowAllTip: '전체에는 현금이 들어갑니다.' + (HOLD ? ' 새로 넣은 금액은 수익으로 세지 않습니다.' : ''), flowFrom: HOLD ? '투자를 시작한 날' : '모의투자를 시작한 날', flowNone: w.trades.length ? X.retry('종가를 불러오지 못했습니다') : K.blank.flow.replace('%N%', ''),
-      why: me ? null : function (l) {   // 가상 투자자의 매수 줄 — 매수 이유 팝업(관심 투자자 거래 내역과 같은 창)
+      why: me ? null : function (l) {   // 가상 투자자의 매수 · 매도 줄 — 펼치면 이유 글과 그래프
         return l.x ? FAV.box(l.x, w.trades) : null;
       },
       divTip: K.divTip, alerts: AL_ON(function (x) { return AL.shown(x); }), bell: AL_ON(function (m) { return AL.bell(m); }), bellOn: AL_ON(function (m) { return AL.open(m); }), top: AL_ON(function (m) { return AL.open(m) ? AL.top(m) : ''; }),

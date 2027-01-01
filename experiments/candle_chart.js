@@ -429,11 +429,11 @@
     });
     var buyTagY = null;
     if (buyI >= 0) {
-      var bx = X(buyI), by = buyIn ? Y(buy.price) : null;
-      g.strokeStyle = UP; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, TOPS); g.lineTo(bx, H - XH); g.stroke();
+      var bx = X(buyI), by = buyIn ? Y(buy.price) : null, BC = buy.side === 'sell' ? DN : UP;   // 펼친 줄의 거래 색 — 매수 빨강 · 매도 파랑
+      g.strokeStyle = BC; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, TOPS); g.lineTo(bx, H - XH); g.stroke();
       if (buyIn) {
         g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, by); g.lineTo(pw, by); g.stroke(); g.setLineDash([]);
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 4, 0, 6.3); g.fill(); g.fillStyle = UP; g.beginPath(); g.arc(bx, by, 3, 0, 6.3); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 4, 0, 6.3); g.fill(); g.fillStyle = BC; g.beginPath(); g.arc(bx, by, 3, 0, 6.3); g.fill();
         buyTagY = by; if (Math.abs(by - tagY) < 21) buyTagY = tagY + (by <= tagY ? -21 : 21);   // 종가 칸과 겹치면 그 위 · 아래로
       }
       if (buy.text) {   // 글자 = 세로선 오른쪽(자리가 없으면 왼쪽), 가로선 위(최고 · 최저 글자와 겹치면 아래)
@@ -441,11 +441,11 @@
         var bw2 = Math.ceil(g.measureText(buy.text).width), btx = bx + 8 + bw2 + 4 <= pw ? bx + 8 : Math.max(2, bx - 8 - bw2), bty = Math.round((by === null ? TOPS + 12 : by) - 12);
         var bhit = function (y) { return (self._hl || []).some(function (r) { return btx < r[0] + r[2] && btx + bw2 > r[0] && Math.abs(y - r[1]) < 15; }); };
         if (bty < TOPS + 10 || bhit(bty)) bty = Math.round((by === null ? TOPS + 12 : by) + 13);
-        g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(btx - 3, bty - 9, bw2 + 6, 18); g.fillStyle = UP; g.fillText(buy.text, btx, bty);
+        g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(btx - 3, bty - 9, bw2 + 6, 18); g.fillStyle = BC; g.fillText(buy.text, btx, bty);
       }
     }
     // 오른쪽 가격 칸 = 보이는 맨 오른쪽 봉 종가(삼각형 머리), 색 = 그 봉의 전날 대비
-    if (buyTagY !== null) { g.fillStyle = '#fff'; g.fillRect(pw + 1, Math.round(buyTagY) - 19, W - pw - 1, 38); g.fillStyle = UP; g.font = '700 ' + TFS + 'px ' + font; g.textAlign = 'left'; g.fillText(fmt(buy.price, self.dec), pw + TX, Math.round(buyTagY) + 0.5); g.font = FS + 'px ' + font; }   // 매수 가격 = 눈금 자리에 빨간 굵은 숫자(칸 없이) — 눈금 숫자와 겹치지 않게 자리를 비우고 적는다
+    if (buyTagY !== null) { g.fillStyle = '#fff'; g.fillRect(pw + 1, Math.round(buyTagY) - 19, W - pw - 1, 38); g.fillStyle = buy.side === 'sell' ? DN : UP; g.font = '700 ' + TFS + 'px ' + font; g.textAlign = 'left'; g.fillText(fmt(buy.price, self.dec), pw + TX, Math.round(buyTagY) + 0.5); g.font = FS + 'px ' + font; }   // 매수 가격 = 눈금 자리에 빨간 굵은 숫자(칸 없이) — 눈금 숫자와 겹치지 않게 자리를 비우고 적는다
     if (tagB) { var tp = this.bars[this.end - 2]; tag(tagY, fmt(tagB[4], self.dec), !tp || tagB[4] >= tp[4] ? UP : DN); }
     // 거래량 칸 — 범례(`거래량 987,136` + 닫기) · 막대 · 오른쪽 눈금(250k · 1.5m)
     var top2 = TOPS + priceH + gap;
@@ -514,10 +514,10 @@
     var BUYLEG = '';   // 범례 = 이 종목을 거래한 날 — `매수 12.02 · 12.14`(빨강) `매도 12.21`(파랑). 셋을 넘으면 `매수 5번`
     if (buy) {
       var legOf = function (side, word, col) {
-        var ds = (side === 'buy' ? [buy] : []).concat((self.d.marks || []).filter(function (k) { return (k.side === 'sell') === (side === 'sell'); })).map(function (k) { return k.day; }).sort(); if (!ds.length) return '';
+        var ds = ((buy.side === 'sell') === (side === 'sell') ? [buy] : []).concat((self.d.marks || []).filter(function (k) { return (k.side === 'sell') === (side === 'sell'); })).map(function (k) { return k.day; }).sort(); if (!ds.length) return '';
         return '<span style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;color:' + col + ';white-space:nowrap;"><span style="width:2px;height:12px;background:' + col + ';"></span>' + word + ' ' + (ds.length > 3 ? ds.length + '번' : ds.map(function (d) { return d.slice(5).replace('-', '.'); }).join(' · ')) + '</span>';
       };
-      BUYLEG = legOf('buy', (this.d.marks || []).length ? '매수' : '매수한 날', UP) + legOf('sell', '매도', DN);
+      BUYLEG = legOf('buy', (this.d.marks || []).length ? '매수' : '매수한 날', UP) + legOf('sell', (this.d.marks || []).length ? '매도' : '매도한 날', DN);
       if (legTwo) BUYLEG = '<span style="flex-basis:100%;height:0;"></span><span style="display:inline-flex;margin-left:-10px;">' + BUYLEG + '</span>';
     }
     var mas = [5, 20, 60, 120, 200].filter(function (n) { return maShow(n); });
