@@ -16,7 +16,7 @@ import design_kit as dk  # noqa: E402
 from strategy import UNIT  # noqa: E402  — 거래 이유 줄의 숫자에 붙이는 단위 (이름 끝, 단위). 매수 이유 묶음(bots_why.py)과 같은 표
 
 # 매수 이유 묶음(bots_why.blocks 의 id) → 소제목 앞 아이콘
-WHY_ICON = {"cond": "gauge", "near": "range", "when": "calendar", "size": "scale", "after": "pie", "out": "trend_down", "st": "pulse", "past": "bars", "put": "won"}
+WHY_ICON = {"why": "person", "cond": "gauge", "near": "range", "when": "calendar", "size": "scale", "after": "pie", "out": "trend_down", "st": "pulse", "past": "bars", "put": "won"}
 PLUS = '<path d="M12 5v14M5 12h14"/>'
 
 

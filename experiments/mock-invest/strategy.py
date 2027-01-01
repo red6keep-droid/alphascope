@@ -282,13 +282,13 @@ def best_orders(rule, wallet, board, equity, fx, cal, waiting):
     top, got = found
     memo = " · ".join(f"{'한국' if k == 'kr' else '미국'} 지수 {rule['pick']['best']}거래일 {v:+.1f}%" for k, v in got.items())
     price = board.file(code)["c"]
-    det = {"etf": True, "best": {"n": rule["pick"]["best"], "got": {k: round(v, 4) for k, v in got.items()}}, "st": {"px": price}}
+    det = {"way": rule.get("name"), "etf": True, "best": {"n": rule["pick"]["best"], "got": {k: round(v, 4) for k, v in got.items()}}, "st": {"px": price}}
     if code in wallet["pos"]:
         if top != m:
             return [{"mkt": m, "code": code, "side": "sell", "qty": wallet["pos"][code]["qty"], "why": memo}]
         rate = fx if m == "us" else 1
         more = int((wallet["krw"] + wallet["usd"] * fx) * (1 - (S.FX_COST if m == "us" else 0)) / (1 + S.FEE[m]) // (board.file(code)["c"] * rate))
-        return [{"mkt": m, "code": code, "side": "buy", "qty": more, "why": "넣은 금액으로 추가 매수", "etf": True, "det": {"etf": True, "when": {"k": "top"}, "st": {"px": price}}}] if rule.get("topup") and more > 0 and due({"when": "monthly"}, m, board.day, wallet["start"], cal) else []
+        return [{"mkt": m, "code": code, "side": "buy", "qty": more, "why": "넣은 금액으로 추가 매수", "etf": True, "det": {"way": rule.get("name"), "etf": True, "when": {"k": "top"}, "st": {"px": price}}}] if rule.get("topup") and more > 0 and due({"when": "monthly"}, m, board.day, wallet["start"], cal) else []
     if top != m or wallet["pos"]:       # 다른 나라 펀드가 아직 매도되지 않았으면 다음 정산 날로
         return []
     qty = int(equity * rule["size"]["etf"] / 100 // (board.file(code)["c"] * (fx if m == "us" else 1)))
@@ -528,13 +528,13 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
     seen, order_of = {}, {}
 
     def det(code, when, size=None):
-        """매수 주문에 붙이는 자세한 이유 — 고른 과정(pick 의 seen) + 왜 그날(when) + 수량을 정한 셈(size) + 지수 조건(gate) + 그날 종목 상태(st). 기록의 `주문` 줄에 남는다."""
+        """매수 주문에 붙이는 자세한 이유 — 투자법 이름(way) + 고른 과정(pick 의 seen) + 왜 그날(when) + 수량을 정한 셈(size) + 지수 조건(gate) + 그날 종목 상태(st). 기록의 `주문` 줄에 남는다."""
         if not order_of and codes:
             order_of.update({c: i for i, c in enumerate(sorted((c for c in codes if c in board.rows), key=lambda c: -(board.rows[c].get("c") or 0)), 1)})
         row, g = board.rows.get(code) or {}, rule.get("gate")
         st = {"px": board.file(code)["c"], "chg": row.get("r"), "hi": row.get("h"), "vol": row.get("v"), "sec": row.get("s"),
               "cap_i": order_of.get(code), "cap_n": len(order_of) if code in order_of else None}
-        return {**seen.get(code, {}), "when": when, **({"size": size} if size else {}),
+        return {"way": rule.get("name"), **seen.get(code, {}), "when": when, **({"size": size} if size else {}),
                 **({"gate": [g["name"], g["op"], g["value"], round(board.bench_value(g["name"]), 4)]} if g else {}),
                 "st": {k: v for k, v in st.items() if v is not None}}
 

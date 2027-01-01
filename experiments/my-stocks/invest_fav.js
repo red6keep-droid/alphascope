@@ -85,8 +85,9 @@ window.NFFav = function (C) {
       if (b.id === 'out') rows = [3, 4].filter(function (i) { return sp[i]; }).map(function (i) { return [sp[i], '', C.specHeads[i]]; }).concat(rows);   // 매도 기준 = 투자법의 기준 두 칸 + 가격 · 날짜로 적을 수 있는 것
       return rows.length ? bhead(b.id, esc(b.h)) + rows.map(function (r) { return b.id === 'out' && !r[1] ? '<span style="display:block;padding:5px 0;font-size:16px;line-height:24px;color:#111;word-break:keep-all;"><span style="display:block;' + C.small + '">' + esc(r[2]) + '</span>' + esc(r[0]) + '</span>' : brow(r, soft); }).join('') : '';
     };
-    var open = bs.filter(function (b) { return !b.fold; }).map(one).join(''), more = bs.filter(function (b) { return b.fold; }).map(one).join('');
-    return [open, more ? '<div data-fav-folded hidden>' + more + '</div><button type="button" data-fav-fold aria-expanded="false" style="' + C.foldBtn + 'width:100%;margin:16px 0 0;font-family:inherit;"><span>더 보기</span> ' + C.foldChev + '</button>' : ''];   // 펼친 묶음은 버튼 위에 — 버튼이 늘 맨 아래
+    var say = bs.filter(function (b) { return b.text; }).map(function (b) { return bhead(b.id, esc(b.h)) + '<p style="margin:0;font-size:16px;line-height:26px;color:#111;word-break:keep-all;">' + esc(b.text) + '</p>'; }).join('');   // 매수 이유 문장 = 그래프 위
+    var open = bs.filter(function (b) { return !b.fold && !b.text; }).map(one).join(''), more = bs.filter(function (b) { return b.fold; }).map(one).join('');
+    return [open, more ? '<div data-fav-folded hidden>' + more + '</div><button type="button" data-fav-fold aria-expanded="false" style="' + C.foldBtn + 'width:100%;margin:16px 0 0;font-family:inherit;"><span>더 보기</span> ' + C.foldChev + '</button>' : '', say];   // 펼친 묶음은 버튼 위에 — 버튼이 늘 맨 아래
   }
   function popBody(id, x, src) {
     src = src || { w: 'bots', why: (WS[id] || {}).why };
@@ -103,6 +104,7 @@ window.NFFav = function (C) {
       '<span style="display:flex;align-items:center;gap:8px;' + LN + 'margin-top:0;font-size:15px;line-height:22px;color:#333;">' + face(p, 24) + '<span>' + esc(p.n) + ' · ' + esc(p.m) + '</span></span>' +
       '<span style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;font-size:16px;line-height:24px;color:#111;"><span style="display:inline-flex;align-items:center;gap:8px;">' + kind(x) + '<span style="font-family:var(--num);">' + x.day.replace(/-/g, '.') + '</span></span><span><span style="color:#333;">수량</span> <b>' + n0(x.qty) + '주</b></span></span>' +
       (od ? '' : '<span style="display:block;margin:6px 0 0;">' + row('금액', money(m, x.px * x.qty)) + (buy || !gain ? '' : row('손익', gain)) + '</span>') +
+      '<div data-fav-say>' + (now ? now[2] : '') + '</div>' +
       '<div data-fav-chart="' + esc([m, x.code, od ? '' : x.px, (buy ? '매수 ' : '매도 ') + md(x.day), x.n || x.code, x.day].join('|')) + '" style="' + LN + '"></div>' +
       '<div data-fav-det="' + esc(lazy) + '">' + (now ? now[0] :   // 자세한 이유가 있으면 이 칸을 묶음으로 바꾼다(없거나 못 받으면 앞의 꼴 그대로)
       (ws.length ? head('seen', od ? '주문한 날 규칙이 본 값' : buy ? '매수한 날 규칙이 본 값' : '매도한 날 규칙이 본 값') + '<ul style="margin:0;padding:0;list-style:none;">' + ws.map(function (t) { return C.dot.replace('%T%', function () { return esc(t); }); }).join('') + '</ul>' : '') +
@@ -116,7 +118,7 @@ window.NFFav = function (C) {
     s.setAttribute('data-fav-det', ''); var f = 'why/' + a[0] + '/' + a[1] + '/' + a[2] + '.json';
     (WHY[f] || (WHY[f] = file(f))).then(function (j) {
       var bs = j[a[3]], h = bs && detHtml(bs, C.spec[a[4]] || []), m = s.parentNode.querySelector('[data-fav-more]'); if (!h || !s.isConnected) return;
-      s.innerHTML = h[0]; if (m) m.innerHTML = h[1];
+      s.innerHTML = h[0]; if (m) m.innerHTML = h[1]; m = s.parentNode.querySelector('[data-fav-say]'); if (m) m.innerHTML = h[2];
     }).catch(function () { WHY[f] = null; });
   }
   function chart() {

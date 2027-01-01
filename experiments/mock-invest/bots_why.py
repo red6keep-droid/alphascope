@@ -3,11 +3,13 @@
     blocks(det, m, names, order, fill=None, more=None)  →  [{"id", "h" 소제목, "rows": [[이름, 값, 작은 글, 강조 1]], "fold": 1 접어 두는 묶음}]
     by_trade(rec, daily, rule, names, cal)               →  {"체결한 날|시장|코드": 묶음들} — 한 지갑의 기록(records 줄)에서 체결된 매수마다
 
-묶음 = cond 조건과 그날 값 · near 함께 견준 종목 · when 매수한 날 · size 수량을 정한 셈 (여기까지 펼쳐 둠)
-       after 매수 뒤 계좌 · out 매도 · 손절 기준 · st 그날 종목 상태 · past 그날까지 매도한 거래 · put 가장 최근에 넣은 금액 (접어 둠)
-모두 규칙이 그날 본 값과 기록에서 센 값이다. 글 · 단위는 여기 한 곳에서 붙인다(화면 코드는 줄만 그린다). 새 수집 · AI 호출이 없다.
+묶음 = why 매수 이유(한두 문장 — 줄 대신 text) · cond 조건과 그날 값 · near 함께 견준 종목 (여기까지 펼쳐 둠)
+       when 매수한 날 · size 수량을 정한 셈 · after 매수 뒤 계좌 · out 매도 · 손절 기준 · st 그날 종목 상태 · past 그날까지 매도한 거래 · put 가장 최근에 넣은 금액 (접어 둠)
+매수 이유 문장 = 그 투자법이 실제로 본 것만(WHY — 투자법 이름마다 한 틀, {값 이름} 자리에 그날 값). 투자법이 보지 않은 것(소식 · 수급 · 앞날 판단)은 이유로 쓰지 않는다.
+종목을 가려 고르지 않는 투자법은 그렇다고 적는다. 모두 규칙이 그날 본 값과 기록에서 센 값이다. 글 · 단위는 여기 한 곳에서 붙인다(화면 코드는 줄만 그린다). 새 수집 · AI 호출이 없다.
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +22,40 @@ EVERY = {"daily": "날마다", "monthly": "달마다 첫 거래일", "quarterly"
 WEEKDAY = "월화수목금"
 INDEX = {"kr": "코스피", "us": "S&P 500"}
 SELLS = ("매도", "강제 매도")
+# 투자법 이름 → 매수 이유 문장. (펀드일 때, 종목일 때) 둘이면 짝으로. {값 이름} = 그날 값 · {i} 고른 순서 · {sec} {secv} 고른 업종과 그 값 · {gate} 지수 값 · {kr} {us} 두 나라 지수 수익률 · {calm} {level} 지수 움직임과 매수 비율
+PLAIN = "종목을 가려서 고르지 않는 투자법입니다. "
+WHY = {
+    "정액 분할 매수": PLAIN + "정한 날마다 시가총액이 큰 종목에 같은 금액을 넣습니다. 시가총액 순서로 {i}번째였습니다.",
+    "상대 모멘텀 투자": "최근 60거래일 동안 지수보다 많이 상승한 종목이어서 매수했습니다. 60거래일 지수 대비 {rel:60}였습니다.",
+    "실적 발표 후 추세 투자": "새 분기 실적이 나왔고 영업이익이 한 해 전보다 늘어서 매수했습니다. 분기 영업이익 증감 {op_yoy}, 실적이 나온 지 {newq}였습니다.",
+    "수익성 투자": "자산에 견줘 매출총이익이 큰 회사여서 매수했습니다. 매출총이익 ÷ 자산은 {gpa}였습니다.",
+    "역발상 투자": "많이 하락해 매도가 몰린 종목이어서 매수했습니다. 1년 최고가 대비 {off_hi}, RSI {rsi:14}였습니다.",
+    "캔슬림": "이익이 크게 늘었고 1년 최고가 근처에서 거래량이 붙으며 상승해서 매수했습니다. 분기 순이익 증감 {ni_yoy}, 1년 최고가 대비 {off_hi}, 거래량은 평소의 {vol}였습니다.",
+    "업종 순환 투자": "최근 20거래일 동안 자금이 많이 들어온 업종의 큰 종목이어서 매수했습니다. 미국 {sec} 업종에 {secv}가 들어왔습니다.",
+    "추세 추종 투자": "지수가 200일 평균 위에 있어서 지수 상장지수펀드를 매수했습니다. 지수는 200일 평균보다 {gate} 위였습니다.",
+    "자사주 매입 투자": "회사가 자기 주식을 많이 매입해서 매수했습니다. 지난 1년 매입 금액이 시가총액의 {buy}였습니다.",
+    "핵심 · 위성 전략": ("자산의 중심에 지수 상장지수펀드를 두는 투자법입니다. 종목을 가려서 고르지 않습니다.", "지수 상장지수펀드 옆에 시가총액이 큰 종목을 조금씩 담는 투자법입니다. 시가총액 순서로 {i}번째였습니다."),
+    "우량주 장기 투자": "최근 네 분기 모두 흑자이고 영업이익률이 높은 회사여서 매수했습니다. 영업이익률은 {opm}였습니다.",
+    "이익 전망 상향 투자": "증권사들이 이익 전망을 올린 종목이어서 매수했습니다. 이익 전망 평균이 한 달 전보다 {eps} 올라갔습니다.",
+    "마법공식": "이익을 잘 내는데 가격은 낮은 회사여서 매수했습니다. 자본수익률 {roc}, 이익수익률 {ey}였습니다.",
+    "저변동성 투자": "하루 움직임이 작은 종목이어서 매수했습니다. 평소 하루 움직임은 {move}였습니다.",
+    "자산 배분과 정기 재조정": PLAIN + "정한 비율에 맞춰 시가총액이 큰 종목을 담습니다. 시가총액 순서로 {i}번째였습니다.",
+    "능력 범위 투자": "잘 아는 업종 안에서만 매수하는 투자법입니다. {sector} 업종에서 시가총액 순서로 {i}번째였습니다.",
+    "배당 성장 투자": "배당을 해마다 늘려 온 회사 가운데 배당수익률이 높아서 매수했습니다. 배당수익률 {dy}, 배당이 늘어난 햇수 {dup}였습니다.",
+    "재무 건전성 점수 투자": "재무제표 여덟 항목을 본 점수가 높은 회사여서 매수했습니다. 점수는 {score}였습니다.",
+    "합리적 가격의 성장주 투자": "이익이 늘고 있는데 그 성장에 견줘 가격이 낮아서 매수했습니다. 순이익 성장률 {grow}, 주가수익비율 ÷ 성장률은 {peg}였습니다.",
+    "가치 분할 매수": PLAIN + "종목마다 목표 금액을 달마다 늘리고 모자란 만큼 매수합니다. 시가총액 순서로 {i}번째였습니다.",
+    "변동성 조절 투자": "종목은 시가총액이 큰 순서로 담고, 시장이 흔들리는 정도로 매수 금액을 정하는 투자법입니다. 지수 움직임이 1년 평균의 {calm}배여서 자산의 {level}%를 매수했습니다.",
+    "배당주 투자": "배당수익률이 높은 회사여서 매수했습니다. 배당수익률은 {dy}였습니다.",
+    "반반 전략": "한국과 미국의 지수 상장지수펀드를 절반씩 담는 투자법입니다. 종목을 가려서 고르지 않습니다.",
+    "52주 신고가 투자": "1년 최고가 근처까지 상승했고 거래량은 몰리지 않은 종목이어서 매수했습니다. 1년 최고가 대비 {off_hi}, 거래량은 평소의 {vol}였습니다.",
+    "가치 투자": "이익과 자산에 견줘 가격이 낮은 종목이어서 매수했습니다. 주가수익비율 {per}, 주가순자산비율 {pbr}였습니다.",
+    "이동평균 교차 매매": "20일 평균이 60일 평균 위로 올라선 지 얼마 되지 않은 종목이어서 매수했습니다. 올라선 지 {cross:20,60}였습니다.",
+    "성장주 투자": "매출이 빠르게 늘고 있는 흑자 회사여서 매수했습니다. 분기 매출 증감은 {rev_yoy}였습니다.",
+    "추세 점검표 투자": "상승 추세를 확인하는 다섯 조건을 모두 통과해서 매수했습니다. 200일 평균 대비 {above:200}, 60거래일 지수 대비 {rel:60}였습니다.",
+    "듀얼 모멘텀 투자": "두 나라 지수 가운데 최근 수익률이 높은 쪽의 상장지수펀드를 매수했습니다. 한국 지수 {kr}, 미국 지수 {us}였습니다.",
+    "지수 투자": "종목을 고르지 않고 지수 상장지수펀드를 담는 투자법입니다.",
+}
 
 
 def num(v, digits=1):
@@ -58,7 +94,7 @@ def cap_text(m, v):  # 공용과 다른 일: 미국 종목은 달러로 적는�
 
 def value(m, name, v):
     """값 이름과 숫자 → `16.4%` · `1.5배` · `1,403조원`."""
-    return cap_text(m, v) if name == "cap" else num(v) + unit(name)
+    return cap_text(m, v) if name == "cap" else num(v, 2 if name == "peg" else 1) + unit(name)      # 주가수익비율 ÷ 성장률은 1 아래 값이 많다
 
 
 def day_text(d):
@@ -188,14 +224,50 @@ def _st(d, m):
     return rows
 
 
+def _closed(ch):
+    """받침으로 끝나는 글자인가 — 한글 · 숫자(0 1 3 6 7 8). `였습니다` · `이었습니다` 를 고를 때."""
+    return (ord(ch) - 0xAC00) % 28 != 0 if "가" <= ch <= "힣" else ch in "013678"
+
+
+def say(d, m):
+    """매수 이유 문장 — 투자법의 틀에 그날 값을 넣는다. 추가 매수는 그 까닭을 적는다. 틀이 없거나 넣을 값이 없으면 빈 글(문장을 지어내지 않는다)."""
+    w = d.get("when") or {}
+    if w.get("k") == "add":
+        return f"평균 매수 가격보다 {num(w['chg'])}% 하락해서, 정한 대로 추가 매수했습니다."
+    if w.get("k") == "top":
+        return "달마다 넣는 금액으로, 이미 가진 종목을 추가 매수했습니다."
+    t = WHY.get(d.get("way"))
+    if isinstance(t, tuple):
+        t = t[0 if d.get("etf") else 1]
+    if not t:
+        return ""
+    got = {c[0]: c[3] for c in d.get("cond") or []} | {r[0]: r[2] for r in d.get("rank") or []}
+    if d.get("sort"):
+        got[d["sort"][0]] = d["sort"][1]
+    sec, best, size = d.get("sec") or {}, (d.get("best") or {}).get("got") or {}, d.get("size") or {}
+    flat = {"i": d.get("i"), "sec": sec.get("pick"), "sector": (d.get("st") or {}).get("sec"),
+            "secv": next((f"{num(v)}%" if sec["by"] == "day_pct" else f"{num(v / 1e8)}억 달러" for n, v in sec.get("all") or [] if n == sec["pick"]), None),
+            "gate": num(d["gate"][3]) + "%" if d.get("gate") else None, "kr": f"{num(best['kr'])}%" if "kr" in best else None, "us": f"{num(best['us'])}%" if "us" in best else None,
+            "calm": num(size["calm"], 2) if "calm" in size else None, "level": num(size["level"] * 100) if "level" in size else None}
+    out, missing = t, False
+    for key in re.findall(r"\{([^}]+)\}", t):
+        v = flat[key] if key in flat else value(m, key, got[key]) if key in got else None
+        missing |= v is None
+        out = out.replace("{" + key + "}", str(v))
+    if missing:     # 그 투자법의 규칙을 바꿔 쓰는 지갑(개인자산) — 종목 대신 펀드를 담으면 펀드 문장, 아니면 비운다
+        return "지수 상장지수펀드를 담는 투자법입니다. 종목을 가려서 고르지 않습니다." if d.get("etf") else ""
+    return re.sub(r"(.)였습니다", lambda x: x.group(1) + ("이었습니다" if _closed(x.group(1)) else "였습니다"), out)
+
+
 def blocks(det, m, names, order, fill=None, more=None):
     """det → 화면 묶음. order = 주문 줄(day · code · qty) · fill = 체결 줄(없으면 예정 주문) · more = by_trade 가 기록에서 센 묶음 {id: 줄들}."""
     more = more or {}
     out = [("cond", "조건과 그날 값", _cond(det, m), 0), ("near", "함께 견준 종목", _near(det, m, order["code"], names), 0),
-           ("when", "매수한 날" if fill else "주문한 날", _when(det, m, order, fill), 0), ("size", "수량을 정한 셈", _size(det, m, order, fill), 0),
+           ("when", "매수한 날" if fill else "주문한 날", _when(det, m, order, fill), 1), ("size", "수량을 정한 셈", _size(det, m, order, fill), 1),
            ("after", "매수 뒤 계좌", more.get("after") or [], 1), ("out", "매도 · 손절 기준", more.get("out") or [], 1), ("st", "그날 종목 상태", _st(det, m), 1),
            ("past", "그날까지 매도한 거래", more.get("past") or [], 1), ("put", "가장 최근에 넣은 금액", more.get("put") or [], 1)]
-    return [{"id": i, "h": h, "rows": [[x for x in (r + ["", "", 0])[:4]] if any(r[2:]) else r[:2] for r in rows], **({"fold": 1} if fold else {})}
+    text = say(det, m)
+    return ([{"id": "why", "h": "매수 이유", "text": text}] if text else []) + [{"id": i, "h": h, "rows": [[x for x in (r + ["", "", 0])[:4]] if any(r[2:]) else r[:2] for r in rows], **({"fold": 1} if fold else {})}
             for i, h, rows, fold in out if rows or i == "out"]
 
 
