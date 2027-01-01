@@ -634,7 +634,8 @@ async function fillBoard(dash, env) {
 // ---------------------------------------------------------------- 회원 (찾기 · 조치가 필요한 회원 · 회원 한 명 — 2026-11-30)
 // 화면 = build_ops.py 가 넣은 `회원` 탭 틀의 __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_NEED--> · <!--MEMBERS_ONE--> · <!--MEMBERS_ALL--> · 요약 줄 __MEM_V__ · __MEM_S__ 를
 //   페이지를 보낼 때마다 댓글 서버(/v1/admin/users · user · members)에서 읽어 채운다. 카드 모양 = <!--MEMBERS_TPL {json} MEMBERS_TPL-->
-//   (원본 = experiments/ops-dashboard/mock_ops_members.py). 찾기 = GET /?member=별명#tab-회원 · 회원 보기 = /?u=uid#tab-회원 · 전체 회원 쪽 = /?mp=2#tab-회원.
+//   (원본 = experiments/ops-dashboard/mock_ops_members.py). 찾기 = GET /?member=별명#tab-회원 · 회원 보기 = /?u=uid#tab-회원 · 가입한 기간 · 쪽 = /?mr=7&mp=2#tab-회원.
+//   회원 한 명을 열면 그 화면에는 찾기 · `회원 목록으로` · 그 회원만 — 틀의 <!--MEM_LIST--> ~ <!--/MEM_LIST--> 를 뺀다.
 //   제재 = 댓글 탭과 같은 POST /board(act=ban) — back=member 면 그 회원 화면으로 돌아온다.
 const MEMBER_TAB = "#tab-%ED%9A%8C%EC%9B%90";   // #tab-회원
 const mday = (ms) => { const d = new Date(Number(ms) + 9 * 3600e3); return `${d.getUTCMonth() + 1}.${d.getUTCDate()}`; };
@@ -760,6 +761,7 @@ async function fillMembers(dash, env, url) {
       boardCall(env, "GET", `/v1/admin/members?from=${from}&to=${to}&page=${mp}`).catch((e) => { joinErr = String(e.message || e); return null; }),
     ]);
   } catch (e) { return fail(e); }
+  const solo = !!(one && one.user);   // 회원 한 명 화면 — 찾기 · 목록으로 · 그 회원만 보낸다(안내 · 숫자 · 캡슐 셋은 뺀다)
 
   const mrq = mr === "today" ? "" : mr === "custom" ? `&mr=custom&mf=${from}&mt=${to}` : `&mr=${mr}`;
   const keep = `${mrq}${mp > 1 ? `&mp=${mp}` : ""}`;
@@ -784,7 +786,7 @@ async function fillMembers(dash, env, url) {
       + `<div style="${t.small}margin:6px 0 0;">${esc(why.join(" · "))}</div>` + t.close;
   }).join("") : small("조치가 필요한 회원이 없습니다.");
 
-  let oneHtml = "";
+  let oneHtml = "", missHtml = "";   // missHtml = 찾지 못함 — 찾기 칸 바로 아래에 적는다
   if (one && one.user) {
     const x = one.user, st = memberState(x, now);
     const joinedAt = x.joined ? mday(x.joined) : "—", days = x.joined ? Math.max(0, Math.floor((now - x.joined) / 86400e3) + 1) : 0;
@@ -810,7 +812,7 @@ async function fillMembers(dash, env, url) {
     const opts = t.ban.map(([v, s]) => `<option value="${v}">${esc(v ? s : "제재 고르기 —")}</option>`).join("");
     const ban = x.char ? small("Newfact 캐릭터 — 제재 대상이 아닙니다.")
       : `<form method="post" action="/board" style="${t.row}margin:4px 0 12px;"><input type="hidden" name="act" value="ban"><input type="hidden" name="back" value="member">`
-        + `<input type="hidden" name="uid" value="${esc(x.uid)}"><select name="level" aria-label="제재" style="${t.sel}">${opts}</select>`
+        + `<input type="hidden" name="uid" value="${esc(x.uid)}"><input type="hidden" name="keep" value="${esc(keep)}"><select name="level" aria-label="제재" style="${t.sel}">${opts}</select>`
         + `<button type="submit" style="${t.dark}" onclick="var s=this.form.level;if(!s.value)return false;return confirm('이 회원에게 '+s.options[s.selectedIndex].text+' — 할까요?');">적용</button>${t.tip}</form>`;
     const posts = (one.items || []).map((p) => {
       const thread = p.kind === "reply" && p.parent ? p.parent : p.id;
@@ -820,11 +822,11 @@ async function fillMembers(dash, env, url) {
       return `<div style="padding:10px 0;border-top:1px solid #E2E8F0;"><div style="${t.small}">${boardStamp(p.created)} · <a href="${esc(link)}" target="_blank" rel="noopener" style="color:#6B7280;">${esc(boardPlace(p))} 댓글 보기</a>${mark}</div>`
         + `<div style="font-size:15px;line-height:22px;color:#374151;margin:2px 0 0;">${richText(text, 140)}</div></div>`;
     }).join("") || small("쓴 글이 없습니다.");
-    oneHtml = '<div id="member-one"></div>' + t.head.split("__NICK__").join(esc(x.nick || "탈퇴한 회원")) + (mailHtml && t.mail ? put(t.mail, [["__MAIL__", mailHtml]]) : "")
+    oneHtml = (t.back ? put(t.back, [["__BACK__", esc(`/?sub=${encodeURIComponent("회원")}${keep}${MEMBER_TAB}`)]]) : "") + '<div id="member-one"></div>' + t.head.split("__NICK__").join(esc(x.nick || "탈퇴한 회원")) + (mailHtml && t.mail ? put(t.mail, [["__MAIL__", mailHtml]]) : "")
       + card + ban + t.fold.split("__POSTS__").join(`<div style="padding:0 2px;">${posts}</div>`);
   } else if (q || u) {
     const what = q ? `‘${q}’ 회원을 찾지 못했습니다` : "그 회원을 찾지 못했습니다";
-    oneHtml = `<p style="${t.small}margin:16px 0 0;">${esc(what)}${oneErr && !/없습니다$/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}${/[.]$/.test(oneErr) ? "" : "."}</p>`;
+    missHtml = `<p style="${t.small}margin:8px 0 12px;">${esc(what)}${oneErr && !/없습니다$/.test(oneErr) ? ` — ${esc(oneErr)}` : ""}${/[.]$/.test(oneErr) ? "" : "."}</p>`;
   }
 
   // 숫자 셋
@@ -844,7 +846,7 @@ async function fillMembers(dash, env, url) {
     const go = (p2, s2) => `<a href="/?mp=${p2}${mrq}${MEMBER_TAB}" style="${t.aux || t.line}text-decoration:none;">${s2}</a>`;
     const nav = (mp > 1 ? go(mp - 1, `이전 ${size}명`) : "") + (joined.more ? go(mp + 1, `다음 ${size}명`) : "");
     joinList = (M.length ? t.open + M.map((x, i) => line(x, i, stamp(x.joined), `글 ${x.posts} · 답글 ${x.replies}`)).join("") + t.close
-        + note(`${span} 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${start + 1} ~ ${start + M.length}번째` : ""}. 줄을 누르면 그 회원 정보가 위에 열립니다.${cut}`)
+        + note(`${span} 가입한 회원 ${joined.total}명${joined.total > M.length ? ` 가운데 ${start + 1} ~ ${start + M.length}번째` : ""}. 줄을 누르면 그 회원 정보를 엽니다.${cut}`)
       : small(mp > 1 ? "이 쪽에는 회원이 없습니다." : `${esc(span)} 가입한 회원이 없습니다.`))
       + (nav ? `<div style="${t.row}margin:12px 0 0;">${nav}</div>` : "");
   }
@@ -861,7 +863,8 @@ async function fillMembers(dash, env, url) {
     + note("회원마다 최근 7일 값입니다. 10명까지 보여 줍니다.");
 
   const v = N.length ? pill("warn", `조치가 필요한 회원 ${N.length}명`) : pill("ok", "없음");
-  return put(dash.replace(m[0], () => ""), [["__MEM_FIND__", find], ["__MEM_STATS__", nums], ["__MN_N__", String(N.length)],
+  const page = solo ? dash.replace(/<!--MEM_LIST-->[\s\S]*?<!--\/MEM_LIST-->/g, "") : dash;
+  return put(page.replace(m[0], () => ""), [["__MEM_FIND__", find + missHtml], ["__MEM_STATS__", solo ? "" : nums], ["__MN_N__", String(N.length)],
     ["<!--MEMBERS_NEED-->", needHtml], ["<!--MEMBERS_ONE-->", oneHtml], ["<!--MEMBERS_JOIN-->", joinHtml], ["<!--MEMBERS_ACT-->", actHtml], ["<!--MEMBERS_ALL-->", ""],
     ["__MEM_V__", v], ["__MEM_S__", `전체 ${list.total}명 · 오늘 가입 ${list.joined_today}명`]]);
 }
@@ -888,7 +891,9 @@ async function boardPost(req, url, env) {
       const lv = { warn: ["warn"], d7: ["days", 7], d30: ["days", 30], perm: ["perm"], off: ["off"] }[String(f.get("level") || "")];
       if (!uid || uid.length > 128 || !lv) return fail("제재 단계 · 회원이 틀렸습니다.");
       await boardCall(env, "POST", "/v1/admin/ban", { uid, level: lv[0], days: lv[1] });
-      if (String(f.get("back") || "") === "member") return redirect(`/?u=${encodeURIComponent(uid)}${MEMBER_TAB}`);   // 회원 탭에서 건 제재 = 그 회원 화면으로
+      const keep = String(f.get("keep") || "");   // 보던 기간 · 쪽(회원 목록으로 돌아갈 자리) — 우리가 만든 꼴일 때만 잇는다
+      const kq = /^(&mr=(7|30|custom&mf=\d{4}-\d{2}-\d{2}&mt=\d{4}-\d{2}-\d{2}))?(&mp=\d{1,4})?$/.test(keep) ? keep : "";
+      if (String(f.get("back") || "") === "member") return redirect(`/?u=${encodeURIComponent(uid)}${kq}${MEMBER_TAB}`);   // 회원 탭에서 건 제재 = 그 회원 화면으로
     } else return fail("모르는 버튼입니다.");
   } catch (e) {
     return fail(String(e.message || e));

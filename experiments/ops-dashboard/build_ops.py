@@ -1051,7 +1051,7 @@ def today_tab(now, todo, area):
 def regroup(now, today, parts):
     """옛 탭 조각(parts = {옛 탭 이름: h2 로 시작하는 HTML}) → 새 1단 탭 다섯.
     탭 세 층(가이드라인 12절): 1단 빨간 막대 탭 → 2단 테두리 탭(data-sub) → 3단 캡슐(data-sub3).
-    발행 = 오늘 · 미국 · 한국 · 누적 · 전망 / 시스템 = 화면 · 수집 · AI · 한도 · 기록 / 회원 = 신고 · 가린 글 · 회원 / 관리 = 메모."""
+    발행 = 오늘 · 미국 · 한국 · 누적 · 전망 / 시스템 = 화면 · 수집 · AI · 한도 · 기록 / 회원 = 회원 · 신고 · 가린 글 / 관리 = 메모."""
     ot_head, ot_subs = _split_subs(parts["발행 시간"])   # 머리 = `기준 시각에 나갔나?` + 시장별 오늘 상태, 조각 = 미국 · 한국 · 누적
     runs_btn = (f'<div style="margin:12px 0 0;"><a href="/runs" data-row-link="1" style="display:flex;justify-content:space-between;align-items:center;gap:8px;box-sizing:border-box;height:38px;padding:8px 12px;'
                 f'border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#111;font-size:14px;line-height:20px;font-weight:700;text-decoration:none;">'
@@ -1064,9 +1064,9 @@ def regroup(now, today, parts):
               + "".join(dk.sub_label(n) + _flat(parts[k]) for n, k in (("화면", "화면"), ("수집", "수집"), ("AI", "AI"), ("한도", "리스크"), ("기록", "기록"))))
     b_head, b_subs = _split_subs(parts["댓글"])   # 조각 = 가려진 글 · 확인할 신고 (+ 맨 끝 카드 조각 자리)
     people = (dk.h2("회원", tab="회원", line=False)
+              + dk.sub_label("회원") + _cut_h2(parts["회원"]).replace(' data-sub="1"', "")
               + dk.sub_label("신고") + b_head + (b_subs[1] if len(b_subs) > 1 else "")
-              + dk.sub_label("가린 글") + (b_subs[0] if b_subs else "")
-              + dk.sub_label("회원") + _cut_h2(parts["회원"]).replace(' data-sub="1"', ""))
+              + dk.sub_label("가린 글") + (b_subs[0] if b_subs else ""))
     manage = dk.h2("관리", tab="관리", line=False) + _cut_h2(parts["메모"])
     return today + publish + system + people + manage
 
@@ -1087,7 +1087,14 @@ OPS_CSS = (".rt-sub{display:flex;gap:0!important;margin:0 0 12px;border-bottom:0
            ".ops-off{display:none!important}")
 
 OPS_JS = """(function(){
-  function pick(cls,name){var b=[].slice.call(document.querySelectorAll(cls)).filter(function(x){return (cls==='.rt-tab'||x.offsetParent!==null)&&x.textContent.replace(/\\(.*\\)$/,'').trim()===name;})[0];if(b)b.click();return !!b;}
+  function nm(x){return x.textContent.replace(/\\(.*\\)$/,'').replace(/\\s*\\d+명$/,'').trim();}
+  function pick(cls,name){var b=[].slice.call(document.querySelectorAll(cls)).filter(function(x){return (cls==='.rt-tab'||x.offsetParent!==null)&&nm(x)===name;})[0];if(b)b.click();return !!b;}
+  function on(cls){var b=[].slice.call(document.querySelectorAll(cls)).filter(function(x){return x.offsetParent!==null&&x.getAttribute('aria-selected')==='true';})[0];return b?nm(b):'';}
+  function mem(){try{return JSON.parse(sessionStorage.getItem('ops-nav')||'{}')||{};}catch(e){return {};}}
+  function keepNav(){var t=on('.rt-tab');if(!t)return;var m=mem(),o=m[t]||{caps:{}},s=on('.rt-subtab'),c=on('.ops-sw .seg');if(s)o.sub=s;if(c)o.caps[s||'']=c;m[t]=o;try{sessionStorage.setItem('ops-nav',JSON.stringify(m));}catch(e){}}
+  function back(){var q=new URLSearchParams(location.search),one=q.has('member')||q.has('u'),lst=q.has('mr')||q.has('mp'),o=mem()[on('.rt-tab')]||{caps:{}};
+    var s=q.get('sub')||((one||lst)?'회원':'')||o.sub||'';if(s)pick('.rt-subtab',s);sync();
+    var c=(!one&&lst)?'새 가입':((o.caps||{})[s||on('.rt-subtab')]||'');if(c)pick('.ops-sw .seg',c);sync();keepNav();}
   function go(tab,sub){if(tab)pick('.rt-tab',tab);if(sub)setTimeout(function(){pick('.rt-subtab',sub);sync();},0);window.scrollTo(0,0);}
   var rows=[];
   function ends(){[].forEach.call(document.querySelectorAll('[data-end-right]'),function(x){if(x.offsetParent!==null&&!x.getAttribute('data-end-done')){x.scrollLeft=x.scrollWidth;x.setAttribute('data-end-done','1');}});}
@@ -1126,11 +1133,11 @@ OPS_JS = """(function(){
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('[data-go]');
     if(a){e.preventDefault();var p=a.getAttribute('data-go').split('|');go(p[0],p[1]);return;}
-    if(e.target.closest&&e.target.closest('.rt-tab,.rt-subtab'))setTimeout(sync,0);
+    if(e.target.closest&&e.target.closest('.rt-tab,.rt-subtab,.ops-sw .seg'))setTimeout(function(){sync();keepNav();},0);
   });
   document.addEventListener('change',function(){setTimeout(ends,0);});
-  window.addEventListener('load',function(){build();var q=new URLSearchParams(location.search),s=q.get('sub')||((q.has('member')||q.has('u')||q.has('mp')||q.has('mr'))?'회원':'');if(s)setTimeout(function(){pick('.rt-subtab',s);if(!q.has('u')&&!q.has('member')&&(q.has('mr')||q.has('mp')))pick('.ops-sw .seg','새 가입');sync();},0);});
-})();"""   # 3단 캡슐 줄 만들기(소제목 바로 앞 질문 카드는 그 캡슐에 딸림) · 옆으로 넘기는 표는 처음에 최신 쪽 · `오늘` 줄에서 그 탭으로 가기 · 회원 찾기 뒤 `회원` 서브탭 — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
+  window.addEventListener('load',function(){build();setTimeout(back,0);});
+})();"""   # 3단 캡슐 줄 만들기(소제목 바로 앞 질문 카드는 그 캡슐에 딸림) · 옆으로 넘기는 표는 처음에 최신 쪽 · `오늘` 줄에서 그 탭으로 가기 · 화면이 새로 열려도 보던 2단 탭 · 캡슐로(주소가 정한 자리 먼저 — 기간 · 쪽 = `회원` 의 `새 가입`, 그다음 이 창에서 마지막에 고른 자리) — 운영 화면에만 있는 코드(테마는 탭을 두 층까지만 만들고 서브탭을 주소에 남기지 않는다)
 
 
 def shell(body, now, title="운영 현황"):

@@ -169,17 +169,19 @@ def mail_line(mail="__MAIL__"):
     return f'<div style="{MB.SMALL}margin:-4px 0 10px;padding-left:{dk.ALIGN_PX}px;overflow-wrap:anywhere;">{mail}</div>'
 
 
+LIST_A, LIST_B = "<!--MEM_LIST-->", "<!--/MEM_LIST-->"
 NUMS = 3   # 숫자 카드 줄 수(전체 회원 · 오늘 가입 · 최근 7일 글 쓴 회원)
 
 
 def members_tab_tpl():
     """실제 운영 현황(build_ops.py) 탭 틀 — Worker(infra/ops-console fillMembers)가 페이지를 보낼 때마다 채운다.
-    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_ONE--> · <!--MEMBERS_NEED--> · <!--MEMBERS_JOIN--> · <!--MEMBERS_ACT-->, 요약 줄 __MEM_V__ · __MEM_S__."""
-    return (dk.h2("회원", tab="회원") + M.note(LEAD2 + " 화면을 열 때마다 새로 읽습니다.") + "<div>__MEM_FIND__</div>"   # div 로 감싼다 — 찾기 칸(display:flex)이 서브탭의 hidden 을 이겨 다른 서브탭에도 보이지 않게
+    자리: __MEM_FIND__ · __MEM_STATS__ · __MN_N__ · <!--MEMBERS_ONE--> · <!--MEMBERS_NEED--> · <!--MEMBERS_JOIN--> · <!--MEMBERS_ACT-->, 요약 줄 __MEM_V__ · __MEM_S__.
+    <!--MEM_LIST--> ~ <!--/MEM_LIST--> = 회원 한 명을 열었을 때 Worker 가 빼는 부분(안내 · 캡슐 셋) — 그 화면에는 찾기와 그 회원만 남는다."""
+    return (dk.h2("회원", tab="회원") + LIST_A + M.note(LEAD2 + " 화면을 열 때마다 새로 읽습니다.") + LIST_B + "<div>__MEM_FIND__</div>"   # div 로 감싼다 — 찾기 칸(display:flex)이 서브탭의 hidden 을 이겨 다른 서브탭에도 보이지 않게
             + "__MEM_STATS__"
-            + "<!--MEMBERS_ONE-->" + head("조치 필요 __MN_N__명", NEED_TIP, cap=True) + "<!--MEMBERS_NEED-->"
-            + head("새 가입", cap=True) + "<!--MEMBERS_JOIN-->"
-            + head("활동", cap=True) + "<!--MEMBERS_ACT-->")
+            + "<!--MEMBERS_ONE-->" + LIST_A + head("새 가입", cap=True) + "<!--MEMBERS_JOIN-->"
+            + head("조치 필요 __MN_N__명", NEED_TIP, cap=True) + "<!--MEMBERS_NEED-->"
+            + head("활동", cap=True) + "<!--MEMBERS_ACT-->" + LIST_B)
 
 
 def members_tpl():
@@ -194,7 +196,7 @@ def members_tpl():
          "head": head("__NICK__ 회원 정보"), "rows": rows, "fold": dk.fold("최근 쓴 글 보기", "__POSTS__"),
          "find": find_form("__Q__"), "mrow": MEM_ROW, "mline": MEM_LINE,
          "nums": nums, "chart": M.chart_top(join_chart_tpl(), top=0), "base": PLOT_BASE, "full": PLOT_FULL,
-         "ltitle": list_title("__T__"), "period": period_bar(), "note": M.note("__T__", margin="8px 0 0"), "mail": mail_line()}
+         "ltitle": list_title("__T__"), "period": period_bar(), "note": M.note("__T__", margin="8px 0 0"), "mail": mail_line(), "back": back_row()}
     return "<!--MEMBERS_TPL " + json.dumps(t, ensure_ascii=False) + " MEMBERS_TPL-->"
 
 
@@ -291,7 +293,7 @@ def members_tab_old():
 # ── 회원이 많을 때의 화면(2027-01-01 시안) ─────────────────────────────────────────────
 # 전체 회원을 넘겨 보는 목록은 두지 않는다. 목록은 물음의 답으로만 나온다 — 조치가 필요한가 · 새로 누가 가입했나 · 누가 쓰고 있나.
 # 한 사람은 찾기(별명 · 이메일)로 간다. 이메일은 회원 한 명 화면에만 보인다(목록 줄에는 싣지 않음).
-LEAD2 = "회원 한 명은 찾기로 엽니다. 아래 목록은 조치가 필요한 회원, 새로 가입한 회원, 요즘 글을 쓰는 회원만 보여 줍니다."
+LEAD2 = "회원 한 명은 찾기로 엽니다. 아래 목록은 새로 가입한 회원, 조치가 필요한 회원, 요즘 글을 쓰는 회원만 보여 줍니다."
 ONE_MAIL = "semibear.kr@example.com"
 JOIN_DAYS = [("12.19", 7), ("12.20", 5), ("12.21", 9), ("12.22", 11), ("12.23", 8), ("12.24", 6), ("12.25", 4),
              ("12.26", 10), ("12.27", 31), ("12.28", 12), ("12.29", 9), ("12.30", 8), ("12.31", 14), ("1.01", 12)]
@@ -336,21 +338,27 @@ def one_member2():
     return one_member().replace(h, h + mail_line(f'구글 이메일 <b style="color:#111;font-weight:700;">{esc(ONE_MAIL)}</b>'), 1)
 
 
-def members_tab():
+def back_row(href="__BACK__"):
+    """회원 한 명 화면 — 찾기 칸 아래 `회원 목록으로`(보던 기간 · 쪽으로 돌아간다)."""
+    return f'<div style="{MB.ROW}margin:12px 0 0;"><a href="{href}" data-mem-back="1" style="{MB.BTN_AUX}text-decoration:none;">회원 목록으로</a></div>'
+
+
+def members_tab(one=False):
     nums = M.white_card([("전체 회원", "10,284명", "오늘 0시 10분에 센 값"),
                          ("오늘 가입", "12명", "지난 7일 하루 평균 13명"),
                          ("최근 7일 글 쓴 회원", "412명", "전체 회원 100명 중 4명")], left=60)
     chart = M.chart_top(join_chart(JOIN_DAYS), top=0)
-    return (dk.h2("회원", tab="회원") + M.note(LEAD2) + "<div>" + find_form2("반도체곰") + "</div>" + nums
-            + one_member2()
-            + head(f"조치 필요 {len(NEED)}명", NEED_TIP, cap=True)
-            + "".join(need_card(*n) for n in NEED)
+    if one:   # 회원 한 명 화면 = 찾기 + 목록으로 + 그 회원만
+        return dk.h2("회원", tab="회원") + "<div>" + find_form2("반도체곰") + "</div>" + back_row() + one_member2()
+    return (dk.h2("회원", tab="회원") + M.note(LEAD2) + "<div>" + find_form2() + "</div>" + nums
             + head("새 가입", cap=True)
             + chart
             + list_title("가입한 기간으로 보기")
             + period_bar("7", "12.26 ~ 1.01", "2026-12-26", "2027-01-01")
             + rows_card(JOINED)
-            + M.note("최근 7일에 가입한 회원 84명 가운데 1 ~ 5번째. 줄을 누르면 그 회원 정보가 위에 열립니다.", margin="8px 0 0")
+            + M.note("최근 7일에 가입한 회원 84명 가운데 1 ~ 5번째. 줄을 누르면 그 회원 정보를 엽니다.", margin="8px 0 0")
+            + head(f"조치 필요 {len(NEED)}명", NEED_TIP, cap=True)
+            + "".join(need_card(*n) for n in NEED)
             + head("활동", cap=True)
             + list_title("최근 7일 글을 많이 쓴 회원")
             + rows_card(WRITERS)
@@ -362,7 +370,7 @@ def members_tab():
 def main():
     os.makedirs(OUT, exist_ok=True)
     summary = M.white_card([("회원", M.warn(f"조치가 필요한 회원 {len(NEED)}명"), "전체 1,284명 · 오늘 가입 12명 · 회원 탭")])
-    body = dk.sub_label("요약 탭에 더해지는 줄") + summary + members_tab()
+    body = dk.sub_label("요약 탭에 더해지는 줄") + summary + members_tab() + dk.sub_label("회원 한 명을 열었을 때") + members_tab(one=True).replace('__BACK__', '#')
     body = dk.align_titles(dk.WRAP_OPEN + body + dk.WRAP_CLOSE)
     path = dk.write_mock(body, os.path.join(OUT, "mock_ops_members.html"), NAME)
     page = open(path, encoding="utf-8").read()   # 목업은 로그인을 안 쓴다 — 테마에 든 Firebase 웹 키 값은 비운다(댓글 목업 KEY_RE 와 같이)
