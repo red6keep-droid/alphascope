@@ -1,68 +1,4 @@
 {
- "f9f132ae2a8d": {
-  "lines": [],
-  "tags": [],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-25T12:46:39.630429+00:00",
-  "n_src": 361,
-  "retry": true
- },
- "e837826bda1f": {
-  "lines": [
-   "디트로이트 북쪽 약 100마일 지점에 위치한 인구 약 5000명의 프랑켄무스"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLY",
-    "issue": "GROWTH_JOBS",
-    "dir": "neutral",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-25T12:46:39.630429+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "2309d8279176": {
-  "lines": [],
-  "tags": [],
-  "model": "groq:qwen/qwen3.8-27b",
-  "at": "2026-12-25T12:46:40.396826+00:00",
-  "n_src": 900,
-  "retry": true
- },
- "3db8d5d122aa": {
-  "lines": [
-   "구리 가격의 12월 1년 만의 최저점 기록",
-   "비에이치피와 룬딘 마이닝의 아르헨티나 비쿠냐 프로젝트 87억 달러 1단계 승인",
-   "메리디안 마이닝의 브라질 카바살 프로젝트 3090만 달러 투자 집행"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   null,
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLB",
-    "issue": "CORP_EVENT",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-25T12:46:39.630429+00:00",
-  "n_src": 900
- },
  "d5444169b69d": {
   "lines": [
    "인공지능 도입으로 증가한 매일의 기업 대상 사이버 공격",
@@ -2278,7 +2214,8 @@
  },
  "f4c8e1b271c3": {
   "lines": [
-   "캐나다산 승용차 관세 35%로 인상"
+   "트럼프, 캐나다 승용차 관세 25%에서 35%로 인상 서명",
+   "캐나다 자동차 부품 수입 관세 50% 부과 계획보다 낮은 수준"
   ],
   "tags": [
    {
@@ -2288,11 +2225,20 @@
     "issue": "TARIFF_TRADE",
     "dir": "negative",
     "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "TARIFF_TRADE",
+    "dir": "positive",
+    "stage": "done"
    }
   ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2027-01-01T12:46:32.043110+00:00",
-  "n_src": 900
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2027-01-01T21:46:33.852978+00:00",
+  "n_src": 900,
+  "retry": true
  },
  "87350b338230": {
   "lines": [],
@@ -2326,6 +2272,51 @@
   ],
   "model": "gemini-3.5-flash-lite",
   "at": "2027-01-01T12:46:37.089161+00:00",
+  "n_src": 900
+ },
+ "50c82499cf71": {
+  "lines": [
+   "트럼프, 금요일 국가안보팀과 이란 군사공격 논의 예정",
+   "영국, 이란 내 보안 상황 악화 대응 대사관 직원 일시 철수"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "talk"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2027-01-01T21:46:33.852978+00:00",
+  "n_src": 900
+ },
+ "2a4c0f1be20f": {
+  "lines": [
+   "AI 기업, 중대 안전 사고 발견 후 72시간 내 보고 의무화"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "REGULATION",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2027-01-01T21:46:33.852978+00:00",
   "n_src": 900
  }
 }

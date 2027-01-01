@@ -1,6 +1,69 @@
 {
-  "updated_at": "2027-01-01 12:46:37 UTC",
+  "updated_at": "2027-01-01 21:46:33 UTC",
   "items": [
+    {
+      "title": "UK withdraws embassy staff from Iran as Trump weighs major military strikes",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/01/iran-war-uk-embassy-trump-strait-hormuz-oil.html",
+      "published": "2027-01-01 21:01:48",
+      "title_ko": "트럼프가 대규모 군사 타격을 검토하는 가운데 영국은 이란에서 대사관 직원을 철수시킵니다",
+      "summary_ko": "도널드 트럼프 대통령은 금요일 이란 논의를 위해 국가안보팀과 회동할 예정",
+      "lines": [
+        "트럼프, 금요일 국가안보팀과 이란 군사공격 논의 예정",
+        "영국, 이란 내 보안 상황 악화 대응 대사관 직원 일시 철수"
+      ]
+    },
+    {
+      "title": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1",
+      "title_ko": "오픈AI, 앤트로픽, 구글, 메타 및 기타 AI 기업들은 1월 1일부로 시행되는 뉴욕주의 RAISE법에 따라 규제를 받게 됩니다",
+      "summary_ko": "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html",
+      "published": "2027-01-01 17:22:10",
+      "tag": "규제 · 산업정책",
+      "bundle": 2,
+      "lines": [
+        "오픈AI, 앤트로픽, 구글, 메타 및 기타 AI 기업들은 1월 1일부로 시행되는 뉴욕주의 RAISE법에 따라 규제를 받게 됩니다",
+        "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀"
+      ]
+    },
+    {
+      "title": "민주당 증세 및 지출 확대",
+      "title_ko": "민주당 증세 및 지출 확대",
+      "summary_ko": "민주당의 증세 정책은 재정 적자 해소보다 지출 확대에 초점이 맞춰져 있으며 경제 전반에 부정적 영향을 줄 것으로 예상",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=eN6MNvGgwVM",
+      "published": "2027-01-01 17:00:18",
+      "kind": "media",
+      "tag": "재정 · 정치",
+      "direction": "negative",
+      "n_channels": 1,
+      "lines": [
+        "민주당의 부유세 도입 및 트럼프 감세 정책 폐지 추진 예정",
+        "폭스 비즈니스 진행자 발언 : 민주당의 과도한 지출은 경제에 부정적 영향을 미칠 것으로 봄",
+        "폭스 비즈니스 진행자 발언 : 2% 부유세 도입 시 기업의 미국 이탈 및 세수 감소 초래 예상",
+        "폭스 비즈니스 출연자 발언 : 백만장자 추가세 인상 시 주택이나 사업체 매각을 하는 중산층까지 타격 예상",
+        "상위 0.5% 소득자가 전체 연방 소득세의 31% 부담"
+      ]
+    },
+    {
+      "title": "외식업계 배달 및 포장 증가",
+      "title_ko": "외식업계 배달 및 포장 증가",
+      "summary_ko": "배달과 포장 문화 확산으로 풀서비스 레스토랑들이 생존을 위한 변화를 요구받고 있음",
+      "source": "폭스",
+      "link": "https://www.youtube.com/watch?v=ALwtiOJs1nk",
+      "published": "2027-01-01 13:00:12",
+      "kind": "media",
+      "tag": "경기 · 고용 · 소비",
+      "direction": "neutral",
+      "n_channels": 1,
+      "lines": [
+        "식당 트래픽의 약 75%가 픽업, 드라이브스루, 배달 차지",
+        "팬데믹 이전 테이크아웃과 배달 비중은 약 12%",
+        "캘리포니아 피자 키친 릭 로젠필드 발언 : 팬데믹으로 배달과 포장이 급증하며 풀서비스 레스토랑 사업에 타격",
+        "캘리포니아 피자 키친 릭 로젠필드 발언 : 고객의 편의성 요구에 맞춰 진화하고 환대와 훌륭한 서비스를 제공해야 함"
+      ]
+    },
     {
       "title": "Will the Iran war end in 2027? Why experts see a prolonged standoff",
       "source": "CNBC",
@@ -14,19 +77,21 @@
       ]
     },
     {
-      "title": "연준 2027년 금리 인상 전망",
-      "title_ko": "연준 2027년 금리 인상 전망",
-      "summary_ko": "연준이 1월과 3월에 금리를 인상하면서 1분기 시장에 큰 부담으로 작용할 것",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=xkc20ejv1K8",
-      "published": "2027-01-01 05:30:08",
+      "title": "체험형 소비 및 영화관 관람 증가",
+      "title_ko": "체험형 소비 및 영화관 관람 증가",
+      "summary_ko": "소비자들의 지출이 스트리밍에서 영화관 등 체험형 소비로 이동하고 있음",
+      "source": "CNBC",
+      "link": "https://www.youtube.com/watch?v=BPqa0w-KIkQ",
+      "published": "2027-01-01 08:00:23",
       "kind": "media",
-      "tag": "금리 · 연준",
-      "direction": "negative",
-      "n_channels": 3,
+      "tag": "경기 · 고용 · 소비",
+      "direction": "positive",
+      "n_channels": 1,
       "lines": [
-        "댄 나일스 발언 : 연준이 1월과 3월에 적어도 2차례 금리를 인상할 것으로 봄",
-        "댄 나일스 발언 : 3월 금리 인상 이후 연준이 금리 인상을 중단할 것으로 예상"
+        "미국인들의 영화관 방문 증가",
+        "G스퀘어드 빅토리아 그린 발언 : 스트리밍이 밀려나고 사람들이 체험형 소비를 선호함",
+        "G스퀘어드 빅토리아 그린 발언 : 내년 풍성한 영화 라인업으로 소비 전환 추세가 내년에도 지속될 것으로 봄",
+        "G스퀘어드 빅토리아 그린 발언 : 디즈니 신작 스타워즈와 50주년 기념 행사가 티켓 및 굿즈 판매를 견인할 것으로 예상"
       ]
     },
     {
@@ -42,53 +107,15 @@
       ]
     },
     {
-      "title": "쿠바 정밀 타격 및 이란 연계 무기 개발",
-      "title_ko": "쿠바 정밀 타격 및 이란 연계 무기 개발",
-      "summary_ko": "미국이 쿠바의 드론 및 미사일 시설을 정밀 타격한 가운데 이란과의 연계 가능성과 중동발 지정학적 리스크가 고조되고 있음",
-      "source": "폭스",
-      "link": "https://www.youtube.com/watch?v=jBk2_xVF69I",
-      "published": "2027-01-01 00:00:06",
-      "kind": "media",
-      "tag": "지정학",
-      "direction": "neutral",
-      "n_channels": 3,
-      "lines": [
-        "미국 정부가 쿠바의 공세적 드론 및 미사일 프로그램을 겨냥해 정밀 타격을 단행함",
-        "렉싱턴 부사장 발언 : 쿠바가 드론 위협을 통해 미국에 맞서려 한 것은 국가 안보 위협으로 작용함",
-        "헤리티지 재단 선임연구원 발언 : 이란이 쿠바에 드론과 군사 전문가를 배치해 호르무즈 해협 외 지역으로 갈등을 확대하려 함"
-      ]
-    },
-    {
       "title": "Trump hikes Canada auto tariffs to 35%",
-      "title_ko": "트럼프, 캐나다산 자동차 관세 35%로 인상",
-      "summary_ko": "FAA, 인공지능 기업 에어 스페이스 인텔리전스 지분 인수 잠정 계약 체결",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html",
       "published": "2026-12-31 23:22:08",
-      "tag": "그 밖",
-      "bundle": 5,
+      "title_ko": "트럼프, 캐나다산 자동차 관세 35%로 인상",
+      "summary_ko": "미국의 국가 안보를 저해하는 캐나다의 조치에 대응하기 위한 결정",
       "lines": [
-        "트럼프, 캐나다산 자동차 관세 35%로 인상",
-        "FAA, 인공지능 기업 에어 스페이스 인텔리전스 지분 인수 잠정 계약 체결",
-        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
-        "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
-        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
-      ]
-    },
-    {
-      "title": "구리 관세 부과 및 주택 건설업체 영향",
-      "title_ko": "구리 관세 부과 및 주택 건설업체 영향",
-      "summary_ko": "트럼프 대통령의 구리 관세 부과로 건설 비용 증가와 마진 압박이 우려",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=a4_z5ZLtkmY",
-      "published": "2026-12-31 22:14:25",
-      "kind": "media",
-      "tag": "관세 · 무역",
-      "direction": "positive",
-      "n_channels": 2,
-      "lines": [
-        "트럼프 대통령 연말 구리 관세 부과",
-        "리얼 매크로 제프 커리 발언 : 미국이 구리의 절반을 수입하는 상황에서 미국과 중국 간 핵심 광물 무역 전쟁으로 인플레이션"
+        "트럼프, 캐나다 승용차 관세 25%에서 35%로 인상 서명",
+        "캐나다 자동차 부품 수입 관세 50% 부과 계획보다 낮은 수준"
       ]
     },
     {
@@ -102,6 +129,20 @@
         "트럼프 대통령의 대יר안 타격 검토 보도에 따른 국제 유가 5.9% 상승",
         "브렌트유 배럴당 89.31달러 기록",
         "서부 텍사스산 원유 배럴당 80.88달러 기록"
+      ]
+    },
+    {
+      "title": "Our top and bottom 3 stocks this year — and what the laggards need to get back on track",
+      "title_ko": "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
+      "summary_ko": "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/investingclub/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html",
+      "published": "2026-12-31 19:29:07",
+      "tag": "그 밖",
+      "bundle": 2,
+      "lines": [
+        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
+        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
       ]
     },
     {
@@ -127,30 +168,6 @@
       "lines": [
         "존재주택 판매, 1995년 이후 최저치 기록 전망",
         "30년 고정 모기지 금리, 6.8% 평균 전망"
-      ]
-    },
-    {
-      "title": "Houthis deploy mines at oil chokepoint in southern Red Sea, Saudi military says",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/houthi-mine-red-sea-saudi-arabia-iran-war.html",
-      "published": "2026-12-31 17:45:33",
-      "title_ko": "후티 반군, 남부 홍해의 석유 요충지에 기뢰 부설했다고 사우디 군 당국 밝혀",
-      "summary_ko": "연합군 대변인은 성명을 통해 기뢰 제거 사실을 발표함",
-      "lines": [
-        "사우디 주도 연합군의 홍해 해상 기뢰 26개 발견 및 제거",
-        "후티 반군의 홍해 남부 해역 표류 해상 기뢰 부설"
-      ]
-    },
-    {
-      "title": "Energy investing outlook for 2027: Four themes to watch",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2026/12/31/energy-investing-outlook-for-2027-four-themes-to-watch.html",
-      "published": "2026-12-31 17:02:05",
-      "title_ko": "2027년 에너지 투자 전망: 주목해야 할 4가지 테마",
-      "summary_ko": "태양광, 풍력, 원자력, 배터리 저장 주식의 매수세 회복 여부 관심",
-      "lines": [
-        "2027년 에너지 투자 저목표 선언",
-        "LNG 유조선 2첵 큐바 우회 항해"
       ]
     }
   ]
