@@ -11,13 +11,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
-sys.path[:0] = [p for p in (HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar")) if p not in sys.path]
+sys.path[:0] = [p for p in (HERE, EXP, os.path.join(EXP, "stock-lists"), os.path.join(EXP, "stock-radar"), os.path.join(EXP, "mock-invest")) if p not in sys.path]
 import design_kit as dk  # noqa: E402
+from strategy import UNIT  # noqa: E402  — 거래 이유 줄의 숫자에 붙이는 단위 (이름 끝, 단위). 매수 이유 묶음(bots_why.py)과 같은 표
 
-# 거래 이유 줄의 숫자에 붙이는 단위 — (이름 끝, 단위)
-UNIT = [("일 평균 대비", "%"), ("거래일 지수 대비", "%p"), ("이익 전망 한 달 변화", "%"), ("분기 영업이익 증감", "%"), ("분기 순이익 증감", "%"), ("분기 매출 증감", "%"), ("자본수익률", "%"), ("이익수익률", "%"), ("매출총이익 ÷ 자산", "%"),
-        ("최고가 대비", "%"), ("최저가 대비", "%"), ("거래량 배수", "배"), ("그날 등락", "%"), ("자사주 매입 비율", "%"), ("흑자 분기", "번"), ("영업이익률", "%"), ("평소 하루 움직임", "%"),
-        ("배당이 늘어난 햇수", "년"), ("배당수익률", "%"), ("순이익 성장률", "%"), ("주가수익비율", "배"), ("주가순자산비율", "배"), ("새 실적 나온 지", "거래일"), ("평균선 엇갈린 지", "거래일")]
+# 매수 이유 묶음(bots_why.blocks 의 id) → 소제목 앞 아이콘
+WHY_ICON = {"cond": "gauge", "near": "range", "when": "calendar", "size": "scale", "after": "pie", "out": "trend_down", "st": "pulse", "past": "bars", "put": "won"}
 PLUS = '<path d="M12 5v14M5 12h14"/>'
 
 
@@ -37,7 +36,7 @@ def kit(invest, my, face, local="", full=True):
         "up": dk.UP, "down": dk.DOWN, "spec": {m["id"]: m["spec"] for m in doc["methods"]}, "specHeads": doc["spec_heads"],
         "small": f"font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};", "multi": dk.MULTI, "sep": dk.MULTI_SEP, "card": dk.CARD,
         "foldBtn": dk.FOLD_BTN, "foldChev": dk.ACC_CHEV, "iconBtn": MS.ICON_BTN, "trash": MS.icon_svg(MS.TRASH_GLYPH),
-        "chev": MY.CHEV, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "ico": {"seen": dk.soft_icon("gauge"), "pick": dk.soft_icon("range"), "rule": dk.soft_icon("target")}, "dot": dk.dot_li("%T%", margin="0 0 8px"),
+        "chev": MY.CHEV, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER, "ico": {"seen": dk.soft_icon("gauge"), "pick": dk.soft_icon("range"), "rule": dk.soft_icon("target"), **{k: dk.soft_icon(v) for k, v in WHY_ICON.items()}}, "dot": dk.dot_li("%T%", margin="0 0 8px"),
         "sw": {x: re.search(r"<button.*</button>", MY.set_sw("알림", "", x == "on"), re.S).group(0).replace("data-set-sw", 'data-fav-sw="%ID%"') for x in ("on", "off")},
         "addLink": add.replace('data-ms-add="1"', 'data-news-pop="fav-add" tabindex="0"').replace("보유 종목 추가", "관심 투자자 추가"),
         "none": MY.empty_screen("아직 담은 투자자가 없네요.<br>눈여겨보는 투자자를 담아 보세요!", "my_empty_fav", MY.orange_btn("관심 투자자 추가", PLUS, 'data-news-pop="fav-add" tabindex="0"'), center=True)})

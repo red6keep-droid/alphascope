@@ -241,11 +241,11 @@ window.NFHold = function (K, X, NC, R, S) {
 
   /* ───────── 거래 · 손익 ───────── */
   var RP = { k: '전체', from: '', to: '' }, TR = 'buy';
-  function rline(i, d, k, nm, amt, sub, memo, fees) {
+  function rline(i, d, k, nm, amt, sub, memo, fees, more) {   // more = 메모 줄 오른쪽 끝에 붙이는 링크(S.why — 가상 투자자의 매수 이유 자세히 보기)
     var s = function (t) { return '<span style="font-size:14px;line-height:20px;color:' + NOTE + ';white-space:nowrap;">' + t + '</span>'; };
     var L1 = ['<span style="display:flex;align-items:center;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + rtag(k) + esc(nm) + '</span>', '<span style="font-size:15px;line-height:22px;color:#333;">' + amt + '</span>'].concat(sub ? [s(sub)] : []), R1 = [s(dshow(d))].concat((fees || []).map(s)), h = '';
     for (var j = 0; j < Math.max(L1.length, R1.length); j++) h += '<span style="display:flex;align-items:center;min-width:0;' + (j === 1 ? 'margin-top:6px;' : '') + '">' + (L1[j] || '') + '</span><span style="display:flex;align-items:center;justify-content:flex-end;' + (j === 1 ? 'margin-top:6px;' : '') + '">' + (R1[j] || '') + '</span>';
-    return '<span style="display:block;padding:19px 12px;' + (i ? K.sep : '') + '"><span style="display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;">' + h + (memo ? '<span style="grid-column:1;margin:4px 0 0;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:normal;word-break:keep-all;">“' + esc(memo) + '”</span>' : '') + '</span></span>';
+    return '<span style="display:block;padding:19px 12px;' + (i ? K.sep : '') + '"><span style="display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;">' + h + (memo ? '<span style="grid-column:1;margin:4px 0 0;font-size:14px;line-height:20px;color:' + NOTE + ';white-space:normal;word-break:keep-all;">“' + esc(memo) + '”</span>' : more ? '<span></span>' : '') + (more ? '<span style="grid-column:2;display:flex;justify-content:flex-end;align-self:end;margin:4px 0 0;">' + more + '</span>' : '') + '</span></span>';
   }
   function dshow(d) { return (d.slice(0, 4) === today().slice(0, 4) ? '' : d.slice(0, 4) + '.') + md(d); }
   function rlist(xs, noun) { return xs.length > 5 ? K.foldCard.replace('%A%', function () { return xs.slice(0, 5).join(''); }).replace('%B%', function () { return xs.slice(5).join(''); }).split('%L%').join(noun + ' ' + (xs.length - 5) + '건 더 보기') : cards(xs.join('')); }
@@ -257,7 +257,7 @@ window.NFHold = function (K, X, NC, R, S) {
   }
   function tradeTab() {
     var log = H.log.slice().reverse(), KN = { 'new': '적음', buy: '매수', set: '수정' }, h;
-    if (TR === 'buy') h = log.filter(function (x) { return KN[x.k]; }).map(function (x, i) { return rline(i, x.d, KN[x.k], name(x), qty(x.k === 'buy' ? x.q : x.rq) + '주 × ' + money(x.m, x.k === 'buy' ? x.p : x.ra), '', x.n, x.k === 'buy' ? ['수수료 ' + money(x.m, x.fe == null ? x.p * x.q * K.fee[x.m] : x.fe)] : []); });
+    if (TR === 'buy') h = log.filter(function (x) { return KN[x.k]; }).map(function (x, i) { return rline(i, x.d, KN[x.k], name(x), qty(x.k === 'buy' ? x.q : x.rq) + '주 × ' + money(x.m, x.k === 'buy' ? x.p : x.ra), '', x.n, x.k === 'buy' ? ['수수료 ' + money(x.m, x.fe == null ? x.p * x.q * K.fee[x.m] : x.fe)] : [], x.k === 'buy' && S.why ? S.why(x) : ''); });
     else h = sells().reverse().map(function (s, i) { var x = s.x; return rline(i, x.d, '매도', name(x), qty(x.q) + '주 × ' + money(x.m, x.p), '정산 금액 ' + money(x.m, s.got), x.n, ['수수료 ' + money(x.m, s.fee)].concat(s.tax ? ['증권거래세 ' + money(x.m, s.tax)] : [])); });
     var bs = [['buy', '매수'], ['sell', '매도']];   // 1단 탭 바로 아래(모의투자) = 테두리 탭, 이미 테두리 탭 안(MY) = 알약 — 같은 꼴의 탭 줄이 겹치지 않게
     var tc = TR === 'buy' ? UP : DN, ink = function (h) { return h.replace('aria-selected="true"', 'aria-selected="true" style="color:' + tc + ' !important;' + (S.tradeTop ? 'border-color:' : 'box-shadow:inset 0 0 0 1px ') + tc + ' !important;"'); };   // 고른 탭 = 거래 줄 라벨(X.rtag)과 같은 색 — 매수 빨강 · 매도 파랑
