@@ -310,6 +310,8 @@
     if (buy) for (var qb = this.end - 1; qb >= s; qb--) if (this.bars[qb][0] <= buy.day) { buyI = qb; break; }
     var buyIn = buyI >= 0 && buy.price >= lo - (hi - lo) * 0.3 && buy.price <= hi + (hi - lo) * 0.3;
     if (buyIn) look(buy.price);
+    var marks = (this.d.marks || []).map(function (k) { var i = -1; for (var q = self.end - 1; q >= s; q--) if (self.bars[q][0] <= k.day) { i = q; break; } return { k: k, i: i }; }).filter(function (z) { return z.i >= 0; });   // 같은 종목의 다른 거래 [{day, price, side buy · sell}] — 나눠 매수 · 매도한 날을 한 그래프에
+    marks.forEach(function (z) { if (z.k.price >= lo - (hi - lo) * 0.3 && z.k.price <= hi + (hi - lo) * 0.3) look(z.k.price); });
     if (this.log && lo <= 0) this.log = false;
     var useLog = false;   // 작은 화면 = Linear · Log 버튼 없음
     var T = useLog ? Math.log : function (v) { return v; }, iT = useLog ? Math.exp : function (v) { return v; };
@@ -415,6 +417,11 @@
       g.fillStyle = diff > 0 ? UP : diff < 0 ? DN : INK; g.fillText(dtx, lx + w1, ly2);
     }
     // 매수한 날 — 빨간 세로선(가격 칸 위 ~ 날짜 눈금) · 매수 가격 빨간 가로 점선 · 만나는 자리 점 · 글자(날짜 · 수량 · 가격) · 오른쪽 빨간 가격 칸. 아래 눈금의 날짜 칸은 날짜 축 뒤에 그린다
+    marks.forEach(function (z) {   // 다른 거래 = 옅은 세로선(매수 빨강 · 매도 파랑) + 그 가격에 점. 가로선 · 글자 · 오른쪽 가격은 펼친 줄의 거래 하나만
+      var c = z.k.side === 'sell' ? DN : UP, x = X(z.i), y = Y(z.k.price);
+      g.globalAlpha = 0.45; g.strokeStyle = c; g.lineWidth = 1; g.beginPath(); g.moveTo(x, TOPS); g.lineTo(x, H - XH); g.stroke(); g.globalAlpha = 1;
+      if (y >= TOPS && y <= TOPS + priceH) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(x, y, 3, 0, 6.3); g.fill(); }
+    });
     var buyTagY = null;
     if (buyI >= 0) {
       var bx = X(buyI), by = buyIn ? Y(buy.price) : null;
@@ -460,13 +467,15 @@
     // 날짜 축
     if (this.full) { g.fillStyle = '#F1F5F9'; g.fillRect(0, H - XH, W, XH); }   // 작은 화면 = 회색 면 없음
     g.font = AFS + 'px ' + font; g.textAlign = 'center';
-    labs.forEach(function (l) { if (buyI >= 0 && Math.abs(l[0] - X(buyI)) < 44) return;   // 매수한 날 날짜 칸과 겹치는 눈금 글자는 적지 않는다
+    var dbox = [];   // 아래 눈금의 거래 날짜 칸 [x, 폭, 글자, 색] — 펼친 줄의 거래가 먼저, 다른 거래는 겹치지 않을 때만
+    g.font = '600 ' + AFS + 'px ' + font;
+    (buyI >= 0 ? [{ k: buy, i: buyI }] : []).concat(marks).forEach(function (z) {
+      var t = z.k.day.slice(5).replace('-', '.'), w = Math.ceil(g.measureText(t).width) + 8, x = Math.round(Math.min(Math.max(X(z.i) - w / 2, 0), pw - w));
+      if (!dbox.some(function (b) { return x < b[0] + b[1] && x + w > b[0]; })) dbox.push([x, w, t, z.k.side === 'sell' ? DN : UP]);
+    });
+    labs.forEach(function (l) { if (dbox.some(function (b) { return Math.abs(l[0] - (b[0] + b[1] / 2)) < 44; })) return;   // 거래 날짜 칸과 겹치는 눈금 글자는 적지 않는다
       g.font = (l[2] ? '600 ' : '') + AFS + 'px ' + font; g.fillStyle = l[2] ? INK : NOTE; g.fillText(l[1], Math.min(Math.max(l[0], 20), pw - 20), H - XH / 2 + 0.5); });
-    if (buyI >= 0) {   // 매수한 날 — 아래 눈금의 빨간 날짜 칸
-      var bd = buy.day.slice(5).replace('-', '.'); g.font = '600 ' + AFS + 'px ' + font;
-      var bdw = Math.ceil(g.measureText(bd).width) + 10, bdx = Math.round(Math.min(Math.max(X(buyI) - bdw / 2, 0), pw - bdw));
-      g.fillStyle = UP; g.fillRect(bdx, H - XH + 1, bdw, XH - 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(bd, bdx + bdw / 2, H - XH / 2 + 0.5);
-    }
+    dbox.forEach(function (b) { g.font = '600 ' + AFS + 'px ' + font; g.fillStyle = b[3]; g.fillRect(b[0] + 0.5, H - XH + 1, b[1] - 1, XH - 2); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(b[2], b[0] + b[1] / 2, H - XH / 2 + 0.5); });   // 거래한 날 — 아래 눈금의 날짜 칸(매수 빨강 · 매도 파랑)
     // 누른 날 — 검은 점선 십자선 + 위 · 아래 날짜 칸 + 오른쪽 가격 칸
     var cr = this.cross, sel = cr && cr.i >= s && cr.i < this.end ? cr.i : null;
     if (sel !== null) {
@@ -497,7 +506,14 @@
     }).join('');
     if (land) this.price.innerHTML += ' <span style="font-size:13px;margin-left:10px;">' + this.ohlc.innerHTML + '</span>';
     // 왼쪽 위 = 이동평균 범례(숫자 = 선 색) + 닫기 — 누르면 그날 이동평균 값 표
-    var BUYLEG = buy ? '<span style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;color:' + UP + ';white-space:nowrap;"><span style="width:2px;height:12px;background:' + UP + ';"></span>매수한 날 ' + buy.day.slice(5).replace('-', '.') + '</span>' : '';
+    var BUYLEG = '';   // 범례 = 이 종목을 거래한 날 — `매수 12.02 · 12.14`(빨강) `매도 12.21`(파랑). 셋을 넘으면 `매수 5번`
+    if (buy) {
+      var legOf = function (side, word, col) {
+        var ds = (side === 'buy' ? [buy] : []).concat((self.d.marks || []).filter(function (k) { return (k.side === 'sell') === (side === 'sell'); })).map(function (k) { return k.day; }).sort(); if (!ds.length) return '';
+        return '<span style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;color:' + col + ';white-space:nowrap;"><span style="width:2px;height:12px;background:' + col + ';"></span>' + word + ' ' + (ds.length > 3 ? ds.length + '번' : ds.map(function (d) { return d.slice(5).replace('-', '.'); }).join(' · ')) + '</span>';
+      };
+      BUYLEG = legOf('buy', (this.d.marks || []).length ? '매수' : '매수한 날', UP) + legOf('sell', '매도', DN);
+    }
     var mas = [5, 20, 60, 120, 200].filter(function (n) { return maShow(n); });
     if (sel !== null && !this.full) { this.legend.style.display = 'none';   // 작은 화면 누르는 동안 = 범례 숨김(위 검은 날짜 칸 자리)
     } else if (mas.length) {

@@ -135,7 +135,7 @@ window.NFFav = function (C) {
       var b = f.bars, pop0 = s.closest('.news-pop'), pxEl = pop0 && pop0.querySelector('.rt-pop-title [data-fav-px]'), X = window.NFKit(api.hold), di = -1; b.forEach(function (z, i) { if (z[0] <= a[5]) di = i; });
       if (pxEl && di > 0) { var cl = +a[2] || b[di][4], ch = (cl / b[di - 1][4] - 1) * 100, sg = Math.abs(ch) < 0.05 ? 0 : ch; pxEl.innerHTML = X.ud(sg, Math.abs(ch).toFixed(1) + '%', 16) + X.ud(sg, money(m, cl), 16, true); }   // 등락 = 그날 가격이 앞 거래일 종가보다
       var r = NC.mount('data-favc', a.join('|'), a[4], m === 'us' ? 2 : 0, f.bars, ''); if (!r || !r.__c) return;
-      if (a[6] === 'buy') r.__c.d.buy = { day: a[5], price: +a[2], text: a[3] }; else if (a[2]) r.__c.d.avg = { price: +a[2], label: a[3] };
+      if (a[6] === 'buy') { r.__c.d.buy = { day: a[5], price: +a[2], text: a[3] }; try { r.__c.d.marks = JSON.parse(s.getAttribute('data-fav-marks') || '[]'); } catch (e) {} } else if (a[2]) r.__c.d.avg = { price: +a[2], label: a[3] };
       s.appendChild(r); NC.show(r, 'D');
     }).catch(function () {});
   }
@@ -161,8 +161,8 @@ window.NFFav = function (C) {
     var box = D.getElementById('nf-fav-pops'); if (!box) { box = D.createElement('div'); box.id = 'nf-fav-pops'; box.hidden = true; D.body.appendChild(box); }
     its.forEach(function (t) { if (box.querySelector('[data-news-pop-body="' + t.k + '"]')) return; var d = D.createElement('div'); d.setAttribute('data-news-pop-body', t.k); d.setAttribute('data-news-pop-title', (t.x.n || t.x.code) + ' ' + t.x.kind); d.hidden = true; d.innerHTML = popBody(t.id, t.x, t.src); box.appendChild(d); });
   }
-  function box(x) {   // 가상 투자자의 거래 탭 매수 줄을 펼쳤을 때의 그래프 자리 + 접기 화살표 — 펼치는 순간 그래프를 붙인다(graph)
-    var m = x.mkt; return { chev: C.foldBox, body: '<div data-fav-chart="' + esc([m, x.code, x.px, md(x.day) + ' 매수 ' + n0(x.qty) + '주 × ' + money(m, x.px), x.n || x.code, x.day, 'buy'].join('|')) + '"></div>' };
+  function box(x, all) {   // all = 그 지갑의 거래 전부 — 같은 종목의 다른 매수 · 매도를 같은 그래프에 함께 표시한다   // 가상 투자자의 거래 탭 매수 줄을 펼쳤을 때의 그래프 자리 + 접기 화살표 — 펼치는 순간 그래프를 붙인다(graph)
+    var m = x.mkt; return { chev: C.foldBox, body: '<div data-fav-chart="' + esc([m, x.code, x.px, md(x.day) + ' 매수 ' + n0(x.qty) + '주 × ' + money(m, x.px), x.n || x.code, x.day, 'buy'].join('|')) + '" data-fav-marks="' + esc(JSON.stringify((all || []).filter(function (t) { return t !== x && t.mkt === m && t.code === x.code && t.px; }).map(function (t) { return { day: t.day, price: t.px, side: t.kind === '매수' ? 'buy' : 'sell' }; }))) + '"></div>' };
   }
   function kind(x) { return (KIT || (KIT = window.NFKit(C))).rtag(esc(x.kind), true); }   // 라벨 — 매수예정 · 매도예정 · 매수 · 매도
 
