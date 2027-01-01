@@ -1,6 +1,8 @@
 """운영 현황 `회원` 탭 — 회원 찾기 · 조치가 필요한 회원 · 회원 한 명 · 전체 회원 목록 (목업, 예시 회원 · 숫자는 지어낸 것).
 
     python experiments/ops-dashboard/mock_ops_members.py             → output/mock_ops_members.html (회원 탭만)
+    python experiments/ops-dashboard/mock_ops_members.py --live <받은 운영 화면> [결과 폴더]   → mock_ops_members.html
+        = 회원이 많을 때의 시안을 지금 운영 화면(새 탭 구조)의 회원 칸에 끼운 것. 받은 화면 = KV dash:html
     python experiments/ops-dashboard/mock_ops_members.py --preview   → output/mock_ops_preview.html
         = output/ops.html(먼저 `GITHUB_TOKEN=$(gh auth token) python experiments/ops-dashboard/build_ops.py` — 업로드 없이)
           의 탭 줄 `댓글` 다음에 회원 탭을 끼우고, Worker 가 채우는 댓글 탭 자리는 목업 예시로. 실제 운영 내용이 들어가므로 git 에 올리지 않는다(.gitignore).
@@ -39,9 +41,11 @@ MEM_ROW = (f'<a href="__HREF__" style="display:block;padding:12px 0;__LINE__text
            f'<span style="{MB.SMALL}white-space:nowrap;">__JOINED__</span></span>'
            f'<span style="{MB.SMALL}display:block;margin:2px 0 0;">__SUB__</span></a>')
 
-def head(title, tip=None):
-    """회원 탭 소제목 — data-sub 를 달지 않아 테마가 작은 탭으로 바꾸지 않는다(세로로 이어 보임). tip = 오른쪽 `기준 ?`."""
-    return (f'<div style="position:relative;font-size:{dk.SMALL};line-height:29px;color:#111;font-weight:700;margin:24px 0 10px;padding-left:{dk.ALIGN_PX}px;">'
+def head(title, tip=None, cap=False):
+    """회원 탭 소제목 — data-sub 를 달지 않아 테마가 작은 탭으로 바꾸지 않는다(세로로 이어 보임). tip = 오른쪽 `기준 ?`.
+    cap = 운영 화면 스크립트가 캡슐 줄(3단, data-sub3)로 만드는 소제목."""
+    sub3 = ' data-sub3="1"' if cap else ""
+    return (f'<div{sub3} style="position:relative;font-size:{dk.SMALL};line-height:29px;color:#111;font-weight:700;margin:24px 0 10px;padding-left:{dk.ALIGN_PX}px;">'
             f'<span style="display:flex;align-items:center;gap:7px;"><span>{esc(title)}</span>{dk.tips_right([("기준", tip)]) if tip else ""}</span></div>')
 
 
@@ -157,7 +161,7 @@ def one_member():
             + dk.fold("최근 쓴 글 보기", f'<div style="padding:0 2px;">{posts}</div>'))
 
 
-def members_tab():
+def members_tab_old():
     find = find_form("반도체곰")
     stats = f'<div style="{MB.SMALL}margin:0 0 18px;">전체 회원 1,284명 · 오늘 가입 12명 · 오늘 글 쓴 회원 96명</div>'
     return (dk.h2("회원", tab="회원") + M.note(LEAD) + find + stats
@@ -165,6 +169,93 @@ def members_tab():
             + head(f"조치가 필요한 회원 {len(NEED)}명", NEED_TIP)
             + "".join(need_card(*n) for n in NEED)
             + all_members())
+
+
+# ── 회원이 많을 때의 화면(2027-01-01 시안) ─────────────────────────────────────────────
+# 전체 회원을 넘겨 보는 목록은 두지 않는다. 목록은 물음의 답으로만 나온다 — 조치가 필요한가 · 새로 누가 가입했나 · 누가 쓰고 있나.
+# 한 사람은 찾기(별명 · 이메일)로 간다. 이메일은 회원 한 명 화면에만 보인다(목록 줄에는 싣지 않음).
+LEAD2 = "회원 한 명은 별명이나 구글 이메일로 찾습니다. 아래 목록은 조치가 필요한 회원, 새로 가입한 회원, 요즘 글을 쓰는 회원만 보여 줍니다."
+ONE_MAIL = "semibear.kr@example.com"
+JOIN_DAYS = [("12.19", 7), ("12.20", 5), ("12.21", 9), ("12.22", 11), ("12.23", 8), ("12.24", 6), ("12.25", 4),
+             ("12.26", 10), ("12.27", 31), ("12.28", 12), ("12.29", 9), ("12.30", 8), ("12.31", 14), ("1.01", 12)]
+# (별명, 상태, 오른쪽 글, 보조 줄)
+JOINED = [
+    ("새벽개미", "", "11:42", "글 0 · 답글 0"),
+    ("배당모으기", "", "10:05", "글 2 · 답글 5"),
+    ("미장직장인", "", "08:51", "글 1 · 답글 0"),
+    ("코스피관찰", "", "07:30", "글 0 · 답글 0"),
+    ("첫월급투자", "", "01:14", "글 0 · 답글 2"),
+]
+WRITERS = [
+    ("반도체곰", M.warn("경고 2회"), "글 41 · 답글 88", "가려진 글 2개 · 받은 신고 9건"),
+    ("배당모으기", "", "글 18 · 답글 40", "가려진 글 0개 · 받은 신고 0건"),
+    ("환율보는사람", "", "글 15 · 답글 22", "가려진 글 0개 · 받은 신고 1건"),
+    ("장마감일기", "", "글 12 · 답글 9", "가려진 글 0개 · 받은 신고 0건"),
+    ("이차전지홀더", "", "글 9 · 답글 31", "가려진 글 1개 · 받은 신고 3건"),
+]
+REPORTED = [
+    ("수익보장맨", M.warn("12.30까지 정지"), "신고 14건", "셈에 넣은 신고 11건 · 가려진 글 3개"),
+    ("반도체곰", M.warn("경고 2회"), "신고 9건", "셈에 넣은 신고 7건 · 가려진 글 2개"),
+    ("이차전지홀더", "", "신고 3건", "셈에 넣은 신고 1건 · 가려진 글 1개"),
+]
+
+
+def rows_card(rows):
+    out = ""
+    for i, (nick, state, right, sub) in enumerate(rows):
+        r = MEM_ROW
+        for k, v in [("LINE", MEM_LINE if i else ""), ("HREF", "#one"), ("NICK", esc(nick)), ("STATE", state), ("JOINED", right), ("SUB", sub)]:
+            r = r.replace(f"__{k}__", v)
+        out += r
+    return dk.dcard(out)
+
+
+def list_title(t):
+    """캡슐 안 목록 제목 — 카드 밖 작은 제목."""
+    return f'<div style="font-size:16px;line-height:24px;color:#111;font-weight:700;margin:20px 0 8px;padding-left:{dk.ALIGN_PX}px;">{esc(t)}</div>'
+
+
+def find_form2(value=""):
+    return find_form(value).replace("별명으로 찾기", "별명 · 이메일로 찾기")
+
+
+def day_form(day="2027-01-01"):
+    """가입한 날 고르기 — 그날 가입한 회원만 읽는다(전체를 넘겨 보지 않음)."""
+    return (f'<div><form method="get" action="/#tab-%ED%9A%8C%EC%9B%90" style="display:flex;align-items:center;margin:0 0 8px;">'
+            f'<input type="date" name="mday" value="{day}" aria-label="가입한 날" style="{FIND_IN}">'
+            f'<button type="submit" style="{MB.BTN_DARK}margin:0;">보기</button></form></div>')
+
+
+def one_member2():
+    mail = (f'<div style="{MB.SMALL}margin:-4px 0 10px;padding-left:{dk.ALIGN_PX}px;overflow-wrap:anywhere;">'
+            f'구글 이메일 <b style="color:#111;font-weight:700;">{esc(ONE_MAIL)}</b></div>')
+    h = head(f'{ONE["nick"]} 회원 정보')
+    return one_member().replace(h, h + mail, 1)
+
+
+def members_tab():
+    nums = M.white_card([("전체 회원", "10,284명", "오늘 0시 10분에 센 값"),
+                         ("오늘 가입", "12명", "지난 7일 하루 평균 13명"),
+                         ("최근 7일 글 쓴 회원", "412명", "전체 회원 100명 중 4명")], left=60)
+    chart = M.chart_top(M.QC.chart_card("하루 가입 수 (명, 최근 14일)", [(d, [n]) for d, n in JOIN_DAYS], [M.QC.amber],
+                                        [lambda v: "#111"], [], fmt=lambda v: f"{v:.0f}"), top=0)
+    return (dk.h2("회원", tab="회원") + M.note(LEAD2) + "<div>" + find_form2("반도체곰") + "</div>" + nums
+            + one_member2()
+            + head(f"조치 필요 {len(NEED)}명", NEED_TIP, cap=True)
+            + "".join(need_card(*n) for n in NEED)
+            + head("새 가입", cap=True)
+            + chart
+            + list_title("가입한 날로 보기")
+            + day_form()
+            + rows_card(JOINED)
+            + M.note("1.01 에 가입한 회원 12명 가운데 5명. 줄을 누르면 그 회원 정보가 위에 열립니다.", margin="8px 0 0")
+            + f'<div style="{MB.ROW}margin:12px 0 0;"><a href="#" style="{MB.BTN_AUX}text-decoration:none;">다음 30명</a></div>'
+            + head("활동", cap=True)
+            + list_title("최근 7일 글을 많이 쓴 회원")
+            + rows_card(WRITERS)
+            + list_title("최근 7일 신고를 많이 받은 회원")
+            + rows_card(REPORTED)
+            + M.note("회원마다 최근 7일 값입니다. 10명까지만 보여 줍니다.", margin="8px 0 0"))
 
 
 def main():
@@ -192,6 +283,36 @@ def preview():
     print(f"[{NAME}] 미리보기 output/mock_ops_preview.html")
 
 
+def live(src, out_dir=OUT):
+    """받은 운영 화면(KV dash:html, 새 탭 구조)의 회원 칸만 시안으로 바꿔 output/mock_ops_members.html 로.
+    Worker 가 채우는 다른 자리(신고 · 가린 글 · 메모)는 예시로 채운다. 실제 운영 내용이 들어가므로 git 에 올리지 않는다."""
+    s = open(src, encoding="utf-8").read()
+    i = s.index("<p", s.rindex("</div>", 0, s.index("가입한 회원을 모두 보고")))
+    j = s.index("<!--MEMBERS_ALL-->") + len("<!--MEMBERS_ALL-->")
+    frag = dk.align_titles(members_tab())
+    frag = frag[frag.index("</h2>") + 5:]
+    s = s[:i] + frag + s[j:]
+    hidden = "".join(MB.item_card(it, MB.hidden_buttons(), it["note"]) for it in MB.HIDDEN)
+    reports = "".join(MB.item_card(it, MB.report_buttons(), f'셈에 넣지 않은 신고 — {esc(it["why"])}') for it in MB.REPORTS)
+    memo = M.white_card([("#3 문제 · 12.31 09:12", M.warn("열림"), "예시 — 한국 홈 시세가 아침에 어제 값으로 보였다")])
+    for a, c in [("__BOARD_V__", M.warn(f"확인할 신고 {len(MB.REPORTS)}개")), ("__BOARD_S__", f"가려진 글 {len(MB.HIDDEN)}개 · 확인할 신고 {len(MB.REPORTS)}개"),
+                 ("__BH_N__", str(len(MB.HIDDEN))), ("__BR_N__", str(len(MB.REPORTS))), ("<!--BOARD_HIDDEN-->", hidden), ("<!--BOARD_REPORTS-->", reports),
+                 ("__MEM_V__", M.warn(f"조치 {len(NEED)}명")), ("__MEM_S__", "전체 10,284명 · 오늘 가입 12명"),
+                 ("<!--MEMO_LIST-->", memo), ("<!--RISK_MEMOS-->", M.white_card([("적어 둔 리스크", M.ok("없음"), "")])),
+                 ("<!--MEMO_OPTIONS-->", "<option>#3 문제 · 열림</option>")]:
+        s = s.replace(a, c)
+    s = re.sub(r"<!--[A-Z_]+ \{.*?[A-Z_]+-->", "", s, flags=re.S)   # Worker 용 카드 조각
+    s = re.sub(r"(apiKey:\s*')[^']*(')", r"\1\2", s)
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "mock_ops_members.html")
+    open(path, "w", encoding="utf-8").write(s)
+    print(f"[{NAME}] {path}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    preview() if "--preview" in sys.argv else main()
+    if "--live" in sys.argv:   # --live <받은 화면> [결과 폴더]
+        k = sys.argv.index("--live")
+        live(*sys.argv[k + 1:k + 3])
+    else:
+        preview() if "--preview" in sys.argv else main()
