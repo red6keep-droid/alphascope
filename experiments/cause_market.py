@@ -213,7 +213,7 @@ def people_rows(rs, name, en, ko):
     out, seen = [], set()
     for r in sorted((r for r in rs if r["kind"] == "발언" and r["dir"]), key=lambda r: r["at"]):
         h = (r.get("headline_ko") or ko.get(r["url"], "")).replace("Nvidia", "엔비디아")
-        if not h or "주가" in h or not (name in h or (r["n_sym"] == 1 and en.lower() in r["text"].lower())) or (r["speaker"], r["dir"]) in seen:
+        if PK.speech_out(r, h, r["dir"], seen, True, name, en):
             continue
         seen.add((r["speaker"], r["dir"]))
         out.append(["up" if r["dir"] == "▲" else "down", kst(r["at"]), h, {"src": ["발언"]}])
@@ -322,7 +322,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
                 lab = ["방송", "증권사"]
         elif kind == "발언":
             h = (r.get("headline_ko") or ko.get(r.get("url"), "")).replace("Nvidia", "엔비디아")
-            if not h or "주가" in h or (r["speaker"], k) in said or (own(r) and LG.target(key)["kind"] == "종목" and not (name in h or (r["n_sym"] == 1 and en.lower() in r["text"].lower()))):
+            if PK.speech_out(r, h, k, said, own(r) and LG.target(key)["kind"] == "종목", name, en):
                 continue
             said.add((r["speaker"], k))
             text, n = h, 1
@@ -346,7 +346,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         mine = [r for r in us_rs if (r.get("from") or r["sym"]) == sym]
         layer = next((r.get("layer") for r in mine), None)
         for k, when, t, ext in ledger_rows(sym, None, names.get(sym, sym), "", {}, rs=mine):
-            if "(약 0만 달러)" not in t:
+            if PK.TINY not in t:
                 cands.append({"k": k, "at": when, "when": when, "text": t if not layer else f"{names.get(sym, sym)} · {t}", "lab": ext["src"], "own": not layer, "layer": layer, "n": 1, "talk": False, "info": []})
     groups = PK.merge_rows(cands, name, th)
     return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], "note": next((t for x in g["info"] if x["kind"] not in PK.TALK_KINDS and (t := value_note(x))), ""), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
