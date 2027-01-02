@@ -1,105 +1,4 @@
 {
- "d5444169b69d": {
-  "lines": [
-   "인공지능 도입으로 증가한 매일의 기업 대상 사이버 공격",
-   "취약한 비밀번호와 피싱 이메일을 악용한 해커들의 시스템 침입",
-   "옥타의 팹리스 및 언론사 대상 도난 인증 정보 활용 해킹 확인"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "OTHER",
-    "dir": "negative",
-    "stage": "done"
-   },
-   null
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-25T21:46:43.990819+00:00",
-  "n_src": 900
- },
- "ebabcee65895": {
-  "lines": [
-   "스위스 사이지 그룹의 2027년 시장 시나리오 발표",
-   "중앙은행 대상 인공지능 사이버 공격 포함",
-   "UBS의 마이애미 이전 시나리오 포함",
-   "체중 감량 약물의 가공식품 수요 감소 전망"
-  ],
-  "tags": [
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "MARKET_STRUCTURE",
-    "dir": "neutral",
-    "stage": "done"
-   },
-   {
-    "scope": "market",
-    "tickers": [],
-    "sector": null,
-    "issue": "REGULATION",
-    "dir": "negative",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLF",
-    "issue": "CORP_EVENT",
-    "dir": "neutral",
-    "stage": "talk"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLP",
-    "issue": "GROWTH_JOBS",
-    "dir": "negative",
-    "stage": "talk"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-26T12:46:41.155968+00:00",
-  "n_src": 900
- },
- "55d504604f6d": {
-  "lines": [
-   "인공지능 오류 포착 능력의 구직자 평가 중요성 강조",
-   "프리발런트 AI 공동 창업자의 면접 평가 기준 언급"
-  ],
-  "tags": [
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   },
-   {
-    "scope": "sector",
-    "tickers": [],
-    "sector": "XLK",
-    "issue": "GROWTH_JOBS",
-    "dir": "positive",
-    "stage": "done"
-   }
-  ],
-  "model": "gemini-3.5-flash-lite",
-  "at": "2026-12-26T12:46:41.155968+00:00",
-  "n_src": 900
- },
  "219f7678c64e": {
   "lines": [
    "크리스마스 이브 쿠바 해안 미 해군 전함 목격",
@@ -2303,7 +2202,7 @@
  },
  "2a4c0f1be20f": {
   "lines": [
-   "AI 기업, 중대 안전 사고 발견 후 72시간 내 보고 의무화"
+   "AI 기업, 중대 안전 사고 발견 후 72시간 내 DIGIT에 보고 의무화"
   ],
   "tags": [
    {
@@ -2316,7 +2215,118 @@
    }
   ],
   "model": "groq:qwen/qwen3.8-27b",
-  "at": "2027-01-01T21:46:33.852978+00:00",
+  "at": "2027-01-02T12:46:45.473518+00:00",
+  "n_src": 900,
+  "retry": true
+ },
+ "710fbaf8fb6a": {
+  "lines": [
+   "미국과 이스라엘의 대이란 군사 작전 개시",
+   "이란의 미사일 및 드론 공격 대응"
+  ],
+  "tags": [
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "market",
+    "tickers": [],
+    "sector": null,
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-02T12:46:43.458548+00:00",
+  "n_src": 900
+ },
+ "22860d0d32d4": {
+  "lines": [
+   "중동 지역 공습 여파로 인한 항공편 운항 차질",
+   "에미레이트 항공의 두바이 출발 체크인 일시 중단"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLY",
+    "issue": "GEOPOLITICS",
+    "dir": "negative",
+    "stage": "done"
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-02T12:46:43.458548+00:00",
+  "n_src": 900
+ },
+ "322849bea5f1": {
+  "lines": [
+   "브렌트유 선물 가격 7% 상승 마감",
+   "미국 서부텍사스산원유 선물 5.9% 상승 기록"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLE",
+    "issue": "MARKET_STRUCTURE",
+    "dir": "neutral",
+    "stage": "done",
+    "price": true
+   }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "at": "2027-01-02T12:46:43.458548+00:00",
+  "n_src": 900
+ },
+ "2e216d134c62": {
+  "lines": [
+   "AI 스타트업, 엔지니어링 기술보다 산업 전문성 갖춘 인재 채용 확대",
+   "런던 기반 AI 이벤트 플랫폼 Darcy, 이벤트 프로듀서 채용 진행"
+  ],
+  "tags": [
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   },
+   {
+    "scope": "sector",
+    "tickers": [],
+    "sector": "XLK",
+    "issue": "GROWTH_JOBS",
+    "dir": "neutral",
+    "stage": "done"
+   }
+  ],
+  "model": "groq:qwen/qwen3.8-27b",
+  "at": "2027-01-02T12:46:45.473518+00:00",
   "n_src": 900
  }
 }

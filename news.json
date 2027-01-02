@@ -1,30 +1,66 @@
 {
-  "updated_at": "2027-01-01 21:46:33 UTC",
+  "updated_at": "2027-01-02 12:46:45 UTC",
   "items": [
     {
-      "title": "UK withdraws embassy staff from Iran as Trump weighs major military strikes",
+      "title": "Trump says the U.S. has launched new airstrikes against Iran, as Tehran retaliates",
       "source": "CNBC",
-      "link": "https://www.cnbc.com/2027/01/01/iran-war-uk-embassy-trump-strait-hormuz-oil.html",
-      "published": "2027-01-01 21:01:48",
-      "title_ko": "트럼프가 대규모 군사 타격을 검토하는 가운데 영국은 이란에서 대사관 직원을 철수시킵니다",
-      "summary_ko": "도널드 트럼프 대통령은 금요일 이란 논의를 위해 국가안보팀과 회동할 예정",
+      "link": "https://www.cnbc.com/2027/01/01/us-launches-airstrikes-against-iran.html",
+      "published": "2027-01-02 12:38:25",
+      "title_ko": "트럼프, 테헤란의 보복 속 미국이 이란을 상대로 새로운 공습 개시했다고 밝혀",
+      "summary_ko": "미국과 이스라엘의 대이란 군사 작전 개시",
       "lines": [
-        "트럼프, 금요일 국가안보팀과 이란 군사공격 논의 예정",
-        "영국, 이란 내 보안 상황 악화 대응 대사관 직원 일시 철수"
+        "미국과 이스라엘의 대이란 군사 작전 개시",
+        "이란의 미사일 및 드론 공격 대응"
+      ]
+    },
+    {
+      "title": "Flights across the Middle East disrupted after U.S. and Israel resume Iran strikes",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/02/middle-east-flights-disrupted-as-us-and-israel-resume-iran-strikes-.html",
+      "published": "2027-01-02 10:42:00",
+      "title_ko": "미국과 이스라엘의 이란 공습 재개 후 중동 전역 항공편 차질",
+      "summary_ko": "UAE행 항공편 여러 대가 오만 무스카트에 착륙",
+      "lines": [
+        "중동 지역 공습 여파로 인한 항공편 운항 차질",
+        "에미레이트 항공의 두바이 출발 체크인 일시 중단"
+      ]
+    },
+    {
+      "title": "Oil prices could top $100 again, analysts say, amid fresh U.S. strikes on Iran",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/02/oil-prices-could-top-100-analysts-say-amid-new-us-strikes-on-iran.html",
+      "published": "2027-01-02 10:28:23",
+      "title_ko": "분석가들, 미국의 이란 공습 재개 속 유가 다시 100달러 상회 가능성 제기",
+      "summary_ko": "트럼프 대통령, 이란에 대한 새로운 대규모 공습 검토",
+      "lines": [
+        "브렌트유 선물 가격 7% 상승 마감",
+        "미국 서부텍사스산원유 선물 5.9% 상승 기록"
+      ]
+    },
+    {
+      "title": "Domain experts: How industry experience can help you land your dream AI job",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2027/01/02/ai-jobs-industry-experience-domain-experts.html",
+      "published": "2027-01-02 05:01:01",
+      "title_ko": "도메인 전문가: 산업 경험이 꿈의 AI 일자리를 찾는 데 도움이 되는 방법",
+      "summary_ko": "AI 스타트업, 엔지니어링 기술보다 산업 전문성 갖춘 인재 채용 확대",
+      "lines": [
+        "AI 스타트업, 엔지니어링 기술보다 산업 전문성 갖춘 인재 채용 확대",
+        "런던 기반 AI 이벤트 플랫폼 Darcy, 이벤트 프로듀서 채용 진행"
       ]
     },
     {
       "title": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1",
       "title_ko": "오픈AI, 앤트로픽, 구글, 메타 및 기타 AI 기업들은 1월 1일부로 시행되는 뉴욕주의 RAISE법에 따라 규제를 받게 됩니다",
-      "summary_ko": "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀",
+      "summary_ko": "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html",
       "published": "2027-01-01 17:22:10",
-      "tag": "규제 · 산업정책",
+      "tag": "그 밖",
       "bundle": 2,
       "lines": [
         "오픈AI, 앤트로픽, 구글, 메타 및 기타 AI 기업들은 1월 1일부로 시행되는 뉴욕주의 RAISE법에 따라 규제를 받게 됩니다",
-        "NSA가 빠른 보안 업그레이드를 촉구하는 가운데 사이버 리스크는 하락했다고 해셋은 밝혀"
+        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것"
       ]
     },
     {
@@ -65,36 +101,6 @@
       ]
     },
     {
-      "title": "Will the Iran war end in 2027? Why experts see a prolonged standoff",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/2027/01/01/will-the-iran-war-end-in-2027.html",
-      "published": "2027-01-01 08:05:30",
-      "title_ko": "2027년 이란 전쟁 끝날까? 전문가들이 장기 대치로 보는 이유",
-      "summary_ko": "지난 6월 합의 무산 이후 제재와 해상 봉쇄를 둘러싼 갈등 지속",
-      "lines": [
-        "2026년 2월 28일 미국과 이스라엘의 이란 주요 전투 작전 개시",
-        "6월 미국과 이란의 종전 합의 무산"
-      ]
-    },
-    {
-      "title": "체험형 소비 및 영화관 관람 증가",
-      "title_ko": "체험형 소비 및 영화관 관람 증가",
-      "summary_ko": "소비자들의 지출이 스트리밍에서 영화관 등 체험형 소비로 이동하고 있음",
-      "source": "CNBC",
-      "link": "https://www.youtube.com/watch?v=BPqa0w-KIkQ",
-      "published": "2027-01-01 08:00:23",
-      "kind": "media",
-      "tag": "경기 · 고용 · 소비",
-      "direction": "positive",
-      "n_channels": 1,
-      "lines": [
-        "미국인들의 영화관 방문 증가",
-        "G스퀘어드 빅토리아 그린 발언 : 스트리밍이 밀려나고 사람들이 체험형 소비를 선호함",
-        "G스퀘어드 빅토리아 그린 발언 : 내년 풍성한 영화 라인업으로 소비 전환 추세가 내년에도 지속될 것으로 봄",
-        "G스퀘어드 빅토리아 그린 발언 : 디즈니 신작 스타워즈와 50주년 기념 행사가 티켓 및 굿즈 판매를 견인할 것으로 예상"
-      ]
-    },
-    {
       "title": "The strongest El Niño in decades is set to push up shipping and food prices in 2027",
       "source": "CNBC",
       "link": "https://www.cnbc.com/2027/01/01/el-nino-shipping-costs-food-prices-2027.html",
@@ -129,20 +135,6 @@
         "트럼프 대통령의 대יר안 타격 검토 보도에 따른 국제 유가 5.9% 상승",
         "브렌트유 배럴당 89.31달러 기록",
         "서부 텍사스산 원유 배럴당 80.88달러 기록"
-      ]
-    },
-    {
-      "title": "Our top and bottom 3 stocks this year — and what the laggards need to get back on track",
-      "title_ko": "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
-      "summary_ko": "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다",
-      "source": "CNBC",
-      "link": "https://www.cnbc.com/investingclub/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html",
-      "published": "2026-12-31 19:29:07",
-      "tag": "그 밖",
-      "bundle": 2,
-      "lines": [
-        "올해 상하위 3개 종목, 그리고 부진한 종목들이 궤도에 복귀하기 위해 필요한 것",
-        "중국이 대만 분쟁에 미군이 개입하는 것을 막는 연습을 했다고 펜타곤이 밝혔습니다"
       ]
     },
     {
