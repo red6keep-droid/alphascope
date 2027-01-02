@@ -272,6 +272,7 @@ def write_store(out, fact_docs, head_docs, fact_ups=()):
     os.makedirs(fdir, exist_ok=True)
     days = runs_by_day(fact_docs)
     before = {}
+    frozen = (datetime.date.fromisoformat(max(days)) - datetime.timedelta(days=3)).isoformat() if days else ""
     for day, rs in sorted(days.items()):
         d, skipped = pick_day(day, rs, head_docs)
         if skipped:
@@ -280,6 +281,12 @@ def write_store(out, fact_docs, head_docs, fact_ups=()):
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 before[day] = f.read()
+            # 수집기가 내주는 기간의 끝에 걸린 날은 기사 제목 · 사건이 빠진 채로 온다 — 사흘 넘게 지난 날 파일은 줄어드는 쪽으로 다시 적지 않는다.
+            old = json.loads(before[day])
+            if day < frozen and (d["headlineCount"] < old.get("headlineCount", 0) or d["count"] < old.get("count", 0)):
+                print(f"  {day}: 받은 것이 저장된 것보다 적음(사건 {d['count']} < {old.get('count')} 또는 기사 제목 {d['headlineCount']} < {old.get('headlineCount')}) — 저장된 파일 그대로")
+                del before[day]
+                continue
         with open(path, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False)
     if fact_ups:
