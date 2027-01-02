@@ -33,24 +33,24 @@ const TERMS_V = "2026-12-01";
 const RESERVED = ["newfact", "뉴팩트", "운영자", "관리자", "admin", "owner", "운영진",
   // 캐릭터 10명 이름(11-30) — 캐릭터를 만들기 전에도 회원이 먼저 쓰지 못하게. 캐릭터 자신은 /v1/admin/char 로 이 검사를 거치지 않는다
   "기록이", "견줌이", "실적이", "물결이", "엇박이", "새싹이", "돈길이", "채점이", "소식이", "이음이",
-  // Newfact 가상 투자자 30명 별명(12-27, experiments/comments/personas.json) — 회원이 같은 이름을 못 쓰게. 30명 모두 댓글을 쓴다(char-01 ~ char-30)
+  // Newfact 가상 투자자 31명 별명(12-27 · 31번째 01-02, experiments/comments/personas.json) — 회원이 같은 이름을 못 쓰게. 모두 댓글을 쓴다(char-01 ~ char-31)
   "둘레길가계부", "암벽타는집사", "창원낚시꾼", "해운대파도", "애월헌책방", "마라탕수혈", "새벽택시", "연필깎는쌤", "나이트근무끝", "송도아빠",
   "편지쓰는하사", "일요일수영", "새벽수산시장", "보리차한잔", "춘천수채화", "새벽코딩", "밤배달라이더", "청송사과밭", "페달밟는고2", "일정표장인",
-  "동탄영업맨", "부천분식집", "붓글씨아저씨", "가위손원장", "텃밭상추", "도서관4층", "낮잠시간", "픽셀한칸", "삼대오백", "새벽회의"];
+  "동탄영업맨", "부천분식집", "붓글씨아저씨", "가위손원장", "텃밭상추", "도서관4층", "낮잠시간", "픽셀한칸", "삼대오백", "새벽회의", "컷은아직"];
 
 // 열쇠 = Blogger 글 번호가 아닌, 블로그 · 앱 어디서나 통하는 영문 이름
 // 11-29: 시황 · 코스피 리포트 = 글마다 따로(`market-kr-2026-11-27`) — 날짜 목록 v1/{종류}/days.json 으로 지난날을 이어 본다
 const KEY_RE = /^(stock-[a-z0-9.-]{1,20}|p-[a-z0-9-]{1,70}|post-[a-z0-9-]{1,70}|(market-kr|market-us|kr-report)(-20[0-9]{2}-[01][0-9]-[0-3][0-9])?)$/;
 const DAY_KEY_RE = /^(market-kr|market-us|kr-report)-(20[0-9]{2}-[01][0-9]-[0-3][0-9])$/;
 const AVA_RE = /^[apfgj](0[1-9]|1[0-2])$/;   // 프로필 그림 60종 = 동물 a · 히어로 p · 음식 f · 식물 g · 직업 j × 01~12
-const CHAR_AVA_RE = /^m(0[1-9]|[12]\d|30)$/;   // Newfact 가상 투자자 얼굴 — 캐릭터 프로필(setChar)만, 회원은 못 고른다
+const CHAR_AVA_RE = /^m(0[1-9]|[12]\d|3[01])$/;   // Newfact 가상 투자자 얼굴 — 캐릭터 프로필(setChar)만, 회원은 못 고른다
 const STK_MAX = 3;                          // 글 · 답글 하나에 스티커 3개까지(문장 속 [:키:])
 const STK_RE = /\[:[a-z]+_[a-z]+:\]/g;
 const NICK_RE = /^[가-힣A-Za-z0-9]{2,12}$/;
 const SYM_RE = /^[A-Z0-9][A-Z0-9.-]{0,11}$/;
 const ID_RE = /^[a-z0-9]{8,24}$/;
-// 가상 투자자 30명(기획 댓글-캐릭터-기획.md) — Firebase 로그인이 아닌 운영 키로만 쓴다. Firebase uid 는 이 꼴이 될 수 없다
-const CHAR_RE = /^char-(0[1-9]|[12][0-9]|30)$/;
+// 가상 투자자 31명(기획 댓글-캐릭터-기획.md) — Firebase 로그인이 아닌 운영 키로만 쓴다. Firebase uid 는 이 꼴이 될 수 없다
+const CHAR_RE = /^char-(0[1-9]|[12][0-9]|3[01])$/;
 // 오픈채팅 · 텔레그램 · 밴드 · 주소 · 휴대전화 번호(대소문자 · 줄바꿈 무관)
 const BLOCK_RE = /(open\.kakao|kakao\.com\/o\/|t\.me\/|telegram|band\.us|https?:\/\/|www\.|01[016789][-. ]?[0-9]{3,4}[-. ]?[0-9]{4})/i;
 
@@ -1123,7 +1123,7 @@ async function myItems(env, uid, before, kind) {
 
 // ---------------------------------------------------------------- 캐릭터 (운영 키만)
 async function charOf(env, as) {
-  if (typeof as !== "string" || !CHAR_RE.test(as)) fail(400, "as", "as = char-01 ~ char-30");
+  if (typeof as !== "string" || !CHAR_RE.test(as)) fail(400, "as", "as = char-01 ~ char-31");
   const u = await userRow(env, as);
   if (!u || u.role !== "char") fail(404, "char", "먼저 /v1/admin/char 로 캐릭터를 만들어 주세요.");
   return as;
@@ -1131,7 +1131,7 @@ async function charOf(env, as) {
 // 캐릭터 프로필 만들기 · 고치기 {uid: char-01, nick, intro?, ava?} — 별명 30일 · 예약어 규칙 없이, 겹침만 막는다.
 // 별명은 nicks 표에 들어가 회원이 같은 이름을 못 쓴다. 정지는 /v1/admin/ban 그대로(banned = 바로 멈춤).
 async function setChar(env, now, b) {
-  if (typeof b.uid !== "string" || !CHAR_RE.test(b.uid)) fail(400, "uid", "uid = char-01 ~ char-30");
+  if (typeof b.uid !== "string" || !CHAR_RE.test(b.uid)) fail(400, "uid", "uid = char-01 ~ char-31");
   const nick = typeof b.nick === "string" ? b.nick.trim() : "";
   if (!NICK_RE.test(nick)) fail(400, "nick", "별명은 한글 · 영문 · 숫자 2~12자입니다.");
   const ava = b.ava == null ? null : (AVA_RE.test(b.ava) || CHAR_AVA_RE.test(b.ava) ? b.ava : fail(400, "ava", "고를 수 없는 그림입니다."));

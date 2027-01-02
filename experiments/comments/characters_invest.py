@@ -61,7 +61,7 @@ def _days(a, b):
 
 
 class Invest:
-    """30명의 지금 투자 상황. 못 받으면 ok = False — 그날은 투자 이야기 없이(위로 · 지켜보자) 쓴다."""
+    """가상 투자자 모두의 지금 투자 상황. 못 받으면 ok = False — 그날은 투자 이야기 없이(위로 · 지켜보자) 쓴다."""
     def __init__(self):
         self.ok, self.err, self.w, self.rank, self.orders, self.day = True, "", {}, {}, {}, {}
         try:
@@ -106,7 +106,7 @@ class Invest:
             if not w:
                 continue
             ret = w["periods"]["all"]["ret"]
-            base = [f"지갑: {label}" + ("(가상의 10억원으로 하는 모의투자 · 30명이 같은 조건)" if kind == "mock" else "(형편에 맞춰 넣는 자기 계좌)"),
+            base = [f"지갑: {label}" + ("(가상의 10억원으로 하는 모의투자 · 31명이 같은 조건)" if kind == "mock" else "(형편에 맞춰 넣는 자기 계좌)"),
                     f"시작한 날 {w['start']} · 지금까지 {pct(ret)} {'수익' if ret >= 0 else '손실'}" if abs(ret) >= 0.001 else f"시작한 날 {w['start']} · 지금까지 거의 그대로"]
             add = lambda sit, facts, syms=(): out.append({"sit": sit, "wallet": label, "facts": base + facts, "syms": list(syms)})  # noqa: E731
             trades = w.get("trades") or []
@@ -136,7 +136,7 @@ class Invest:
                 rk, _r = self.rank[cid]
                 head = next((c for c, (n, _x) in self.rank.items() if n == 1), None)
                 if rk > 15 and head and head != cid and top_name:
-                    add("envy", [f"모의투자 순위: 30명 가운데 {rk}위", f"1위는 {top_name}님 · {pct(self.rank[head][1])} {'수익' if self.rank[head][1] >= 0 else '손실'}"])
+                    add("envy", [f"모의투자 순위: {len(self.rank)}명 가운데 {rk}위", f"1위는 {top_name}님 · {pct(self.rank[head][1])} {'수익' if self.rank[head][1] >= 0 else '손실'}"])
             names = " · ".join(p["n"] for p in pos[:4]) or "없음"
             if ret <= LOSING:
                 add("losing", [f"가진 종목: {names}"])
@@ -162,7 +162,7 @@ class Invest:
                 continue
             ret = w["periods"]["all"]["ret"]
             lines.append(f"[{label}] 투자법 이름: {w['name']} · 시작 {w['start']} · 지금까지 {pct(ret)} {'수익' if ret >= 0 else '손실'}"
-                         + (f" · 모의투자 순위 30명 가운데 {self.rank[cid][0]}위" if kind == "mock" else ""))
+                         + (f" · 모의투자 순위 {len(self.rank)}명 가운데 {self.rank[cid][0]}위" if kind == "mock" else ""))
             for p in sorted(w.get("pos") or [], key=lambda p: -p["krw"]):
                 lines.append(f"  가진 종목 {p['n']}: {p['since']} 매수 · {pct(p['ret'])} {'상승' if p['ret'] >= 0 else '하락'}")
             for t in (w.get("trades") or [])[-40:]:   # 왜 · 언제 매수했는지 물으면 답할 수 있게 넉넉히

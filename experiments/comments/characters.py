@@ -1,4 +1,4 @@
-"""가상 투자자 댓글 3판 — 30명이 각자 사연과 지금 투자 상황에서 쓴다. 하루 12개(미국 아침 4 · 한국 오후 4 · 저녁 4).
+"""가상 투자자 댓글 3판 — 31명이 각자 사연과 지금 투자 상황에서 쓴다. 하루 12개(미국 아침 4 · 한국 오후 4 · 저녁 4).
 
 기획 = 비공개 doc/기획/댓글-캐릭터-기획.md. 카드 = characters.json(3판) · 사람 = personas.json · 지시문 = characters_prompt.txt ·
 검사 = characters_check.py · 투자 상황과 사연 조각 = characters_invest.py.

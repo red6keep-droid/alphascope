@@ -1,5 +1,5 @@
 {
-  "note": "Newfact 가상 투자자 30명의 투자법 규칙 — 글은 experiments/comments/methods.json 의 spec, 여기는 그 글을 strategy.py 가 읽는 꼴로 옮긴 것. id 가 같다. 나라가 둘이면 내 돈을 절반씩, 종목 수 상한(max)도 나라마다 절반(each).",
+  "note": "Newfact 가상 투자자 31명의 투자법 규칙 — 글은 experiments/comments/methods.json 의 spec, 여기는 그 글을 strategy.py 가 읽는 꼴로 옮긴 것. id 가 같다. 나라가 둘이면 내 돈을 절반씩, 종목 수 상한(max)도 나라마다 절반(each).",
   "rules": [
     {"id": "char-01", "name": "정액 분할 매수", "markets": ["kr", "us"], "when": "monthly",
      "pick": {"top": 5}, "size": {"kind": "fixed", "amount": 5000000}, "max": 12, "each": 6, "exit": []},
@@ -60,6 +60,7 @@
     {"id": "char-29", "name": "듀얼 모멘텀 투자", "markets": ["kr", "us"], "when": "monthly",
      "pick": {"etf": {"kr": ["069500"], "us": ["SPY"]}, "best": 230}, "size": {"kind": "mix", "etf": 100}, "exit": [], "over20": true},
     {"id": "char-30", "name": "지수 투자", "markets": ["kr", "us"], "when": {"every": "yearly", "months": [1]},
-     "pick": {"etf": {"kr": ["069500"], "us": ["SPY"]}}, "size": {"kind": "mix", "etf": 50}, "trim": true, "exit": [{"kind": "dropped"}], "over20": true}
+     "pick": {"etf": {"kr": ["069500"], "us": ["SPY"]}}, "size": {"kind": "mix", "etf": 50}, "trim": true, "exit": [{"kind": "dropped"}], "over20": true},
+    {"id": "char-31", "name": "주간 반전 투자", "markets": ["kr", "us"], "when": "daily", "pick": {"where": [["black", ">=", 4], ["opm", ">", 10], ["eps", ">", 0]], "sort": "opm", "dip": {"days": 5, "k": 1.5, "base": 200, "watch": 20, "up": 3, "span": 20, "x": 0.8, "pull": {"base": 250, "span": 20, "q": 0.9, "min": 3}}}, "size": {"kind": "pct", "pct": 5}, "max": 10, "each": 5, "add": {"drop": 5, "pct": 5, "times": 1, "unless": "cut"}, "exit": [{"kind": "stop", "pct": 14, "part": 0.6, "if": "cut", "mark": "cut2"}, {"kind": "stop", "pct": 7, "part": 0.5, "mark": "cut"}, {"kind": "goal", "x": 1, "part": 0.5}, {"kind": "pull", "if": "took"}, {"kind": "days", "n": 40, "unless": "took"}], "back": {"up": 3, "times": 1}}
   ]
 }

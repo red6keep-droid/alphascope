@@ -1,5 +1,5 @@
 {
-  "note": "Newfact 가상 투자자 30명의 보유 종목 지갑 — rules_members.json(모의투자 투자법)의 같은 id 줄에 덮어쓰는 칸만 적는다(hold_run.rules). from = 그 id 의 모의투자 투자법을 가져다 쓴다(30명 모두 자기 모의투자와 다른 투자법). 형편에 맞춰 바꾸는 것 = start(시작 금액 · 원) · 종목 수(top · max · each · grow) · 금액 나누는 법(size) · us_from(이 금액에 못 미치면 한국 종목만) · afford(한 종목 몫으로 1주를 살 수 있는 종목만) · topup(고르는 날이 아닌 달에는 넣은 금액으로 지금 가진 종목을 추가 매수) · start_pick(시작하는 날에 바로 고름) · turn(달마다 한국 · 미국을 번갈아 매수) · size.wait(1주 가격이 내 돈의 이 비율 이하인 종목 가운데 가장 적게 가진 종목을 살 금액이 모일 때까지 기다림) · when(고르는 날). 빌리지 않는다(credit 없음). 금액을 빼지 않는다. 입금 달력 = hold_flows.json.",
+  "note": "Newfact 가상 투자자 31명의 보유 종목 지갑 — rules_members.json(모의투자 투자법)의 같은 id 줄에 덮어쓰는 칸만 적는다(hold_run.rules). from = 그 id 의 모의투자 투자법을 가져다 쓴다(모두 자기 모의투자와 다른 투자법). 형편에 맞춰 바꾸는 것 = start(시작 금액 · 원) · 종목 수(top · max · each · grow) · 금액 나누는 법(size) · us_from(이 금액에 못 미치면 한국 종목만) · afford(한 종목 몫으로 1주를 살 수 있는 종목만) · topup(고르는 날이 아닌 달에는 넣은 금액으로 지금 가진 종목을 추가 매수) · start_pick(시작하는 날에 바로 고름) · turn(달마다 한국 · 미국을 번갈아 매수) · size.wait(1주 가격이 내 돈의 이 비율 이하인 종목 가운데 가장 적게 가진 종목을 살 금액이 모일 때까지 기다림) · when(고르는 날). 빌리지 않는다(credit 없음). 금액을 빼지 않는다. 입금 달력 = hold_flows.json.",
   "rules": [
     {"id": "char-01", "from": "char-10", "start": 20000000, "afford": true, "topup": true},
     {"id": "char-02", "from": "char-29", "start": 30000000, "topup": true},

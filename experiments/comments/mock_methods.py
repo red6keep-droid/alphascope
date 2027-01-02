@@ -1,4 +1,4 @@
-"""Newfact 시장의 투자법들(Newfact 가상 투자자 30명이 쓰는 투자법 30가지 소개) — 목업 (2026-12-24).
+"""Newfact 시장의 투자법들(Newfact 가상 투자자 31명이 쓰는 투자법 31가지 소개) — 목업 (2026-12-24).
 
     python experiments/comments/mock_methods.py   → output/mock_methods.html
 
@@ -261,7 +261,7 @@ def body(doc, people, urls):
 
 
 def check_pairs(doc, people):
-    """인물 30명과 투자법이 하나씩 짝인지 · 칸이 비지 않았는지. 어긋난 줄 목록(비면 통과)."""
+    """인물과 투자법이 하나씩 짝인지 · 칸이 비지 않았는지. 어긋난 줄 목록(비면 통과)."""
     ids, bad = {p["id"] for p in people}, []
     got = [m["id"] for m in doc["methods"]]
     if sorted(got) != sorted(ids):

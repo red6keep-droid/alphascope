@@ -1,6 +1,6 @@
 """가상 투자자 댓글 카드 — 불러오기 · AI 지시문 채우기 · 글 검사 (AI 없음, 글자 대조만).
 
-characters.json (3판: 상한 · 금지어 · 상황별 견본) + personas.json (사람 30명) + characters_prompt.txt (지시문 틀).
+characters.json (3판: 상한 · 금지어 · 상황별 견본) + personas.json (사람 31명) + characters_prompt.txt (지시문 틀).
 사람 목록은 personas.json 이 원본이다 — load() 가 card["chars"] 로 붙인다(이름 · 그림 · 소개 한 줄).
 
 검사 = 글 하나에 걸린 까닭 목록(빈 목록 = 통과): 금지어(banned.patterns) · 길이(제목 · 본문 · 문장 수) · 줄표.
@@ -25,7 +25,7 @@ NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
 
 
 def load():
-    """카드 + 사람 30명. chars = [{id, name, avatar, intro(서버 프로필 한 줄), p(personas.json 의 그 사람 전체)}]."""
+    """카드 + 사람 31명. chars = [{id, name, avatar, intro(서버 프로필 한 줄), p(personas.json 의 그 사람 전체)}]."""
     card = json.load(open(CARD, encoding="utf-8"))
     card["chars"] = [{"id": p["id"], "name": p["name"], "avatar": p["avatar"], "intro": p["intro"]["trait"], "p": p}
                      for p in json.load(open(PEOPLE, encoding="utf-8"))["people"]]
@@ -98,7 +98,7 @@ def answer_prompt(c, who, method, brief, post, mine, reader_nick, reader):
 def selftest():
     card, bad = load(), []
     cs, lim = card["chars"], card["limits"]
-    if len(cs) != 30:
+    if len(cs) != 31:
         bad.append(f"사람 {len(cs)}명")
     for k in ("id", "name", "avatar"):
         if len({c[k] for c in cs}) != len(cs):

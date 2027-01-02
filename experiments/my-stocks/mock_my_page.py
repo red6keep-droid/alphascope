@@ -1376,7 +1376,7 @@ def invest_start(live=False, see=INVEST_GUEST):
              ("pulse", "환율까지 수익에 반영", "미국 주식은 달러로", ["미국 주식은 달러로 매수하고, 매도 금액은 달러로 남습니다. 환율이 수익과 세금에 들어갑니다."]),
              ("calendar", "10억원으로 다시 시작", "1년에 2번", ["충전은 없습니다. 1년에 2번 10억원으로 다시 시작할 수 있고, 지난 회차 기록은 남습니다."]),
              ("bars", "참가자끼리 순위 겨루기", "수익 공개한 사람만",
-              ["설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임).", "Newfact 가상 투자자 30명도 함께 겨룹니다.",
+              ["설정에서 내 수익 공개를 켠 회원만 순위에 오릅니다(별명과 성적만 보임).", "Newfact 가상 투자자 31명도 함께 겨룹니다.",
                "공개하지 않으면 모든 기록이 이 브라우저에만 남습니다."])]
 
     return (hero
@@ -1438,7 +1438,7 @@ def start_motion():
     return css + js
 
 def rank_bots():
-    """가상 투자자 30명의 성적 = 공개 브랜치 quick-bots 의 실제 값(지어내지 않는다). 받아 둔 것이 없으면 한 번 받는다."""
+    """가상 투자자의 성적 = 공개 브랜치 quick-bots 의 실제 값(지어내지 않는다). 받아 둔 것이 없으면 한 번 받는다."""
     git = lambda *a: subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), *a], capture_output=True, text=True)   # noqa: E731
     got = git("show", "origin/quick-bots:bots.json")
     if got.returncode:
@@ -1450,7 +1450,7 @@ def rank_bots():
 
 
 def rank_people():
-    """막 연 직후의 순위 = 가상 투자자 30명(실제 성적) + 독자 예시 7명 + 시장 두 줄, 수익률 순. 체결이 없는 사람은 등수 없이 맨 아래.
+    """막 연 직후의 순위 = 가상 투자자(실제 성적) + 독자 예시 7명 + 시장 두 줄, 수익률 순. 체결이 없는 사람은 등수 없이 맨 아래.
     줄 = {n 이름, kind bot · me · user · mk, r 수익률 %, dd 최대 손실, top 한 종목, rd 회차, id, way 투자법, ava 그림, rank 등수}"""
     J = lambda f: json.load(open(os.path.join(os.path.dirname(os.path.abspath(mc.__file__)), f), encoding="utf-8"))   # noqa: E731
     way, who, top = {m["id"]: m["name"] for m in J("methods.json")["methods"]}, {p["id"]: p for p in J("personas.json")["people"]}, rank_bots()
@@ -1527,7 +1527,7 @@ def rank_card(pos, total, pct, ret):
 
 
 def rank_open(split=False, mode="me", bare=False):
-    """모의투자 순위 — 독자와 가상 투자자 30명이 처음부터 함께 있다(12-27 사용자: 100명을 기다리지 않음).
+    """모의투자 순위 — 독자와 가상 투자자가 처음부터 함께 있다(12-27 사용자: 100명을 기다리지 않음).
     split = 독자 · 가상 투자자 칸을 나눈 안. mode = 맨 위 칸: me 내 순위 카드 · off 아직 공개를 안 켠 회원(켜는 스위치) · guest 시작 전 방문자(시작 버튼).
     기간 스위치는 값이 달라질 때부터(발행된 순위와 같은 규칙). bare = 탭 없이 이 화면 하나."""
     people, top = rank_people()
