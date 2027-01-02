@@ -30,6 +30,7 @@
     {"id": "char-27", "from": "char-30", "start": 3000000, "us_from": 10000000, "topup": true, "start_pick": true},
     {"id": "char-28", "from": "char-02", "start": 40000000, "pick": {"top": 4}, "afford": true},
     {"id": "char-29", "from": "char-24", "start": 15000000, "size": {"pct": 15}, "max": 6, "each": 3, "afford": true},
-    {"id": "char-30", "from": "char-23", "start": 300000000, "when": {"every": "yearly", "months": [1]}, "start_pick": true}
+    {"id": "char-30", "from": "char-23", "start": 300000000, "when": {"every": "yearly", "months": [1]}, "start_pick": true},
+    {"id": "char-31", "from": "char-16", "start": 50000000, "markets": ["kr", "us"], "pick": {"sector": ["기술", "에너지", "유틸리티"], "top": 5}, "size": {"kind": "cash", "n": 1, "amount": null}, "turn": true, "afford": true, "over20": true}
   ]
 }

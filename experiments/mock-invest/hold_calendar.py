@@ -136,6 +136,7 @@ PLAN = {
     "char-28": [monthly(80, "월급 · 성과급에서", by_month({2: 380}))],
     "char-29": [monthly(40, "수업료에서", by_month({7: 0, 8: 0}))],
     "char-30": [monthly(300, "월급 · 성과급에서", by_month({3: 3300}))],
+    "char-31": [monthly(70, "연출료 · 원고료에서", some_months(2, 270))],
 }
 
 
