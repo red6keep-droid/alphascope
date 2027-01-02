@@ -1933,6 +1933,19 @@ def record_day(r):
             return o
         rec = {"version": 1, "day": r["day"], "made": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "lead_ai": line, **{k: strip(v) for k, v in r.items() if k not in ("bars", "kospi_bars", "day")}}
+        mfx = (rec.get("market") or {}).get("fx")
+        def once(o):   # 종목 묶음마다 붙은 환율 칸은 시장 칸(market.fx)과 같은 값 — 한 번만 남긴다(12-30 실측: 스무 번 실려 파일의 60%)
+            if isinstance(o, dict):
+                if mfx and o.get("fx") == mfx:
+                    del o["fx"]
+                for v in o.values():
+                    once(v)
+            elif isinstance(o, list):
+                for v in o:
+                    once(v)
+        for k in rec:
+            if k != "market":
+                once(rec[k])
         d = os.path.join(MARKET_REC, r["day"][:4])
         os.makedirs(d, exist_ok=True)
         p = os.path.join(d, f"{r['day']}.json")
