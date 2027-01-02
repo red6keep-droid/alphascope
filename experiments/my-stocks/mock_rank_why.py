@@ -26,6 +26,12 @@ C = R.MF.cards
 esc = R.esc
 NAME = "mock_invest-rank-analysis.html"
 RANK_MOCK = "mock_invest-rank-why.html"
+NAME_MEMBER = "mock_invest-rank-analysis-member.html"   # 회원이 섞였을 때의 꼴(--members) — 회원 줄은 보기로 꾸민 것
+MEMBERS = False
+# 보기 회원: 묶음 차례 → [(별명, 매수 이유, 거래 공개)] · 거래를 공개하지 않은 회원은 사람 수에만 든다 · 이유는 거래를 공개한 회원이 보낸 것만
+DEMO = {0: [("느긋한고래", "실적 발표를 앞두고 매수했습니다.", True), ("씩씩한개미", "", True), ("", "", False)],
+        1: [("씩씩한개미", "", True), ("", "", False), ("", "", False)]}
+DEMO_ONLY = ("삼성전자", [("느긋한고래", "", True), ("", "", False)])   # 회원만 매수했고 이유가 없는 종목
 GROUP = {"value": "회사 가치", "price": "가격 흐름", "alloc": "자금 관리"}
 MORE_JS = ("<style>[data-rw-next][data-open] .acc-chev{transform:rotate(180deg);}</style>"
            "<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-rw-next]');if(!b)return;"
@@ -229,15 +235,17 @@ def build(pub, cache):
         f = (lambda v: f"{v:,.0f}") if m == "kr" else (lambda v: f"{v:,.1f}")
         return dk.trend_card("", lb, [("종가", [v for _, v in s], dk.CHART_MAIN, "solid")], f, marks=tuple(sorted(at)), mark_tone=at)
 
-    def grouped(bs):
+    def grouped(bs, demo=False):
         """매수 줄을 종목 · 매수일로 묶는다 → [(종목, 상승률, 값 글자, 보조 줄)]. 같은 것(종목 · 날짜 · 상승률)은 한 번, 달라지는 것(매수 이유 · 투자자)은 아래에 이유마다."""
         seen = collections.Counter((b["i"], b["why"]) for b in buys if b["why"])   # 같은 투자자가 같은 글로 매수한 종목 수
         g = collections.OrderedDict()
         for b in bs:
             g.setdefault((b["m"], b["c"], b["day"]), []).append(b)
         out = []
-        for v in g.values():
+        NOTE_L = f'<span style="display:block;margin-top:6px;padding-left:10px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">{{}}</span>'
+        for k, v in enumerate(g.values()):
             why, rep_ = collections.OrderedDict(), []
+            mem = DEMO.get(k, []) if demo else []
             for b in v:
                 if seen[(b["i"], b["why"])] > 1:
                     rep_.append(b)   # 종목마다 값이 달라지지 않는 이유
@@ -247,13 +255,24 @@ def build(pub, cache):
                 for b in rep_:
                     why.setdefault(b["why"], []).append(who(b["i"]))
                 rep_ = []
-            ppl = len({b["i"] for b in v})
+            for nick, txt, opened in mem:   # 회원 = 이유를 보낸 매수만 이유 줄에
+                if opened and txt:
+                    why.setdefault(txt, []).append(nick)
+            bare = [nick for nick, txt, opened in mem if opened and not txt]
+            ppl = len({b["i"] for b in v}) + len(mem)
             sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])}에 {ppl}명 매수</span>' + "".join(
                 f'<span style="display:block;position:relative;margin-top:6px;padding-left:10px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
                 f'<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{esc(t)}</span>'
                 f'<span style="display:block;padding-left:10px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items()) + (
-                f'<span style="display:block;margin-top:6px;padding-left:10px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">투자법이 정한 대로 여러 종목을 함께 매수 : {", ".join(dict.fromkeys(who(b["i"]) for b in rep_))}</span>' if rep_ else "")
+                NOTE_L.format("투자법이 정한 대로 여러 종목을 함께 매수 : " + ", ".join(dict.fromkeys(who(b["i"]) for b in rep_))) if rep_ else "") + (
+                NOTE_L.format("매수 이유 없이 매수 : " + ", ".join(bare)) if bare else "")
             out.append((v[0]["n"], v[0]["rise"], col(v[0]["rise"], pct(v[0]["rise"])), sub))
+        if demo and len(out) > 3:   # 회원만 매수했고 이유가 없는 종목 = 종목 · 상승률 · 날짜 · 사람 수 · 별명만
+            n_, mem = DEMO_ONLY
+            r_ = (out[1][1] + out[2][1]) / 2
+            bare = [nick for nick, txt, opened in mem if opened]
+            out.insert(2, (n_, r_, col(r_, pct(r_)), f'<span style="display:block;white-space:nowrap;">{md(bs[0]["day"])}에 {len(mem)}명 매수</span>'
+                           + (NOTE_L.format("매수 이유 없이 매수 : " + ", ".join(bare)) if bare else "")))
         return out
 
     # ══ 순위 탭 ══
@@ -356,7 +375,7 @@ def build(pub, cache):
     D = sorted(dns, key=lambda b: b["rise"])
     b1 = qcard("매수한 뒤 가장 많이¶상승한 종목은?", U[0]["n"], [
         say(f"매수 {nb}번 가운데 <b>{len(U)}번</b>이 매수한 가격보다 상승했어요. 가장 많이 상승한 종목은 {who(U[0]['i'])} 님이 {md(U[0]['day'])}에 매수한 {esc(U[0]['n'])}예요.", "finger"),
-        bars("매수한 뒤 상승률과 매수 이유", grouped(U), signed=True, unit="종목", wide=(112, 62)),
+        bars("매수한 뒤 상승률과 매수 이유", grouped(U, MEMBERS), signed=True, unit="종목", wide=(112, 62)),
     ], "up", "trend", True)
 
     x = U[0]
@@ -557,7 +576,11 @@ def main():
     ap.add_argument("--pub", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache", default=os.path.join(os.path.expanduser("~"), ".cache", "newfact-rank-why-px.json"))
+    ap.add_argument("--members", action="store_true", help="회원이 섞였을 때의 꼴(보기 회원)을 따로 만든다")
     a = ap.parse_args()
+    global MEMBERS, NAME
+    if a.members:
+        MEMBERS, NAME = True, NAME_MEMBER
     os.makedirs(os.path.dirname(a.cache), exist_ok=True)
     body = build(a.pub, a.cache)
     MP.write(body, NAME, True, edit=True, title="모의투자 순위 분석", back=RANK_MOCK, here="invest", doc="모의투자 순위 분석")
