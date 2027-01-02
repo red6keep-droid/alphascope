@@ -82,7 +82,7 @@ def _split_year_to_months(state_dir, kind, year):
 
 
 def append(state_dir, kind, rows, monthly=False):
-    """rows 를 연도별(monthly=True 면 월별) 파일에 덧붙인다. 같은 (date, id) 는 새 줄로 바꾼다. 쓴 줄 수를 돌려준다. 실패해도 예외를 내지 않는다 — 기록은
+    """rows 를 연도별(monthly=True 면 월별) 파일에 덧붙인다. 같은 (date, id) 는 그 자리에서 새 줄로 바꾼다(처음 보는 줄만 끝에). 받은 줄 수를 돌려준다. 실패해도 예외를 내지 않는다 — 기록은
     게시를 막지 않는다 (운영지침 D6-2 와 같은 원칙).
     monthly: 큰 기록은 실행마다 파일 전체를 다시 쓰면 git 이 새 판을 통째로 쌓는다(1.3만 줄 파일이 한 주 17MB).
     달로 나누면 지난달 파일은 더 바뀌지 않는다. 처음 켤 때 그 해 연도 파일을 달별로 옮긴다."""
@@ -101,13 +101,18 @@ def append(state_dir, kind, rows, monthly=False):
         for part, new in by_part.items():
             path = _path(state_dir, kind, part)
             old = _read_file(path)
-            keys = {(r["date"], r["id"]) for r in new}
-            kept = [r for r in old if (r.get("date"), r.get("id")) not in keys]
+            n += len(new)
+            # 이미 있는 (date, id) 는 그 자리에서 바꾸고 처음 보는 줄만 끝에 붙인다 — 같은 줄을 다시 받을 때마다 끝으로 옮기면
+            # 내용이 같아도 파일이 실행마다 달라져 git 이 새 판을 쌓는다. 달라진 것이 없으면 파일을 다시 쓰지 않는다.
+            dump = lambda r: json.dumps(r, ensure_ascii=False, default=str)   # noqa: E731
+            latest = {(r["date"], r["id"]): r for r in new}
+            out = [latest.pop(k) if (k := (r.get("date"), r.get("id"))) in latest else r for r in old] + list(latest.values())
+            if [dump(r) for r in out] == [dump(r) for r in old]:
+                continue
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
-                for r in kept + new:
-                    f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
-            n += len(new)
+                for r in out:
+                    f.write(dump(r) + "\n")
         print(f"[records] {kind} {n}줄 → {os.path.join(state_dir, 'records', kind)}{' (월별)' if monthly else ''}")
         return n
     except Exception as e:  # noqa: BLE001

@@ -4,6 +4,7 @@
   quick-state  간단 종목: sec_us · detail_cache · kr/dart_*           kr-state   정식 한국 종목: dart_* · detail_cache
   nvda-state   정식 미국 종목: capex · detail_cache · records/flows   nvda-work  peer_fin(S&P 500 재무 — 자본총계 · 자산총계가 여기에만 있다)
   bots-state   kr_own.json — 거래 대상 한국 종목의 지배주주 몫 · 배당 총액(2026-12-27 한 번 받음). 위 저장값의 보고서가 옛 판이면 이것으로 채운다
+  nvda-state   정식 미국 종목 기사 records/issues(news-records 에는 간단 종목 것만 있다)   quick-records  공시 records/disclosures
   news-records 미국 기사 records/quick                                kr-facts   한국 기사 사건 kr/facts
 같은 종목이 두 자리에 있으면 정식 종목 것을 쓴다. 분기 줄이 LIMIT 일보다 오래됐으면 없는 것으로 둔다.
 
@@ -45,6 +46,7 @@ FIN = {"per": "주가수익비율", "pbr": "주가순자산비율", "opm": "영�
 WORDS = {**FIN, "eps": "이익 전망 한 달 변화", "good": "확정된 좋은 소식", "bad": "확정된 나쁜 소식"}
 ABOUT = 3                           # 기사 관련도 — 3 = 그 회사가 기사의 중심
 PRICE_NEWS = ("MARKET_STRUCTURE",)  # 가격 · 수급 이야기 — 사건이 아니다
+KR_EARN = ("영업(잠정)실적", "매출액또는손익구조")       # 한국 실적 발표 공시의 제목
 SCORE = ("4분기 순이익 흑자", "4분기 영업현금흐름이 +", "자산 대비 순이익 늘어남", "영업현금흐름이 순이익보다 많음",
          "자산 대비 부채 줄어듦", "증자 금액이 자사주 매입 금액을 넘지 않음", "영업이익률 높아짐", "자산 대비 매출 늘어남")
 
@@ -90,7 +92,7 @@ class Facts:
     def __init__(self, root, board, asof=None):
         self.root, self.board, self.m, self.day, self.asof = root, board, board.m, board.day, asof
         self.rows, self.seen, self._memo = {}, {}, {}
-        self.prelim, self._eps, self._info = {}, {}, {}
+        self.prelim, self._eps, self._info, self._near = {}, {}, {}, None
         if self.day:
             (self._read_us if self.m == "us" else self._read_kr)()
         self.news = self._read_news() if self.day else None
@@ -153,46 +155,88 @@ class Facts:
                 if e.get("v") and (self.asof or _days(e["day"], self.day) <= EPS_DAYS):
                     self._eps[sym.split(".")[0] if self.m == "kr" else sym] = e["v"]
 
+    def _us_news(self, a, b):
+        """a 뒤 ~ b 까지 나온 미국 기사 가운데 사건 기사(의견 · 가격 · 수급 이야기는 뺌)를 하나씩 — 간단 종목과 정식 종목 기록을 함께. 파일이 하나도 없으면 None."""
+        d, paths = a.date(), []
+        while d <= b.date():
+            paths.append(self._p("news-records", "records", "quick", str(d.year), f"{d:%m-%d}.jsonl.gz"))
+            d += dt.timedelta(days=1)
+        paths += [self._p("nvda-state", RADAR, "records", "issues", f"{m}.jsonl") for m in sorted({f"{x:%Y-%m}" for x in (a, b)} | {f"{b + dt.timedelta(days=1):%Y-%m}"})]
+        paths, out, seen = [p for p in paths if os.path.exists(p)], [], set()
+        for path in paths:
+            with (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8") as f:
+                for x in map(json.loads, f):
+                    if x.get("stage", "done") != "done" or x.get("opinion") or x.get("area") == "Flows" or x.get("issue") in PRICE_NEWS:
+                        continue
+                    if x.get("url") not in seen and a < dt.datetime.fromisoformat(x["published_at"].replace("Z", "+00:00")) <= b:
+                        seen.add(x.get("url"))
+                        out.append(x)
+        return out if paths else None
+
+    def _kr_events(self, start, end):
+        """start ~ end 전날 사건 파일의 확정된 한국 사건(가격 · 수급 이야기는 뺌). 파일이 하나도 없으면 None."""
+        out, found, d = [], False, dt.date.fromisoformat(start)
+        while d.isoformat() < end:
+            path = self._p("kr-facts", "kr", "facts", f"{d}.json")
+            d += dt.timedelta(days=1)
+            if os.path.exists(path):
+                found = True
+                out += [e for run in _load(path).get("facts") or [] for e in run.get("events") or []
+                        if e.get("stage") == "confirmed" and e.get("cat") not in PRICE_NEWS and e.get("direction") in ("up", "down")]
+        return out if found else None
+
+    def around(self, code, days=5):
+        """그 종목에 오늘 포함 days 거래일 안에 있던 일 {"earn": 실적 발표 공시 수, "filing": 그 밖의 공시 수, "bad": {갈래: 나쁜 소식 수}} — 재료를 못 읽은 칸은 None(없음이 아니라 모름). 기록에만 쓴다."""
+        if self._near is None:
+            first = cal.add_sessions(self.m, self.day, -days) if days else self.day     # 이날 마감 뒤부터
+            a, b = (cal.session(self.m, d).close.astimezone(dt.timezone.utc) for d in (first, self.day))
+            bad, filed = {}, {}
+            if self.m == "us":
+                news = self._us_news(a, b)
+                pairs = [(s["ticker"], x.get("issue")) for x in news or [] for s in x.get("scores") or [] if (s.get("relevance") or 0) >= ABOUT and s.get("direction") == "negative"]
+            else:
+                news = self._kr_events(first, self.day)
+                pairs = [(s["code"], e.get("cat")) for e in news or [] if e["direction"] == "down" for s in e.get("stocks") or [] if s.get("code")]
+            for c, k in pairs:
+                n = bad.setdefault(c, {})
+                n[k or ""] = n.get(k or "", 0) + 1
+            paths = [p for p in (self._p("quick-records", "records", "disclosures", self.m, f"{m}.jsonl") for m in sorted({first[:7], self.day[:7]})) if os.path.exists(p)]
+            seen = set()
+            for path in paths:
+                with open(path, encoding="utf-8") as f:
+                    for x in map(json.loads, f):
+                        us, title = self.m == "us", x.get("title") or ""
+                        if x["id"] in seen or (x.get("form") != "8-K" if us else not first < x["date"] <= self.day):
+                            continue
+                        if us and not (x.get("at") and a < dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")) <= b):
+                            continue
+                        seen.add(x["id"])
+                        n = filed.setdefault(x.get("sym") if us else x.get("code"), {"earn": 0, "filing": 0})
+                        n["earn" if ("2.02" in title if us else any(w in title for w in KR_EARN)) else "filing"] += 1
+            self._near = (filed if paths else None, bad if news is not None else None)
+        filed, bad = self._near
+        return {**({"earn": None, "filing": None} if filed is None else filed.get(code) or {"earn": 0, "filing": 0}), "bad": None if bad is None else bad.get(code) or {}}
+
     def _read_news(self):
         """앞선 정산 뒤 이번 정산까지 확정된 소식 {코드: {"good": 수, "bad": 수}} — 기사 파일이 하나도 없으면 None."""
-        out, found, prev = {}, False, cal.prev_session(self.m, self.day)
+        out, prev = {}, cal.prev_session(self.m, self.day)
 
         def add(code, up):
             n = out.setdefault(code, {"good": 0, "bad": 0})
             n["good" if up else "bad"] += 1
         if self.m == "us":              # 앞 거래일 마감 ~ 오늘 마감에 나온 기사
-            a, b = (cal.session("us", d).close.astimezone(dt.timezone.utc) for d in (prev, self.day))
-            d = a.date()
-            while d <= b.date():
-                path = self._p("news-records", "records", "quick", str(d.year), f"{d:%m-%d}.jsonl.gz")
-                d += dt.timedelta(days=1)
-                if not os.path.exists(path):
-                    continue
-                found = True
-                with gzip.open(path, "rt", encoding="utf-8") as f:
-                    for x in map(json.loads, f):
-                        if x.get("stage") != "done" or x.get("opinion") or x.get("area") == "Flows" or x.get("issue") in PRICE_NEWS:
-                            continue
-                        if not a < dt.datetime.fromisoformat(x["published_at"].replace("Z", "+00:00")) <= b:
-                            continue
-                        for s in x.get("scores") or []:
-                            if (s.get("relevance") or 0) >= ABOUT and s.get("direction") in ("positive", "negative"):
-                                add(s["ticker"], s["direction"] == "positive")
+            got = self._us_news(*(cal.session("us", d).close.astimezone(dt.timezone.utc) for d in (prev, self.day)))
+            for x in got or []:
+                for s in x.get("scores") or []:
+                    if (s.get("relevance") or 0) >= ABOUT and s.get("direction") in ("positive", "negative"):
+                        add(s["ticker"], s["direction"] == "positive")
         else:                           # 그날 사건 파일은 정산이 끝난 저녁에 나온다 → 앞 거래일 ~ 어제 파일
-            d = dt.date.fromisoformat(prev)
-            while d.isoformat() < self.day:
-                path = self._p("kr-facts", "kr", "facts", f"{d}.json")
-                d += dt.timedelta(days=1)
-                if not os.path.exists(path):
-                    continue
-                found = True
-                for run in _load(path).get("facts") or []:
-                    for e in run.get("events") or []:
-                        if e.get("stage") == "confirmed" and e.get("cat") not in PRICE_NEWS and e.get("direction") in ("up", "down"):
-                            for s in e.get("stocks") or []:
-                                if s.get("code"):
-                                    add(s["code"], e["direction"] == "up")
-        return out if found else None
+            got = self._kr_events(prev, self.day)
+            for e in got or []:
+                for s in e.get("stocks") or []:
+                    if s.get("code"):
+                        add(s["code"], e["direction"] == "up")
+        return out if got is not None else None
 
     def sectors(self, by):
         """미국 업종 상장지수펀드 [(업종 이름, 값)] 큰 순 — by = flow20(20거래일에 들어온 자금, 달러) · day_pct(그날 등락 %).

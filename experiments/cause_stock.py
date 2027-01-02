@@ -11,12 +11,11 @@
 import argparse
 import json
 import os
-import re
 import sys
 import tempfile
 
 import cause_market as M
-import cause_news_fit as NF
+import cause_pick as PK
 
 LG, CD, H, dk = M.LG, M.CD, M.H, M.dk
 STOCKS = {   # 시장 → [(야후 기호, 이름, 영문 이름, 본문 파일)]
@@ -25,59 +24,14 @@ STOCKS = {   # 시장 → [(야후 기호, 이름, 영문 이름, 본문 파일)
 }
 SNAPSHOT = {"us": "stock-radar/data/snapshot.json", "kr": "kr-stocks/data/snapshot.json"}   # 페이지를 만든 일봉 — 마지막 봉의 날 = 카드의 거래일
 OWN_RECORDS = ("nvda-state", ("experiments/nvda-report/output/state",))   # 미국 종목 실행이 방금 쓴 기록
-CORE = re.compile(r"^(A1|A2|A3|A5|A7|A8|A9|A10|A12|A14|A15|A16|A21|B2|B3|B4|B5|B6|B8|C③|C④|C⑤|C⑥)(-|$|[a-z])")   # 재료로 세는 뉴스 분류(재료 지도의 줄 번호)
 INSIDER = "임원ㆍ주요주주특정증권등소유상황보고서"
-KOREAN = re.compile(r"코스피|코스닥|삼성|SK|하이닉스|한미|국내|한국|K-|삼전")
-AMERICAN = re.compile(r"美|미국|엔비디아|뉴욕|월가|오픈AI|앤트로픽|빅테크|마이크론|브로드컴|TSMC|트럼프")
-
-
-def is_core(info):
-    """한 줄에 모인 기록 가운데 하나라도 재료인가 — 뉴스 · 방송은 분류가 재료일 때만, 발언은 재료가 아니다, 나머지(공시 · 증권사 · 수급 · 지표)는 재료."""
-    for x in info:
-        if x["kind"] not in ("뉴스", "방송", "발언"):
-            return True
-        if x["kind"] != "발언" and (x.get("rec") == NF.US_REC or CORE.match(x.get("line") or "")):
-            return True
-    return False
-
-
-def skip_why(r, us, by_url):
-    """실은 자리가 없는 줄의 까닭 — 기사와 이름이 다름 · 다른 나라 기사 · 증시와 먼 소식. 실을 줄이면 빈 글."""
-    info, src = r[3]["info"], set(r[3]["src"])
-    titles = [by_url[p["url"]]["title"] for x in info for p in x.get("parts") or [] if p.get("url") in by_url]
-    if titles and NF._bits(r[2]) and not any(NF.same_story(r[2], t) for t in titles):
-        return "기사와 이름이 다름"
-    if r[3].get("own") or not us:
-        return ""
-    if src & {"뉴스", "방송"} and not any(x.get("rec") == NF.US_REC for x in info) and KOREAN.search(" ".join([r[2]] + titles)) and not AMERICAN.search(r[2]):
-        return "다른 나라 기사"
-    if info and all(x.get("layer") == "시장" and x["kind"] in ("뉴스", "방송") and not NF.us_row(x) for x in info):
-        return "증시와 먼 소식"
-    return ""
-
-
-def part_rows(key, d):
-    """종목 하루의 줄 → (재료, 회사 소식, 업종 · 시장). 뺀 줄은 로그에."""
-    us, by_url, core, news, wide = LG.market_of(key) == "us", {h["url"]: h for h in LG.headlines()}, [], [], []
-    for r in d["rows"]:
-        if r[0] not in ("up", "down"):
-            continue
-        if r[2].startswith(INSIDER):
-            r[2] = "임원 · 주요 주주의 보유 주식 " + ("증가" if r[0] == "up" else "감소")
-        if why := skip_why(r, us, by_url):
-            print(f"[cause_stock] {key} {d['day']} {why} — {r[2]}")
-        elif not r[3].get("own"):
-            wide.append(r)
-        else:
-            (core if is_core(r[3]["info"]) else news).append(r)
-    return core, news, wide
 
 
 def side_pop(key, d, k, title, rs):
     """카드 아래 버튼 하나 — `{title} n건 보기`, 누르면 상승 · 하락 탭 팝업."""
     pid = dk.news_pop_id("cause", f'{key}-{d["day"]}-{k}')
     n = {s: sum(r[0] == s for r in rs) for s in ("up", "down")}
-    lis = {s: "".join(H.art_gap(M.item(r[1], r[2], r[3]), i) for i, r in enumerate(M.by_label([r for r in rs if r[0] == s]))) or M.none_row() for s in n}
+    lis = {s: "".join(H.art_gap(M.item(r[1], r[2], r[3]), i) for i, r in enumerate(PK.by_label([r for r in rs if r[0] == s]))) or M.none_row() for s in n}
     body = (f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(title)}" data-pop-date="{dk.esc(d["label"])}" hidden>'
             f'{M.side_tabs(lis["up"], lis["down"], n["up"], n["down"])}</div>')
     chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);">{H.CHEV14}</span>'
@@ -87,7 +41,9 @@ def side_pop(key, d, k, title, rs):
 
 def cause_of_stock(key, days):
     """날 목록(record_days, 최신 먼저) → (카드 html, {날짜: 지난 거래일 파일 글}). 그날 재료가 없으면 (None, {})."""
-    parts = [part_rows(key, d) for d in days]
+    for r in (r for d in days for r in d["rows"] if r[0] in ("up", "down") and r[2].startswith(INSIDER)):
+        r[2] = "임원 · 주요 주주의 보유 주식 " + ("증가" if r[0] == "up" else "감소")
+    parts = [PK.part_rows(key, d) for d in days]
     if not parts or not parts[0][0]:
         return None, {}
     ds = [{**d, "rows": c + [r for r in d["rows"] if r[3].get("val")]} for d, (c, _, _) in zip(days, parts)]

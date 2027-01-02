@@ -169,7 +169,7 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
 
     closes = {종목 코드: 그날 종가}(그 시장 종목만) · fx = 그날 원/달러 · orders = 오늘 새로 내는 주문(다음 거래일 종가에 체결,
     매도 주문에 "mark" 를 달면 일부만 판 뒤 그 종목에 표시를 남긴다 — 같은 조건으로 두 번 팔지 않게,
-    매수 주문에 "count" 를 달면 체결될 때마다 그 종목의 그 이름 숫자가 1 는다 — 추가 매수 횟수)
+    매수 주문에 "goal" 을 달면 그 종목의 목표 수익률 %로 남고, "count" 를 달면 체결될 때마다 그 종목의 그 이름 숫자가 1 는다 — 추가 매수 횟수)
     flows = [{"kind": "입금" | "출금", "amt": 원, "memo": …}] · same_day = {코드: 새 종가 줄에서 본, 지갑이 마지막으로 평가한 날의 종가}(분할 확인)
     fx_hist = {날짜: 원/달러}(결제일 환율 찾기) · divs = [{"key", "code", "ex": 배당락일, "per": 1주당, "qty": held_on 수량}](이미 아는 key 는 건너뜀)
     gone = {코드: GONE 가운데 하나}(새 종가가 GONE_SESSIONS 거래일 이어서 없는 종목). 돌려주는 값 = (새 지갑, 기록 줄 목록).
@@ -302,6 +302,8 @@ def settle(wallet, market, day, closes, fx, orders=(), flows=(), same_day=None, 
             p["lots"].append(lot)
         if o.get("etf"):
             p["etf"] = True
+        if o.get("goal"):
+            p["goal"] = o["goal"]
         if o.get("count"):
             p[o["count"]] = p.get(o["count"], 0) + 1
         log("매수", code=code, qty=q, px=px, fee=fee, loan=loan, why=o.get("why", ""), memo=o.get("memo", ""),

@@ -271,16 +271,32 @@ def write_store(out, fact_docs, head_docs, fact_ups=()):
     fdir = os.path.join(out, "kr", "facts")
     os.makedirs(fdir, exist_ok=True)
     days = runs_by_day(fact_docs)
+    before = {}
     for day, rs in sorted(days.items()):
         d, skipped = pick_day(day, rs, head_docs)
         if skipped:
             print(f"  {day}: 늦은 실행 {skipped}개가 싣는 조건을 넘은 사건 0건 — 그 앞 실행({d['at'][:16]}Z, 사건 {d['count']})으로")
-        with open(os.path.join(fdir, f"{day}.json"), "w", encoding="utf-8") as f:
+        path = os.path.join(fdir, f"{day}.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                before[day] = f.read()
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(d, f, ensure_ascii=False)
     if fact_ups:
         n, later, old, miss = apply_fact_updates(fdir, fact_ups)
         print(f"[사실 유보 갱신] 갱신 줄 {len(fact_ups)} → 바꿈(같은 날) {n} · 나중에 밝혀진 것 {later} · 이미 적음 {old} · 못 찾음 {miss}")
-    # 목록 · 최신 = 폴더에 있는 날짜 파일 전부(지난 실행이 남긴 것 포함)로 다시
+    # 지난 날 파일은 만든 시각 말고 달라진 것이 없으면 앞 실행이 적은 그대로 둔다 — 같은 내용을 실행마다 다시 저장하지 않게.
+    # 가장 최근 날은 늘 새 시각으로 적는다(운영 현황이 그 시각으로 실행이 돌았는지 봄).
+    for day in sorted(before):
+        if day == max(days):
+            continue
+        path = os.path.join(fdir, f"{day}.json")
+        with open(path, encoding="utf-8") as f:
+            new = json.load(f)
+        old = json.loads(before[day])
+        if {**new, "generated": None} == {**old, "generated": None}:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(before[day])
     index = []
     for name in sorted(os.listdir(fdir)):
         if len(name) == 15 and name.endswith(".json") and name[:4].isdigit():
