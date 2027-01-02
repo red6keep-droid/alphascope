@@ -68,12 +68,6 @@ def load(pub, cache):
 
 
 # ── 부품 ──────────────────────────────────────────────────────────────
-def won(v, sign=False):
-    a = abs(v)
-    s = f"{a / 1e8:,.1f}억원" if a >= 1e8 else f"{round(a / 1e4):,}만원"
-    return (("+" if v > 0 else "−" if v < 0 else "") if sign else "") + s
-
-
 def pct(v, d=1):
     return f"{v * 100:+.{d}f}%".replace("-", "−")
 
@@ -103,7 +97,7 @@ def empty(title, text, img="mi_empty_report"):
     return (f'<div style="margin:0 {dk.CHART_CARD_X}px;background:#fff;border:1px solid {dk.EMPH_WHITE_BD};border-radius:8px;">{MP.empty_tab(title, text, MP.MI_IMG.format(img), under=True, pic=84)}</div>', "html")
 
 
-def bars(title, items, first=5, step=5, unit="개", signed=False, wide=None):
+def bars(title, items, first=5, step=10, unit="개", signed=False, wide=None):
     """줄 막대 — items = [(이름, 크기 값, 값 글자(HTML), 보조 줄)]. signed = 값 부호 색 막대(상승 연빨강 · 하락 연파랑). 전부 싣고 first 개만 펼침."""
     if not items:
         return ("", "html")
@@ -112,8 +106,8 @@ def bars(title, items, first=5, step=5, unit="개", signed=False, wide=None):
     line = C.line_col("neutral")
     rows = []
     for k, (nm, v, vt, *sub) in enumerate(items):
-        r = C.flat_rows([dk.bar_row(esc(nm), abs(v) / top, (C.sign_bg(v) if signed else dk.CHART_MAIN), vt, w, sub=sub[0] if sub else "", first=k == 0)], line)[0]
-        rows.append(r.replace('<span style="margin-left:10px;font-weight:700;display:flex;">', f'<span style="margin-left:10px;font-weight:700;display:flex;font-size:{C.FLAT_FS}px;">'))
+        r = C.flat_rows([dk.bar_row(esc(nm), abs(v) / top, (C.sign_bg(v) if signed else dk.CHART_MAIN), vt, w, sub=sub[0] if sub else "", first=k == 0, val_px=C.FLAT_FS)], line)[0]
+        rows.append(r)
     if len(rows) <= first:
         return (T(title) + '<span style="display:block;">' + "".join(rows) + "</span>", "html")
     ch = [rows[:first]] + [rows[i:i + step] for i in range(first, len(rows), step)]
@@ -142,6 +136,7 @@ def qcard(title, ans, lines, tone="neutral", icon="bars", opened=False):
     for k, t in enumerate(lines):
         out.append((f'<div style="padding-top:14px;">{t[0]}</div>', "html") if is_ch(t) and not (k and is_ch(lines[k - 1])) else t)
     theme = {"up": "positive", "down": "negative"}.get(tone, "neutral")
+    out = [(t[0].replace(dk.emph_more_style("neutral"), dk.emph_more_style(theme)), "html") if t[1] == "html" else t for t in out]   # 카드 안 더 보기 = 카드 색 버튼
     h = C.question_card(title, ans, theme, {"up": dk.UP, "down": dk.DOWN}.get(tone, "#111"), out, opened=opened)
     g = dk.ICON_GLYPHS[icon]
     ic = (f'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:23px;height:23px;margin:0 6px 0 0;'
@@ -181,21 +176,17 @@ def build(pub, cache):
             f = fx(t["day"]) if m == "us" else 1
             if t["kind"] == "매수":
                 p1 = price(m, c, last) or next((p["last"] for p in w["pos"] if p["t"] == c), t["px"])
-                buys.append({"i": i, "day": t["day"], "m": m, "c": c, "n": t["n"], "px": t["px"], "rise": p1 / t["px"] - 1, "amt": t["qty"] * t["px"] * f,
-                             "gain": t["qty"] * (p1 - t["px"]) * (fx(last) if m == "us" else 1), "why": WHY.get(f'{i}|{t["day"]}|{m}|{c}') or ""})
+                buys.append({"i": i, "day": t["day"], "m": m, "c": c, "n": t["n"], "px": t["px"], "rise": p1 / t["px"] - 1, "why": WHY.get(f'{i}|{t["day"]}|{m}|{c}') or ""})
             elif t["kind"] == "매도":
                 p1 = price(m, c, last) or t["px"]
-                sells.append({"i": i, "day": t["day"], "m": m, "c": c, "n": t["n"], "px": t["px"], "after": p1 / t["px"] - 1, "gain": t["gain"] * f})
+                sells.append({"i": i, "day": t["day"], "m": m, "c": c, "n": t["n"], "px": t["px"], "after": p1 / t["px"] - 1, "gain": t["gain"] / (t["net"] - t["gain"]) if t.get("net") and t["net"] != t["gain"] else 0})
     nb, ns = len(buys), len(sells)
     ups, dns = [b for b in buys if b["rise"] > 0], [b for b in buys if b["rise"] <= 0]
     unit_px = lambda m, v: f"{v:,.0f}원" if m == "kr" else f"{v:,.2f}달러"  # noqa: E731
-    bsub = lambda b, amt=True: f'{who(b["i"])} · {md(b["day"])} 매수 · {how(b["i"])}' + (f' · {won(b["amt"])}' if amt else "")  # noqa: E731
+    bsub = lambda b: f'{who(b["i"])} · {md(b["day"])} 매수 · {how(b["i"])}'  # noqa: E731
 
     def pos_gain(w):
-        out = []
-        for p in w["pos"]:
-            out.append((p["n"], p["krw"] - p["krw"] / (1 + p["ret"]), p["ret"], p["since"], p["krw"]))
-        return sorted(out, key=lambda x: -x[1])
+        return sorted(((p["n"], p["ret"], p["ret"], p["since"], p["krw"]) for p in w["pos"]), key=lambda x: -x[1])
 
     def mix(w):
         e, f = w["now"]["equity"], fx(last)
@@ -226,10 +217,9 @@ def build(pub, cache):
     # ══ 순위 탭 ══
     t1, tN = rows[0]["id"], rows[-1]["id"]
     g1 = pos_gain(ws[t1])
-    plus = sum(g for _, g, *_ in g1 if g > 0) or 1
     s1 = qcard("1등은 무엇을 매수해서¶1등이 됐나?", g1[0][0] if g1 else "—", [
-        say(f"{who(t1)} 님이 보유한 {len(g1)}종목 가운데 {sum(1 for x in g1 if x[1] > 0)}종목이 상승했어요. 상승한 종목이 보탠 금액의 <b>{round(g1[0][1] / plus * 100)}%</b>가 {esc(g1[0][0])}에서 나왔어요.", "bars"),
-        bars("종목마다 자산에 보탠 금액", [(n, g, col(g, won(g, True)), f"{md(d)} 매수 · {pct(r)}") for n, g, r, d, _ in g1], signed=True, unit="종목"),
+        say(f"{who(t1)} 님이 보유한 {len(g1)}종목 가운데 {sum(1 for x in g1 if x[1] > 0)}종목이 상승했어요. 가장 많이 상승한 종목은 {esc(g1[0][0])}({col(1, pct(g1[0][1]))})예요.", "bars"),
+        bars("보유 종목마다 매수한 뒤 상승률", [(n, g, col(g, pct(g)), f"{md(d)} 매수") for n, g, r, d, _ in g1], signed=True, unit="종목"),
         ("row", "투자법", how(t1), way[t1]["one"]),
         ("row", "수익률", col(ret[t1], pct(ret[t1])), f"{N}명 가운데 1등"),
     ], "up", "target", True)
@@ -237,8 +227,8 @@ def build(pub, cache):
     low = next(r["id"] for r in reversed(rows) if ws[r["id"]]["pos"])
     gl = pos_gain(ws[low])[::-1]
     s3 = qcard("하위권은 어느 매수에서¶손실이 났나?", gl[0][0], [
-        say(f"{rank[low]}등 {who(low)} 님은 {len(gl)}종목 가운데 {sum(1 for x in gl if x[1] < 0)}종목이 매수한 가격보다 하락했어요. 가장 크게 줄어든 종목은 {esc(gl[0][0])}예요.", "scope", True),
-        bars("종목마다 자산에 보탠 금액", [(n, g, col(g, won(g, True)), f"{md(d)} 매수 · {pct(r)}") for n, g, r, d, _ in gl], signed=True, unit="종목"),
+        say(f"{rank[low]}등 {who(low)} 님은 {len(gl)}종목 가운데 {sum(1 for x in gl if x[1] < 0)}종목이 매수한 가격보다 하락했어요. 가장 많이 하락한 종목은 {esc(gl[0][0])}({col(-1, pct(gl[0][1]))})예요.", "scope", True),
+        bars("보유 종목마다 매수한 뒤 상승률", [(n, g, col(g, pct(g)), f"{md(d)} 매수") for n, g, r, d, _ in gl], signed=True, unit="종목"),
         ("row", "투자법", how(low), way[low]["one"]),
         ("row", "수익률", col(ret[low], pct(ret[low])), f"{N}명 가운데 {rank[low]}등"),
     ], "down", "trend_down")
@@ -255,10 +245,9 @@ def build(pub, cache):
 
     bk, bu = top["bench"]["all"]["KOSPI"], top["bench"]["all"]["US"]
     rk = lambda v: sum(1 for r in rows if r["all"]["ret"] > v) + 1  # noqa: E731
-    mixed = sorted([(who(r["id"]), r["all"]["ret"], how(r["id"])) for r in rows] + [("KOSPI", bk, "지수"), ("S&P 500", bu, "지수")], key=lambda x: -x[1])
     s4 = qcard("지수만 보유했다면¶몇 등인가?", f"KOSPI {rk(bk)}등", [
         say(f"같은 기간 KOSPI는 {col(bk, pct(bk))}, S&P 500은 {col(bu, pct(bu))}였어요. KOSPI보다 앞선 투자자는 {N}명 가운데 <b>{rk(bk) - 1}명</b>이에요.", "bars"),
-        bars("수익률 순서 (지수 포함)", [(n, v, col(round(v, 4), pct(v, 2)), s) for n, v, s in mixed], first=10, signed=True, unit="줄"),
+        (T("KOSPI와 견준 투자자 수") + R.pie_block([("KOSPI보다 앞선 투자자", rk(bk) - 1, dk.CHART_MAIN), ("KOSPI보다 뒤진 투자자", N - rk(bk) + 1, dk.CHART_CMP)], f"{rk(bk) - 1}명", "앞섬", unit="명"), "html"),
         ("row", "KOSPI만 보유했다면", f"{rk(bk)}등", f"{md(days[0])} ~ {md(last)} {pct(bk)}"),
         ("row", "S&P 500만 보유했다면", f"{rk(bu)}등", f"{md(days[0])} ~ {md(last)} {pct(bu)}"),
     ], icon="gauge")
@@ -323,12 +312,6 @@ def build(pub, cache):
         bars(f"매수한 뒤 상승률 (상승한 매수 {len(U)}번)", [(b["n"], b["rise"], col(1, pct(b["rise"])), bsub(b)) for b in U], signed=True, unit="번", wide=(112, 62)),
     ], "up", "trend", True)
 
-    G = sorted(buys, key=lambda b: -b["gain"])
-    b2 = qcard("많이 상승한 매수에¶금액을 얼마나 실었나?", f'{G[0]["n"]} {won(G[0]["gain"], True)}', [
-        say(f"상승률 1위 {esc(U[0]['n'])} 매수에는 <b>{won(U[0]['amt'])}</b>을 실었어요. 자산에 가장 많이 보탠 매수는 {who(G[0]['i'])} 님의 {esc(G[0]['n'])}예요.", "bars"),
-        bars("자산에 보탠 금액 (매수마다)", [(b["n"], b["gain"], col(b["gain"], won(b["gain"], True)), f'{who(b["i"])} · {md(b["day"])} 매수 · {won(b["amt"])} · {pct(b["rise"])}') for b in G if b["gain"] > 0], signed=True, unit="번", wide=(112, 84)),
-    ], "up", "won")
-
     x = U[0]
     s = [(d, v) for d, v in PX.get(x["m"] + x["c"], {}).get("px", []) if d <= last]
     lo60 = min(v for _, v in s[-60:]) if s else x["px"]
@@ -371,7 +354,7 @@ def build(pub, cache):
     m1 = qcard("어떤 투자법의 성적이¶좋은가?", GROUP[gbest], [
         say(f"투자법 30가지를 세 갈래로 묶으면 <b>{GROUP[gbest]}</b> 갈래의 평균 수익률이 {col(ga[gbest], pct(ga[gbest]))}로 가장 높아요.", "bars"),
         vbars("갈래마다 평균 수익률 (단위 : %)", [(GROUP[g], ga[g] * 100, None) for g in GROUP if g in ga] + [("KOSPI", bk * 100, dk.CHART_CMP), ("S&P 500", bu * 100, dk.CHART_CMP)]),
-        bars("투자법마다 수익률", [(how(r["id"]), r["all"]["ret"], col(round(r["all"]["ret"], 4), pct(r["all"]["ret"], 2)), f'{who(r["id"])} · {GROUP[way[r["id"]]["group"]]}') for r in rows], signed=True, unit="가지"),
+    ] + [("row", f"{GROUP[g]} {len(grp[g])}가지", col(ga[g], pct(ga[g])), " · ".join(how(r["id"]) for r in grp[g])) for g in GROUP if g in grp] + [
     ], icon="bars", opened=True)
 
     m2 = qcard("비슷한 갈래의 투자법끼리도¶성적이 갈리나?", "갈림", [
@@ -427,9 +410,9 @@ def build(pub, cache):
     moved = [i for k, i in enumerate(gross) if rank[i] != k + 1]
     cs = sorted(ws, key=lambda i: -cost[i])
     m7 = qcard("수수료 · 세금을 빼기 전과¶뒤에 순위가 달라지나?", f"{len(moved)}명 달라짐" if moved else "그대로", [
-        say(f"{N}명이 낸 수수료 · 세금은 모두 <b>{won(sum(cost.values()))}</b>이에요. 수수료 · 세금을 빼기 전 순위와 견주면 {len(moved)}명의 자리가 달라요." if moved else
-            f"{N}명이 낸 수수료 · 세금은 모두 <b>{won(sum(cost.values()))}</b>이에요. 수수료 · 세금을 빼기 전에도 순위는 같아요.", "clip"),
-        bars("수수료 · 세금을 많이 낸 순서", [(who(i), cost[i], won(cost[i]), f"{how(i)} · 거래 {cnt[i]}번") for i in cs if cost[i] > 0], unit="명"),
+        say(f"수수료 · 세금은 한 명 평균 자산의 <b>{sum(cost.values()) / N / seed * 100:.2f}%</b>예요. 수수료 · 세금을 빼기 전 순위와 견주면 {len(moved)}명의 자리가 달라요." if moved else
+            f"수수료 · 세금은 한 명 평균 자산의 <b>{sum(cost.values()) / N / seed * 100:.2f}%</b>예요. 수수료 · 세금을 빼기 전에도 순위는 같아요.", "clip"),
+        bars("자산에서 수수료 · 세금이 차지한 비율", [(who(i), cost[i], f"{cost[i] / seed * 100:.2f}%", f"{how(i)} · 거래 {cnt[i]}번") for i in cs if cost[i] > 0], unit="명"),
     ], icon="won")
 
     idle = [r["id"] for r in rows if not cnt[r["id"]]]
@@ -490,9 +473,9 @@ def build(pub, cache):
     ], icon="target")
 
     solo = sorted((v[0] for v in by.values() if len({b["i"] for b in v}) == 1), key=lambda b: -b["rise"])
-    t6c = qcard("한 사람만 매수한 종목 가운데¶많이 상승한 것은?", f'{solo[0]["n"]} {pct(solo[0]["rise"], 0)}', [
-        say(f"한 사람만 매수한 종목은 <b>{len(solo)}개</b>예요. 가장 많이 상승한 종목은 {who(solo[0]['i'])} 님이 매수한 {esc(solo[0]['n'])}예요.", "finger"),
-        bars("한 사람만 매수한 종목의 상승률", [(b["n"], b["rise"], col(b["rise"], pct(b["rise"])), bsub(b, False)) for b in solo], signed=True, unit="종목", wide=(112, 62)),
+    t6c = qcard("혼자만 매수한 종목 가운데¶가장 많이 상승한 종목은?", f'{solo[0]["n"]} {pct(solo[0]["rise"], 0)}', [
+        say(f"{N}명 가운데 한 명만 매수한 종목은 <b>{len(solo)}개</b>예요. 가장 많이 상승한 종목은 {who(solo[0]['i'])} 님이 매수한 {esc(solo[0]['n'])}예요.", "finger"),
+        bars("한 명만 매수한 종목의 상승률", [(b["n"], b["rise"], col(b["rise"], pct(b["rise"])), bsub(b)) for b in solo], signed=True, unit="종목", wide=(112, 62)),
     ], icon="person")
 
     allv = sum(w["now"]["equity"] for w in ws.values())
@@ -500,8 +483,8 @@ def build(pub, cache):
     sv = sum(sec.values()) or 1
     t7c = qcard("한국 · 미국, 어느 업종에¶몰려 있나?", sec.most_common(1)[0][0], [
         say(f"{N}명의 자산을 모두 더하면 <b>{round(cash / allv * 100)}%</b>가 현금이에요. 주식 가운데는 {sec.most_common(1)[0][0]} 업종이 가장 커요.", "bars"),
-        (T("30명의 자산 구성") + R.pie_block([("한국 주식", round(val["kr"] / 1e8), dk.CHART_MAIN), ("미국 주식", round(val["us"] / 1e8), dk.CHART_SERIES[1]), ("현금", round(cash / 1e8), dk.CHART_CMP)], f"{allv / 1e8:,.0f}억원", "", unit="억원"), "html"),
-        bars("업종마다 비중 (보유한 주식 가운데)", [(n, v / sv, f"{v / sv * 100:.0f}%", won(v)) for n, v in sec.most_common()], unit="업종"),
+        vbars("30명의 자산 구성 (단위 : %)", [("한국 주식", val["kr"] / allv * 100, dk.CHART_MAIN), ("미국 주식", val["us"] / allv * 100, dk.CHART_SERIES[1]), ("현금", cash / allv * 100, dk.CHART_CMP)], fmt=lambda v: f"{v:.0f}%", signed=False),
+        bars("업종마다 비중 (보유한 주식 가운데)", [(n, v / sv, f"{v / sv * 100:.0f}%") for n, v in sec.most_common()], unit="업종"),
     ], icon="pie")
 
     t8c = qcard("내 보유 종목 · 관심 종목을¶누가 보유했나?", "준비 중", [empty("준비 중입니다", "보유 종목 · 관심 종목을 등록하면<br>같은 종목을 보유한 가상 투자자를 찾아 드립니다", "mi_empty_alert")], icon="person")
@@ -511,8 +494,8 @@ def build(pub, cache):
     S_ = sorted(sells, key=lambda s: s["after"])
     x1 = qcard("매도한 뒤 가격은¶어떻게 됐나?", f"매도 {ns}번", [
         say(f"아직 매도가 <b>{ns}번</b>뿐이에요. 매도한 뒤 하락했으면 잘 나온 매도, 상승했으면 아쉬운 매도예요.", "scope"),
-        bars("매도한 뒤 가격 변화", [(s["n"], s["after"], col(s["after"], pct(s["after"])), f'{who(s["i"])} · {md(s["day"])} 매도 · {how(s["i"])} · 손익 {won(s["gain"], True)}') for s in S_], signed=True, unit="번"),
-        ("row", "가장 큰 손실을 낸 거래", min(sells, key=lambda s: s["gain"])["n"], f'{won(min(s["gain"] for s in sells), True)} · {who(min(sells, key=lambda s: s["gain"])["i"])}'),
+        bars("매도한 뒤 가격 변화", [(s["n"], s["after"], col(s["after"], pct(s["after"])), f'{who(s["i"])} · {md(s["day"])} 매도 · {how(s["i"])} · 손익률 {pct(s["gain"])}') for s in S_], signed=True, unit="번"),
+        ("row", "가장 큰 손실을 낸 거래", min(sells, key=lambda s: s["gain"])["n"], f'손익률 {pct(min(s["gain"] for s in sells))} · {who(min(sells, key=lambda s: s["gain"])["i"])}'),
     ], icon="trend", opened=True) if sells else ""
     x2 = qcard("손실 한도에 걸려 매도한¶종목은 어떻게 됐나?", "준비 중", [empty("손실 한도로 매도한 기록을 모으는 중입니다", "매도가 쌓이면 매도한 뒤의 가격을<br>그래프로 보여 드립니다", "mi_empty_profit")], icon="trend_down")
     wins = [s for s in sells if s["gain"] > 0]
@@ -541,11 +524,10 @@ def build(pub, cache):
     ], icon="won")
     x7 = qcard("금액을 빌려 투자한¶투자자가 있나?", f"{len(loans)}명" if loans else "없음", [empty("금액을 빌린 투자자가 아직 없습니다", "빌려서 매수한 투자자가 나오면<br>성적과 함께 보여 드립니다", "mi_empty_tax")], icon="dollar")
 
-    tabs = [("순위", s1 + s3 + s2 + s4 + s5 + s6 + s7 + s8), ("매수", b1 + b2 + b3 + b5 + b6), ("투자법", m1 + m2 + m3 + m4 + m5 + m6 + m7 + m8),
+    tabs = [("순위", s1 + s3 + s2 + s4 + s5 + s6 + s7 + s8), ("매수", b1 + b3 + b5 + b6), ("투자법", m1 + m2 + m3 + m4 + m5 + m6 + m7 + m8),
             ("종목", t1c + t2c + t3c + t4c + t5c + t6c + t7c + t8c + t9c), ("매도 · 위험", x1 + x2 + x3 + x4 + x5 + x6 + x7)]
-    head = R.top_bubble(f"가상 투자자 {N}명의 거래 {nb + ns}번을 살펴봤어요.", "순위를 보고 궁금한 것을 눌러 보세요.")
     foot = f'<div style="padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">가상의 인물이 가상의 금액으로 거래한 기록입니다. {md(days[0])} ~ {md(last)} 종가 기준.</div>'
-    return R.PIE_MOTION + MORE_JS + '<span data-lead="1" hidden></span>' + head + MP.subtabs("rw", tabs) + foot
+    return R.PIE_MOTION + MORE_JS + '<span data-lead="1" hidden></span>' + MP.joined_css() + MP.subtabs("rw", tabs, top=4) + foot
 
 
 def main():
