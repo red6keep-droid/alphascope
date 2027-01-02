@@ -46,6 +46,10 @@ US_LINE = re.compile(r"^(B2|B4|B7|B8|B9|B10|C⑥|C⑨)")   # 시장 전체를 �
 US_PICK = re.compile(r"투자의견|목표 ?주가|유망주|\d+개 (종목|기업|성장주)|종목 (선정|\d+개)|선호주|매수 종목|방어주 \d")   # 종목 고르기 글
 US_LOCAL = re.compile(r"캘리포니아|뉴욕시|텍사스주|RV|고속철도")   # 한 주 · 도시 이야기 방송
 K_GOODS = re.compile(r"K-?(푸드|뷰티|팝|콘텐츠|방산|패션)")   # 한국 회사의 미국 진출 이야기
+US_ELSE = re.compile(LG.SECTOR_ELSE.pattern + r"|프랑스|폴란드|캐나다|멕시코|브라질|호주|아시아|홍콩")   # 다른 나라 — 장부가 업종 줄을 가를 때 쓰는 목록에 미국 매체가 지표를 전하는 나라를 더함
+US_HOME = re.compile(r"美|미국|미중|미·중|한미|뉴욕|월가|나스닥|S&P ?500|다우존스|다우 |트럼프|백악관|연준|Fed|FOMC|관세|무역|수출")   # 미국 이야기이거나 미국과 얽힌 일(관세 · 무역 · 수출) — `S&P 글로벌` 은 지표를 내는 회사 이름이라 세지 않는다
+ELSE_DATA = re.compile(r"PMI|물가|금리|국채|증시|GDP|성장률|제조업|서비스업|중앙은행|선물|지수|LPR")   # 지표 · 시세를 전하는 말
+US_ASSET = re.compile(r"금 ?(현물|선물|가격)|금값|금과 |비트코인|암호화폐|가상자산|스테이블코인|이더리움")   # 주식이 아닌 자산(금 · 암호화폐) — 유가는 US_BROAD 가 시장 재료로 센다
 
 
 def _plain(t):
@@ -101,9 +105,9 @@ def fit_row(r, key, by_url):
 
 
 def us_row(r):
-    """미국 시장 카드에 실을 뉴스 · 방송 줄인가 — 업종 · 종목 범위의 글은 시장 낱말이나 지수를 움직이는 큰 회사가 있을 때만."""
+    """미국 시장 카드에 실을 뉴스 · 방송 줄인가 — 다른 나라의 지표 · 시세, 금 · 암호화폐 글은 뺀다. 업종 · 종목 범위의 글은 시장 낱말이나 지수를 움직이는 큰 회사가 있을 때만."""
     t = r["text"]
-    if K_GOODS.search(t):
+    if K_GOODS.search(t) or US_ASSET.search(t) or (US_ELSE.search(t) and ELSE_DATA.search(t) and not US_HOME.search(t)):   # 다른 나라의 지표 · 시세(전쟁 · 무역 협상처럼 지표 말이 없는 소식은 남긴다)
         return False
     if r["kind"] == "방송":
         return not US_LOCAL.search(t)
