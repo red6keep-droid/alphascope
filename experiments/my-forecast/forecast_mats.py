@@ -32,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import cause_ledger as LG  # noqa: E402
 import cause_market as CM  # noqa: E402
+import cause_pick as PK  # noqa: E402
 import market_calendar as cal  # noqa: E402
 import why_rows as WR  # noqa: E402
 
@@ -176,7 +177,7 @@ def serve(key, day, name, en="", raw=False):
     rows = [r for i, r in enumerate(rows) if not r["sub"] or last[r["sub"]] == i]
     groups, skip = [], tuple(name.split())
     for r in rows:      # 날이 달라도 같은 쪽 · 같은 일의 글 줄은 하나로
-        w = LG.words(r["text"], skip) - CM.GENERIC
+        w = LG.words(r["text"], skip) - PK.GENERIC
         g = next((g for g in groups if r["cls"] != "hard" and g["cls"] != "hard" and g["side"] == r["side"] and len(w & g["w"]) >= 2), None)
         if g is None:
             groups.append({**r, "w": w, "cnt": 1})

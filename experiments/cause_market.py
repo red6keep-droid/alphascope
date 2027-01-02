@@ -6,7 +6,7 @@
 켜는 곳 = 저장소 변수 CAUSE_MARKET=true. 꺼져 있으면 아무것도 읽지 않는다. 기록을 하나라도 못 받거나 오류가 나면 본문을 고치지 않는다 — 리포트는 카드 없이 그대로 나간다.
 기록 = 상태 저장소 브랜치 BRANCHES(임시 폴더에 얕게 받음) + 이 실행이 방금 쓴 그날 기록(아직 브랜치에 없음 — overlay).
 본문에는 그날 것만 싣는다. 지난 거래일은 날마다 파일 하나(day_file)로 gh-pages `cause/{시장}/{날짜}.json` 에 두고, 버튼을 누를 때 테마 스크립트(cause-records/cause_card.js)가 불러온다.
-같은 부품으로 업종 · 종목 카드 목업(cause-records/mock_cause_card.py)도 그린다. 요인 줄 읽기 = cause_ledger, 시장 카드의 뉴스 줄 고르기 = cause_news_fit, 카드 틀 · 줄 = cause_card.
+같은 부품으로 업종 · 종목 카드 목업(cause-records/mock_cause_card.py)도 그린다. 요인 줄 읽기 = cause_ledger, 실을 줄 고르기 · 합치기 · 차례 = cause_pick, 카드 틀 · 줄 = cause_card.
 """
 import argparse
 import datetime as dt
@@ -26,7 +26,7 @@ for _p in (os.path.join(EXP, "daily-report"), os.path.join(EXP, "issue_store"), 
 import broker_names as BN  # noqa: E402
 import cards as CD  # noqa: E402
 import cause_ledger as LG  # noqa: E402
-import cause_news_fit as NF  # noqa: E402
+import cause_pick as PK  # noqa: E402
 import design_kit as dk  # noqa: E402
 import hypo_pages as H  # noqa: E402
 import market_calendar as MC  # noqa: E402
@@ -34,8 +34,6 @@ import price_source as PS  # noqa: E402
 import state_git  # noqa: E402
 from cause_card import GRID, NAME, SIDES, card_answer, factor, kst, row, steps_line  # noqa: E402
 
-PRICE_TALK = re.compile(r"급락|급등|폭락|폭등|약세|강세|특징주|종목NOW|신저가|신고가|붕괴|주가.{0,12}(하락|상승|반토막)|%대\s?[↓↑]|(하락|상승) (마감|출발)")   # 가격 그 자체를 말하는 글 — 원인이 아니라 결과라 뺀다
-STOCK_TALK = re.compile(r"핫스탁|프리마켓|장 초반|코스피|코스닥|상승 출발|시총|(하락|상승)$")   # 업종 · 종목 카드에서 빼는 장 모습 · 지수 이야기
 
 SEP = H.POP_SEP.replace(f"margin:{H.POP_SEP_GAP}px 0 {H.POP_SEP_BELOW}px", f"margin:{H.POP_SEP_BELOW}px 0")   # 두 묶음 사이 점선 — 위아래 여백 같게(증시 전망 팝업의 공용 값은 그대로)
 GO = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);color:{dk.SUB};">{H.CHEV14}</span>'   # 누르면 설명 팝업이 뜨는 줄의 끝 화살표
@@ -263,14 +261,7 @@ UNIT = {"fred/hy_spread": "%p", "fred/ig_spread": "%p", "fred/baa_10y": "%p", "m
         "kr/usdkrw": "원", "kr/ktb3": "%", "kr/ktb10": "%"}
 VAL_HEAD = "함께 바뀐 값"   # 시장 카드에서 상승 · 하락 어느 쪽으로도 정하지 못하는 값(금리 · 환율 · 실업수당 …)의 묶음 — 숫자만
 BROKER_WORDS = tuple(sorted(set(BN.KO.values()) | {"JP모건", "시티", "씨티", "모건스탠리", "골드만삭스", "시포트", "웰스파고", "뱅크오브아메리카", "UBS", "바클레이즈", "도이체방크", "제프리스", "에버코어", "번스타인"}, key=len, reverse=True))
-LABELS = ["공시", "뉴스", "방송", "발언", "증권사", "수급", "경제 지표", "증시 데이터", "실적"]
-OPEN_N = 5
-DATA_N = 2   # 펼친 OPEN_N 줄 가운데 데이터 줄(글 줄이 아닌 것) 몫 — 한 곳에서만 나오는 값 줄이 뉴스 줄에 밀려 `모두 보기` 안에만 남지 않게
-LABEL_RANK = ["실적", "공시", "경제 지표", "수급", "증권사", "증시 데이터", "뉴스", "방송", "발언"]   # 라벨의 앞뒤(시안 · 상식 기준 — 가격으로 잰 힘이 아니다): 회사 · 나라가 낸 숫자와 문서 → 돈의 움직임 → 전문가 의견 → 시장 값 → 보도 · 말(뉴스 · 방송은 붙여 둔다). 데이터 줄의 차례 · 팝업 탭의 차례
-TALK_KINDS = ("뉴스", "방송", "발언")   # 서로 다른 기록의 줄을 한 줄로 합치는 것은 글 줄끼리만 — 값 · 공시 · 증권사 줄은 합치지 않는다
-GENERIC = {"AI", "반도체", "미국", "중국", "한국", "전망", "발표", "시장", "증시", "투자", "기업", "우려", "확대", "상승", "하락", "관련", "영향", "가능성", "분석", "글로벌", "경제", "성장", "실적", "주식", "업계", "기대", "강화", "지속", "내년", "올해", "정부", "트럼프"}   # 어느 일에나 나오는 낱말 — 같은 일인지 견줄 때 세지 않는다
 LAYER_PILL = {"시장": "시장", "업종": "업종"}
-KR_MARKET_TALK = re.compile(r"핫스탁|프리마켓|장 초반|상승 출발|하락 출발|시총|마감|개장|\d+선|시황|(하락|상승|반등|약세|강세|강보합|약보합)$")   # 한국 시장 카드 — 지수 이름은 대상 그 자체라 빼지 않고, 장 모습을 적은 줄만 뺀다
 
 
 def _num(v):
@@ -308,16 +299,11 @@ def value_text(r, name):
     return line + (f"{'으로' if u in ('원', '건') else '로'} {'상승' if now > prev else '하락'}" if r.get("dir") else "")
 
 
-def talk_only_row(r, key):
-    """카드에 싣지 않는 뉴스 · 방송 줄인가 — 가격 그 자체 · 장 모습을 적은 글, 재료가 아닌 줄."""
-    return bool(r.get("line") in ("B1", "N6", "재료 아님") or PRICE_TALK.search(r["text"]) or (KR_MARKET_TALK if key == "kr" else STOCK_TALK).search(r["text"]))
-
-
 def record_rows(rs, key, name, en, ko, names, th=None):
     """한 거래일의 층 합친 장부 줄 → 카드 요인 줄 [방향(up · down · flat), 나온 때, 문장, {src, layer, n}].
     문장 = 기록의 일 이름 · 주제 이름 · 사실 줄 · 헤드라인 그대로, 값 줄은 고정 틀(value_text), 공시 · 증권사 변경은 ledger_rows 의 틀. 주가 이야기(가격 그 자체 줄 · 주가 낱말)는 뺀다.
-    같은 쪽의 글 줄(뉴스 · 방송 · 발언)끼리 문장의 낱말이 둘 이상 겹치면(흔한 낱말 GENERIC 은 세지 않음) 한 줄로 합치고 출처 라벨을 나란히(가장 먼저 나온 것의 문장 · 때). flat = 제목들의 쪽이 갈린 뉴스 · 방향 규칙이 없는 값.
-    차례 = 자기 층 먼저 → (며칠 잇기 답이 있으면) 여러 날 이어진 일 → 출처 라벨이 많은 것 → 보도한 곳이 많은 것 → 늦게 나온 것. 앞 OPEN_N 줄만 카드에 펼친다.
+    같은 쪽의 글 줄(뉴스 · 방송 · 발언)끼리 문장의 낱말이 둘 이상 겹치면(흔한 낱말 PK.GENERIC 은 세지 않음) 한 줄로 합치고 출처 라벨을 나란히(가장 먼저 나온 것의 문장 · 때). flat = 제목들의 쪽이 갈린 뉴스 · 방향 규칙이 없는 값.
+    차례 = 자기 층 먼저 → (며칠 잇기 답이 있으면) 여러 날 이어진 일 → 출처 라벨이 많은 것 → 보도한 곳이 많은 것 → 늦게 나온 것. 앞 PK.OPEN_N 줄만 카드에 펼친다.
     th = 며칠 잇기 답(threads) — 같은 날 · 같은 쪽 · 같은 일의 글 줄을 한 줄로 합치고, 절차표 · 일정 단계가 없는 줄에 그 일의 단계를 붙인다."""
     side, cands, said = {"▲": "up", "▼": "down"}, [], set()
     own = lambda r: not r.get("layer")   # noqa: E731
@@ -329,7 +315,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if kind in ("뉴스", "방송"):
             if not k and r.get("how") == "갈림":
                 k = "flat"
-            if talk_only_row(r, key):
+            if PK.talk_only_row(r, key):
                 continue
             text, n = r["text"], len(r.get("outlets") or r.get("channels") or [])
             if kind == "방송" and any(w in text for w in BROKER_WORDS):
@@ -354,7 +340,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
             k, text, n = k or "flat", value_text(r, who(r) if r.get("rec") in ("short", "eps") else {"us": "S&P 500"}.get(r.get("from") or r["sym"], who(r))), 1
         if k and text:
             t = (th or {}).get(f'{r["day"]}|{text}') or {}   # AI 가 이은 일 — 같은 날 · 같은 쪽 · 같은 일은 한 줄로, 단계는 절차표 · 일정이 없을 때만
-            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "val": k == "flat" and own(r) and market and kind in ("경제 지표", "증시 데이터"), "info": [r], "talk": kind in TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
+            cands.append({"k": k, "at": LG._utc(r["at"]), "when": kst(r["at"]), "text": text, "lab": lab, "own": own(r), "layer": r.get("layer"), "n": n, "val": k == "flat" and own(r) and market and kind in ("경제 지표", "증시 데이터"), "info": [r], "talk": kind in PK.TALK_KINDS, "steps": r.get("steps") or t.get("steps"), "story": t.get("story"), "span": t.get("span") or 0})
     us_rs = [r for r in rs if r["kind"] in ("공시", "판정") and r.get("rec") != "kr"]
     for sym in dict.fromkeys(r.get("from") or r["sym"] for r in us_rs):   # 미국 공시 · 실적 = 종목마다 ledger_rows 의 틀
         mine = [r for r in us_rs if (r.get("from") or r["sym"]) == sym]
@@ -362,25 +348,8 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         for k, when, t, ext in ledger_rows(sym, None, names.get(sym, sym), "", {}, rs=mine):
             if "(약 0만 달러)" not in t:
                 cands.append({"k": k, "at": when, "when": when, "text": t if not layer else f"{names.get(sym, sym)} · {t}", "lab": ext["src"], "own": not layer, "layer": layer, "n": 1, "talk": False, "info": []})
-    groups = []
-    for c in sorted(cands, key=lambda c: c["when"]):
-        w = LG.words(c["text"], (name,)) - GENERIC
-        g = next((g for g in groups if c["talk"] and g["talk"] and g["k"] == c["k"] and (len(w & g["w"]) >= 2 or (c.get("story") and c["story"] in g["stories"]))), None)
-        if g is None:
-            groups.append(g := {**c, "w": w, "lab": [], "stories": set(), "info": []})
-        if c["own"] and not g["own"]:
-            g["text"], g["when"] = c["text"], c["when"]   # 자기 층 줄이 위층 줄과 합쳐지면 자기 줄의 문장 · 때를 앞세운다 — 시장 · 업종 이야기의 문장이 그 대상의 재료로 읽히지 않게
-        elif any(x.get("facts") for x in c["info"]) and not any(x.get("facts") for x in g["info"]) and (c["own"] or not g["own"]):
-            g["text"] = c["text"]   # 사실 문장이 있는 사건의 이름을 앞세운다 — 누르면 뜨는 설명 글의 제목이 된다
-        g["info"] = g["info"] + c["info"]
-        g["stories"].add(c.get("story"))
-        g["span"] = max(g.get("span") or 0, c.get("span") or 0)
-        g["lab"] = [x for x in LABELS if x in g["lab"] + c["lab"]]
-        g["own"], g["n"] = g["own"] or c["own"], g["n"] + (c["n"] if g is not c else 0)
-        if c.get("steps") and len(c["steps"]) >= len(g.get("steps") or []):   # 합친 줄의 단계 = 가장 멀리 간 것
-            g["steps"] = c["steps"]
-    groups.sort(key=lambda g: (not g["own"], -(g.get("span") or 0) if th and (g.get("span") or 0) > 1 else 0, -len(g["lab"]), -g["n"], g["when"]), reverse=False)
-    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], "note": next((t for x in g["info"] if x["kind"] not in TALK_KINDS and (t := value_note(x))), ""), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
+    groups = PK.merge_rows(cands, name, th)
+    return [[g["k"], g["when"], g["text"], {"src": g["lab"] + ([LAYER_PILL[g["layer"]]] if not g["own"] and g["layer"] in LAYER_PILL else []), "n": g["n"], "own": g["own"], "val": bool(g.get("val")), "info": g["info"], "note": next((t for x in g["info"] if x["kind"] not in PK.TALK_KINDS and (t := value_note(x))), ""), **({"steps": g["steps"]} if g.get("steps") else {})}] for g in groups]
 
 
 def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None, closes=None, steps_from=None):
@@ -404,7 +373,7 @@ def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None, closes
     names = {**{s: v.get("ko") or s for s, v in us.items()}, **NAME_MORE, "us": "S&P 500", "kr": "코스피", **{k: LG.target(k)["names"][0] for k in LG.sector_of(key)[:1]}, key: name}
     rs = LG.with_facts(LG.with_steps(LG.layered(key, d0, d1, down=down), back=steps_from))
     if LG.target(key)["kind"] == "시장":
-        rs = NF.pick(rs, key, lambda r: talk_only_row(r, key) or not (r["dir"] or r.get("how") == "갈림"))
+        rs = PK.pick(rs, key, lambda r: PK.talk_only_row(r, key) or not (r["dir"] or r.get("how") == "갈림"))
     days, d = [], MC.on_or_before(mk, d1)
     while d >= d0:
         lab = dt.date.fromisoformat(d) + dt.timedelta(days=1 if mk == "us" else 0)   # 미국 거래일은 한국 날짜로 다음 날 새벽 마감
@@ -412,31 +381,17 @@ def record_days(key, sym, d0, d1, name, en, down=False, ko=None, th=None, closes
         d = MC.prev_session(mk, d)
     if key == "us":
         for r in (r for x in days for r in x["rows"]):
-            r[3]["core"] = any(NF.us_core(x) for x in r[3]["info"])
+            r[3]["core"] = any(PK.us_core(x) for x in r[3]["info"])
     return days
-
-
-def _labs(r):
-    return [x for x in LABEL_RANK if x in r[3]["src"]]
-
-
-def by_label(rs):
-    """한 쪽의 줄 차례 — 데이터 줄(글 라벨 뉴스 · 방송 · 발언이 없는 줄)은 자기 층 먼저 → LABEL_RANK 차례, 글 줄은 사실 문장이 있는 것 먼저 → record_rows 의 차례.
-    앞 OPEN_N 줄 = 데이터 줄 DATA_N + 글 줄(한쪽이 모자라면 다른 쪽으로 채움), 데이터 줄이 앞. 나머지도 데이터 줄 → 글 줄."""
-    data = sorted((r for r in rs if not set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: (not r[3].get("own", True), LABEL_RANK.index(_labs(r)[0]) if _labs(r) else 99))
-    talk = sorted((r for r in rs if set(r[3]["src"]) & set(TALK_KINDS)), key=lambda r: (not r[3].get("core"), not said_of(r)))   # 미국 시장 카드는 시장 전체의 재료(core) 먼저, 사실 문장이 있는 줄(누르면 설명 글) 먼저, 그 안은 record_rows 차례
-    nd = min(len(data), max(DATA_N, OPEN_N - len(talk)))
-    nt = min(len(talk), OPEN_N - nd)
-    return data[:nd] + talk[:nt] + data[nd:] + talk[nt:]
 
 
 POP_BODY_TOP = 12   # 테마 팝업 본문(.rt-pop-body)의 위 안쪽 여백 — 탭 줄 흰 바탕이 이 여백까지 덮어야 스크롤한 글이 탭 위로 비치지 않는다
 
 
 def pop_tabs(rs):
-    """팝업 맨 위 라벨 탭 — 그 쪽 줄에 있는 라벨(LABEL_RANK 차례 · 건수), `전체` 탭은 없고 처음엔 첫 라벨이 골라져 있다. 뉴스 탭 분야 칩과 같은 꼴(하나로 이은 둥근 박스 · 선택 = 굵은 검정 + 1px 검정 외곽선). 라벨이 하나뿐이면 탭 없음.
+    """팝업 맨 위 라벨 탭 — 그 쪽 줄에 있는 라벨(PK.LABEL_RANK 차례 · 건수), `전체` 탭은 없고 처음엔 첫 라벨이 골라져 있다. 뉴스 탭 분야 칩과 같은 꼴(하나로 이은 둥근 박스 · 선택 = 굵은 검정 + 1px 검정 외곽선). 라벨이 하나뿐이면 탭 없음.
     여러 라벨이 붙은 줄은 그 라벨 탭마다 나온다. 누르기 = cause_card.js."""
-    tabs = [(x, n) for x in LABEL_RANK if (n := sum(x in r[3]["src"] for r in rs))]
+    tabs = [(x, n) for x in PK.LABEL_RANK if (n := sum(x in r[3]["src"] for r in rs))]
     if len(tabs) < 2:
         return ""
     last = len(tabs) - 1
@@ -454,8 +409,8 @@ def more_pop(key, d, k, rs, title, theme):
     chev = f'<span aria-hidden="true" style="flex:none;display:inline-flex;transform:rotate(-90deg);">{H.CHEV14}</span>'
     head = f'<span style="display:inline-flex;align-items:center;gap:6px;color:{dk.UP if k == "up" else dk.DOWN};">{H.pop_icon(k)}{dk.esc(title)}</span>'
     tabs = pop_tabs(rs)
-    first = next(x for x in LABEL_RANK if any(x in r[3]["src"] for r in rs)) if tabs else None
-    lis = "".join(f'<div data-labs="|{"|".join(_labs(r))}|"{" hidden" if first and first not in r[3]["src"] else ""}>{H.art_gap(item(r[1], r[2], r[3]), 1)}</div>' for r in rs)
+    first = next(x for x in PK.LABEL_RANK if any(x in r[3]["src"] for r in rs)) if tabs else None
+    lis = "".join(f'<div data-labs="|{"|".join(PK._labs(r))}|"{" hidden" if first and first not in r[3]["src"] else ""}>{H.art_gap(item(r[1], r[2], r[3]), 1)}</div>' for r in rs)
     body = f'<div data-news-pop-body="{dk.esc(pid)}" data-news-pop-title="{dk.esc(title)}" data-pop-head="{html.escape(head, quote=True)}" data-pop-date="{dk.esc(d["label"])}" hidden>{tabs}{lis}</div>'
     return (f'<div data-news-pop="{dk.esc(pid)}" role="button" tabindex="0" style="cursor:pointer;padding-top:{CD.MORE_GAP_TOP}px;">'
             f'<span style="{dk.emph_more_style(theme)}border-color:{(col := dk.UP if k == "up" else dk.DOWN)};color:{col};"><span>{dk.esc(title)} {len(rs)}건 모두 보기</span>{chev}</span>{body}</div>')   # 외곽선 · 글자 · 화살표 = 그 쪽 색
@@ -486,13 +441,13 @@ def factor_go(r, line):
 
 
 def factor_fold(key, d, line, theme):
-    """기록에서 만든 날의 요인 묶음 — 상승 · 하락 두 탭, 쪽마다 앞 OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈린 글 줄은 싣지 않고, 시장 카드의 방향 없는 값은 탭 아래 VAL_HEAD 묶음에 숫자만."""
+    """기록에서 만든 날의 요인 묶음 — 상승 · 하락 두 탭, 쪽마다 앞 PK.OPEN_N 줄만 펼치고 나머지는 팝업(more_pop). 방향이 갈린 글 줄은 싣지 않고, 시장 카드의 방향 없는 값은 탭 아래 VAL_HEAD 묶음에 숫자만."""
     side, n = {}, {}
     for k, name in SIDES:
-        rs = by_label([r for r in d["rows"] if r[0] == k])
+        rs = PK.by_label([r for r in d["rows"] if r[0] == k])
         n[k] = len(rs)
-        side[k] = "".join(factor_go(r, line if i else "") for i, r in enumerate(rs[:OPEN_N])) or none_row()
-        if len(rs) > OPEN_N:
+        side[k] = "".join(factor_go(r, line if i else "") for i, r in enumerate(rs[:PK.OPEN_N])) or none_row()
+        if len(rs) > PK.OPEN_N:
             side[k] += more_pop(key, d, k, rs, name, theme)
     out = side_tabs(side["up"], side["down"], n["up"], n["down"])
     vals = [r for r in d["rows"] if r[3].get("val")]
@@ -505,7 +460,7 @@ def factor_fold(key, d, line, theme):
 def day_tabs(rows):
     """지난 날 팝업 글 — 카드와 같은 두 탭 + 방향 없는 값."""
     lis = lambda rs: "".join(H.art_gap(item(r[1], r[2], r[3]), i) for i, r in enumerate(rs))   # noqa: E731
-    by = {k: by_label([r for r in rows if r[0] == k]) for k, _ in SIDES}
+    by = {k: PK.by_label([r for r in rows if r[0] == k]) for k, _ in SIDES}
     out = side_tabs(lis(by["up"]) or none_row(), lis(by["down"]) or none_row(), len(by["up"]), len(by["down"]))
     vals = [r for r in rows if r[3].get("val")]
     return out + (SEP + f'<span style="display:block;font-size:{dk.BODY};line-height:{dk.POP_LH}px;font-weight:700;color:#111;">{VAL_HEAD}</span>' + lis(vals) if vals else "")
@@ -530,13 +485,6 @@ def value_note(r):
         return ""
     why = "환율이 오르면 반도체 수출 대금을 원화로 바꾼 금액이 늘어남" if r.get("rec") == "kr/usdkrw" and r.get("dir") and "KR:SMH" in (r.get("sym"), r.get("from")) else ""   # 환율이 왜 그 쪽 요인인지 — 문장만으로는 모른다
     return " · ".join(x for x in (VALUE_NOTE.get(r.get("rec") or "") or why, f"평소 하루 변화의 {abs(r['now'] - r['prev']) / r['usual']:.0f}배" if r.get("usual") else "") if x)
-
-
-def said_of(r):
-    """요인 줄의 사실 문장 [(글, 출처)] — 기사 사건 기록의 문장(cause_ledger.with_facts), 없으면 미국 기사 분류가 적은 사실 줄 · 자세한 줄. 없으면 빈 것."""
-    info = r[3].get("info") or []
-    said = list(dict.fromkeys(tuple(f) for x in info for f in x.get("facts") or []))
-    return said or [(t, "") for t in dict.fromkeys(t for x in info for q in x.get("parts") or [] if q.get("more") for t in (q["text"], q["more"])) if t != r[2]]
 
 
 STEP_ROW_N = 3   # 가로로 놓는 단계 수 — 넷부터는 폰에서 칸이 좁아 세로로
@@ -567,9 +515,9 @@ def explain_pop(d, k, r):
     _, when, text, ext = r
     head = lambda t: SEP + f'<span style="display:block;font-size:15px;line-height:22px;font-weight:700;color:#111;">{t}</span>'   # noqa: E731
     out, seen = "", {text}
-    said = said_of(r)
+    said = PK.said_of(r)
     lis, n_lis, more_any = "", 0, False
-    for x in [] if said else sorted((dict(q, kind=x["kind"]) for x in ext["info"] for q in x.get("parts") or [{"at": x["at"], "text": x.get("headline_ko") or "", "url": x.get("url")}] if x["kind"] in TALK_KINDS), key=lambda q: LG._utc(q["at"])):
+    for x in [] if said else sorted((dict(q, kind=x["kind"]) for x in ext["info"] for q in x.get("parts") or [{"at": x["at"], "text": x.get("headline_ko") or "", "url": x.get("url")}] if x["kind"] in PK.TALK_KINDS), key=lambda q: LG._utc(q["at"])):
         t, more = x["text"], x.get("more") or ""
         if not re.search("[가-힣]", t) or (t in seen and not more and not x.get("url")) or (t, x.get("url")) in seen:
             continue
