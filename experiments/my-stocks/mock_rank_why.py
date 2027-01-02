@@ -227,8 +227,9 @@ def build(pub, cache):
                 why.setdefault(b["why"] or f"{how(b['i'])}의 조건에 맞아 매수했습니다.", []).append(who(b["i"]))
             ppl = len({b["i"] for b in v})
             sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])}에 {ppl}명 매수</span>' + "".join(
-                f'<span style="display:block;margin-top:6px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">{esc(t)}</span>'
-                f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items())
+                f'<span style="display:block;position:relative;margin-top:6px;padding-left:12px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
+                f'<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{esc(t)}</span>'
+                f'<span style="display:block;padding-left:12px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items())
             out.append((v[0]["n"], v[0]["rise"], col(v[0]["rise"], pct(v[0]["rise"])), sub))
         return out
 
@@ -352,15 +353,6 @@ def build(pub, cache):
     for b in buys:
         by[(b["m"], b["c"])].append(b)
     multi = sorted(((k, v) for k, v in by.items() if len({b["i"] for b in v}) > 1), key=lambda kv: -len({b["i"] for b in kv[1]}))
-    bd = collections.OrderedDict()
-    for b in sorted(buys, key=lambda b: b["day"]):
-        bd.setdefault(b["day"], []).append(b)
-    busy = max(bd, key=lambda d: len(bd[d]))
-    b5 = qcard("언제 가장 많이 매수했나?", md(busy), [
-        say(f"매수 {nb}번 가운데 <b>{len(bd[busy])}번</b>이 {md(busy)} 하루에 나왔어요. {len({b['i'] for b in bd[busy]})}명이 같은 날 매수했어요.", "finger"),
-        vbars("날짜마다 매수한 횟수 (단위 : 번)", [(md(d), len(v), dk.CHART_MAIN) for d, v in bd.items()], fmt=lambda v: f"{v:.0f}", signed=False),
-    ] + [("row", f"{md(d)} 매수", f"{len(v)}번", f"{len({b['i'] for b in v})}명 · {len({b['c'] for b in v})}종목 · 상승 {sum(1 for b in v if b['rise'] > 0)}번 · 하락 {sum(1 for b in v if b['rise'] <= 0)}번") for d, v in bd.items()], icon="calendar")
-
     b6 = qcard("매수한 뒤 가장 많이¶하락한 종목은?", D[0]["n"] if D else "없음", [
         say(f"매수 {nb}번 가운데 <b>{len(D)}번</b>은 매수한 가격보다 하락했어요. 가장 많이 하락한 종목은 {who(D[0]['i'])} 님이 {md(D[0]['day'])}에 매수한 {esc(D[0]['n'])}예요.", "look", True),
         bars("매수한 뒤 하락률과 매수 이유", grouped(D), signed=True, unit="종목", wide=(112, 62)),
@@ -545,10 +537,9 @@ def build(pub, cache):
     ], icon="won")
     x7 = qcard("금액을 빌려 투자한¶투자자가 있나?", f"{len(loans)}명" if loans else "없음", [empty("금액을 빌린 투자자가 아직 없습니다", "빌려서 매수한 투자자가 나오면<br>성적과 함께 보여 드립니다", "mi_empty_tax")], icon="dollar")
 
-    tabs = [("순위", s1 + s3 + s2 + s4 + s5 + s6 + s7 + s8), ("매수", b1 + b3 + b5 + b6), ("투자법", m1 + m2 + m3 + m4 + m5 + m6 + m7 + m8),
+    tabs = [("순위", s1 + s3 + s2 + s4 + s5 + s6 + s7 + s8), ("매수", b1 + b3 + b6), ("투자법", m1 + m2 + m3 + m4 + m5 + m6 + m7 + m8),
             ("종목", t1c + t2c + t3c + t4c + t5c + t6c + t7c + t8c + t9c), ("매도 · 위험", x1 + x2 + x3 + x4 + x5 + x6 + x7)]
-    foot = f'<div style="padding:6px {dk.ALIGN_PX}px 4px;font-size:{dk.TINY};line-height:{dk.LH_TINY};color:{dk.NOTE};">가상의 인물이 가상의 금액으로 거래한 기록입니다. {md(days[0])} ~ {md(last)} 종가 기준.</div>'
-    return R.PIE_MOTION + MORE_JS + '<span data-lead="1" hidden></span>' + MP.joined_css() + MP.subtabs("rw", tabs, top=4) + foot
+    return R.PIE_MOTION + MORE_JS + '<span data-lead="1" hidden></span>' + MP.joined_css() + MP.subtabs("rw", tabs, top=4)
 
 
 def main():
