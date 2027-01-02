@@ -122,7 +122,7 @@ def kit(mock, two=None):
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
-         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "max": MP.RANK_MAX, "go": dk.BTN_GO, "rankWhy": "#",   # rankWhy = 순위 분석 화면 주소(화면을 만들면 넣음)
+         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "max": MP.RANK_MAX, "go": dk.BTN_GO, "rankWhy": "mock_invest-rank-analysis.html" if mock else "#",   # rankWhy = 순위 분석 화면 주소(화면을 만들면 넣음)
          "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
