@@ -215,6 +215,23 @@ def build(pub, cache):
         f = (lambda v: f"{v:,.0f}") if m == "kr" else (lambda v: f"{v:,.1f}")
         return dk.trend_card("", lb, [("종가", [v for _, v in s], dk.CHART_MAIN, "solid")], f, marks=tuple(sorted(at)), mark_tone=at)
 
+    def grouped(bs):
+        """매수 줄을 종목 · 매수일로 묶는다 → [(종목, 상승률, 값 글자, 보조 줄)]. 같은 것(종목 · 날짜 · 상승률)은 한 번, 달라지는 것(매수 이유 · 투자자)은 아래에 이유마다."""
+        g = collections.OrderedDict()
+        for b in bs:
+            g.setdefault((b["m"], b["c"], b["day"]), []).append(b)
+        out = []
+        for v in g.values():
+            why = collections.OrderedDict()
+            for b in v:
+                why.setdefault(b["why"] or f"{how(b['i'])}의 조건에 맞아 매수했습니다.", []).append(who(b["i"]))
+            ppl = len({b["i"] for b in v})
+            sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])} 매수 · {ppl}명</span>' + "".join(
+                f'<span style="display:block;margin-top:6px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">{esc(t)}</span>'
+                f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items())
+            out.append((v[0]["n"], v[0]["rise"], col(v[0]["rise"], pct(v[0]["rise"])), sub))
+        return out
+
     # ══ 순위 탭 ══
     t1, tN = rows[0]["id"], rows[-1]["id"]
     g1 = pos_gain(ws[t1])
@@ -312,7 +329,7 @@ def build(pub, cache):
     D = sorted(dns, key=lambda b: b["rise"])
     b1 = qcard("매수한 뒤 가장 많이¶상승한 종목은?", U[0]["n"], [
         say(f"매수 {nb}번 가운데 <b>{len(U)}번</b>이 매수한 가격보다 상승했어요. 가장 많이 상승한 종목은 {who(U[0]['i'])} 님이 {md(U[0]['day'])}에 매수한 {esc(U[0]['n'])}예요.", "finger"),
-        bars(f"매수한 뒤 상승률 (상승한 매수 {len(U)}번)", [(b["n"], b["rise"], col(1, pct(b["rise"])), bsub(b)) for b in U], signed=True, unit="번", wide=(112, 62)),
+        bars("매수한 뒤 상승률과 매수 이유", grouped(U), signed=True, unit="종목", wide=(112, 62)),
     ], "up", "trend", True)
 
     x = U[0]
@@ -335,17 +352,18 @@ def build(pub, cache):
     for b in buys:
         by[(b["m"], b["c"])].append(b)
     multi = sorted(((k, v) for k, v in by.items() if len({b["i"] for b in v}) > 1), key=lambda kv: -len({b["i"] for b in kv[1]}))
-    (km, kc), kv = multi[0]
-    kv = sorted(kv, key=lambda b: b["day"])
-    best = max(kv, key=lambda b: b["rise"])
-    b5 = qcard("같은 종목, 누가 가장¶먼저 매수했나?", kv[0]["n"], [
-        say(f"{esc(kv[0]['n'])}는 <b>{len({b['i'] for b in kv})}명</b>이 매수했어요. 가장 먼저 매수한 투자자는 {who(kv[0]['i'])} 님, 가장 낮은 가격에 매수한 투자자는 {who(best['i'])} 님이에요.", "point"),
-        (T(f"{kv[0]['n']} 가격과 매수한 날 (최근 60거래일)") + price_line(km, kc, [(b["day"], dk.UP) for b in kv]), "html"),
-    ] + [("row", f"{md(b['day'])} {who(b['i'])}", col(b["rise"], pct(b["rise"])), f"{how(b['i'])} · {unit_px(km, b['px'])}") for b in kv], icon="person")
+    bd = collections.OrderedDict()
+    for b in sorted(buys, key=lambda b: b["day"]):
+        bd.setdefault(b["day"], []).append(b)
+    busy = max(bd, key=lambda d: len(bd[d]))
+    b5 = qcard("언제 가장 많이 매수했나?", md(busy), [
+        say(f"매수 {nb}번 가운데 <b>{len(bd[busy])}번</b>이 {md(busy)} 하루에 나왔어요. {len({b['i'] for b in bd[busy]})}명이 같은 날 매수했어요.", "finger"),
+        vbars("날짜마다 매수한 횟수 (단위 : 번)", [(md(d), len(v), dk.CHART_MAIN) for d, v in bd.items()], fmt=lambda v: f"{v:.0f}", signed=False),
+    ] + [("row", f"{md(d)} 매수", f"{len(v)}번", f"{len({b['i'] for b in v})}명 · {len({b['c'] for b in v})}종목 · 상승 {sum(1 for b in v if b['rise'] > 0)}번 · 하락 {sum(1 for b in v if b['rise'] <= 0)}번") for d, v in bd.items()], icon="calendar")
 
     b6 = qcard("매수한 뒤 가장 많이¶하락한 종목은?", D[0]["n"] if D else "없음", [
         say(f"매수 {nb}번 가운데 <b>{len(D)}번</b>은 매수한 가격보다 하락했어요. 가장 많이 하락한 종목은 {who(D[0]['i'])} 님이 {md(D[0]['day'])}에 매수한 {esc(D[0]['n'])}예요.", "look", True),
-        bars(f"매수한 뒤 하락률 (하락한 매수 {len(D)}번)", [(b["n"], b["rise"], col(-1, pct(b["rise"])), bsub(b)) for b in D], signed=True, unit="번", wide=(112, 62)),
+        bars("매수한 뒤 하락률과 매수 이유", grouped(D), signed=True, unit="종목", wide=(112, 62)),
     ], "down", "trend_down")
 
     # ══ 투자법 탭 ══
