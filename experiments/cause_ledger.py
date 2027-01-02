@@ -175,6 +175,33 @@ def people(sym, d0, d1, root=None):
 MARKET_WHO = {"kr": ("코스피", "코스닥", "국내 증시", "한국 증시", "국내 주식시장", "한국 주식시장", "한국 경제", "국내 경제"), "us": ("미국 증시", "뉴욕증시", "뉴욕 증시", "미국 경제", "미국 시장", "월가", "나스닥", "S&P500", "S&P 500", "다우", "미국 국채")}   # 이 이름이면 그 시장
 WIDE_WHO = ("시장", "증시", "금융시장", "무역", "경제", "글로벌 증시", "세계 경제", "투자자")   # 어느 나라인지 이름만으로는 모르는 넓은 대상 — 제목에 그 나라 말이 있을 때만
 MARKET_HINT = {"kr": re.compile(r"코스피|코스닥|국내|한국|한은|원화|원·달러|원/달러|외국인|개인 투자자|금융위|금감원|밸류업"), "us": re.compile(r"美|미국|트럼프|연준|Fed|FOMC|뉴욕|월가|미·중|미중|백악관|나스닥|S&P")}
+SECTOR_KR = r"코스피|코스닥|국내|한국|韓|K-|K[가-힣]|원화|한은|금융위|금감원|산업부|국회|삼성|SK|하이닉스|삼전|현대|LG|한화|포스코|KB|신한|우리은행|농협|카카오|네이버|증권\b"   # 업종 기사가 한국 이야기임을 알리는 말(+ 이름표의 한국 종목 이름)
+SECTOR_US = r"美|미국|미중|미·중|뉴욕|월가|나스닥|S&P|다우|필라델피아|트럼프|백악관|연준|빅테크|M7"   # 미국 이야기임을 알리는 말(+ 이름표의 미국 종목 이름)
+SECTOR_ELSE = re.compile(r"中|중국|日|일본|대만|유럽|EU|ECB|BOJ|독일|英|영국|인도|베트남|러시아|이란")   # 다른 나라
+SECTOR_WORLD = re.compile(r"국제\s?(유가|금값|원자재)|유가|WTI|브렌트|OPEC|IEA")   # 나라를 가리지 않는 값(국제유가 · 금값)
+US_STOCK_TAG = re.compile(r"美\s?특징주")
+_NATION = {}
+
+
+def sector_nation(text, who=""):
+    """업종 대상의 기사 한 줄이 어느 나라 장부의 것인가 → `us` · `kr` · `both` · None(나라 모름 — 어느 장부에도 넣지 않는다). text = 제목 + 일 이름, who = 기록이 적은 주체(map_who: 회사 · 시장 · 정부 …).
+    기사 제목 기록은 한국 언론의 것이라 나라 말이 없으면 한국. 한국 말이 있으면 한국. 미국 말만 있으면 미국 — 다만 주체가 회사인 줄은 `美` 가 있어도 한국 회사의 미국 사업 이야기가 대부분이라 한국(`美특징주` 꼬리표는 미국).
+    나라를 가리지 않는 값(국제유가)은 두 장부 모두. 미국 · 한국 말 없이 다른 나라 말만 있으면 나라 모름(주체가 회사면 한국)."""
+    if not _NATION:
+        name = lambda mk, n: "|".join(map(re.escape, sorted({v["ko"] for v in _ref(mk).values() if v.get("ko") and len(v["ko"]) > n}, key=len, reverse=True)))   # noqa: E731
+        _NATION.update(kr=re.compile(SECTOR_KR + "|" + name("kr", 1)), us=re.compile(SECTOR_US + "|" + name("us", 2)))
+    kr, us = bool(_NATION["kr"].search(text)), bool(_NATION["us"].search(text))
+    if US_STOCK_TAG.search(text):
+        return "us"
+    if kr:
+        return "kr"
+    if SECTOR_WORLD.search(text):
+        return "both"
+    if us:
+        return "kr" if who == "회사" else "us"
+    return None if SECTOR_ELSE.search(text) and who != "회사" else "kr"      # 다른 나라 말만 있어도 주체가 회사면 한국 회사의 해외 사업 이야기가 대부분
+
+
 PEOPLE_SECTOR = {"SMH": ("Semiconductor",)}   # 인물 발언 기록의 업종 이름(영어) → 우리 업종
 
 
@@ -263,6 +290,11 @@ def articles(sym, d0, d1, root=None, names=None):
         ds = {q.get("dir") for q in h.get("dirs") or [] if who_hits(tg, q.get("who"), h.get("title"), stocks)}
         if not ds:
             continue
+        if tg["kind"] == "업종":      # 업종 줄은 그 나라의 것으로 확인된 줄만 — 같은 기사가 미국 · 한국 업종에 같이 들어가지 않게. 미국에서 나온 일은 한국 업종이 가져온 줄(origin)로 함께 읽는다(반대쪽은 가져오지 않는다)
+            nation = sector_nation(f'{h.get("title") or ""} {h.get("event") or ""}', h.get("map_who") or "")
+            if nation not in (tg["market"], "both") and not (nation == "us" and tg["market"] == "kr"):
+                continue
+            h = {**h, "_origin": sym[3:]} if nation == "us" and tg["market"] == "kr" else h
         at = h["publishedAt"]
         day = trade_day(at[:10] if at[11:19] == "00:00:00" else at, tg["market"])   # 0시 값은 날짜만 아는 것
         if d0 <= day <= d1:
@@ -277,7 +309,8 @@ def articles(sym, d0, d1, root=None, names=None):
         first = g[0]
         out.append({"kind": "뉴스", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": "갈림" if first["split"] else hs[0][2].get("map_line"),
                     "id": hs[0][2]["url"], "line": hs[0][2].get("map_line"), "title": hs[0][2]["title"], "events": [it["name"] for it in g],
-                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs), "ats": [a for a, _, _ in hs], "parts": [{"at": a, "text": h["title"], "url": h["url"]} for a, _, h in hs]})
+                    "outlets": sorted({h.get("outlet") for _, _, h in hs if h.get("outlet")}), "titles": len(hs), "ats": [a for a, _, _ in hs], "parts": [{"at": a, "text": h["title"], "url": h["url"]} for a, _, h in hs],
+                    **({"origin": hs[0][2]["_origin"]} if hs[0][2].get("_origin") else {})})      # origin = 그 줄이 나온 시장의 업종 열쇠(미국 장부에 적히는 줄을 한국 업종이 가져온 것)
     return out
 
 
@@ -360,7 +393,7 @@ def broadcasts(sym, d0, d1, root=None):
     tg = target(sym)
     kr = tg["market"] == "kr"
     hit = {"종목": lambda r: sym.split(".")[0] in (r.get("symbols") or []) if kr else sym in (r.get("symbols") or []),
-           "업종": lambda r: r.get("scope") == "sector" and any(w in (r.get("subtopic") or "") for w in tg["words"]) and (not kr or (r.get("country") or "").lower() == "kr"),
+           "업종": lambda r: r.get("scope") == "sector" and any(w in (r.get("subtopic") or "") for w in tg["words"]) and (r.get("country") or "").lower() == tg["market"],   # 업종 줄은 그 나라의 것만(나라 칸이 비었거나 다른 나라면 넣지 않는다)
            "시장": lambda r: r.get("scope") == "market" and (r.get("country") or "").lower() == tg["key"]}[tg["kind"]]
     items = []
     for y in sorted({d0[:4], d1[:4]}):
@@ -967,7 +1000,7 @@ def row_shape(r):
     qs = () if r["kind"] == "판정" else mm.line_questions(lines, (r.get("text") or "") + (r.get("title") or ""), r.get("rec"), r.get("how"))
     q = qs[0] if len(qs) == 1 else None
     return {"market": market_of(key), "key": key, "layer": r.get("layer") or target(key)["kind"], "kind": r["kind"], "lines": list(lines), "at": r.get("at"), "day": r["day"],
-            "text": r.get("text"), "dir": r.get("dir"), "how": r.get("how"), "from": r.get("from"), "steps": r.get("steps") or [], "id": r["id"], "rec": r.get("rec"),
+            "text": r.get("text"), "dir": r.get("dir"), "how": r.get("how"), "from": r.get("from") or r.get("origin"), "steps": r.get("steps") or [], "id": r["id"], "rec": r.get("rec"),
             "verdict": r.get("verdict"), "q": q, "qs": list(qs), "rank": mm.QUESTIONS[q][1] if q else None}
 
 
