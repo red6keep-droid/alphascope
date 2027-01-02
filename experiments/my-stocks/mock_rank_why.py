@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.dirname(HERE)
 sys.path[:0] = [HERE, EXP, os.path.join(EXP, "my-forecast"), os.path.join(EXP, "mock-invest"), os.path.join(EXP, "comments")]
 import design_kit as dk  # noqa: E402
+from market_state import pct  # noqa: E402  — 부호 붙은 퍼센트 글자(공용)
 import mock_invest_report as R  # noqa: E402  — 말풍선 · 원형 그래프
 import mock_my_page as MP  # noqa: E402  — 하위 탭 · 빈 화면 · 목업 쓰기
 
@@ -74,10 +75,6 @@ def load(pub, cache):
 
 
 # ── 부품 ──────────────────────────────────────────────────────────────
-def pct(v, d=1):
-    return f"{v * 100:+.{d}f}%".replace("-", "−")
-
-
 def col(v, text):
     return f'<span style="color:{dk.UP if v > 0 else dk.DOWN if v < 0 else "#111"};">{text}</span>'
 
@@ -124,7 +121,7 @@ def bars(title, items, first=5, step=10, unit="개", signed=False, wide=None):
 
 def vbars(title, items, fmt=lambda v: f"{v:+.1f}%".replace("-", "−"), signed=True, legend=()):
     cols = iter([c for *_, c in items])
-    return (C.chart_card(T(title).replace(dk.CHART_TITLE_M, "").replace("</span>", "", 1) if False else title, [(nm, [v]) for nm, v, _ in items], [lambda v: next(cols) or C.sign_bg(v)],
+    return (C.chart_card(title, [(nm, [v]) for nm, v, _ in items], [lambda v: next(cols) or C.sign_bg(v)],
                          [C.sign_fg if signed else (lambda v: "#111")], list(legend), fmt=fmt), "html")
 
 
