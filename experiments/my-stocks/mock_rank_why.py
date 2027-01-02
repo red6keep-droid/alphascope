@@ -185,9 +185,23 @@ def build(pub, cache):
     unit_px = lambda m, v: f"{v:,.0f}원" if m == "kr" else f"{v:,.2f}달러"  # noqa: E731
     bsub = lambda b: f'{who(b["i"])} · {md(b["day"])} 매수' + (f'<br>{esc(b["why"])}' if b["why"] else f' · {how(b["i"])}')  # noqa: E731
 
+    BUL = ('<span style="display:block;position:relative;margin-top:6px;padding-left:12px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
+           '<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{}</span>')
+    sents = lambda t: [x.strip() for x in re.findall(r"[^.]+(?:\.\d+[^.]*)*\.", t or "")]  # noqa: E731 — 문장 나누기(소수점은 가르지 않음)
+
     def pos_gain(w):
-        say_of = {b["c"]: b["why"] for b in reversed(buys) if b["i"] == w["id"]}   # 그 종목을 처음 매수한 날의 이유 문장
-        return sorted(((p["n"], p["ret"], f'{md(p["since"])} 매수' + (f'<br>{esc(say_of[p["t"]])}' if say_of.get(p["t"]) else "")) for p in w["pos"]), key=lambda x: -x[1])
+        """한 투자자의 보유 종목 → (모든 줄에 같은 것 HTML, [(종목, 상승률, 보조 줄)]). 모든 종목에 같은 문장 · 같은 매수일은 위로 올려 한 번만, 줄에는 달라지는 것만 남긴다."""
+        say_of = {b["c"]: sents(b["why"]) for b in reversed(buys) if b["i"] == w["id"]}   # 그 종목을 처음 매수한 날의 이유 문장
+        ps = w["pos"]
+        same = [x for x in say_of.get(ps[0]["t"], []) if all(x in say_of.get(p["t"], []) for p in ps)] if ps else []
+        days_ = collections.Counter(p["since"] for p in ps)
+        main = days_.most_common(1)[0][0] if ps else ""   # 가장 많은 매수일 = 위에 한 번, 다른 날 매수한 줄에만 날짜
+        head = "".join(BUL.format(esc(x)) for x in same) + (BUL.format(f'{md(main)}에 {"모두" if len(days_) == 1 else f"{days_[main]}종목"} 매수') if ps else "")
+        out = []
+        for p in ps:
+            rest = " ".join(x for x in say_of.get(p["t"], []) if x not in same)
+            out.append((p["n"], p["ret"], " · ".join(x for x in ("" if p["since"] == main else f'{md(p["since"])} 매수', esc(rest)) if x)))
+        return (f'<span style="display:block;margin:0 0 10px;">{head}</span>' if head else ""), sorted(out, key=lambda x: -x[1])
 
     def mix(w):
         e, f = w["now"]["equity"], fx(last)
@@ -217,39 +231,51 @@ def build(pub, cache):
 
     def grouped(bs):
         """매수 줄을 종목 · 매수일로 묶는다 → [(종목, 상승률, 값 글자, 보조 줄)]. 같은 것(종목 · 날짜 · 상승률)은 한 번, 달라지는 것(매수 이유 · 투자자)은 아래에 이유마다."""
+        seen = collections.Counter((b["i"], b["why"]) for b in buys if b["why"])   # 같은 투자자가 같은 글로 매수한 종목 수
         g = collections.OrderedDict()
         for b in bs:
             g.setdefault((b["m"], b["c"], b["day"]), []).append(b)
         out = []
         for v in g.values():
-            why = collections.OrderedDict()
+            why, rep_ = collections.OrderedDict(), []
             for b in v:
-                why.setdefault(b["why"] or f"{how(b['i'])}의 조건에 맞아 매수했습니다.", []).append(who(b["i"]))
+                if seen[(b["i"], b["why"])] > 1:
+                    rep_.append(b)   # 종목마다 값이 달라지지 않는 이유
+                else:
+                    why.setdefault(b["why"] or f"{how(b['i'])}의 조건에 맞아 매수했습니다.", []).append(who(b["i"]))
+            if not why:   # 달라지는 이유가 하나도 없는 종목 = 되풀이되는 이유를 그대로 보임
+                for b in rep_:
+                    why.setdefault(b["why"], []).append(who(b["i"]))
+                rep_ = []
             ppl = len({b["i"] for b in v})
             sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])}에 {ppl}명 매수</span>' + "".join(
                 f'<span style="display:block;position:relative;margin-top:6px;padding-left:12px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
                 f'<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{esc(t)}</span>'
-                f'<span style="display:block;padding-left:12px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items())
+                f'<span style="display:block;padding-left:12px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items()) + (
+                f'<span style="display:block;margin-top:6px;padding-left:12px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">투자법이 정한 대로 여러 종목을 함께 매수 : {", ".join(dict.fromkeys(who(b["i"]) for b in rep_))}</span>' if rep_ else "")
             out.append((v[0]["n"], v[0]["rise"], col(v[0]["rise"], pct(v[0]["rise"])), sub))
         return out
 
     # ══ 순위 탭 ══
     t1, tN = rows[0]["id"], rows[-1]["id"]
-    g1 = pos_gain(ws[t1])
+    h1, g1 = pos_gain(ws[t1])
+    T1 = T(f"1등 {who(t1)} 님이 보유한 종목 (매수한 뒤 상승률)")
     up1 = sum(1 for x in g1 if x[1] > 0)
     s1 = qcard("1등은 무엇을 매수했나?", f"{len(g1)}종목", [
         say(f"1등 {who(t1)} 님은 {len(g1)}종목을 보유하고 있어요. {up1}종목이 매수한 가격보다 상승했고, {len(g1) - up1}종목이 하락했어요.", "bars"),
-        bars(f"1등 {who(t1)} 님이 보유한 종목 (매수한 뒤 상승률)", [(n, g, col(g, pct(g)), sub) for n, g, sub in g1], signed=True, unit="종목"),
+        (lambda b: (b[0].replace(T1, T1 + h1, 1), "html"))(bars(f"1등 {who(t1)} 님이 보유한 종목 (매수한 뒤 상승률)", [(n, g, col(g, pct(g)), sub) for n, g, sub in g1], signed=True, unit="종목")),
         ("row", "투자법", how(t1), way[t1]["one"]),
         ("row", "수익률", col(ret[t1], pct(ret[t1])), f"{N}명 가운데 1등"),
     ], "up", "target", True)
 
     low = next(r["id"] for r in reversed(rows) if ws[r["id"]]["pos"])
-    gl = pos_gain(ws[low])[::-1]
+    hl, gl = pos_gain(ws[low])
+    gl = gl[::-1]
+    TL = T(f"{rank[low]}등 {who(low)} 님이 보유한 종목 (매수한 뒤 상승률)")
     dnl = sum(1 for x in gl if x[1] < 0)
     s3 = qcard(f"{rank[low]}등은 무엇을 매수했나?", f"{len(gl)}종목", [
         say(f"{rank[low]}등 {who(low)} 님은 {len(gl)}종목을 보유하고 있어요. {dnl}종목이 매수한 가격보다 하락했고, {len(gl) - dnl}종목이 상승했어요.", "scope", True),
-        bars(f"{rank[low]}등 {who(low)} 님이 보유한 종목 (매수한 뒤 상승률)", [(n, g, col(g, pct(g)), sub) for n, g, sub in gl], signed=True, unit="종목"),
+        (lambda b: (b[0].replace(TL, TL + hl, 1), "html"))(bars(f"{rank[low]}등 {who(low)} 님이 보유한 종목 (매수한 뒤 상승률)", [(n, g, col(g, pct(g)), sub) for n, g, sub in gl], signed=True, unit="종목")),
         ("row", "투자법", how(low), way[low]["one"]),
         ("row", "수익률", col(ret[low], pct(ret[low])), f"{N}명 가운데 {rank[low]}등"),
     ], "down", "trend_down")
@@ -259,9 +285,9 @@ def build(pub, cache):
     s2 = qcard("1등과 꼴찌는¶무엇이 달랐나?", f"현금 {a[2]:.0f}% · {b[2]:.0f}%", [
         say(f"1등 {who(t1)} 님은 자산의 <b>{100 - a[2]:.0f}%</b>를 주식으로 보유했고, {N}등 {who(tN)} 님은 <b>{100 - b[2]:.0f}%</b>를 보유했어요.", "point"),
         gbars("자산 구성 (단위 : %)", [("한국 주식", [a[0], b[0]]), ("미국 주식", [a[1], b[1]]), ("현금", [a[2], b[2]])], [(f"1등 {who(t1)}", dk.CHART_MAIN), (f"{N}등 {who(tN)}", dk.CHART_CMP)], fmt=lambda v: f"{v:.0f}%", signed=False),
-        ("row", "보유 종목 수", f"{len(ws[t1]['pos'])}개 · {len(ws[tN]['pos'])}개", "1등 · 꼴찌"),
-        ("row", "처음 매수한 날", f"{md(fb(t1)) if fb(t1) else '없음'} · {md(fb(tN)) if fb(tN) else '없음'}", "1등 · 꼴찌"),
-        ("row", "가장 큰 종목의 비중", f"{rows[0]['all']['top_w'] * 100:.0f}% · {rows[-1]['all']['top_w'] * 100:.0f}%", "1등 · 꼴찌"),
+        ("row", "보유 종목 수", f"1등 {len(ws[t1]['pos'])}개 · {N}등 {len(ws[tN]['pos'])}개", ""),
+        ("row", "처음 매수한 날", f"1등 {md(fb(t1)) if fb(t1) else '없음'} · {N}등 {md(fb(tN)) if fb(tN) else '없음'}", ""),
+        ("row", "가장 큰 종목의 비중", f"1등 {rows[0]['all']['top_w'] * 100:.0f}% · {N}등 {rows[-1]['all']['top_w'] * 100:.0f}%", ""),
     ], icon="scale")
 
     bk, bu = top["bench"]["all"]["KOSPI"], top["bench"]["all"]["US"]
@@ -340,10 +366,9 @@ def build(pub, cache):
     lo_after = min(aft) if aft else (x["px"], x["day"])
     held = any(p["t"] == x["c"] for p in ws[x["i"]]["pos"])
     b3 = qcard(f"{x['n']} 매수는¶어떻게 나왔나?", f"{md(x['day'])} 매수", [
-        say(esc(x["why"]) or f"{how(x['i'])}의 조건에 맞아 {md(x['day'])}에 매수했어요.", "scope"),
+        say(f"{md(x['day'])}에 <b>{len({b['i'] for b in buys if b['c'] == x['c'] and b['day'] == x['day']})}명</b>이 매수했어요. 매수 가격은 최근 60거래일 가장 낮은 가격보다 {col(1, pct(x['px'] / lo60 - 1))} 높았어요.", "scope"),
         (T(f"{x['n']} 가격과 매수한 날 (최근 60거래일)") + price_line(x["m"], x["c"], [(x["day"], dk.UP)]), "html"),
         ("row", "매수 가격", unit_px(x["m"], x["px"]), f"{who(x['i'])} · {how(x['i'])}"),
-        ("row", "최근 60거래일 가장 낮은 가격보다", col(1, pct(x["px"] / lo60 - 1)), "매수 가격이 저점에서 떨어진 정도"),
         ("row", "매수한 뒤 가장 낮았던 가격", col(lo_after[0] / x["px"] - 1, pct(lo_after[0] / x["px"] - 1)), f"{md(lo_after[1])} 종가 · 매수 가격 대비"),
         ("row", "지금", "보유 중" if held else "매도함", f"{md(last)} 종가 기준 {pct(x['rise'])}"),
         empty("매수한 날의 소식은 준비 중입니다", "소식 기록이 쌓이면 매수한 날<br>종목에 있던 일을 함께 보여 드립니다", "mi_empty_news"),
@@ -367,13 +392,8 @@ def build(pub, cache):
     m1 = qcard("어떤 투자법의 성적이¶좋은가?", GROUP[gbest], [
         say(f"투자법 30가지를 세 갈래로 묶으면 <b>{GROUP[gbest]}</b> 갈래의 평균 수익률이 {col(ga[gbest], pct(ga[gbest]))}로 가장 높아요.", "bars"),
         vbars("갈래마다 평균 수익률 (단위 : %)", [(GROUP[g], ga[g] * 100, None) for g in GROUP if g in ga] + [("KOSPI", bk * 100, dk.CHART_CMP), ("S&P 500", bu * 100, dk.CHART_CMP)]),
-    ] + [("row", f"{GROUP[g]} {len(grp[g])}가지", col(ga[g], pct(ga[g])), " · ".join(how(r["id"]) for r in grp[g])) for g in GROUP if g in grp] + [
-    ], icon="bars", opened=True)
-
-    m2 = qcard("비슷한 갈래의 투자법끼리도¶성적이 갈리나?", "갈림", [
-        say("같은 갈래 안에서도 가장 높은 투자법과 가장 낮은 투자법의 차이가 커요.", "point"),
     ] + [("row", f"{GROUP[g]} {len(grp[g])}가지", f'{col(grp[g][0]["all"]["ret"], pct(grp[g][0]["all"]["ret"]))} ~ {col(grp[g][-1]["all"]["ret"], pct(grp[g][-1]["all"]["ret"]))}',
-          f'가장 높음 {how(grp[g][0]["id"])} · 가장 낮음 {how(grp[g][-1]["id"])}') for g in GROUP if g in grp], icon="range")
+          f'가장 높음 {how(grp[g][0]["id"])} · 가장 낮음 {how(grp[g][-1]["id"])}') for g in GROUP if g in grp], icon="bars", opened=True)
 
     gu = lambda g, up: sum(1 for b in buys if way[b["i"]]["group"] == g and (b["rise"] > 0) == up)  # noqa: E731
     PU, PD = C.sign_bg(1), C.sign_bg(-1)
@@ -449,12 +469,10 @@ def build(pub, cache):
     ], icon="building", opened=True)
 
     rec = [b for b in buys if b["day"] >= d5]
-    rc = collections.Counter(b["n"] for b in rec)
     rs_ = [s for s in sells if s["day"] >= d5]
-    t2c = qcard("요즘 가장 많이 매수 · 매도한¶종목은?", f"{rc.most_common(1)[0][0]}" if rc else "없음", [
+    t2c = qcard("요즘 가장 많이 매수 · 매도한¶종목은?", f"매수 {len(rec)}번", [
         say(f"최근 5거래일({md(d5)} ~ {md(last)}) 매수는 <b>{len(rec)}번</b>, 매도는 <b>{len(rs_)}번</b>이에요.", "clip"),
-        bars("최근 5거래일 매수한 횟수", [(n, c, f"{c}번", " · ".join(sorted({who(b['i']) for b in rec if b['n'] == n}))) for n, c in rc.most_common()], unit="종목", wide=(112, 40)),
-    ] + ([("row", f"{md(s['day'])} 매도 {s['n']}", who(s["i"]), how(s["i"])) for s in rs_] or [empty("최근 5거래일 매도가 없습니다", "매도가 나오면 종목과 투자자를 보여 드립니다", "mi_empty_trade")]), icon="volume")
+    ] + [("row", f"{who(i)} · {how(i)}", f"{len(v)}종목", " · ".join(b["n"] for b in v)) for i, v in sorted(((i, [b for b in rec if b["i"] == i]) for i in {b["i"] for b in rec}), key=lambda kv: -len(kv[1]))] + ([("row", f"{md(s['day'])} 매도 {s['n']}", who(s["i"]), how(s["i"])) for s in rs_] or [empty("최근 5거래일 매도가 없습니다", "매도가 나오면 종목과 투자자를 보여 드립니다", "mi_empty_trade")]), icon="volume")
 
     mm = sorted(multi, key=lambda kv: (-len({how(b["i"]) for b in kv[1]}), -sum(1 for b in kv[1] if b["why"])))
     (_, _), wv = next((kv for kv in mm if sum(1 for b in kv[1] if b["why"]) > 1), mm[0])
@@ -507,22 +525,12 @@ def build(pub, cache):
     S_ = sorted(sells, key=lambda s: s["after"])
     x1 = qcard("매도한 뒤 가격은¶어떻게 됐나?", f"매도 {ns}번", [
         say(f"아직 매도가 <b>{ns}번</b>뿐이에요. 매도한 뒤 하락했으면 잘 나온 매도, 상승했으면 아쉬운 매도예요.", "scope"),
-        bars("매도한 뒤 가격 변화", [(s["n"], s["after"], col(s["after"], pct(s["after"])), f'{who(s["i"])} · {md(s["day"])} 매도 · 손익률 {pct(s["gain"])}' + (f'<br>{esc(s["why"])}' if s["why"] else "")) for s in S_], signed=True, unit="번"),
+        bars("매도한 뒤 가격 변화", [(s["n"], s["after"], col(s["after"], pct(s["after"])), f'<span style="display:block;white-space:nowrap;">{md(s["day"])}에 {who(s["i"])} 님이 매도, 손익률 {pct(s["gain"])}</span>' + (BUL.format(esc(s["why"])) if s["why"] else "")) for s in S_], signed=True, unit="번"),
         ("row", "가장 큰 손실을 낸 거래", min(sells, key=lambda s: s["gain"])["n"], f'손익률 {pct(min(s["gain"] for s in sells))} · {who(min(sells, key=lambda s: s["gain"])["i"])}'),
     ], icon="trend", opened=True) if sells else ""
     x2 = qcard("손실 한도에 걸려 매도한¶종목은 어떻게 됐나?", "준비 중", [empty("손실 한도로 매도한 기록을 모으는 중입니다", "매도가 쌓이면 매도한 뒤의 가격을<br>그래프로 보여 드립니다", "mi_empty_profit")], icon="trend_down")
     wins = [s for s in sells if s["gain"] > 0]
     x3 = qcard("이익을 실현한 매도는¶며칠 보유한 뒤였나?", f"{len(wins)}번" if wins else "아직 없음", [empty("이익을 실현한 매도가 아직 없습니다", f"매도 {ns}번이 모두 손실이었습니다. 이익을 실현한<br>매도가 나오면 보유 기간을 보여 드립니다", "mi_empty_profit")], icon="calendar")
-
-    avg_ch = [(sum(E[i][days[k]] / E[i][days[k - 1]] - 1 for i in ws if E[i].get(days[k]) and E[i].get(days[k - 1])) / N, k) for k in range(1, len(days))]
-    wv_, wk2 = min(avg_ch)
-    d2, d2p = days[wk2], days[wk2 - 1]
-    c2 = {i: E[i][d2] / E[i][d2p] - 1 for i in ws if E[i].get(d2) and E[i].get(d2p) and any(b["i"] == i and b["day"] < d2 for b in buys)}
-    o2 = sorted(c2, key=lambda i: -c2[i])
-    x4 = qcard("가장 크게 하락한 날은 언제이고¶누가 덜 하락했나?", md(d2), [
-        say(f"{N}명의 자산이 평균 {col(wv_, pct(wv_, 2))}로 가장 크게 하락한 날은 <b>{md(d2)}</b>이에요. 주식을 보유한 {len(o2)}명 가운데 {who(o2[0])} 님이 가장 덜 하락했어요.", "look", True),
-        bars(f"{md(d2)} 하루 자산 변화 (덜 하락한 순서)", [(who(i), c2[i], col(c2[i], pct(c2[i], 2)), how(i)) for i in o2], signed=True, unit="명"),
-    ], icon="trend_down") if o2 else ""
 
     safe = sorted([r for r in rows if r["all"]["ret"] > 0], key=lambda r: -r["all"]["worst"])
     x5 = qcard("최대하락이 작으면서¶수익을 낸 투자자는?", who(safe[0]["id"]) if safe else "없음", [
@@ -531,14 +539,16 @@ def build(pub, cache):
     ], icon="gauge") if safe else ""
 
     cs_ = sorted(ws, key=lambda i: -mix(ws[i])[2])
-    x6 = qcard("현금을 가장 많이 들고 있는¶투자자는?", who(cs_[0]), [
+    full = [i for i in cs_ if not ws[i]["pos"]]
+    x6 = qcard("현금을 가장 많이 들고 있는¶투자자는?", f"{len(full)}명 100%" if full else who(cs_[0]), [
         say(f"현금 비중이 90%를 넘는 투자자는 <b>{sum(1 for i in ws if mix(ws[i])[2] > 90)}명</b>이에요. 조건이 맞는 날까지 매수하지 않는 투자법이에요.", "look", True),
-        bars("현금 비중", [(who(i), mix(ws[i])[2], f"{mix(ws[i])[2]:.0f}%", f"{how(i)} · 매수 {sum(1 for b in buys if b['i'] == i)}번") for i in cs_], unit="명"),
+        bars("현금 비중", ([(f"매수하지 않은 {len(full)}명", 100, "100%", " · ".join(who(i) for i in full))] if full else [])
+             + [(who(i), mix(ws[i])[2], f"{mix(ws[i])[2]:.0f}%", how(i)) for i in cs_ if i not in full], unit="명"),
     ], icon="won")
     x7 = qcard("금액을 빌려 투자한¶투자자가 있나?", f"{len(loans)}명" if loans else "없음", [empty("금액을 빌린 투자자가 아직 없습니다", "빌려서 매수한 투자자가 나오면<br>성적과 함께 보여 드립니다", "mi_empty_tax")], icon="dollar")
 
-    tabs = [("순위", s1 + s3 + s2 + s4 + s5 + s6 + s7 + s8), ("매수", b1 + b3 + b6), ("투자법", m1 + m2 + m3 + m4 + m5 + m6 + m7 + m8),
-            ("종목", t1c + t2c + t3c + t4c + t5c + t6c + t7c + t8c + t9c), ("매도 · 위험", x1 + x2 + x3 + x4 + x5 + x6 + x7)]
+    tabs = [("순위", s1 + s3 + s2 + s4 + s5 + s6 + s7 + s8), ("매수", b1 + b3 + b6), ("투자법", m1 + m3 + m4 + m5 + m6 + m7 + m8),
+            ("종목", t1c + t2c + t3c + t4c + t5c + t6c + t7c + t8c + t9c), ("매도 · 위험", x1 + x2 + x3 + x5 + x6 + x7)]
     return R.PIE_MOTION + MORE_JS + '<span data-lead="1" hidden></span>' + MP.joined_css() + MP.subtabs("rw", tabs, top=4)
 
 
