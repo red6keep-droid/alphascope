@@ -654,7 +654,7 @@ def us_news(key, d0, d1, root=None):
     out = []
     for g in _merge(items, tg["names"]):
         first = g[0]
-        ls = mm.us_news_lines(first["r"].get("issue"), first["r"].get("subtopic"))   # 지도 줄 — 세부 주제가 하나를 가리키면 mline, 아니면 후보만(mlines). 수집기가 붙인 줄(line)과 칸을 가른다 — 원인 카드의 고르기(cause_news_fit)는 line 만 본다
+        ls = mm.us_news_lines(first["r"].get("issue"), first["r"].get("subtopic"))   # 지도 줄 — 세부 주제가 하나를 가리키면 mline, 아니면 후보만(mlines). 수집기가 붙인 줄(line)과 칸을 가른다 — 원인 카드의 고르기(cause_pick)는 line 만 본다
         out.append({"kind": "뉴스", "sym": key, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("issue"), "id": first["r"].get("url"), "rec": "미국 뉴스 분류", "mline": ls[0] if len(ls) == 1 else None, "mlines": list(ls),
                     "scope": first["r"].get("scope"), "outlets": sorted({it["r"].get("source") for it in g if it["r"].get("source")}), "titles": len(g), "tickers": sorted({x.get("ticker") for it in g for x in it["r"].get("scores") or [] if x.get("ticker")}), "ats": [it["at"] for it in g],
                     "parts": [{"at": it["at"], "text": it["name"], "more": it["r"].get("detail"), "url": it["r"].get("url")} for it in g]})
