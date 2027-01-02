@@ -96,14 +96,15 @@
     }
     if (path.indexOf('/v1/invest') === 0) {   // 모의투자 순위 참가 — 서버(infra/board)의 답과 같은 꼴, 정산은 없음
       var v = st.inv = st.inv || { on: false, run: 0, rev: 0, left: 2, orders: [], start: null }, day = new Date(now + 324e5).toISOString().slice(0, 10);
-      var out = function () { save(); return v.on ? { on: true, pid: 'pid-me', run: v.run, start: v.start, rev: v.rev, left: v.left, stat: invStat(), book: null, orders: v.orders } : { on: false, left: v.left, before: v.run > 0 }; };
+      var out = function () { save(); return v.on ? { on: true, pid: 'pid-me', run: v.run, start: v.start, rev: v.rev, left: v.left, stat: invStat(), open: !!v.open, why: !!v.why, book: null, orders: v.orders } : { on: false, left: v.left, before: v.run > 0 }; };
       if (path === '/v1/invest' && m === 'GET') return res(200, out());
-      if (path === '/v1/invest' && m === 'DELETE') { v.on = false; v.orders = []; return res(200, out()); }
+      if (path === '/v1/invest' && m === 'DELETE') { v.on = false; v.open = v.why = false; v.orders = []; return res(200, out()); }
+      if (path === '/v1/invest/open') { if (!v.on) return no(409, 'state', '순위에 참가하고 있지 않습니다.'); v.open = !!b.open; v.why = v.open && !!b.why; return res(200, out()); }   // 성적표 공개 · 이유 공개
       if ((path === '/v1/invest' && m === 'PUT') || path === '/v1/invest/again') {
         if (v.run) { if (v.left < 1) return no(429, 'again', '다시 시작은 해마다 2번입니다.'); v.left--; }
         v.on = true; v.run++; v.rev++; v.start = day; v.orders = []; return res(200, out());
       }
-      if (m === 'POST') { st.seq++; v.rev++; v.orders.push({ id: st.seq, side: b.side, mkt: b.mkt, code: b.code, qty: b.qty, amt: b.amt, frm: b.from, lk: b.lk, at: now }); save(); return res(201, { no: st.seq, at: now, rev: v.rev }); }
+      if (m === 'POST') { st.seq++; v.rev++; v.orders.push({ id: st.seq, side: b.side, mkt: b.mkt, code: b.code, qty: b.qty, amt: b.amt, frm: b.from, lk: b.lk, why: v.why && b.why || undefined, at: now }); save(); return res(201, { no: st.seq, at: now, rev: v.rev }); }
       v.rev++; v.orders = v.orders.filter(function (x) { return x.id !== b.no; }); save(); return res(200, { no: b.no, at: now, rev: v.rev });
     }
     if (path === '/v1/forecast/react') {   // 전망의 생각 버튼 · 좋아요 · 싫어요 — 가짜는 수를 모른다(화면이 직접 센다)

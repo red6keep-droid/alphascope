@@ -568,28 +568,22 @@ def build(pub, cache):
 
 
 NAME_OPEN = "mock_invest-rank-analysis-open.html"   # 회원 거래 공개 설정 꼴(--open) — 모의투자 설정 카드 + 확인 창에 들어갈 줄
-OPEN_SUB = "켜면 내 프로필 · 순위 · 모의투자 순위 분석에서 다른 회원이 내 성적표와 매수 · 매도한 종목을 봅니다."
-WHY_SUB = "켜면 주문할 때 고른 이유가 내 거래와 함께 보입니다. 메모는 보내지 않습니다."
-OPEN_LINES = [
-    ("순위에 참가할까요? (고친 줄)", [
-        "참가하는 동안 주문한 종목 · 수량 · 시각을 서버에 보관하고, 순위를 계산하는 데 씁니다.",
-        "모의투자 순위 분석에는 종목마다 매수 · 매도한 사람 수로만 셉니다. 별명과 종목은 함께 보이지 않습니다.",
-        "매수 · 매도 이유와 메모는 보내지 않습니다."]),
-    ("성적표를 공개할까요? (새 확인 창)", [
-        "내 프로필 · 순위 · 모의투자 순위 분석에서 다른 회원이 내 성적표와 매수 · 매도한 종목 · 날짜를 봅니다.",
-        "매수 · 매도 이유는 `매수 · 매도 이유도 공개`를 켠 뒤에 주문한 것만 보입니다. 메모는 보내지 않습니다.",
-        "끄면 바로 보이지 않습니다."]),
-]
+def open_lines():
+    """확인 창에 들어갈 줄 — 문구 원본은 발행 코드(publish_invest_page)에 하나."""
+    import publish_invest_page as PI
+    ls = PI.pub_kit(True)["pubLines"]
+    return PI, [("순위에 참가할까요? (고친 줄)", [ls["send"], ls["count"], ls["why"]]), ("성적표를 공개할까요? (새 확인 창)", PI.OPEN_LINES)]
 
 
 def open_page():
+    PI, lines = open_lines()
     card = MP.set_card([
         MP.set_sw("모의투자 켜기", "끄면 종목 페이지의 매수 · 매도 줄과 하단 메뉴의 모의투자 칸이 숨고, 지갑 · 기록은 남습니다.", True),
         MP.set_sw("내 수익 공개 (순위 참가)", MP.PUB_SUB, True),
-        MP.set_sw("성적표 공개", OPEN_SUB, True),
-        MP.set_sw("매수 · 매도 이유도 공개", WHY_SUB)])
+        MP.set_sw("성적표 공개", PI.OPEN_SUB, True),
+        MP.set_sw("매수 · 매도 이유도 공개", PI.WHY_SUB)])
     pops = "".join(T(t) + '<ul style="margin:0 0 16px;padding:0;list-style:none;font-size:16px;color:#333;word-break:keep-all;">'
-                   + "".join(dk.dot_li(esc(x).replace("`", ""), margin="0 0 8px") for x in ls) + "</ul>" for t, ls in OPEN_LINES)
+                   + "".join(dk.dot_li(esc(x), margin="0 0 8px") for x in ls) + "</ul>" for t, ls in lines)
     return dk.section("모의투자", card) + pops
 
 

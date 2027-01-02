@@ -133,18 +133,32 @@ def kit(mock, two=None):
     return k
 
 
+# 성적표 공개 · 이유 공개 문구(2027-01-02) — 설정 스위치 설명 · 성적표 공개를 켤 때 확인 창 줄
+OPEN_SUB = "켜면 내 프로필 · 순위 · 모의투자 순위 분석에서 다른 회원이 내 성적표와 매수 · 매도한 종목을 봅니다."
+WHY_SUB = "켜면 주문할 때 고른 이유가 내 거래와 함께 보입니다. 메모는 보내지 않습니다."
+OPEN_LINES = ["내 프로필 · 순위 · 모의투자 순위 분석에서 다른 회원이 내 성적표와 매수 · 매도한 종목 · 날짜를 봅니다.",
+              "매수 · 매도 이유는 ‘매수 · 매도 이유도 공개’를 켠 뒤에 주문한 것만 보입니다. 메모는 보내지 않습니다.",
+              "끄면 바로 보이지 않습니다."]
+
+
 def pub_kit(mock):
     """순위 참가(내 수익 공개) 조각 — 스위치 · 내 순위 카드 · 확인 창. 순위를 여는 날(MI.RANK_OPEN)까지는 목업에만, 발행 화면에는 pub 이 비어 아무것도 안 보인다."""
     if not (mock or MI.RANK_OPEN):
         return {"pub": ""}
     sw = lambda on: MP.set_card([MP.set_sw("내 수익 공개 (순위 참가)", MP.PUB_SUB, on).replace("data-set-sw", "data-iv-pub")])  # noqa: E731
     card = MP.rank_card("%P%", "%N%", "%Q%", "%V%")
+    one = lambda name, sub, attr, on: MP.set_card([MP.set_sw(name, sub, on).replace("data-set-sw", attr)])  # noqa: E731
     return {"pub": MOCK_PUB + "/rank.json" if mock else "https://board.newfact.app/v1/invest/rank.json", "ava": MP.CM + "avatars/" if mock else IMG + "avatars/",
             "swOn": sw(True), "swOff": sw(False), "rankCard": card,
+            # 성적표 공개 · 이유 공개(2027-01-02) — 순위에 참가한 회원에게만 보이는 스위치 둘. 이유 공개는 성적표 공개를 켠 뒤에만 보인다
+            "repOn": one("성적표 공개", OPEN_SUB, "data-iv-rep", True), "repOff": one("성적표 공개", OPEN_SUB, "data-iv-rep", False),
+            "whyOn": one("매수 · 매도 이유도 공개", WHY_SUB, "data-iv-whyp", True), "whyOff": one("매수 · 매도 이유도 공개", WHY_SUB, "data-iv-whyp", False),
             "rankWait": MP.set_card([f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span><span style="font-size:15px;line-height:22px;color:#333;text-align:right;">%T%</span>']),
             "pubLines": {"used": "순위는 모두 10억원에서 시작합니다. 지금 보유 종목 · 현금 · 미체결 주문은 지워지고 10억원으로 새로 시작합니다.",
                          "fresh": "순위는 모두 10억원에서 시작합니다.",
-                         "send": "참가하는 동안 주문한 종목 · 수량 · 시각을 서버에 보관하고, 순위를 계산하는 데만 씁니다. 매매 이유와 메모는 보내지 않습니다.",
+                         "send": "참가하는 동안 주문한 종목 · 수량 · 시각을 서버에 보관하고, 순위를 계산하는 데 씁니다.",
+                         "count": "모의투자 순위 분석에는 종목마다 매수 · 매도한 사람 수로만 셉니다. 별명과 종목은 함께 보이지 않습니다.",
+                         "why": "매수 · 매도 이유와 메모는 보내지 않습니다.",
                          "show": "순위에는 별명 · 프로필 그림 · 수익률 · 최대하락 · 가장 큰 종목의 비중이 보입니다.",
                          "again": "다시 참가하는 것은 다시 시작 1번으로 세고, 30일이 지나야 순위에 오릅니다.",
                          "off": "스위치를 끄거나 탈퇴하면 서버의 주문과 성적은 바로 지워집니다. 참가하지 않아도 모의투자는 그대로 할 수 있습니다."}}
@@ -152,7 +166,8 @@ def pub_kit(mock):
 
 def pub_pops():
     """순위 참가 확인 창 셋 — 켜기(줄은 화면이 상황에 맞게 넣음) · 끄기 · 다른 기기에서 하던 것 이어서."""
-    return {"pubOn": re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("pubOn", "순위에 참가할까요?", "up_walk", [], "참가")),
+    return {"repOn": MP.confirm_pop("repOn", "성적표를 공개할까요?", "mid_explain", OPEN_LINES, "공개"),
+            "pubOn": re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("pubOn", "순위에 참가할까요?", "up_walk", [], "참가")),
             "pubOff": MP.confirm_pop("pubOff", "순위에서 빠질까요?", "mid_explain", ["순위에서 별명과 성적이 빠지고, 서버의 주문과 성적이 지워집니다.", "지갑과 기록은 이 브라우저에 그대로 남습니다.", "다시 참가하면 10억원으로 새로 시작하고, 30일이 지나야 순위에 오릅니다."], "순위에서 빼기", True),
             "carry": MP.confirm_pop("carry", "다른 기기에서 하던<br>모의투자가 있어요", "mid_explain", ["이어서 하면 이 브라우저의 모의투자가 그 내용으로 바뀝니다.", "매매 이유와 메모는 옮겨지지 않습니다."], "이어서 하기")}
 

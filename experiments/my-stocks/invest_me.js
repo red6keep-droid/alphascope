@@ -20,7 +20,7 @@ window.NFInvest = function (K, X) {
   /* ───────── 순위 참가 — 로그인 · 별명 · 약관 동의 · 요청은 댓글(board.js)의 것 ───────── */
   function board() { return X.until(function () { return W.NFBoard && W.NFBoard.api && W.NFBoard; }); }
   function srv(m, p, b) { return board().then(function (n) { return n.api(m, '/v1/invest' + p, b); }); }
-  function pubOf(r) { return { pid: r.pid, run: r.run, rev: r.rev, left: r.left, stat: r.stat, start: r.start }; }
+  function pubOf(r) { return { pid: r.pid, run: r.run, rev: r.rev, left: r.left, stat: r.stat, start: r.start, open: !!r.open, why: !!r.why }; }
   function adopt(r, keep) {   // 서버 지갑으로 바꾸기 → 새로 생긴 기록 줄. 이유 · 메모는 이 브라우저에 적어 둔 것(note)을 다시 붙인다
     var o = JSON.parse(JSON.stringify(S)), was = keep ? o.rec.length : 0, b = r.book || { w: E.newWallet('me', r.start), rec: [], eq: [] }, note = keep && o.note || {};
     function memo(x) { var k = /^#(\d+)$/.exec(x.memo || ''), t; if (k) { t = note[k[1]] || ['', '']; x.why = x.why || t[0]; x.memo = t[1]; } return x; }
@@ -43,7 +43,7 @@ window.NFInvest = function (K, X) {
     if (S.pub) return pop('pubOff');
     board().then(function (n) { n.need(function () { srv('GET', '').then(function (r) {
       if (r.on) return pop('carry');
-      var used = S.rec.length || S.w.orders.length, ls = K.pubLines; pop('pubOn', function (h) { return h.replace('%L%', function () { return [used ? ls.used : ls.fresh, ls.send, ls.show].concat(r.before ? [ls.again] : [], [ls.off]).map(function (t) { return K.dot.replace('%T%', t); }).join(''); }); });
+      var used = S.rec.length || S.w.orders.length, ls = K.pubLines; pop('pubOn', function (h) { return h.replace('%L%', function () { return [used ? ls.used : ls.fresh, ls.send, ls.count, ls.why, ls.show].concat(r.before ? [ls.again] : [], [ls.off]).map(function (t) { return K.dot.replace('%T%', t); }).join(''); }); });
     }).catch(oops); }); }, oops);
   }
 
@@ -105,9 +105,10 @@ window.NFInvest = function (K, X) {
     var n = JSON.parse(JSON.stringify(S)); n.w.seq = n.w.orders.reduce(function (a, x) { return Math.max(a, x.no); }, n.w.seq) + 1; o.no = n.w.seq; o.at = Date.now(); n.w.orders.push(o); return save(n);
   }
   function moved(rev) { if (rev === S.pub.rev + 1) S.pub.rev = rev; }   // 그사이 다른 기기에서 바뀐 것이 있으면 옛 번호로 두어 다음에 열 때 서버 것을 받는다
+  function whyNo(b, o) { var i = S.pub.why && o.why ? K.why[o.side].indexOf(o.why) + 1 : 0; if (i) b.why = i; return b; }   // 이유 공개를 켠 회원만 — 고른 이유의 차례(글이 아님). 메모는 보내지 않는다
   function send(o) {   // 주문 → 됐는지. 순위 참가 중이면 서버가 받은 시각 · 번호로
     if (!S.pub) return Promise.resolve(push(o));
-    return srv('POST', '/order', o.side === 'fx' ? { side: 'fx', mkt: o.mkt, from: o.from, amt: o.amt } : { side: o.side, mkt: o.mkt, code: o.code, qty: o.qty, lk: o.lk }).then(function (r) {
+    return srv('POST', '/order', o.side === 'fx' ? { side: 'fx', mkt: o.mkt, from: o.from, amt: o.amt } : whyNo({ side: o.side, mkt: o.mkt, code: o.code, qty: o.qty, lk: o.lk }, o)).then(function (r) {
       load(); var n = JSON.parse(JSON.stringify(S)); o.no = r.no; o.at = r.at; o.day = E.tag(o.side === 'fx' ? 'kr' : o.mkt, new Date(r.at)); n.w.orders.push(o);
       if (o.why || o.memo) (n.note = n.note || {})[r.no] = [o.why, o.memo]; var ok = save(n); moved(r.rev); save(S); return ok;
     });
@@ -209,7 +210,8 @@ window.NFInvest = function (K, X) {
         '<span style="display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:700;color:#111;">' + (fx ? (o.from === 'krw' ? wonH(o.amt, 16) + ' → 달러' : money('us', o.amt) + ' → 원화') : X.logo(o.code, r.lg, 24, 0) + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.n || o.code) + '</span>') + '</span></span>' + (E.canCancel(o, new Date()) ? '<button type="button" data-iv-cancel="' + o.no + '" style="' + K.whiteBtn + 'flex:none;margin-left:8px;font-family:inherit;font-size:14px;padding:6px 12px;">취소</button>' : '') + '</span>';
     }).join(''));
   }
-  function pubCard() { return K.pub ? (S.pub ? K.swOn : K.swOff) : ''; }
+  function pubCard() { return K.pub ? (S.pub ? K.swOn + (S.pub.open ? K.repOn + (S.pub.why ? K.whyOn : K.whyOff) : K.repOff) : K.swOff) : ''; }
+  function openSet(open, why) { srv('PUT', '/open', { open: open, why: why }).then(function (r) { load(); S.pub = pubOf(r); save(S); REDRAW(); }).catch(oops); }   // 성적표 공개 · 이유 공개
   function off() { return X.flag('as-invest-off'); }   // `모의투자 켜기`를 껐나 — 종목 페이지의 매수 · 매도 줄(invest_bar.js)과 하단 메뉴 칸(테마)이 숨는다. 지갑은 그대로
   function again() { var y = X.today().slice(0, 4), left = S.pub ? S.pub.left : 2 - (S.re[y] || 0); return { y: y, left: left }; }
   function setting() {
@@ -223,6 +225,7 @@ window.NFInvest = function (K, X) {
       load(); var a = again(), o = shelve(); if (a.left < 1) return; o.re[a.y] = (o.re[a.y] || 0) + 1;
       (S.pub ? srv('POST', '/again', {}) : Promise.resolve(null)).then(function (r) { if (begin(o, r)) location.reload(); }).catch(oops);
     },
+    repOn: function () { openSet(true, false); },
     pubOn: function () { srv('PUT', '', {}).then(function (r) { if (begin(shelve(), r)) location.reload(); }).catch(oops); },
     carry: function () { srv('GET', '?book=1').then(function (r) { if (!begin(shelve(), r)) throw 0; adopt(r); location.reload(); }).catch(oops); },
     pubOff: function () { srv('DELETE', '').then(function () { load(); delete S.pub; if (save(S)) location.reload(); }).catch(oops); },
@@ -234,8 +237,11 @@ window.NFInvest = function (K, X) {
     pop('fill', function (h) { return h.replace('%T%', ok ? '모의투자 주문 ' + ok + '건이<br>체결됐어요' : '주문이<br>체결되지 않았어요').replace('%C%', ok ? 'up_buy' : 'down_noear').replace('%L%', function () { return li; }); });
   }
   D.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-iv-open],[data-iv-x],[data-pick],[data-iv-cancel],[data-iv-reset],[data-iv-fx],[data-iv-pub],[data-iv-off],[data-iv-sheet]'); if (!b || !S) return;
-    if (b.hasAttribute('data-iv-pub')) return press(); if (!HD) return;
+    var b = e.target.closest && e.target.closest('[data-iv-open],[data-iv-x],[data-pick],[data-iv-cancel],[data-iv-reset],[data-iv-fx],[data-iv-pub],[data-iv-rep],[data-iv-whyp],[data-iv-off],[data-iv-sheet]'); if (!b || !S) return;
+    if (b.hasAttribute('data-iv-pub')) return press();
+    if (b.hasAttribute('data-iv-rep')) return S.pub && (S.pub.open ? openSet(false, false) : pop('repOn'));
+    if (b.hasAttribute('data-iv-whyp')) return S.pub && S.pub.open && openSet(true, !S.pub.why);
+    if (!HD) return;
     if (b.hasAttribute('data-iv-off')) { try { if (off()) localStorage.removeItem('as-invest-off'); else localStorage.setItem('as-invest-off', '1'); } catch (x) {} W.dispatchEvent(new Event('nf-invest-off')); REDRAW(); return; }
     if (b.hasAttribute('data-iv-sheet')) { if (e.target === b) shut(); return; }
     if (b.hasAttribute('data-iv-x')) return shut();
