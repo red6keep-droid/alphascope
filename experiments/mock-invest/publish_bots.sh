@@ -24,9 +24,13 @@ if not top["last"] or want != have or want != files or not top["idx"].get("KOSPI
     sys.exit(f"공개 파일이 모자람 — 올리지 않음 (규칙 {len(want)} · 순위 {len(have)} · 파일 {len(files)} · 기준 {top['last']})")
 PY
 # 순위 분석 카드 자료(화면 /p/invest.html?v=why 가 그리기만 한다) — 만들지 못해도 나머지 공개 파일은 올린다
-METHODS=$(mktemp)
+# 회원 줄 = 서버의 공개 파일 둘(성적표를 공개한 회원의 거래 · 회원 순위)과 이유 갈래 이름 — 못 받으면 빈 파일이라 가상 투자자만 그린다
+METHODS=$(mktemp) MOPEN=$(mktemp) MRANK=$(mktemp) WHYS=$(mktemp)
+curl -sf -m 20 https://board.newfact.app/v1/invest/open.json -o "$MOPEN" || : > "$MOPEN"
+curl -sf -m 20 https://board.newfact.app/v1/invest/rank.json -o "$MRANK" || : > "$MRANK"
+git -C "$HERE" show HEAD:experiments/my-stocks/why_names.json > "$WHYS" || : > "$WHYS"
 if git -C "$HERE" show HEAD:experiments/comments/methods.json > "$METHODS" \
-  && python3 "$HERE/rank_why_data.py" --pub "$OUT" --data "$DATA" --methods "$METHODS" --out "$OUT/rank-why.json"; then :
+  && python3 "$HERE/rank_why_data.py" --pub "$OUT" --data "$DATA" --methods "$METHODS" --out "$OUT/rank-why.json" --open "$MOPEN" --rank "$MRANK" --whys "$WHYS"; then :
 else echo "::error::순위 분석 카드 자료를 만들지 못함 — 순위 분석 화면이 비어 보임"; fi
 cd "$OUT"
 git init -q && git checkout -q --orphan quick-bots

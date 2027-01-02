@@ -6,6 +6,7 @@
 꼴 = MY 투자분석(mock_invest_report)과 같은 부품: 하위 탭 · 질문 카드(질문 · 답) · 캐릭터 말풍선 · 막대 · 선 · 원형. 자료가 아직 없는 질문은 빈 화면 공통 꼴(그림 · 안내)로 채운다.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -25,10 +26,14 @@ NAME = "mock_invest-rank-analysis.html"
 RANK_MOCK = "mock_invest-rank-why.html"
 NAME_MEMBER = "mock_invest-rank-analysis-member.html"   # 회원이 섞였을 때의 꼴(--members) — 회원 줄은 보기로 꾸민 것
 MEMBERS = False
-# 보기 회원: 묶음 차례 → [(별명, 매수 이유, 거래 공개)] · 거래를 공개하지 않은 회원은 사람 수에만 든다 · 이유는 거래를 공개한 회원이 보낸 것만
-DEMO = {0: [("느긋한고래", "실적 발표를 앞두고 매수했습니다.", True), ("씩씩한개미", "", True), ("", "", False)],
-        1: [("씩씩한개미", "", True), ("", "", False), ("", "", False)]}
-DEMO_ONLY = ("삼성전자", [("느긋한고래", "", True), ("", "", False)])   # 회원만 매수했고 이유가 없는 종목
+# 보기 회원(꾸민 것) — 서버 공개 파일(v1/invest/open.json)과 같은 꼴: rows = 성적표를 공개한 회원(이유 갈래 번호는 이유 공개도 켠 회원만) · cnt = 공개하지 않은 회원의 종목 · 날마다 사람 수 · hold = 보유한 사람 수
+DEMO_OPEN = {"v": 1, "rows": [
+    {"pid": "ex0", "nick": "느긋한고래", "pos": [{"mkt": "kr", "code": "207940", "avg": 1}, {"mkt": "kr", "code": "005930", "avg": 1}],
+     "trades": [{"day": "2026-12-02", "mkt": "kr", "code": "207940", "kind": "매수", "px": 1, "why": 3}, {"day": "2026-12-16", "mkt": "kr", "code": "005930", "kind": "매수", "px": 0}]},
+    {"pid": "ex1", "nick": "씩씩한개미", "pos": [{"mkt": "kr", "code": "207940", "avg": 1}],
+     "trades": [{"day": "2026-12-02", "mkt": "kr", "code": "207940", "kind": "매수", "px": 1}, {"day": "2026-12-02", "mkt": "kr", "code": "267250", "kind": "매수", "px": 1}]}],
+    "cnt": {"2026-12-02|kr|207940|b": 1, "2026-12-02|kr|267250|b": 2, "2026-12-16|kr|005930|b": 1}, "hold": {"kr|207940": 1, "kr|005930": 1}}
+DEMO_RANK = {"rows": [{"pid": "ex9", "nick": "공개하지않은회원", "all": {"ret": 9}}]}   # 가상 투자자 1등보다 앞선 회원
 MORE_JS = ("<style>[data-rw-next][data-open] .acc-chev{transform:rotate(180deg);}</style>"
            "<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest('[data-rw-next]');if(!b)return;"
            "var p=b.parentElement,u=b.getAttribute('data-rw-next'),all=[].filter.call(p.children,function(c){return c.hasAttribute('data-rw-chunk');}),lab=b.querySelector('[data-rw-label]');"
@@ -75,7 +80,8 @@ def sub_html(lines):
            "b": lambda x: '<ul style="margin:0;padding:0;list-style:none;font-size:15px;word-break:keep-all;">' + dk.dot_li(esc(x), lh=23, margin="6px 0 0") + "</ul>",
            "n": lambda x: f'<span style="display:block;{note}">{esc(x)}</span>',
            "s": lambda x: f'<span style="display:block;margin-top:6px;{note}word-break:keep-all;">{esc(x)}</span>'}
-    return "".join(one[k](x) for k, x in lines if k != "p") + "<br>".join(esc(x) for k, x in lines if k == "p")
+    one["m"] = lambda x, ps=(), pre="": one["b"](x) + one["n"](" · ".join(n for _, n in ps)) if x else one["s"](pre + ", ".join(n for _, n in ps))   # 회원 줄(발행 화면은 공개를 끈 회원을 뺀다)
+    return "".join(one[l[0]](*l[1:]) for l in lines if l[0] != "p") + "<br>".join(esc(l[1]) for l in lines if l[0] == "p")
 
 
 def more_btn(unit, label, theme="neutral"):
@@ -163,7 +169,8 @@ def qcard(title, ans, lines, tone="neutral", icon="bars", opened=False):
 
 def build(pub, data):
     """카드 자료 → 목업 본문."""
-    demo = {"groups": DEMO, "only": DEMO_ONLY} if MEMBERS else None
+    with open(os.path.join(HERE, "why_names.json"), encoding="utf-8") as f:
+        demo = {"open": DEMO_OPEN, "rank": DEMO_RANK, "whys": json.load(f)} if MEMBERS else None
     d = D.build(pub, data, os.path.join(EXP, "comments", "methods.json"), demo)
     tabs = [(t["name"], "".join(qcard(c["q"], c["a"], [part(p) for p in c["parts"]], c["tone"], c["icon"], c["open"]) for c in t["cards"])) for t in d["tabs"]]
     return R.PIE_MOTION + MORE_JS + '<span data-lead="1" hidden></span>' + MP.joined_css() + MP.subtabs("rw", tabs, top=4)

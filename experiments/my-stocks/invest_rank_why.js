@@ -1,10 +1,11 @@
 /* 모의투자 순위 분석 (/p/invest.html?v=why) — 카드 자료(공개 브랜치 quick-bots 의 rank-why.json)를 그리기만 한다. 셈은 하지 않는다.
    카드 자료 = mock-invest/rank_why_data.py 가 공개 파일을 올릴 때 함께 만든다(꼴은 그 파일 맨 위 설명). 화면 확정본 = 목업 mock_rank_why.py — 같은 카드 목록을 같은 틀로 그린다.
    그리는 부품: 세로 막대 · 원형 · 줄 = my_report.js(투자분석과 같은 것) · 선 그래프 = hold_kit.js line · 질문 카드 · 말풍선 틀 = K.q · K.say(투자분석과 같은 값)
-   · 줄 막대 · 보조 줄 · 더 보기 · 빈 자리 틀 = K.rw(publish_invest_page.rw_kit — 목업이 쓰는 HTML 에서 뽑은 것). window.NFRankWhy(K, X, R, line).draw(자료) */
+   · 줄 막대 · 보조 줄 · 더 보기 · 빈 자리 틀 = K.rw(publish_invest_page.rw_kit — 목업이 쓰는 HTML 에서 뽑은 것). window.NFRankWhy(K, X, R, line).draw(자료, 회원 공개 파일)
+   회원 줄(보조 줄 m)은 카드 자료에 회원 번호와 함께 실려 오고, 여기서 지금 공개 중인 회원만 남긴다(카드 자료는 하루 한 번 · 공개는 언제든 끌 수 있음) */
 window.NFRankWhy = function (K, X, R, line) {
   'use strict';
-  var W = K.rw, esc = X.esc, P = window.nfMyReport.parts(K, R), TAB = 0, OPEN = {}, DATA = null;
+  var W = K.rw, esc = X.esc, P = window.nfMyReport.parts(K, R), TAB = 0, OPEN = {}, DATA = null, LIVE = {};   // LIVE = 지금 성적표를 공개 중인 회원 {회원 번호: {why 이유도 공개}}
   var COLOR = { main: K.main, cmp: K.cmp, s1: K.series[1], s2: K.series[2], up: K.up, down: K.down, pu: K.barUp, pd: K.barDn };
   function sgn(v, d) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d) + '%'; }
   function num(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -13,8 +14,12 @@ window.NFRankWhy = function (K, X, R, line) {
   /* 표시가 든 글 → HTML: ⟦u|글⟧ 상승 색 · ⟦d|글⟧ 하락 색 · ⟦z|글⟧ 검정 · ⟦tu|글⟧ ⟦td|글⟧ 삼각형 + 색 */
   function marks(t) { return t.replace(/⟦(tu|td|u|d|z)\|(.*?)⟧/g, function (_, k, s) { return '<span style="color:' + (k === 'z' ? '#111' : k.slice(-1) === 'u' ? K.up : K.down) + ';">' + (k.length > 1 ? W.tri[k === 'tu' ? 1 : 0] : '') + s + '</span>'; }); }
   function put(h, map) { Object.keys(map).forEach(function (k) { h = h.replace('%' + k + '%', function () { return map[k]; }); }); return h; }
-  function sub(ls) {   // 보조 줄 [[종류, 글]] — t · b · n · s 는 틀로, p 는 줄바꿈으로 이어 붙임
-    return ls.filter(function (l) { return l[0] !== 'p'; }).map(function (l) { return put(W.sub[l[0]], { T: esc(l[1]) }); }).join('') + ls.filter(function (l) { return l[0] === 'p'; }).map(function (l) { return esc(l[1]); }).join('<br>');
+  function sub(ls) {   // 보조 줄 [[종류, 글]] — t · b · n · s 는 틀로, p 는 줄바꿈으로 이어 붙임. m = 회원 줄 [m, 이유 갈래, [[회원 번호, 별명]], 앞 글] — 지금 공개 중인 회원만(갈래 줄은 이유 공개도 켠 회원만)
+    return ls.filter(function (l) { return l[0] !== 'p'; }).map(function (l) {
+      if (l[0] !== 'm') return put(W.sub[l[0]], { T: esc(l[1]) });
+      var ns = l[2].filter(function (p) { return LIVE[p[0]] && (!l[1] || LIVE[p[0]].why); }).map(function (p) { return p[1]; });
+      return !ns.length ? '' : l[1] ? put(W.sub.b, { T: esc(l[1]) }) + put(W.sub.n, { T: esc(ns.join(' · ')) }) : put(W.sub.s, { T: esc(l[3] + ns.join(', ')) });
+    }).join('') + ls.filter(function (l) { return l[0] === 'p'; }).map(function (l) { return esc(l[1]); }).join('<br>');
   }
   function hbars(title, rows, o, tone) {   // 줄 막대 — 전부 싣고 first 개만 펼침, 나머지는 step 개씩 더 보기
     var top = Math.max.apply(0, rows.map(function (r) { return Math.abs(r[1]); })) || 1, plain = function (t) { return t.replace(/⟦\w+\||⟧|<[^>]+>/g, ''); };
@@ -50,8 +55,9 @@ window.NFRankWhy = function (K, X, R, line) {
     var q = c.q.split('¶').map(function (l) { return l.split(' ').map(function (w) { return '<span style="white-space:nowrap;">' + esc(w) + '</span>'; }).join(' '); }).join('<br>');
     return put(K.q[tone], { T: q, A: esc(c.a), G: W.icons[c.icon] || '', L: li }).replace('<details', '<details data-rwq="' + id + '"').replace(/<details([^>]*?) open/, '<details$1').replace('<details', op ? '<details open' : '<details');
   }
-  function draw(d) {
-    if (d) DATA = d; if (!DATA) return;
+  function draw(d, open) {   // open = 회원 공개 파일(v1/invest/open.json) — 못 읽었으면 회원 별명은 모두 뺀다
+    if (d) { DATA = d; LIVE = {}; ((open && open.rows) || []).forEach(function (r) { LIVE[r.pid] = { why: (r.trades || []).some(function (t) { return t.why; }) }; }); }
+    if (!DATA) return;
     R.innerHTML = W.head + '<div class="seg-row sl-joined" role="tablist" aria-label="모의투자 순위 분석" style="margin:4px 0 12px;">' + DATA.tabs.map(function (t, i) { return '<button class="seg" type="button" role="tab" data-rwt="' + i + '" aria-selected="' + (i === TAB) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>' +
       DATA.tabs[TAB].cards.map(card).join('');
     [].forEach.call(R.querySelectorAll('[data-lscroll]'), function (s) { s.scrollLeft = s.scrollWidth; });

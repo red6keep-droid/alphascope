@@ -205,9 +205,11 @@
   if (id) AT.then(textView);
   if (WHY) {
     D.title = '모의투자 순위 분석 - Newfact';
-    AT.then(function (bases) { return X.getJ(bases.map(function (b) { return b + 'rank-why.json'; })); }).then(function (d) {
+    var OP = K.pub ? X.getJ([K.pub.replace('rank.json', 'open.json')]).catch(function () { return null; }) : null;   // 지금 성적표를 공개 중인 회원 — 카드 자료의 회원 별명을 이 목록으로 거른다
+    AT.then(function (bases) { return Promise.all([X.getJ(bases.map(function (b) { return b + 'rank-why.json'; })), OP]); }).then(function (x) {
+      var d = x[0];
       var HD = window.NFHold(K, X, window.NFCandle, R, { redraw: function () {}, basis: function () { return ''; }, gk: 'as-rw-' });   // 선 그래프 부품만 빌린다
-      D.documentElement.classList.add('inv-ready'); window.NFRankWhy(K, X, R, HD.line).draw(d);
+      D.documentElement.classList.add('inv-ready'); window.NFRankWhy(K, X, R, HD.line).draw(d, x[1]);
     }).catch(function (e) { if (window.console) console.error('[순위 분석]', e); R.innerHTML = X.retry('지금은 불러오지 못했습니다'); });
   }
   else if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
