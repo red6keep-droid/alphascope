@@ -11,7 +11,8 @@
    "exit": [{"kind": "dropped"}, {"kind": "stop", "pct": 7}],            # never · dropped · stop · gain · days · where
    "max": 15, "credit": false, "over20": false, "trim": false,
    "gate": {"name": "above:200", "op": ">", "value": 0},                 # 그 나라 지수가 조건에 맞을 때만 매수
-   "add": {"drop": 10, "pct": 2, "times": 4},                            # 평균 매수 가격보다 10% 하락하면 내 돈의 2% 를 더, 종목마다 4번까지(일부 매도한 뒤에는 하지 않음)
+   "add": {"drop": 10, "pct": 2, "times": 4},                            # 평균 매수 가격보다 10% 하락하면 내 돈의 2% 를 더, 종목마다 4번까지(일부 매도한 뒤에는 하지 않음 · "unless": "cut" 을 적으면 그 표시가 붙은 종목도)
+   "back": {"up": 3, "times": 1},                                        # 손절로 일부 매도한 뒤 그 뒤 최저 종가보다 3% 넘게 상승하면 손절로 받은 금액만큼 다시 매수, 종목마다 1번
    "tax": ["loss", "fill"]}                                              # 미국 양도세 전략(아래)
    when 은 꼴 둘: 낱말 하나, 또는 {"every": "monthly", "months": [11], "nth": [1, 11], "from_day": 25} · {"every": "weekly", "weekday": 4}
      months = 그 달에만 · nth = 그 달 몇 번째 거래일 · from_day = 그 날짜부터 첫 거래일 · weekday = 월 0 ~ 금 4(쉬는 날이면 다음 거래일)
@@ -31,6 +32,10 @@
      급락 = days 거래일 수익률이 그 종목의 앞선 base 거래일 표준편차의 k 배보다 더 하락(where 조건도 맞을 때만) · 지켜봄 = watch 거래일 안에 급락 뒤 최저 종가보다 up % 상승하면 매수 신호
      목표 수익률(goal) = 앞선 base 거래일에서 상승한 span 거래일 구간들의 가운데 값 × x — 급락을 본 날 정해 보유가 끝날 때까지 그대로. 지켜보는 목록은 지갑의 watch 칸(watch_dips · dips_done)
    exit 의 {"kind": "goal", "x": 1, "part": 0.5} = 평균 매수 가격보다 목표 수익률의 x 배 넘게 상승하면 매도
+   dip 에 "pull": {"base": 250, "span": 20, "q": 0.9, "min": 3} 을 적으면 눌림 폭(pull) = 앞선 base 거래일의 상승 구간(span 거래일 전보다 높은 날)에서
+     span 거래일 최고 종가 대비 하락 폭의 q 자리(min % 이상) — 급락을 본 날 정한다. exit 의 {"kind": "pull", "if": "took"} = 그 표시가 붙은 날부터의 최고 종가보다 눌림 폭 넘게 하락하면 모두 매도
+   exit 의 {"kind": "stop", "pct": 7, "part": 0.5, "mark": "cut"} = 가진 수량의 part 만 손절하고 표시를 남긴다(표시가 있으면 그 줄은 다시 쓰지 않음 · 받은 금액과 날짜가 종목에 남는다 — back)
+   exit 줄에 "unless": "took" 을 적으면 그 표시가 붙은 종목은 건너뛴다
    size 더: {"kind": "goal", "step": 원} 종목마다 목표 평가 금액이 처음 매수한 달부터 달마다 step 씩 늘어남 — 모자라면 매수, 넘치면 매도(trim)
      {"kind": "calm", "levels": [[0.9, 1.5], [1.1, 1.0], [null, 0.5]]} 지수의 20거래일 움직임 ÷ 1년 평균이 0.9 아래면 내 돈의 150%, 1.1 까지 100%, 그 위 50%
        를 고른 종목에 같은 금액으로. credit 이면 현금이 모자란 만큼만 빌려서 산다
@@ -315,7 +320,21 @@ def _dip(px, d):
     if not sd or now > -d["k"] * sd:
         return None
     ups = [x for x in (px[i] / px[i - span] - 1 for i in range(len(px) - 1 - base + span, len(px))) if x > 0]
-    return {"drop": round(now * 100, 4), "sd": round(sd * 100, 4), "goal": round(statistics.median(ups) * d["x"] * 100, 4)} if ups else None
+    if not ups:
+        return None
+    out = {"drop": round(now * 100, 4), "sd": round(sd * 100, 4), "goal": round(statistics.median(ups) * d["x"] * 100, 4)}
+    if d.get("pull"):
+        u = d["pull"]
+        dd = sorted(1 - px[i] / max(px[i - u["span"]:i + 1]) for i in range(max(u["span"], len(px) - u["base"]), len(px)) if px[i] > px[i - u["span"]])
+        out["pull"] = round(max(dd[int(len(dd) * u["q"])] * 100, u["min"]), 4) if dd else u["min"]
+    return out
+
+
+def _since(board, code, day):
+    """그날부터 오늘까지의 종가들."""
+    f = board.file(code)
+    d0 = dt.date.fromisoformat(f["d0"])
+    return [p for d, p in zip(f["dd"], f["px"]) if (d0 + dt.timedelta(days=d)).isoformat() >= day]
 
 
 def rebounds(rule, wallet, board):
@@ -324,9 +343,7 @@ def rebounds(rule, wallet, board):
     for code, x in (wallet.get("watch") or {}).get(board.m, {}).items():
         if x.get("off") or not board.fresh(code):
             continue
-        f = board.file(code)
-        d0 = dt.date.fromisoformat(f["d0"])
-        since = [p for d, p in zip(f["dd"], f["px"]) if (d0 + dt.timedelta(days=d)).isoformat() >= x["day"]]
+        since = _since(board, code, x["day"])
         up = (since[-1] / min(since) - 1) * 100
         if up >= need:
             out[code] = {**x, "up": round(up, 4), "need": need}
@@ -586,10 +603,11 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
     waiting = {o["code"] for o in wallet["orders"] if o.get("code")}
     orders, selling, freed = [], set(), set()       # freed = 고르는 날에 전부 매도하는 종목 — 그 자리에 오늘 고른 종목을 넣는다
 
-    def sell(code, qty, memo, mark=None):
+    def sell(code, qty, memo, mark=None, cut=False, stamp=False):
         if code not in waiting and code not in selling and qty > 0:
             selling.add(code)
-            orders.append({"mkt": m, "code": code, "side": "sell", "qty": qty, "why": memo, **({"mark": mark} if mark else {})})
+            orders.append({"mkt": m, "code": code, "side": "sell", "qty": qty, "why": memo, **({"mark": mark} if mark else {}),
+                           **({"stamp": True} if cut or stamp else {}), **({"bank": True} if cut else {})})
 
     equity = S.value(wallet, fx)["equity"]
     rule, ms = grown(rule, equity), markets_now(rule, wallet, equity)
@@ -619,7 +637,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
         c = board.file(code)["c"]
         chg = round((c / p["avg"] - 1) * 100, 6)
         for ex in rule.get("exit") or []:
-            if (ex.get("if") and not p.get(ex["if"])) or (ex.get("due") and not today):
+            if (ex.get("if") and not p.get(ex["if"])) or (ex.get("unless") and p.get(ex["unless"])) or (ex.get("due") and not today):
                 continue
             before = code in selling
             if ex["kind"] == "gate" and is_open is False:
@@ -629,12 +647,14 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
                 ok = sum(v is not None and OPS[op](v, want) for v, (_, op, want) in zip(vals, ex["where"]))
                 if None not in vals and ok < ex["min"]:
                     sell(code, p["qty"], f"통과한 조건 {ok}개")
-            elif ex["kind"] == "stop" and chg <= -ex["pct"]:
-                sell(code, p["qty"], f"매수가보다 {chg:.1f}%")
+            elif ex["kind"] == "stop" and chg <= -ex["pct"] and not (ex.get("mark") and p.get(ex["mark"])):
+                sell(code, max(1, int(p["qty"] * ex.get("part", 1))), f"매수가보다 {chg:.1f}%", ex.get("mark"), cut=ex.get("part", 1) < 1)
+            elif ex["kind"] == "pull" and p.get("pull") and (top := max(_since(board, code, p[ex["if"] + "_day"]))) and c <= top * (1 - p["pull"] / 100):
+                sell(code, p["qty"], f"목표 뒤 최고 종가보다 {(c / top - 1) * 100:.1f}%")
             elif ex["kind"] == "gain" and chg >= ex["pct"] and not p.get("took"):
                 sell(code, max(1, int(p["qty"] * ex.get("part", 1))), f"매수가보다 +{chg:.1f}%", "took" if ex.get("part", 1) < 1 else None)
             elif ex["kind"] == "goal" and p.get("goal") and chg >= p["goal"] * ex["x"] and not (ex.get("part", 1) < 1 and p.get("took")):
-                sell(code, max(1, int(p["qty"] * ex.get("part", 1))), f"매수가보다 +{chg:.1f}%", "took" if ex.get("part", 1) < 1 else None)
+                sell(code, max(1, int(p["qty"] * ex.get("part", 1))), f"매수가보다 +{chg:.1f}%", "took" if ex.get("part", 1) < 1 else None, stamp=bool(p.get("pull")))
             elif ex["kind"] == "days" and cal.add_sessions(m, p["day0"], ex["n"]) <= day:
                 sell(code, p["qty"], f"매수한 지 {ex['n']}거래일")
             elif ex["kind"] == "where":
@@ -644,7 +664,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             if ex.get("due") and not before and code in selling and orders[-1]["qty"] == p["qty"]:
                 freed.add(code)
         add = rule.get("add")
-        if add and is_open and chg <= -add["drop"] and p.get("adds", 0) < add["times"] and not p.get("took") and code not in waiting | selling:
+        if add and is_open and chg <= -add["drop"] and p.get("adds", 0) < add["times"] and not p.get("took") and not (add.get("unless") and p.get(add["unless"])) and code not in waiting | selling:
             price = c * rate
             target = p["qty"] * price + equity * add["pct"] / 100
             if not rule.get("over20"):
@@ -656,6 +676,17 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
                                "det": det(code, {"k": "add", "chg": round(chg, 4), "nth": p.get("adds", 0) + 1, **add},
                                           {"r": {"kind": "pct", "pct": add["pct"]}, "eq": round(equity), "tgt": round(target), "have": round(p["qty"] * price), "px": c,
                                            **({"fx": fx} if m == "us" else {}), **({"cap20": True} if not rule.get("over20") and target >= equity * ONE_STOCK_MAX else {})})})
+
+        back = rule.get("back")
+        if back and p.get("back") and p.get("backs", 0) < back["times"] and not p.get("took") and code not in waiting | selling:
+            since = _since(board, code, max(v for k, v in p.items() if k.startswith("cut") and k.endswith("_day")))
+            up, qty = (c / min(since) - 1) * 100, int(p["back"] // c)
+            if up >= back["up"] and qty > 0:
+                selling.add(code)
+                orders.append({"mkt": m, "code": code, "side": "buy", "qty": qty, "count": "backs", "used": "back", "why": f"손절 뒤 최저 종가보다 +{up:.1f}%",
+                               "det": det(code, {"k": "back", "up": round(up, 4), "need": back["up"], "chg": round(chg, 4), "times": back["times"]},
+                                          {"r": {"kind": "back"}, "eq": round(equity), "tgt": round((p["qty"] * c + p["back"]) * rate), "have": round(p["qty"] * c * rate), "px": c,
+                                           **({"fx": fx} if m == "us" else {})})})
 
     if m == "us" and not lead:
         for o in tax_orders(rule, wallet, board, day, fx, cal, waiting | selling):
@@ -747,6 +778,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
                                                    **({"calm": round(v, 4), "level": level} if level is not None else {})}),
                            **({"etf": True} if code in board.etf else {}),
                            **({"goal": dips[code]["goal"]} if code in dips else {}),
+                           **({"pull": dips[code]["pull"]} if dips.get(code, {}).get("pull") else {}),
                            **({"credit": True} if rule.get("credit") and m == "kr" and level is None else {})})
     if level is not None and level > 1 and rule.get("credit"):      # 현금과 오늘 매도할 금액으로 모자란 만큼만 빌린다 — 금액이 큰 매수부터 대출로
         amt = lambda o: o["qty"] * board.file(o["code"])["c"] * rate  # noqa: E731
