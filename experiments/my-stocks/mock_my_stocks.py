@@ -501,8 +501,10 @@ CAUSES = {   # 종목 → [(갈래, 날짜 11.20 꼴, 원인 한 줄)] 최신 �
 CAUSE_GEN = {"us": [("시장", "12.11", "S&P 500 전체가 함께 움직임")], "kr": [("시장", "12.11", "코스피 전체가 함께 움직임")]}
 # 매수 · 매도 이유 갈래 — 보유 종목 편집 칸(추가 매수 · 매도)과 모의투자 주문 창이 같은 목록 · 같은 꼴을 쓴다(헌법 제10조). 투자 분석 · 성적표가 갈래마다 센다.
 # 매수 = 전망 시나리오 근거 갈래와 같은 말. 하나만 고름 · 안 골라도 저장 · 주문됨 · 메모는 그대로
-BUY_WHY = ["시장 분위기", "업계 사정", "회사 실적", "주가 움직임", "요즘 일어난 일"]
-SELL_WHY = ["목표 가격에 옴", "손실 줄이기", "매수 이유가 사라짐", "다른 종목으로 바꿈"]
+# 목록 원본 = why_names.json(차례 = 서버에 보내는 갈래 번호 — 순위 분석 카드 자료 rank_why_data.py 도 이 파일을 읽는다. 가운데에 끼우거나 차례를 바꾸지 않는다)
+with open(os.path.join(HERE, "why_names.json"), encoding="utf-8") as _f:
+    _WHY = json.load(_f)
+BUY_WHY, SELL_WHY = _WHY["buy"], _WHY["sell"]
 WHY_RULES = (".mi-whys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}"
              ".mi-whys a{display:flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:14px;line-height:20px;color:#111;cursor:pointer;}"
              '.mi-whys a[aria-pressed="true"]{border-color:#111;font-weight:700;}')

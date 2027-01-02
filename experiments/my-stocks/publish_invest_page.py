@@ -5,7 +5,7 @@
     python experiments/my-stocks/publish_invest_page.py --dry        # 본문만 만들어 보기 (output/invest_page.html)
     python experiments/my-stocks/publish_invest_page.py              # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인 · 인물 · 투자법 글을 고칠 때만)
 
-본문 = page_kit.js(공용 조각) + candle_chart.js + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_me.js(독자 모의투자의 저장 · 정산 · 주문) + mock-invest/settle.js(정산 엔진) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자자 소개 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
+본문 = page_kit.js(공용 조각) + candle_chart.js + invest_rank_why.js(순위 분석 ?v=why — 카드 자료를 그리기만) + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_me.js(독자 모의투자의 저장 · 정산 · 주문) + mock-invest/settle.js(정산 엔진) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자자 소개 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
 """
 import argparse
 import base64
@@ -122,8 +122,8 @@ def kit(mock, two=None):
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
-         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "max": MP.RANK_MAX,
-         "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
+         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "max": MP.RANK_MAX, "go": dk.BTN_GO, "rankWhy": (MOCK if mock else f"/p/{KEY}.html") + "?v=why",   # rankWhy = 순위 분석 화면(같은 페이지의 ?v=why)
+         "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS, "rw": rw_kit(mock, MOCK if mock else f"/p/{KEY}.html"),
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
          "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n)) for n, t, s in NONE}}
@@ -133,18 +133,51 @@ def kit(mock, two=None):
     return k
 
 
+def rw_kit(mock, here):
+    """순위 분석(?v=why · invest_rank_why.js)이 쓰는 틀 — 목업(mock_rank_why.py)이 그리는 HTML 에서 뽑는다(목업과 발행 화면이 같은 HTML)."""
+    import mock_rank_why as RW
+    row = RW.bar_one("%N%", 0.5, "%C%", "%V%", (111, 222), sub="@@S@@")
+    m = re.search(r'<span style="display:block;color:[^"]*">(?:<span [^>]*>)?@@S@@(?:</span>)?</span>', row)
+    assert m, "줄 막대 보조 줄 틀이 어긋남"
+    row = row.replace(m.group(0), "%SUB%").replace("111px", "%LN%px").replace("222px", "%LV%px")
+    row, n = re.subn(r"width:50(?:\.0+)?%", "width:%W%%", row)
+    assert n == 1 and all(row.count(x) == 1 for x in ("%N%", "%C%", "%V%", "%LN%", "%LV%", "%SUB%")), "줄 막대 틀이 어긋남"
+    fix = (lambda h: h) if mock else (lambda h: h.replace("../../mock-invest/output/img/", MYP.IMG + "my/"))
+    icons = ("target", "trend_down", "scale", "gauge", "pulse", "calendar", "clock", "person", "trend", "news", "bars", "pie", "dollar", "volume", "won", "building")
+    return {"barRow": row, "barSub": m.group(0).replace("@@S@@", "%S%"), "sub": {k: RW.sub_html([[k, "%T%"]]) for k in "tbns"},
+            "more": {n: RW.more_btn("%U%", "%N%", t) for n, t in (("up", "positive"), ("down", "negative"), ("flat", "neutral"))},
+            "empty": fix(RW.empty("%T%", "%S%", "%I%")[0]), "tri": [dk.tri_span(False, 15), dk.tri_span(True, 15)], "icons": {n: dk.ICON_GLYPHS[n] for n in icons},
+            "links": {"methods": "../../comments/output/mock_methods-live.html" if mock else WAYS}, "linkBtn": f"{MS.WHITE_BTN}display:flex;margin:14px 0 4px;text-decoration:none;",
+            "head": ('<style>[data-rw-next][data-open] .acc-chev{transform:rotate(180deg);}</style><span data-lead="1" hidden></span>'
+                     f'<span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자 순위 분석" hidden></span>')}
+
+
+# 성적표 공개 · 이유 공개 문구(2027-01-02) — 설정 스위치 설명 · 성적표 공개를 켤 때 확인 창 줄
+OPEN_SUB = "켜면 내 프로필 · 순위 · 모의투자 순위 분석에서 다른 회원이 내 성적표와 매수 · 매도한 종목을 봅니다."
+WHY_SUB = "켜면 주문할 때 고른 이유가 내 거래와 함께 보입니다. 메모는 보내지 않습니다."
+OPEN_LINES = ["내 프로필 · 순위 · 모의투자 순위 분석에서 다른 회원이 내 성적표와 매수 · 매도한 종목 · 날짜를 봅니다.",
+              "매수 · 매도 이유는 ‘매수 · 매도 이유도 공개’를 켠 뒤에 주문한 것만 보입니다. 메모는 보내지 않습니다.",
+              "끄면 바로 보이지 않습니다."]
+
+
 def pub_kit(mock):
     """순위 참가(내 수익 공개) 조각 — 스위치 · 내 순위 카드 · 확인 창. 순위를 여는 날(MI.RANK_OPEN)까지는 목업에만, 발행 화면에는 pub 이 비어 아무것도 안 보인다."""
     if not (mock or MI.RANK_OPEN):
         return {"pub": ""}
     sw = lambda on: MP.set_card([MP.set_sw("내 수익 공개 (순위 참가)", MP.PUB_SUB, on).replace("data-set-sw", "data-iv-pub")])  # noqa: E731
     card = MP.rank_card("%P%", "%N%", "%Q%", "%V%")
+    one = lambda name, sub, attr, on: MP.set_card([MP.set_sw(name, sub, on).replace("data-set-sw", attr)])  # noqa: E731
     return {"pub": MOCK_PUB + "/rank.json" if mock else "https://board.newfact.app/v1/invest/rank.json", "ava": MP.CM + "avatars/" if mock else IMG + "avatars/",
             "swOn": sw(True), "swOff": sw(False), "rankCard": card,
+            # 성적표 공개 · 이유 공개(2027-01-02) — 순위에 참가한 회원에게만 보이는 스위치 둘. 이유 공개는 성적표 공개를 켠 뒤에만 보인다
+            "repOn": one("성적표 공개", OPEN_SUB, "data-iv-rep", True), "repOff": one("성적표 공개", OPEN_SUB, "data-iv-rep", False),
+            "whyOn": one("매수 · 매도 이유도 공개", WHY_SUB, "data-iv-whyp", True), "whyOff": one("매수 · 매도 이유도 공개", WHY_SUB, "data-iv-whyp", False),
             "rankWait": MP.set_card([f'<span style="font-size:17px;line-height:24px;font-weight:700;color:#111;">내 순위</span><span style="font-size:15px;line-height:22px;color:#333;text-align:right;">%T%</span>']),
             "pubLines": {"used": "순위는 모두 10억원에서 시작합니다. 지금 보유 종목 · 현금 · 미체결 주문은 지워지고 10억원으로 새로 시작합니다.",
                          "fresh": "순위는 모두 10억원에서 시작합니다.",
-                         "send": "참가하는 동안 주문한 종목 · 수량 · 시각을 서버에 보관하고, 순위를 계산하는 데만 씁니다. 매매 이유와 메모는 보내지 않습니다.",
+                         "send": "참가하는 동안 주문한 종목 · 수량 · 시각을 서버에 보관하고, 순위를 계산하는 데 씁니다.",
+                         "count": "모의투자 순위 분석에는 종목마다 매수 · 매도한 사람 수로만 셉니다. 별명과 종목은 함께 보이지 않습니다.",
+                         "why": "매수 · 매도 이유와 메모는 보내지 않습니다.",
                          "show": "순위에는 별명 · 프로필 그림 · 수익률 · 최대하락 · 가장 큰 종목의 비중이 보입니다.",
                          "again": "다시 참가하는 것은 다시 시작 1번으로 세고, 30일이 지나야 순위에 오릅니다.",
                          "off": "스위치를 끄거나 탈퇴하면 서버의 주문과 성적은 바로 지워집니다. 참가하지 않아도 모의투자는 그대로 할 수 있습니다."}}
@@ -152,7 +185,8 @@ def pub_kit(mock):
 
 def pub_pops():
     """순위 참가 확인 창 셋 — 켜기(줄은 화면이 상황에 맞게 넣음) · 끄기 · 다른 기기에서 하던 것 이어서."""
-    return {"pubOn": re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("pubOn", "순위에 참가할까요?", "up_walk", [], "참가")),
+    return {"repOn": MP.confirm_pop("repOn", "성적표를 공개할까요?", "mid_explain", OPEN_LINES, "공개"),
+            "pubOn": re.sub(r"(<ul [^>]*>)</ul>", r"\1%L%</ul>", MP.confirm_pop("pubOn", "순위에 참가할까요?", "up_walk", [], "참가")),
             "pubOff": MP.confirm_pop("pubOff", "순위에서 빠질까요?", "mid_explain", ["순위에서 별명과 성적이 빠지고, 서버의 주문과 성적이 지워집니다.", "지갑과 기록은 이 브라우저에 그대로 남습니다.", "다시 참가하면 10억원으로 새로 시작하고, 30일이 지나야 순위에 오릅니다."], "순위에서 빼기", True),
             "carry": MP.confirm_pop("carry", "다른 기기에서 하던<br>모의투자가 있어요", "mid_explain", ["이어서 하면 이 브라우저의 모의투자가 그 내용으로 바뀝니다.", "매매 이유와 메모는 옮겨지지 않습니다."], "이어서 하기")}
 
@@ -232,7 +266,7 @@ WAIT = '<div style="min-height:100vh;margin-top:10px;"></div>'   # 순위가 오
 
 
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("invest_rank_why.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
