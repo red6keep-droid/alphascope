@@ -500,6 +500,7 @@ async function leave(env, uid, now) {
     env.DB.prepare("DELETE FROM users WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM transfers WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM invest_orders WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM invest_why WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM invest WHERE uid = ?").bind(uid),
   ]);
   if (inv && inv.stat) await writeRank(env, now);
@@ -528,11 +529,14 @@ const moveSweep = (env, now) => env.DB.prepare("DELETE FROM transfers WHERE sent
 // 참가(내 수익 공개)를 켠 회원의 주문만 받는다. 체결 · 평가는 여기서 하지 않는다 — 하루 한 번 실행(experiments/mock-invest/readers.js)이
 // 주문의 서버 시각과 종가로 셈해 지갑(book) · 성적(stat)을 돌려주고, 여기는 순위 파일(v1/invest/rank.json)만 만든다.
 // pid = 순위 파일에 싣는 무작위 번호(uid 는 어디에도 내보내지 않음) · rev = 주문 · 취소 · 정산마다 1 — 화면이 자기 사본이 낡았는지 본다.
+// 성적표 공개(open, 2027-01-02) = 켠 회원만 매수 · 매도한 종목 · 날이 공개 파일(v1/invest/open.json)에 별명과 함께 실린다. 이유 공개(why) = 그 회원이 켠 뒤 주문에 고른
+// 이유 갈래 번호(글이 아니라 목록의 차례 — 매수 · 매도 목록은 화면에 있고 뒤에만 붙인다)만 받는다. 메모는 어느 때도 받지 않는다.
+const INVEST_WHY = 9;
 const INVEST_DAILY = 20, INVEST_AGAIN = 2, RANK_MAX = 50, RANK_KEYS = ["1m", "3m", "ytd", "all"];
 const kstIso = (ms) => new Date(ms + KST).toISOString().slice(0, 10);
-const investRow = (env, uid) => env.DB.prepare("SELECT uid, pid, on_, run, start, y, yn, rev, stat FROM invest WHERE uid = ?").bind(uid).first();
+const investRow = (env, uid) => env.DB.prepare("SELECT uid, pid, on_, run, start, y, yn, rev, stat, open, why FROM invest WHERE uid = ?").bind(uid).first();
 const investLeft = (r, now) => (r && r.y === kstIso(now).slice(0, 4) ? Math.max(0, INVEST_AGAIN - r.yn) : INVEST_AGAIN);
-const investOut = (r, now) => (r && r.on_ ? { on: true, pid: r.pid, run: r.run, start: r.start, rev: r.rev, left: investLeft(r, now), stat: r.stat ? JSON.parse(r.stat) : null } : { on: false, left: investLeft(r, now), before: !!r });
+const investOut = (r, now) => (r && r.on_ ? { on: true, pid: r.pid, run: r.run, start: r.start, rev: r.rev, left: investLeft(r, now), stat: r.stat ? JSON.parse(r.stat) : null, open: !!r.open, why: !!r.why } : { on: false, left: investLeft(r, now), before: !!r });
 // 회원 일(모의투자 · 전망)을 할 수 있나 — 가입 동의 · 별명 · 정지 아님. 회원 줄을 돌려준다
 async function needMember(env, uid, now) {
   const u = await userRow(env, uid);
@@ -560,6 +564,7 @@ async function investStart(env, uid, now, b, again) {
   if (r && investLeft(r, now) < 1) fail(429, "again", `다시 시작은 해마다 ${INVEST_AGAIN}번입니다.`);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM invest_orders WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM invest_why WHERE uid = ?").bind(uid),
     r ? env.DB.prepare("UPDATE invest SET on_ = 1, run = run + 1, start = ?2, y = ?3, yn = ?4, rev = rev + 1, book = NULL, stat = NULL, agreed = ?5 WHERE uid = ?1")
       .bind(uid, start, y, r.y === y ? r.yn + 1 : 1, now)
       : env.DB.prepare("INSERT INTO invest (uid, pid, on_, run, start, y, yn, rev, agreed) VALUES (?1, ?2, 1, 1, ?3, ?4, 0, 1, ?5)").bind(uid, newId(), start, y, now),
@@ -572,9 +577,19 @@ async function investOff(env, uid, now) {
   const r = await investRow(env, uid);
   if (r && r.on_) {
     await env.DB.batch([env.DB.prepare("DELETE FROM invest_orders WHERE uid = ?").bind(uid),
-      env.DB.prepare("UPDATE invest SET on_ = 0, book = NULL, stat = NULL, rev = rev + 1 WHERE uid = ?").bind(uid)]);
+      env.DB.prepare("DELETE FROM invest_why WHERE uid = ?").bind(uid),
+      env.DB.prepare("UPDATE invest SET on_ = 0, open = 0, why = 0, book = NULL, stat = NULL, rev = rev + 1 WHERE uid = ?").bind(uid)]);
     if (r.stat) await writeRank(env, now);
   }
+  return investOut(await investRow(env, uid), now);
+}
+// 성적표 공개 · 이유 공개 스위치 — 참가 중인 회원만. 이유 공개는 성적표 공개가 켜져 있을 때만 켜진다. 끄면 공개 파일에서 바로 빠진다
+async function investOpen(env, uid, now, b) {
+  await needMember(env, uid, now);
+  const open = b.open ? 1 : 0, why = open && b.why ? 1 : 0;
+  const r = await env.DB.prepare("UPDATE invest SET open = ?2, why = ?3 WHERE uid = ?1 AND on_ = 1 RETURNING stat").bind(uid, open, why).first();
+  if (!r) fail(409, "state", "순위에 참가하고 있지 않습니다.");
+  if (r.stat) await writeRank(env, now);
   return investOut(await investRow(env, uid), now);
 }
 async function investOrder(env, uid, now, b) {
@@ -585,9 +600,10 @@ async function investOrder(env, uid, now, b) {
   if (fx ? b.from !== (b.mkt === "kr" ? "krw" : "usd") : !SYM_RE.test(b.code || "")) fail(400, "sym", "종목 코드가 틀렸습니다.");
   const qty = fx ? null : num(b.qty, 1e12), amt = fx ? num(b.amt, 1e15) : null, lk = b.side === "buy" ? num(b.lk, 1e15) : null;
   if (qty !== null && !Number.isInteger(qty)) fail(400, "amount", "수량은 1주 단위입니다.");
+  const why = fx || b.why == null ? 0 : (Number.isInteger(b.why) && b.why >= 1 && b.why <= INVEST_WHY ? b.why : fail(400, "why", "고른 이유가 틀렸습니다."));
   const d = kstDay(now);   // 하루 수 · 20초를 한 문장으로(bumpWrites 와 같은 방식)
   const up = await env.DB.prepare(`UPDATE invest SET n = CASE WHEN day = ?2 THEN n + 1 ELSE 1 END, day = ?2, last = ?3, rev = rev + 1
-    WHERE uid = ?1 AND on_ = 1 AND last <= ?4 AND (day <> ?2 OR n < ?5) RETURNING rev`).bind(uid, d, now, now - GAP_MS, INVEST_DAILY).first();
+    WHERE uid = ?1 AND on_ = 1 AND last <= ?4 AND (day <> ?2 OR n < ?5) RETURNING rev, why`).bind(uid, d, now, now - GAP_MS, INVEST_DAILY).first();
   if (!up) {
     const r = await env.DB.prepare("SELECT on_, last FROM invest WHERE uid = ?").bind(uid).first();
     if (!r || !r.on_) fail(409, "state", "순위에 참가하고 있지 않습니다.");
@@ -596,6 +612,7 @@ async function investOrder(env, uid, now, b) {
   }
   const o = await env.DB.prepare("INSERT INTO invest_orders (uid, side, mkt, code, qty, amt, frm, lk, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
     .bind(uid, b.side, b.mkt, fx ? null : b.code, qty, amt, fx ? b.from : null, lk, now).first();
+  if (why && up.why) await env.DB.prepare("INSERT INTO invest_why (id, uid, why) VALUES (?, ?, ?)").bind(o.id, uid, why).run();   // 이유 공개를 켠 회원의 주문만
   return { no: o.id, at: now, rev: up.rev };
 }
 // 취소 = 취소한 때만 적는다. 장 마감 뒤에 온 취소는 정산이 받아들이지 않는다(readers.js — 달력은 거기에만 있음)
@@ -619,7 +636,34 @@ async function writeRank(env, now) {
     by.slice(0, RANK_MAX).forEach((r) => top.add(r.pid));
   }
   await put(env, "v1/invest/rank.json", { v: 1, n: rows.length, rets, rows: rows.filter((r) => top.has(r.pid)).map(({ ok, last, ...r }) => ({ ...r, ava: r.ava || undefined })), updated: now });
+  await writeOpen(env, now, rows, top);
   return { listed: rows.length };
+}
+// 공개 파일 — 순위에 오른 회원 가운데 ① 성적표 공개를 켠 회원(순위 줄에 실린 사람만) = 별명 · 보유 종목 · 매수 · 매도 줄(날 · 종목 · 체결 가격 · 매도 손익률 · 이유 갈래 번호)
+// ② 나머지 = 종목 · 날마다 사람 수만(이름 · 번호 없음). 수량 · 금액은 싣지 않는다. 사람 수에 드는 회원 = 성적표 공개를 켰거나, 사람 수 세기를 적은 안내에 동의한 회원
+// (INVEST_COUNT_FROM = 그 안내를 올린 때 ms — 값이 없으면 아무도 세지 않는다).
+async function writeOpen(env, now, ranked, top) {
+  const ok = new Map(ranked.map((r) => [r.pid, r])), from = Number(env.INVEST_COUNT_FROM) || 9e15;
+  const bs = ok.size ? (await env.DB.prepare("SELECT uid, pid, open, why, book FROM invest WHERE on_ = 1 AND book IS NOT NULL AND (open = 1 OR agreed >= ?)").bind(from).all()).results.filter((b) => ok.has(b.pid)) : [];
+  const whys = new Map(bs.some((b) => b.open && b.why) ? (await env.DB.prepare("SELECT w.id, w.why FROM invest_why w JOIN invest i ON i.uid = w.uid WHERE i.on_ = 1 AND i.open = 1 AND i.why = 1").all()).results.map((w) => [w.id, w.why]) : []);
+  const rows = [], cnt = {}, hold = {};
+  for (const b of bs) {
+    const k = JSON.parse(b.book), pos = Object.entries((k.w || {}).pos || {}), rec = (k.rec || []).filter((x) => x.code && x.px > 0 && (x.kind === "매수" || x.gain != null));
+    if (b.open && top.has(b.pid)) {
+      const r = ok.get(b.pid);
+      rows.push({ pid: b.pid, nick: r.nick, ava: r.ava || undefined, pos: pos.map(([code, p]) => ({ mkt: p.mkt, code, avg: p.avg })),
+        trades: rec.map((x) => {
+          const t = { day: x.day, mkt: x.mkt, code: x.code, kind: x.kind, px: x.px }, id = /^#(\d+)$/.exec(x.memo || ""), w = b.why && id ? whys.get(Number(id[1])) : 0;
+          if (x.kind !== "매수" && x.net > x.gain) t.gain = Math.round((x.gain / (x.net - x.gain)) * 1e4) / 1e4;
+          if (w) t.why = w;
+          return t;
+        }) });
+      continue;
+    }
+    new Set(rec.map((x) => [x.day, x.mkt, x.code, x.kind === "매수" ? "b" : "s"].join("|"))).forEach((key) => { cnt[key] = (cnt[key] || 0) + 1; });
+    pos.forEach(([code, p]) => { const key = p.mkt + "|" + code; hold[key] = (hold[key] || 0) + 1; });
+  }
+  await put(env, "v1/invest/open.json", { v: 1, rows, cnt, hold, updated: now });
 }
 // 정산 실행이 부르는 둘(운영 키) — 참가자 20명씩 지갑 · 주문 주기 / 셈한 지갑 · 성적 받기. 그사이 끄거나 다시 시작한 사람(run 이 다름)은 건너뛴다
 async function investDump(env, after) {
@@ -1362,6 +1406,7 @@ async function route(req, env) {
     if (req.method === "PUT") return json(await investStart(env, uid, now, await body(req)));
     if (req.method === "DELETE") return json(await investOff(env, uid, now));
   }
+  if (req.method === "PUT" && path === "/v1/invest/open") return json(await investOpen(env, uid, now, await body(req)));
   if (req.method === "POST" && path === "/v1/invest/again") return json(await investStart(env, uid, now, {}, true));
   if (path === "/v1/invest/order") {
     if (req.method === "POST") return json(await investOrder(env, uid, now, await body(req)), 201);

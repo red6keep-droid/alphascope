@@ -134,9 +134,11 @@ CREATE TABLE IF NOT EXISTS invest (
   last   INTEGER NOT NULL DEFAULT 0,    -- 마지막 주문 ms(20초 간격)
   book   TEXT,                          -- 정산한 지갑 · 기록(JSON, mock-invest/readers.js 가 씀)
   stat   TEXT,                          -- 순위에 쓰는 성적(JSON)
-  agreed INTEGER NOT NULL               -- 안내에 동의한 때(ms)
+  agreed INTEGER NOT NULL,              -- 안내에 동의한 때(ms)
+  open   INTEGER NOT NULL DEFAULT 0,    -- 성적표 공개(2027-01-02) — 켠 회원만 매수 · 매도한 종목이 공개 파일에 별명과 함께 실린다
+  why    INTEGER NOT NULL DEFAULT 0     -- 이유 공개 — 켠 뒤 주문에 고른 이유 갈래 번호를 받는다(invest_why)
 );
--- 아직 정산하지 않은 주문. 가격 · 이유 · 메모는 받지 않는다. 정산이 끝난 주문은 지운다(체결 기록은 book 에)
+-- 아직 정산하지 않은 주문. 가격 · 메모는 받지 않는다(이유 갈래 번호는 invest_why 에 따로). 정산이 끝난 주문은 지운다(체결 기록은 book 에)
 CREATE TABLE IF NOT EXISTS invest_orders (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   uid  TEXT NOT NULL,
@@ -151,3 +153,10 @@ CREATE TABLE IF NOT EXISTS invest_orders (
   off  INTEGER                          -- 취소한 때(ms)
 );
 CREATE INDEX IF NOT EXISTS invest_orders_uid ON invest_orders (uid);
+-- 이유 공개를 켠 회원이 주문에 고른 이유 갈래 번호(글이 아님). id = 주문 번호 — 정산한 기록 줄의 메모 자리(#번호)와 맞춘다. 끄기 · 다시 시작 · 탈퇴 때 지운다
+CREATE TABLE IF NOT EXISTS invest_why (
+  id  INTEGER PRIMARY KEY,
+  uid TEXT NOT NULL,
+  why INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS invest_why_uid ON invest_why (uid);

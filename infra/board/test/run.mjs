@@ -565,6 +565,30 @@ await T("해마다 2번 넘으면 막힘", 429, async () => st(await iv("POST", 
 await T("해가 바뀌면 다시 2번", "4/1", async () => { const b = (await iv("POST", "/again", "iv1", {}, { now: clock + 400 * DAY })).body; return `${b.run}/${b.left}`; });
 await T("탈퇴하면 줄까지 지움", "0/false", async () => { await store([{ pid: PID2, run: 1, book: "{}", stat: stat(0.05), done: [] }], true); await call("DELETE", "/v1/me", { uid: "iv2" }); return `${(await rankF()).n}/${(await dump()).some((x) => x.pid === PID2)}`; });
 
+// ── 모의투자 성적표 공개 · 이유 공개(2027-01-02) ─────────────────────────
+group = "모의투자 성적표 공개";
+const openF = async () => (await file("v1/invest/open.json")).body;
+const bookOf = (no, more = []) => JSON.stringify({ w: { pos: { AAPL: { mkt: "us", qty: 3, avg: 200, last: 210 } } }, rec: [{ day: "2026-12-29", mkt: "us", code: "AAPL", kind: "매수", qty: 3, px: 200, memo: "#" + no }, ...more] });
+await nick("ov1", "공개하나"); await nick("ov2", "공개둘"); await nick("ov3", "안공개"); await nick("ov4", "참가안함");
+for (const u of ["ov1", "ov2", "ov3"]) await iv("PUT", "", u, { agree: true });
+await T("참가하지 않고 공개", 409, async () => st(await iv("PUT", "/open", "ov4", { open: true })));
+await T("켜기 전 = 둘 다 꺼짐", "false/false", async () => { const b = (await iv("GET", "", "ov1")).body; return `${b.open}/${b.why}`; });
+await T("성적표 · 이유 공개 켜기", "true/true", async () => { const b = (await iv("PUT", "/open", "ov1", { open: true, why: true })).body; return `${b.open}/${b.why}`; });
+await T("이유만 켜기 = 안 켜짐", "false/false", async () => { const b = (await iv("PUT", "/open", "ov2", { open: false, why: true })).body; return `${b.open}/${b.why}`; });
+await iv("PUT", "/open", "ov2", { open: true });
+const oa = (await iv("POST", "/order", "ov1", { ...buyA, why: 3 })).body, ob = (await iv("POST", "/order", "ov2", { ...buyA, why: 2 })).body, oc = (await iv("POST", "/order", "ov3", buyA)).body;
+await T("이유 번호 틀림", "400/400", async () => `${(await iv("POST", "/order", "ov1", { ...buyA, why: 99 })).status}/${(await iv("POST", "/order", "ov1", { ...buyA, why: "회사 실적" })).status}`);
+const PO = {}; for (const u of ["ov1", "ov2", "ov3"]) PO[u] = (await iv("GET", "", u)).body.pid;
+await store([{ pid: PO.ov1, run: 1, book: bookOf(oa.no, [{ day: "2026-12-30", mkt: "us", code: "MSFT", kind: "매도", qty: 3, px: 110, net: 330, gain: 30, memo: "" }]), stat: stat(0.03), done: [oa.no] },
+  { pid: PO.ov2, run: 1, book: bookOf(ob.no), stat: stat(0.02), done: [ob.no] }, { pid: PO.ov3, run: 1, book: bookOf(oc.no), stat: stat(0.01), done: [oc.no] }], true);
+await T("공개 파일 = 켠 회원만 별명과 함께", "공개둘,공개하나", async () => (await openF()).rows.map((x) => x.nick).sort().join());
+await T("이유 공개를 켠 회원만 이유 번호", "3/undefined", async () => { const r = (await openF()).rows; return `${r.find((x) => x.pid === PO.ov1).trades[0].why}/${r.find((x) => x.pid === PO.ov2).trades[0].why}`; });
+await T("매도 손익률 · 보유 종목", "0.1/AAPL", async () => { const r = (await openF()).rows.find((x) => x.pid === PO.ov1); return `${r.trades[1].gain}/${r.pos.map((x) => x.code)}`; });
+await T("수량 · 금액 · uid 없음", "false", async () => String(/"qty"|"net"|"memo"|ov1|ov2|ov3/.test(JSON.stringify(await openF()))));
+await T("안 켠 회원 = 사람 수만", "1/1", async () => { const f = await openF(); return `${f.cnt["2026-12-29|us|AAPL|b"]}/${f.hold["us|AAPL"]}`; });
+await T("끄면 바로 빠지고 사람 수로", "공개둘/2", async () => { await iv("PUT", "/open", "ov1", { open: false }); const f = await openF(); return `${f.rows.map((x) => x.nick)}/${f.cnt["2026-12-29|us|AAPL|b"]}`; });
+await T("순위에서 빠지면 공개 파일에서도", "0/2/false", async () => { await iv("DELETE", "", "ov2", {}); const f = await openF(); return `${f.rows.length}/${f.cnt["2026-12-29|us|AAPL|b"]}/${(await iv("PUT", "", "ov2", { agree: true })).body.open}`; });
+
 // ── 내가 생각한 전망 시나리오(12-29) ─────────────────────────
 group = "전망 시나리오";
 const FC0 = { kind: "stock", mkt: "us", code: "NVDA", way: "up", pct: 5, days: 20, conf: 2, text: "실적이 좋아질 것 같습니다" };
