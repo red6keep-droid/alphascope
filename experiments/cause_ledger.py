@@ -3,6 +3,7 @@
     python experiments/cause_ledger.py NVDA 2026-12-16 2026-12-24     # 종목
     python experiments/cause_ledger.py SMH 2026-12-16 2026-12-24      # 업종(분류표의 업종 · 세부 업종 코드)
     python experiments/cause_ledger.py us 2026-12-16 2026-12-24       # 미국 시장
+    python experiments/cause_ledger.py us 2026-12-16 2026-12-24 --check   # 줄 꼴 약속 검사(row_shape · row_check)
 
 읽는 기록(상태 저장소 브랜치, state_git 으로 체크아웃 없이):
   판정   cause-records  records/cause/us            — 가격 원인 판정 기록부 줄(판정 · 원인 · 재료 방향 · 떨어진 후보)
@@ -934,11 +935,92 @@ def with_steps(rs, root=None, back=None):
     return rs
 
 
+# ---------------------------------------------------------------- 줄 꼴 약속 — 장부에 적는 한 줄의 칸과 검사
+KINDS = ("판정", "공시", "증권사", "발언", "뉴스", "방송", "수급", "경제 지표", "증시 데이터")
+ROW = ("market", "key", "layer", "kind", "lines", "at", "day", "text", "dir", "how", "from", "steps", "id", "rec", "verdict", "q", "qs", "rank")
+LINE_FORM = re.compile(r"[ABCN][0-9①-⑫]+(-[0-9]+)?[a-c]?( .+)?")   # 지도 줄 번호 — `A9-1` · `C⑩-2` · `B3-2b` · `A8-3 자산 매각`
+LINE_ELSE = ("여럿", "갈림", "재료 아님")
+
+
+def known_key(key):
+    """장부의 대상 열쇠인가 — 시장(`us` · `kr`) · 분류표의 업종 열쇠(한국은 앞에 `KR:`) · 이름표의 종목 열쇠(한국은 `005930.KS` 꼴)."""
+    import taxonomy
+    code = key[3:] if key.startswith("KR:") else key
+    return key in MARKET_WHO or code in taxonomy.SECTORS or code in taxonomy.RECORD_SUBS or key in _ref(market_of(key))
+
+
+def row_lines(r):
+    """그 줄의 지도 줄 번호들 — 하나로 정해졌으면 하나, 미국 뉴스 분류처럼 후보만 있으면 후보 전부, 없으면 빈 것."""
+    if r.get("line") or r.get("mline"):
+        return (r.get("line") or r.get("mline"),)
+    if r.get("mlines") or r.get("lines"):
+        return tuple(r.get("mlines") or r.get("lines"))
+    if r["kind"] == "증권사" and r.get("firm"):
+        return ("C③" if r.get("pt") != r.get("pt_prior") else "C②",)
+    return ()
+
+
+def row_shape(r):
+    """읽은 줄 → 약속한 꼴(ROW 의 칸만). layer = 그 재료의 층(대상의 종류 · 종목 판정의 업계 줄은 업종) · q = 이유 질문 번호(하나로 정해질 때) · qs = 후보 · rank = 질문의 순위."""
+    key = r.get("from") or r["sym"]
+    lines = row_lines(r)
+    qs = () if r["kind"] == "판정" else mm.line_questions(lines, (r.get("text") or "") + (r.get("title") or ""), r.get("rec"), r.get("how"))
+    q = qs[0] if len(qs) == 1 else None
+    return {"market": market_of(key), "key": key, "layer": r.get("layer") or target(key)["kind"], "kind": r["kind"], "lines": list(lines), "at": r.get("at"), "day": r["day"],
+            "text": r.get("text"), "dir": r.get("dir"), "how": r.get("how"), "from": r.get("from"), "steps": r.get("steps") or [], "id": r["id"], "rec": r.get("rec"),
+            "verdict": r.get("verdict"), "q": q, "qs": list(qs), "rank": mm.QUESTIONS[q][1] if q else None}
+
+
+def row_check(rs):
+    """약속한 꼴의 줄들 → 어긋난 곳 [(id, 무엇이 어긋났나)]. 빈 목록이면 통과."""
+    bad, seen = [], set()
+    for r in rs:
+        why = []
+        if tuple(r) != ROW:
+            why.append("칸이 약속과 다름")
+        if not known_key(r["key"]) or r["market"] != market_of(r["key"]):
+            why.append(f"대상 열쇠 · 시장({r['key']} · {r['market']})")
+        if r["layer"] not in ("시장", "업종", "종목"):
+            why.append(f"층({r['layer']})")
+        if r["kind"] not in KINDS:
+            why.append(f"종류({r['kind']})")
+        if any(not (LINE_FORM.fullmatch(x) or x in LINE_ELSE) for x in r["lines"]):
+            why.append(f"지도 줄({r['lines']})")
+        if mc.session(r["market"], r["day"]) is None:
+            why.append(f"받는 거래일이 휴장({r['day']})")
+        if r["kind"] != "판정" and (not r["at"] or trade_day(r["at"], r["market"]) > r["day"]):
+            why.append(f"나온 때가 받는 거래일보다 뒤({r['at']} · {r['day']})")
+        if not r["text"] or not r["id"]:
+            why.append("글 · 열쇠가 빔")
+        if r["dir"] not in ("▲", "▼", None):
+            why.append(f"방향({r['dir']})")
+        if any(len(s) != 3 or s[2] not in (0, 1, 2) for s in r["steps"]):
+            why.append("단계 꼴")
+        if (r["kind"] == "판정") != bool(r["verdict"]):
+            why.append("판정 칸")
+        if any(x not in mm.QUESTIONS for x in r["qs"]) or r["q"] != (r["qs"][0] if len(r["qs"]) == 1 else None) or r["rank"] != (mm.QUESTIONS[r["q"]][1] if r["q"] else None):
+            why.append("질문 칸")
+        if (r["key"], r["id"]) in seen:
+            why.append("같은 대상에 같은 열쇠가 두 번")
+        seen.add((r["key"], r["id"]))
+        bad += [(r["id"], w) for w in why]
+    return bad
+
+
 def main():
     """종목 · 기간을 받아 재료 줄을 한 줄씩 보여 준다(--json 이면 JSON 줄)."""
     sys.stdout.reconfigure(encoding="utf-8")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     sym, d0, d1 = args[0], args[1], args[2] if len(args) > 2 else args[1]
+    if "--check" in sys.argv:   # 줄 꼴 약속 검사 — 어긋난 곳을 한 줄씩 · 끝에 셈
+        if not known_key(sym):
+            sys.exit(f"{sym}: 장부의 대상 열쇠가 아님")
+        rs = [row_shape(r) for r in with_steps(rows(sym, d0, d1))]
+        bad = row_check(rs)
+        for i, why in bad:
+            print(i, "|", why)
+        print(f"{sym} {d0} ~ {d1}: {len(rs)}줄 · 어긋난 곳 {len(bad)}")
+        sys.exit(1 if bad else 0)
     for r in with_steps(layered(sym, d0, d1, down="--down" in sys.argv) if "--layers" in sys.argv else rows(sym, d0, d1)):
         if "--json" in sys.argv:
             print(json.dumps(r, ensure_ascii=False))
