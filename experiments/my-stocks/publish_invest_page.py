@@ -5,7 +5,7 @@
     python experiments/my-stocks/publish_invest_page.py --dry        # 본문만 만들어 보기 (output/invest_page.html)
     python experiments/my-stocks/publish_invest_page.py              # Blogger 에 올리기 (처음 한 번 + 스크립트 · 디자인 · 인물 · 투자법 글을 고칠 때만)
 
-본문 = page_kit.js(공용 조각) + candle_chart.js + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_me.js(독자 모의투자의 저장 · 정산 · 주문) + mock-invest/settle.js(정산 엔진) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자자 소개 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
+본문 = page_kit.js(공용 조각) + candle_chart.js + invest_rank_why.js(순위 분석 ?v=why — 카드 자료를 그리기만) + hold_kit.js(보유 종목 화면 한 벌, MY 와 같은 것) + invest_me.js(독자 모의투자의 저장 · 정산 · 주문) + mock-invest/settle.js(정산 엔진) + invest_open.js + 인물 이름 · 얼굴 · 디자인 값(window.NF_INV_K). 성적 · 투자자 소개 · 투자법 글은 본문에 없다 — 브라우저가 공개 브랜치 quick-bots 에서 읽는다.
 """
 import argparse
 import base64
@@ -122,8 +122,8 @@ def kit(mock, two=None):
          "who": who, "here": MOCK if mock else f"/p/{KEY}.html", "local": MOCK_PUB + "/" if mock else "",
          "face": MP.CM + "avatars/" if mock else IMG + "avatars/", "crown": MP.CROWN_BIG, "logo": dk.LOGO_BASE, "logoVer": dk.LOGO_VER,
          "up": dk.UP, "down": dk.DOWN, "note": dk.NOTE, "minus": "−", "small": small,
-         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "max": MP.RANK_MAX, "go": dk.BTN_GO, "rankWhy": "mock_invest-rank-analysis.html" if mock else "#",   # rankWhy = 순위 분석 화면 주소(화면을 만들면 넣음)
-         "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS,
+         "multi": dk.MULTI, "row": dk.MULTI_ROW, "sep": dk.MULTI_SEP, "h": dk.CHART_TITLE, "max": MP.RANK_MAX, "go": dk.BTN_GO, "rankWhy": (MOCK if mock else f"/p/{KEY}.html") + "?v=why",   # rankWhy = 순위 분석 화면(같은 페이지의 ?v=why)
+         "main": dk.CHART_MAIN, "badge": dk.BADGE_COLORS, "rw": rw_kit(mock, MOCK if mock else f"/p/{KEY}.html"),
          "shell": shell,
          "ways": f'<a href="{"../../comments/output/mock_methods-live.html" if mock else WAYS}" style="{MS.WHITE_BTN}display:flex;margin:28px 0 8px;text-decoration:none;">{WAY.TITLE} 모두 보기</a>',   # 투자법 탭 끝 → 투자법 30편 목록
          "none": {n: MP.empty_tab(t, s, MP.MI_IMG.format("mi_empty_" + n)) for n, t, s in NONE}}
@@ -131,6 +131,25 @@ def kit(mock, two=None):
     if not mock:
         k["none"] = {n: h.replace("../../mock-invest/output/img/", MYP.IMG + "my/") for n, h in k["none"].items()}
     return k
+
+
+def rw_kit(mock, here):
+    """순위 분석(?v=why · invest_rank_why.js)이 쓰는 틀 — 목업(mock_rank_why.py)이 그리는 HTML 에서 뽑는다(목업과 발행 화면이 같은 HTML)."""
+    import mock_rank_why as RW
+    row = RW.bar_one("%N%", 0.5, "%C%", "%V%", (111, 222), sub="@@S@@")
+    m = re.search(r'<span style="display:block;color:[^"]*">(?:<span [^>]*>)?@@S@@(?:</span>)?</span>', row)
+    assert m, "줄 막대 보조 줄 틀이 어긋남"
+    row = row.replace(m.group(0), "%SUB%").replace("111px", "%LN%px").replace("222px", "%LV%px")
+    row, n = re.subn(r"width:50(?:\.0+)?%", "width:%W%%", row)
+    assert n == 1 and all(row.count(x) == 1 for x in ("%N%", "%C%", "%V%", "%LN%", "%LV%", "%SUB%")), "줄 막대 틀이 어긋남"
+    fix = (lambda h: h) if mock else (lambda h: h.replace("../../mock-invest/output/img/", MYP.IMG + "my/"))
+    icons = ("target", "trend_down", "scale", "gauge", "pulse", "calendar", "clock", "person", "trend", "news", "bars", "pie", "dollar", "volume", "won", "building")
+    return {"barRow": row, "barSub": m.group(0).replace("@@S@@", "%S%"), "sub": {k: RW.sub_html([[k, "%T%"]]) for k in "tbns"},
+            "more": {n: RW.more_btn("%U%", "%N%", t) for n, t in (("up", "positive"), ("down", "negative"), ("flat", "neutral"))},
+            "empty": fix(RW.empty("%T%", "%S%", "%I%")[0]), "tri": [dk.tri_span(False, 15), dk.tri_span(True, 15)], "icons": {n: dk.ICON_GLYPHS[n] for n in icons},
+            "links": {"methods": "../../comments/output/mock_methods-live.html" if mock else WAYS}, "linkBtn": f"{MS.WHITE_BTN}display:flex;margin:14px 0 4px;text-decoration:none;",
+            "head": ('<style>[data-rw-next][data-open] .acc-chev{transform:rotate(180deg);}</style><span data-lead="1" hidden></span>'
+                     f'<span data-title-back="{here}" data-title-back-label="순위" data-head-title="모의투자 순위 분석" hidden></span>')}
 
 
 # 성적표 공개 · 이유 공개 문구(2027-01-02) — 설정 스위치 설명 · 성적표 공개를 켤 때 확인 창 줄
@@ -247,7 +266,7 @@ WAIT = '<div style="min-height:100vh;margin-top:10px;"></div>'   # 순위가 오
 
 
 def body(mock=False, two=None):
-    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
+    js = {f: open(os.path.join(d, f), encoding="utf-8").read() for f, d in (("page_kit.js", EXP), ("candle_chart.js", EXP), ("hold_kit.js", HERE), ("hold_alert.js", HERE), ("my_report.js", HERE), ("invest_rank_why.js", HERE), ("settle.js", os.path.join(EXP, "mock-invest")), ("invest_me.js", HERE), ("invest_open.js", HERE))}
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

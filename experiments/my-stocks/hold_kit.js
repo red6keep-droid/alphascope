@@ -199,7 +199,7 @@ window.NFHold = function (K, X, NC, R, S) {
     var o = {}; ix.forEach(function (i) { var d = new Date(f.days[i] + 'T00:00:00Z'), k = f.days[i].slice(0, 7); if (per === '주별') { d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); k = d.toISOString().slice(0, 10); } o[k] = i; });
     return Object.keys(o).map(function (k) { return o[k]; });
   }
-  /* 점 있는 선 그래프 = design_kit.trend_card(dots_all · fit) 와 같은 그림. ser = [[이름, 값들, 색, 비교?]] */
+  /* 점 있는 선 그래프 = design_kit.trend_card(dots_all · fit) 와 같은 그림. ser = [[이름, 값들, 색, 비교?]] · o = {step, fit, sign, pops, when, ends, marks} */
   function line(labels, ser, fmt, o) {
     o = o || {}; var n = labels.length, vs = []; ser.forEach(function (s) { s[1].forEach(function (v) { if (v != null) vs.push(v); }); }); if (!n || !vs.length) return '';
     var T = ticks(Math.min.apply(0, vs), Math.max.apply(0, vs)), t0 = T[0], t1 = T[T.length - 1], HH = 164, Y = function (v) { return 26 + (t1 - v) / (t1 - t0) * (HH - 34); };
@@ -210,7 +210,9 @@ window.NFHold = function (K, X, NC, R, S) {
       var pts = []; s[1].forEach(function (v, i) { if (v != null) pts.push([i, v]); });
       if (pts.length > 1) g += '<path d="' + pts.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1]).toFixed(1); }).join('') + '" fill="none" stroke="' + s[2] + '" stroke-width="' + (s[3] ? 1 : 2) + '" stroke-linejoin="round" stroke-linecap="round"/>';
       if (s[3]) return;
-      pts.forEach(function (p) { var e = p[0] === n - 1; dotsH += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (e ? 5 : 3) + '" fill="#fff" stroke="' + s[2] + '" stroke-width="' + (e ? 4 : 2) + '"/>';
+      pts.forEach(function (p) { var e = p[0] === n - 1, mk = o.marks && o.marks[p[0]]; if ((o.ends || o.marks) && !e && !mk) return;   // ends = 끝 점만 · marks = {자리: 색} 그 자리에 색 점(값 글자 없음)
+        if (mk && !e) { dotsH += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]).toFixed(1) + '" r="5" fill="' + mk + '" stroke="#fff" stroke-width="2"/>'; return; }
+        dotsH += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (e ? 5 : 3) + '" fill="#fff" stroke="' + s[2] + '" stroke-width="' + (e ? 4 : 2) + '"/>';
         labs += e ? '<text x="' + (X(p[0]) + 13) + '" y="' + (Y(p[1]) + 4.5).toFixed(1) + '" font-size="13" font-weight="700" fill="' + (o.sign === false ? '#111' : p[1] > 0 ? UP : p[1] < 0 ? DN : '#111') + '">' + esc(fmt(p[1])) + '</text>' : '<text x="' + X(p[0]) + '" y="' + (Y(p[1]) - 8).toFixed(1) + '" text-anchor="middle" font-size="12" fill="#111">' + esc(fmt(p[1])) + '</text>'; });
     });
     var c0 = ser[0][2], xl = labels.map(function (l, i) { return l ? '<text x="' + X(i) + '" y="' + (HH + 18) + '" text-anchor="middle" font-size="12" fill="' + (i === n - 1 ? K.mainInk : NOTE) + '">' + esc(l) + '</text>' : ''; }).join('') + '<circle cx="' + X(n - 1) + '" cy="' + (HH + 1) + '" r="1.5" fill="' + c0 + '"/>';

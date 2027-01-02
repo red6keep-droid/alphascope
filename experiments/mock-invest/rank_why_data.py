@@ -266,7 +266,7 @@ def build(pub, data, methods, demo=None):
     d5 = days[-6] if len(days) > 5 else days[0]
     mv = sorted(((DR[d5].get(i, N) - DR[last].get(i, N), i) for i in ws), reverse=True)
     flip = max(range(1, len(days)), key=lambda k: sum(1 for i in ws if DR[days[k]].get(i) != DR[days[k - 1]].get(i)))
-    lb = [md(d) if k % 5 == 0 or k == len(days) - 1 else "" for k, d in enumerate(days)]
+    lb = [md(d) if (k % 5 == 0 and len(days) - 1 - k >= 3) or k == len(days) - 1 else "" for k, d in enumerate(days)]   # 끝 날짜와 겹치는 이름은 뺀다
     ser = [[who(r["id"]), [round((E[r["id"]].get(d, seed) / seed - 1) * 100, 1) for d in days], c, "solid"] for r, c in zip(rows[:3], ("main", "s1", "s2"))]
     ser.append(["KOSPI", [round((v / top["idx"]["KOSPI"][0] - 1) * 100, 1) for v in top["idx"]["KOSPI"]], "cmp", "dash"])
     up5 = lambda x: f'⟦{"u" if x[0] > 0 else "d"}|{esc(who(x[1]))} ⟧⟦{"tu" if x[0] > 0 else "td"}|{abs(x[0])}계단⟧'  # noqa: E731

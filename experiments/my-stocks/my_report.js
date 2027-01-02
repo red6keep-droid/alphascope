@@ -201,4 +201,5 @@
   });
   document.addEventListener('toggle', function (e) { var d = e.target; if (d.getAttribute && d.getAttribute('data-rq') && d.isConnected) OPEN[d.getAttribute('data-rq')] = d.open; }, true);
   window.nfMyReport = function (el, n) { N = n || window.NFMy; K = N && N.K; if (!el || !N) return; ROOT = el; TEAL = K.series[1]; draw(); };
+  window.nfMyReport.parts = function (k, root) { K = k; ROOT = root; return { T: T, bars: bars, pie: pie, row: row, g: g }; };   // 그리는 부품만 — 모의투자 순위 분석(invest_rank_why.js)이 같은 막대 · 원형 · 줄을 쓴다
 })();

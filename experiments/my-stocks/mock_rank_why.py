@@ -78,20 +78,29 @@ def sub_html(lines):
     return "".join(one[k](x) for k, x in lines if k != "p") + "<br>".join(esc(x) for k, x in lines if k == "p")
 
 
+def more_btn(unit, label, theme="neutral"):
+    """줄 막대 아래 더 보기 버튼 — 카드 색 버튼(theme). 발행 화면 틀(publish_invest_page.rw_kit)도 이것을 쓴다."""
+    return (f'<span data-rw-next="{unit}" style="display:block;padding-top:{C.MORE_GAP_TOP}px;cursor:pointer;"><span data-qmore="1" style="{dk.emph_more_style(theme)}">'
+            f'<span data-rw-label="1">{label}</span>{dk.ACC_CHEV}</span></span>')
+
+
+def bar_one(name, frac, color, value, widths, sub="", first=False):
+    """줄 막대 한 줄(구분선 줄 꼴 · 값 글자 15)."""
+    return C.flat_rows([dk.bar_row(name, frac, color, value, widths, sub=sub, first=first, val_px=C.FLAT_FS)], C.line_col("neutral"))[0]
+
+
 def bars(title, rows, o):
     """줄 막대 — 줄 = [이름, 크기 값, 값 글자, 보조 줄]. signed = 값 부호 색 막대(상승 연빨강 · 하락 연파랑). 전부 싣고 first 개만 펼침."""
     top = max(abs(v) for _, v, *_ in rows) or 1
     w = tuple(o["wide"]) if o.get("wide") else dk.bar_widths([esc(n) for n, *_ in rows], [marks(t) for _, _, t, *_ in rows])
-    line, first, step, unit = C.line_col("neutral"), o["first"], o["step"], o["unit"]
-    hs = [C.flat_rows([dk.bar_row(esc(nm), abs(v) / top, (C.sign_bg(v) if o["signed"] else dk.CHART_MAIN), marks(vt), w, sub=sub_html(sub), first=k == 0, val_px=C.FLAT_FS)], line)[0]
-          for k, (nm, v, vt, sub) in enumerate(rows)]
+    first, step, unit = o["first"], o["step"], o["unit"]
+    hs = [bar_one(esc(nm), abs(v) / top, (C.sign_bg(v) if o["signed"] else dk.CHART_MAIN), marks(vt), w, sub_html(sub), k == 0) for k, (nm, v, vt, sub) in enumerate(rows)]
     head = T(title) + (f'<span style="display:block;margin:0 0 10px;">{sub_html(o["head"])}</span>' if o.get("head") else "")
     if len(hs) <= first:
         return (head + '<span style="display:block;">' + "".join(hs) + "</span>", "html")
     ch = [hs[:first]] + [hs[i:i + step] for i in range(first, len(hs), step)]
     return (head + '<span style="display:block;">' + "".join(ch[0]) + "".join(f'<div data-rw-chunk="1" hidden>{"".join(c)}</div>' for c in ch[1:])
-            + f'<span data-rw-next="{unit}" style="display:block;padding-top:{C.MORE_GAP_TOP}px;cursor:pointer;"><span data-qmore="1" style="{dk.emph_more_style("neutral")}">'
-            + f'<span data-rw-label="1">{len(ch[1])}{unit} 더 보기</span>{dk.ACC_CHEV}</span></span></span>', "html")
+            + more_btn(unit, f"{len(ch[1])}{unit} 더 보기") + "</span>", "html")
 
 
 def part(p):

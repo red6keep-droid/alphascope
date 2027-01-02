@@ -1,5 +1,5 @@
 /* 모의투자 순위 /p/invest.html — Newfact 가상 투자자 30명. 게시 = publish_invest_page.py(인물 · 투자법 · 디자인 값을 window.NF_INV_K 로 넣어 줌).
-   한 페이지가 주소 끝으로 네 화면: (없음) 순위 · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?v=fav 관심 투자법(등록한 가상 투자자의 새 거래 = invest_fav.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
+   한 페이지가 주소 끝으로 다섯 화면: (없음) 순위 · ?v=why 순위 분석(invest_rank_why.js) · ?v=me 이 브라우저의 독자 모의투자(저장 · 정산 · 주문 = invest_me.js) · ?v=fav 관심 투자법(등록한 가상 투자자의 새 거래 = invest_fav.js) · ?n=char-01 그 사람의 자산 · 거래 · 수익 · 투자자 소개 · 투자법(앞의 셋 = MY 와 같은 hold_kit.js) — 뒤에 &w=hold 가 붙으면 10억원 모의투자 대신 그 사람의 보유 종목 지갑(시작 금액 · 투자법이 다르고 입금이 있다).
    자료 = 공개 브랜치 quick-bots 의 bots.json · bots/<id>.json · hold/<id>.json · how/<투자법>.html · intro/<사람>.html(mock-invest/bots_public.py) + 종목 파일 quick-kr · quick-us(추세 · 등락 · 차트). 독자 순위(K.pub) = board.newfact.app/v1/invest/rank.json(참가를 켠 회원의 별명 · 성적, infra/board writeRank) — 같은 줄에 섞는다. */
 (function () {
   'use strict';
@@ -8,6 +8,7 @@
   var LABEL = { '1m': '1개월', '3m': '3개월', ytd: '올해', all: '처음부터' };
   var id = (/[?&]n=([\w-]+)/.exec(location.search) || [])[1]; if (!Object.prototype.hasOwnProperty.call(K.who, id || '')) id = ''; if (id) ME = false;
   var HOLD = !!id && /[?&]w=hold\b/.test(location.search);
+  var WHY = !id && /[?&]v=why\b/.test(location.search);   // 순위 분석 — 카드 자료(rank-why.json)를 invest_rank_why.js 가 그린다
 
   var X = window.NFKit(K), esc = X.esc, n0 = X.n0, wonH = X.wonH, money = X.money, ud = X.ud, md = X.md;   // 공용 = page_kit.js
   var IV = window.NFInvest(K, X), MINE = IV.load(), FAV = window.NFFav(window.NF_FAV_K);   // FAV = 관심 투자자(invest_fav.js) — 한 사람 화면 제목 줄의 별 · 내 모의투자 알림의 예정 주문 줄
@@ -183,9 +184,9 @@
   function ready(f) { if (D.readyState === 'complete') f(); else window.addEventListener('load', function () { setTimeout(f, 0); }); }   // 테마가 제목 줄을 만든 뒤
   window.addEventListener('load', function () { D.documentElement.classList.add('inv-ready'); });   // 탭이 만들어지지 않아도 숨긴 칸(WHO_CSS)을 푼다
   /* 뼈대는 바로 — 테마의 탭 · 제목 장치(글 끝)보다 먼저 돈다 */
-  R.innerHTML = ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:100vh;margin-top:10px;"></div>';
+  R.innerHTML = WHY ? K.rw.head + '<div style="min-height:100vh;margin-top:10px;"></div>' : ME ? (MINE ? K.shellMe : K.start) : id ? K.shell.replace('%BACK%', K.here).replace('%NAME%', esc(K.who[id].n)) : '<div style="min-height:100vh;margin-top:10px;"></div>';
   if (!(ME && MINE)) X.share(true);   // 순위 · 가상 투자자 한 사람 · 시작 전 소개 = 누가 열어도 같은 화면이라 공유 버튼을 둔다
-  if (ME || id) X.shareUrl(ME ? 'v=me' : 'n=' + id + (HOLD ? '&w=hold' : ''));
+  if (ME || id || WHY) X.shareUrl(WHY ? 'v=why' : ME ? 'v=me' : 'n=' + id + (HOLD ? '&w=hold' : ''));
   if (ME && MINE && IV.from()) return;   // 종목 페이지에서 온 독자 — 시작한 뒤 그 종목으로 돌아간다
   if (ME) {
     D.title = '모의투자 - Newfact';
@@ -202,7 +203,14 @@
 
   var AT = X.bases('quick-bots', K.local);
   if (id) AT.then(textView);
-  if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
+  if (WHY) {
+    D.title = '모의투자 순위 분석 - Newfact';
+    AT.then(function (bases) { return X.getJ(bases.map(function (b) { return b + 'rank-why.json'; })); }).then(function (d) {
+      var HD = window.NFHold(K, X, window.NFCandle, R, { redraw: function () {}, basis: function () { return ''; }, gk: 'as-rw-' });   // 선 그래프 부품만 빌린다
+      D.documentElement.classList.add('inv-ready'); window.NFRankWhy(K, X, R, HD.line).draw(d);
+    }).catch(function (e) { if (window.console) console.error('[순위 분석]', e); R.innerHTML = X.retry('지금은 불러오지 못했습니다'); });
+  }
+  else if (!ME || MINE) AT.then(function (bases) { return Promise.all(['bots.json'].concat(id ? (HOLD ? 'hold/' : 'bots/') + id + '.json' : []).map(function (f) { return X.getJ(bases.map(function (b) { return b + f; })); })); })
     .then(function (x) {
       if (!ME) {
         if (id && x[0].hold) ready(function () {   // 두 지갑 — 제목 줄 전체 메뉴 앞 버튼이 다른 지갑을 연다(보던 탭 그대로)
