@@ -188,8 +188,8 @@ def build(pub, cache):
     unit_px = lambda m, v: f"{v:,.0f}원" if m == "kr" else f"{v:,.2f}달러"  # noqa: E731
     bsub = lambda b: f'{who(b["i"])} · {md(b["day"])} 매수' + (f'<br>{esc(b["why"])}' if b["why"] else f' · {how(b["i"])}')  # noqa: E731
 
-    BUL = ('<span style="display:block;position:relative;margin-top:6px;padding-left:10px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
-           '<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{}</span>')
+    bul = lambda t: ('<ul style="margin:0;padding:0;list-style:none;font-size:15px;word-break:keep-all;">'   # noqa: E731 — 막대 줄 아래 글머리표 = 공용 점 글머리표(dk.dot_li, 점 3)
+                     + dk.dot_li(t, lh=23, margin="6px 0 0") + "</ul>")
     sents = lambda t: [x.strip() for x in re.findall(r"[^.]+(?:\.\d+[^.]*)*\.", t or "")]  # noqa: E731 — 문장 나누기(소수점은 가르지 않음)
 
     def pos_gain(w):
@@ -199,7 +199,7 @@ def build(pub, cache):
         same = [x for x in say_of.get(ps[0]["t"], []) if all(x in say_of.get(p["t"], []) for p in ps)] if ps else []
         days_ = collections.Counter(p["since"] for p in ps)
         main = days_.most_common(1)[0][0] if ps else ""   # 가장 많은 매수일 = 위에 한 번, 다른 날 매수한 줄에만 날짜
-        head = "".join(BUL.format(esc(x)) for x in same) + (BUL.format(f'{md(main)}에 {"모두" if len(days_) == 1 else f"{days_[main]}종목"} 매수') if ps else "")
+        head = "".join(bul(esc(x)) for x in same) + (bul(f'{md(main)}에 {"모두" if len(days_) == 1 else f"{days_[main]}종목"} 매수') if ps else "")
         out = []
         for p in ps:
             rest = " ".join(x for x in say_of.get(p["t"], []) if x not in same)
@@ -258,8 +258,7 @@ def build(pub, cache):
             bare = [nick for nick, txt, opened in mem if opened and not txt]
             ppl = len({b["i"] for b in v}) + len(mem)
             sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])}에 {ppl}명 매수</span>' + "".join(
-                f'<span style="display:block;position:relative;margin-top:6px;padding-left:10px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
-                f'<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{esc(t)}</span>'
+                bul(esc(t)) +
                 f'<span style="display:block;padding-left:10px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items()) + (
                 NOTE_L.format("투자법이 정한 대로 여러 종목을 함께 매수 : " + ", ".join(dict.fromkeys(who(b["i"]) for b in rep_))) if rep_ else "") + (
                 NOTE_L.format("매수 이유 없이 매수 : " + ", ".join(bare)) if bare else "")
@@ -541,7 +540,7 @@ def build(pub, cache):
     S_ = sorted(sells, key=lambda s: s["after"])
     x1 = qcard("매도한 뒤 가격은¶어떻게 됐나?", f"매도 {ns}번", [
         say(f"아직 매도가 <b>{ns}번</b>뿐이에요. 매도한 뒤 하락했으면 잘 나온 매도, 상승했으면 아쉬운 매도예요.", "scope"),
-        bars("매도한 뒤 가격 변화", [(s["n"], s["after"], col(s["after"], pct(s["after"])), f'<span style="display:block;white-space:nowrap;">{md(s["day"])}에 {who(s["i"])} 님이 매도, 손익률 {pct(s["gain"])}</span>' + (BUL.format(esc(s["why"])) if s["why"] else "")) for s in S_], signed=True, unit="번"),
+        bars("매도한 뒤 가격 변화", [(s["n"], s["after"], col(s["after"], pct(s["after"])), f'<span style="display:block;white-space:nowrap;">{md(s["day"])}에 {who(s["i"])} 님이 매도, 손익률 {pct(s["gain"])}</span>' + (bul(esc(s["why"])) if s["why"] else "")) for s in S_], signed=True, unit="번"),
         ("row", "가장 큰 손실을 낸 거래", min(sells, key=lambda s: s["gain"])["n"], f'손익률 {pct(min(s["gain"] for s in sells))} · {who(min(sells, key=lambda s: s["gain"])["i"])}'),
     ], icon="trend", opened=True) if sells else ""
     x2 = qcard("손실 한도에 걸려 매도한¶종목은 어떻게 됐나?", "준비 중", [empty("손실 한도로 매도한 기록을 모으는 중입니다", "매도가 쌓이면 매도한 뒤의 가격을<br>그래프로 보여 드립니다", "mi_empty_profit")], icon="trend_down")
