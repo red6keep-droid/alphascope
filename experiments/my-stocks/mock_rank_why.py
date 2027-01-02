@@ -185,7 +185,7 @@ def build(pub, cache):
     unit_px = lambda m, v: f"{v:,.0f}원" if m == "kr" else f"{v:,.2f}달러"  # noqa: E731
     bsub = lambda b: f'{who(b["i"])} · {md(b["day"])} 매수' + (f'<br>{esc(b["why"])}' if b["why"] else f' · {how(b["i"])}')  # noqa: E731
 
-    BUL = ('<span style="display:block;position:relative;margin-top:6px;padding-left:12px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
+    BUL = ('<span style="display:block;position:relative;margin-top:6px;padding-left:10px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
            '<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{}</span>')
     sents = lambda t: [x.strip() for x in re.findall(r"[^.]+(?:\.\d+[^.]*)*\.", t or "")]  # noqa: E731 — 문장 나누기(소수점은 가르지 않음)
 
@@ -249,10 +249,10 @@ def build(pub, cache):
                 rep_ = []
             ppl = len({b["i"] for b in v})
             sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])}에 {ppl}명 매수</span>' + "".join(
-                f'<span style="display:block;position:relative;margin-top:6px;padding-left:12px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
+                f'<span style="display:block;position:relative;margin-top:6px;padding-left:10px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">'
                 f'<span aria-hidden="true" style="position:absolute;left:1px;top:9px;width:4px;height:4px;border-radius:2px;background:#111;"></span>{esc(t)}</span>'
-                f'<span style="display:block;padding-left:12px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items()) + (
-                f'<span style="display:block;margin-top:6px;padding-left:12px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">투자법이 정한 대로 여러 종목을 함께 매수 : {", ".join(dict.fromkeys(who(b["i"]) for b in rep_))}</span>' if rep_ else "")
+                f'<span style="display:block;padding-left:10px;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items()) + (
+                f'<span style="display:block;margin-top:6px;padding-left:10px;font-size:13px;line-height:19px;color:{dk.NOTE};word-break:keep-all;">투자법이 정한 대로 여러 종목을 함께 매수 : {", ".join(dict.fromkeys(who(b["i"]) for b in rep_))}</span>' if rep_ else "")
             out.append((v[0]["n"], v[0]["rise"], col(v[0]["rise"], pct(v[0]["rise"])), sub))
         return out
 
