@@ -169,9 +169,13 @@ def _when(d, m, order, fill):
     sub = {"first": "시작한 날", "top": "달마다 첫 거래일 · 넣은 금액으로 추가 매수", "lead": "미국 장이 끝난 뒤 미국 업종을 보고 주문"}.get(k) or (when_text(w["w"]) if w.get("w") else "")
     if k == "add":
         sub = f"평균 매수 가격보다 {num(w['drop'])}% 넘게 하락 · 추가 매수 {w['nth']}번째"
+    if k == "back":
+        sub = f"손절한 뒤 최저 종가보다 {num(w['need'])}% 넘게 상승 · 다시 매수"
     rows.append(["종가를 본 날", day_text(order["day"]), sub])
     if k == "add":
         rows.append(["평균 매수 가격 대비", num(w["chg"]) + "%", f"종목마다 {w['times']}번까지 추가 매수"])
+    if k == "back":
+        rows.append(["손절 뒤 최저 종가 대비", num(w["up"]) + "%", f"종목마다 {w['times']}번까지 다시 매수"])
     rows.append(["체결한 날", day_text(fill["day"]), "다음 거래일 종가"] if fill else ["체결", "다음 거래일 종가"])
     if fill and d.get("st", {}).get("px"):
         rows.append(["가격", f"{price(m, d['st']['px'])} → {price(m, fill['px'])}", "종가를 본 날 → 체결한 날"])
@@ -199,6 +203,8 @@ def _size(d, m, order, fill):
         rows.append(["한 종목 몫", f"자산의 {num(r['etf' if d.get('etf') else 'stock'])}%"])
     elif kind == "goal":
         rows.append(["달마다 늘리는 목표", won(r["step"])])
+    elif kind == "back":
+        rows.append(["다시 매수하는 금액", won(s["tgt"] - s["have"]), "손절로 받은 금액"])
     elif kind == "calm":
         rows.append(["지수 20거래일 움직임 ÷ 1년 평균", f"{num(s['calm'], 2)}배"])
         rows.append(["매수하는 금액", f"자산의 {num(s['level'] * 100)}%", f"{n}종목에 같은 금액"])
@@ -239,6 +245,8 @@ def say(d, m):
     w = d.get("when") or {}
     if w.get("k") == "add":
         return f"평균 매수 가격보다 {num(-w['chg'])}% 하락해서, 정한 대로 추가 매수했습니다."
+    if w.get("k") == "back":
+        return f"손절한 뒤 최저 종가보다 {num(w['up'])}% 상승해서, 정한 대로 손절로 받은 금액만큼 다시 매수했습니다."
     if w.get("k") == "top":
         return "달마다 넣는 금액으로, 이미 가진 종목을 추가 매수했습니다."
     t = WHY.get(d.get("way"))
@@ -364,20 +372,29 @@ def blocks(det, m, names, order, fill=None, more=None):
             for i, h, rows, fold in out if rows or i == "out"]
 
 
-def _out(rule, m, avg, day0, cal, goal=None):
-    """매도 기준 가운데 가격 · 날짜로 적을 수 있는 것. goal = 그 종목의 목표 수익률 %(급락을 지켜보는 투자법)."""
-    rows = []
-    for ex in rule.get("exit") or []:
-        if ex["kind"] == "stop":
+def _out(rule, m, avg, day0, cal, goal=None, pull=None):
+    """매도 기준 가운데 가격 · 날짜로 적을 수 있는 것. goal = 그 종목의 목표 수익률 % · pull = 눌림 폭 %(급락을 지켜보는 투자법)."""
+    rows, left, exits = [], 1.0, list(rule.get("exit") or [])
+    cuts = [i for i, ex in enumerate(exits) if ex["kind"] == "stop" and ex.get("part", 1) < 1]      # 나눠 손절하는 줄은 하락 폭이 작은 것부터 적는다
+    for i, ex in zip(cuts, sorted((exits[i] for i in cuts), key=lambda ex: ex["pct"])):
+        exits[i] = ex
+    for ex in exits:
+        if ex["kind"] == "stop" and ex.get("part", 1) < 1:
+            left *= 1 - ex["part"]
+            rows.append([f"손절 기준 가격 {'둘' if ex.get('if') else '첫'}째", price(m, avg * (1 - ex["pct"] / 100)), f"평균 매수 가격보다 {num(ex['pct'])}% 하락 · 처음 수량의 {num((1 - left) * 100)}%까지 매도"])
+        elif ex["kind"] == "stop":
             rows.append(["손절 기준 가격", price(m, avg * (1 - ex["pct"] / 100)), f"평균 매수 가격보다 {num(ex['pct'])}% 하락"])
+        elif ex["kind"] == "pull" and pull:
+            rows.append(["남은 수량 매도 기준", f"최고 종가보다 {num(pull)}% 하락", "목표 가격에서 일부 매도한 뒤"])
         elif ex["kind"] == "gain":
             part = f" · 가진 수량의 {num(ex['part'] * 100)}% 매도" if ex.get("part", 1) < 1 else ""
             rows.append(["이익 실현 기준 가격", price(m, avg * (1 + ex["pct"] / 100)), f"평균 매수 가격보다 {num(ex['pct'])}% 상승{part}"])
         elif ex["kind"] == "goal" and goal:
             part = f" · 가진 수량의 {num(ex['part'] * 100)}% 매도" if ex.get("part", 1) < 1 else " · 남은 수량 모두 매도"
-            rows.append([f"목표 가격 {'첫' if ex['x'] == 1 else '둘'}째", price(m, avg * (1 + goal * ex["x"] / 100)), f"평균 매수 가격보다 {num(goal * ex['x'])}% 상승{part}"])
+            one = sum(e["kind"] == "goal" for e in exits) == 1
+            rows.append(["목표 가격" if one else f"목표 가격 {'첫' if ex['x'] == 1 else '둘'}째", price(m, avg * (1 + goal * ex["x"] / 100)), f"평균 매수 가격보다 {num(goal * ex['x'])}% 상승{part}"])
         elif ex["kind"] == "days":
-            rows.append(["보유 기간이 끝나는 날", day_text(cal.add_sessions(m, day0, ex["n"])), f"처음 매수한 뒤 {ex['n']}거래일"])
+            rows.append(["보유 기간이 끝나는 날", day_text(cal.add_sessions(m, day0, ex["n"])), f"처음 매수한 뒤 {ex['n']}거래일" + (" · 목표 가격에서 일부 매도한 종목은 빼고" if ex.get("unless") == "took" else "")])
     return rows
 
 
@@ -418,6 +435,8 @@ def by_trade(rec, daily, rule, names, cal):
                 continue
             if o.get("goal"):
                 p["goal"] = o["goal"]
+            if o.get("pull"):
+                p["pull"] = o["pull"]
             e, label = eq.get((x["day"], m)), name_of(m)
             after = [["매수", "처음 매수" if p["n"] == 1 else f"추가 매수 · {p['n']}번째 매수"]]
             if p["n"] > 1:
@@ -432,5 +451,5 @@ def by_trade(rec, daily, rule, names, cal):
             past = [["매도", f"{len(done)}건"], ["이익", f"{sum(y['gain'] > 0 for y in done)}건"], ["손실", f"{sum(y['gain'] < 0 for y in done)}건"]] if done else []
             last = [y for y in puts if y["day"] <= o["day"]][-1:]
             put = [[f"{day_text(y['day'])} {y.get('memo') or '입금'}", won(y["amt"])] for y in last]
-            out[f"{x['day']}|{m}|{x['code']}"] = blocks(o["det"], m, label, o, x, {"after": after, "out": _out(rule, m, p["avg"], p["day0"], cal, p.get("goal")), "past": past, "put": put})
+            out[f"{x['day']}|{m}|{x['code']}"] = blocks(o["det"], m, label, o, x, {"after": after, "out": _out(rule, m, p["avg"], p["day0"], cal, p.get("goal"), p.get("pull")), "past": past, "put": put})
     return out
