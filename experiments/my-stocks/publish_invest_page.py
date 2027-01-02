@@ -160,10 +160,9 @@ def pub_pops():
 # 한 사람 화면(html.inv-who = invest_open.js)만 — 제목 줄 · 탭 줄의 흰 바탕을 실제 칸으로 화면 끝까지(테마의 border-image 는 아이폰에서 옆을 못 덮는 때가 있다),
 # 투자법 탭 소제목 = 강좌 소제목과 같은 크기 · 행간(테마는 h2 에만 폰 20/26 · PC 26/45 · 아이콘 1.44배를 주는데 여기 소제목은 h2 가 아니라서 직접 준다),
 # 맨 위 두 줄 = 여는 동안 아래가 밀리지 않게: 탭이 만들어지기 전 쌓인 탭 제목 · 칸을 숨기고 자산이 오기 전 화면 높이만큼 자리를 잡음(html.inv-ready = invest_open.js 가 load 때 붙이는 예비),
-# 스크롤할 때 제목 줄 아래 선 없음, 투자자 · 투자법 탭은 맨 위 그림이 탭 줄 선에 바로 붙음(선도 그림 너비 · 투자법에 하위 탭이 있으면 빼고)
+# 폰은 이름이 잘리지 않게 제목 줄 공유 버튼을 숨김, 스크롤할 때 제목 줄 아래 선 없음, 투자자 · 투자법 탭은 맨 위 그림이 탭 줄 선에 바로 붙음(선도 그림 너비 · 투자법에 하위 탭이 있으면 빼고)
 WHO_CSS = """
-.inv-share{display:none;}
-@media(max-width:480px){html.inv-who .title-share{display:none !important;}.inv-share{display:block;margin:24px auto 0;padding:0 24px;height:44px;border:1px solid #B5BAC0;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:16px;line-height:24px;font-weight:700;cursor:pointer;}}
+@media(max-width:480px){html.inv-who .title-share{display:none !important;}}
 html:not(.inv-ready) .post-body:not(:has(.rt-tabs-wrap)) #nf-inv:has(>h2[data-tab])>*{display:none !important;}
 html:not(.inv-ready) .post-body:not(:has(.rt-tabs-wrap)) #nf-inv:has(>h2[data-tab]),.post-body .rt-panel:has([data-inv="0"]:empty){min-height:100vh;}
 html.inv-who .pr-sticky,html.inv-who .post-body .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}
