@@ -389,12 +389,14 @@ def with_facts(rs, root=None):
 
 def broadcasts(sym, d0, d1, root=None):
     """방송 주제 기록 가운데 그 대상의 줄 — 종목 = 종목 칸에 있음 · 업종 = 범위가 업종이고 주제 이름에 업종 낱말이 있음 · 시장 = 범위가 시장이고 그 나라.
-    같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각."""
+    같은 거래일 · 같은 쪽에서 주제 이름의 낱말이 둘 이상 겹치면 한 줄. text = 우리 분류가 붙인 주제 이름(subtopic), 나온 때 = 영상이 올라온 시각.
+    종목 = 범위가 시장 · 업종인 주제는 그 종목이 칸에 있어도 종목의 일이 아니다 — 주제 이름에 그 종목 이름이 없으면 layer(`시장` · `업종`)를 붙이고, 자기 일과 한 줄로 합치지 않는다."""
     tg = target(sym)
     kr = tg["market"] == "kr"
     hit = {"종목": lambda r: sym.split(".")[0] in (r.get("symbols") or []) if kr else sym in (r.get("symbols") or []),
            "업종": lambda r: r.get("scope") == "sector" and any(w in (r.get("subtopic") or "") for w in tg["words"]) and (r.get("country") or "").lower() == tg["market"],   # 업종 줄은 그 나라의 것만(나라 칸이 비었거나 다른 나라면 넣지 않는다)
            "시장": lambda r: r.get("scope") == "market" and (r.get("country") or "").lower() == tg["key"]}[tg["kind"]]
+    wide = lambda r: {"market": "시장", "sector": "업종"}.get(r.get("scope")) if tg["kind"] == "종목" and not any(n in (r.get("subtopic") or "") for n in tg["names"]) else None   # noqa: E731
     items = []
     for y in sorted({d0[:4], d1[:4]}):
         for r in state_git.jsonl(MEDIA.format(y=y), root):
@@ -402,11 +404,11 @@ def broadcasts(sym, d0, d1, root=None):
                 continue
             day = trade_day(r["published"], tg["market"])
             if d0 <= day <= d1:
-                items.append({"day": day, "name": r.get("subtopic") or r.get("title") or "", "at": r["published"], "dir": DIR.get(r.get("stance")), "r": r})
+                items.append({"day": day, "name": r.get("subtopic") or r.get("title") or "", "at": r["published"], "dir": DIR.get(r.get("stance")), "r": r, "layer": wide(r)})
     out = []
-    for g in _merge(items):
+    for g in sorted((g for layer in (None, "업종", "시장") for g in _merge([it for it in items if it["layer"] == layer])), key=lambda g: g[0]["at"]):
         first = g[0]
-        out.append({"kind": "방송", "sym": sym, "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("map_line"),
+        out.append({"kind": "방송", "sym": sym, **({"layer": first["layer"]} if first["layer"] else {}), "at": first["at"], "day": first["day"], "text": first["name"], "dir": first["dir"], "how": first["r"].get("map_line"),
                     "id": f"media/{first['r'].get('id')}", "line": first["r"].get("map_line"), "scope": first["r"].get("scope"), "topics": [it["name"] for it in g],
                     "channels": sorted({it["r"].get("channel") for it in g if it["r"].get("channel")}), "videos": len({str(it["r"].get("id")).split("/")[0] for it in g}), "ats": [it["at"] for it in g], "parts": [{"at": it["at"], "text": it["name"], "url": it["r"].get("url")} for it in g]})
     return out
@@ -820,7 +822,7 @@ def layered(key, d0, d1, root=None, down=False):
     if down and tg["kind"] == "시장" and mk == "us":   # 한국은 시가총액 상위 기록을 아직 읽지 않는다
         ups += [(m, "대형주") for m in big(d1, root)]
     have = {r["id"] for r in out}
-    mine = {(r.get("rec"), r["day"]) for r in out if r.get("layer")}   # 자기 줄에 이미 실린 업계 판정(종목 판정의 업계 줄) — 업종 층에서 같은 것을 또 싣지 않는다
+    mine = {(r.get("rec"), r["day"]) for r in out if r.get("layer") and r.get("rec")}   # 자기 줄에 이미 실린 업계 판정(종목 판정의 업계 줄) — 업종 층에서 같은 것을 또 싣지 않는다
     for k, layer in ups:
         for r in rows(k, d0, d1, root):
             if r["kind"] == "판정" or r["id"] in have or (r.get("rec"), r["day"]) in mine or (LAYER_KINDS[layer] and r["kind"] not in LAYER_KINDS[layer]):

@@ -308,6 +308,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
     side, cands, said = {"▲": "up", "▼": "down"}, [], set()
     own = lambda r: not r.get("layer")   # noqa: E731
     market = LG.target(key)["kind"] == "시장"
+    us_stock = LG.target(key)["kind"] == "종목" and LG.market_of(key) == "us"
     who = lambda r: names.get(r.get("from") or r["sym"], r.get("from") or r["sym"])   # noqa: E731
     for r in rs:
         k, kind, lab = side.get(r["dir"]), r["kind"], [r["kind"]]
@@ -315,7 +316,7 @@ def record_rows(rs, key, name, en, ko, names, th=None):
         if kind in ("뉴스", "방송"):
             if not k and r.get("how") == "갈림":
                 k = "flat"
-            if PK.talk_only_row(r, key):
+            if PK.talk_only_row(r, key) or us_stock and r.get("layer") == "시장" and not PK.us_row(r):   # 종목의 위층 시장 줄은 시장 이야기만 — 합치기 전에 빼야 금 · 다른 나라 지표 글이 합친 줄의 얼굴이 되지 않는다
                 continue
             text, n = r["text"], len(r.get("outlets") or r.get("channels") or [])
             if kind == "방송" and any(w in text for w in BROKER_WORDS):
