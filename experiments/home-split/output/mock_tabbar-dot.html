@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko" class="new"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하단 메뉴 토글 점 색 · 주황</title>
+<style>
+body{margin:0;font:16px/26px -apple-system,"Apple SD Gothic Neo",sans-serif;color:#111;background:#fff;}
+/* 하단 고정 메뉴 — 폰 · 태블릿(900 이하)만. 칸 56 + 아래 여백 15, 선택 = 색 #111 + 칸 바탕 #F1F5F9 · 아래 모서리 10. 선 굵기는 화면 px 그대로(non-scaling-stroke) */
+.as-tabbar { display: none; }
+@media (max-width: 900px) {
+  .as-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; display: grid; grid-template-columns: repeat(5, 1fr); box-sizing: border-box;
+    height: calc(56px + max(15px, calc(env(safe-area-inset-bottom) - 19px))); padding-bottom: max(15px, calc(env(safe-area-inset-bottom) - 19px));   /* 아래 여백 = 늘 15 — 크롬 아래 메뉴가 숨으면 아이폰이 홈 막대 자리 34 를 알려 와 34 로 떠 보였다(12-13 사용자: 네이버 증권보다 20 정도 더 뜸). 홈 막대는 아래 15 안에 겹쳐 둔다 = 15 와 (홈 막대 자리 − 19) 중 큰 것 */ background: #fff; border-top: 1px solid #E2E8F0; }
+  .as-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #6B7280; text-decoration: none; font-size: 11px; line-height: 14px; -webkit-tap-highlight-color: transparent; }
+  .as-tabbar a.on { color: #111; background: #F1F5F9; border-radius: 0 0 10px 10px; }
+  .as-tabbar a:active { background: #F1F5F9; }
+  .as-tabbar svg { width: 22px; height: 22px; display: block; }
+  .as-tabbar svg * { vector-effect: non-scaling-stroke; }
+  /* 하단 메뉴 = 두 벌(모든 화면 같음, 스위치는 테마 JS 가 붙임) — MY 메뉴(홈 · MY · 모의투자 · 투자법 · 뉴스)와 기본 다섯 칸을 오른쪽 스위치로 바꾼다. 칸을 더할 땐 data-set='b' 로 */
+  .as-tabbar a[hidden] { display: none; }
+  .as-tabbar.my-two { grid-template-columns: repeat(5, 1fr) 52px; }
+  .my-tog { position: relative; display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 0; border: 0; border-left: 1px solid #E2E8F0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .my-tog i { position: relative; display: block; width: 18px; height: 30px; box-sizing: border-box; border: 1px solid #111; border-radius: 9px; }
+  .my-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 5px; background: #111; transition: top .2s cubic-bezier(.2,.8,.2,1); }
+  .as-tabbar[data-set=b] .my-tog i::after { top: 15px; }
+  .as-tabbar.my-two a.my-up { animation: myUp .34s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes myUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .as-tabbar.my-two a.my-up { animation: none; } }
+  body { padding-bottom: calc(56px + max(15px, calc(env(safe-area-inset-bottom) - 19px))); }
+  .a2hs { bottom: calc(66px + max(15px, calc(env(safe-area-inset-bottom) - 19px))); }   /* 홈 화면 추가 안내 = 하단 메뉴 위 10 */
+}
+a[aria-label="목업 목록으로"]{bottom:88px!important;}   /* 목업 서버의 목록 버튼이 토글을 가리지 않게 */
+html.new .my-tog i::after{background:#F59E0B;}
+.bar{display:flex;gap:8px;padding:16px;}
+.bar button{flex:1;height:44px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:inherit;color:#6B7280;}
+.bar button[aria-pressed=true]{border-color:#111;color:#111;font-weight:700;}
+.card{margin:8px 16px;padding:14px 16px;border:1px solid #E2E8F0;border-radius:12px;}
+.r{display:flex;align-items:center;gap:10px;height:38px;font-size:15px;}.r>span:first-child{flex:0 0 52px;}.r>span:nth-child(2){flex:1;margin:0!important;}.r b{flex:0 0 40px;text-align:right;}
+</style></head><body>
+<div class="bar"><button type="button" data-k="now" aria-pressed="false">지금 · 검정</button><button type="button" data-k="new" aria-pressed="true">주황</button></div>
+<div class="card"><div class="r"><span>예시 A</span><span style="display:inline-block;vertical-align:middle;width:100%;height:10px;background:#F1F5F9;border-radius:3px;overflow:hidden;margin-right:8px;"><span style="display:block;height:100%;width:100%;background:#F59E0B;"></span></span><b>24%</b></div><div class="r"><span>예시 B</span><span style="display:inline-block;vertical-align:middle;width:100%;height:10px;background:#F1F5F9;border-radius:3px;overflow:hidden;margin-right:8px;"><span style="display:block;height:100%;width:75%;background:#F59E0B;"></span></span><b>18%</b></div><div class="r"><span>예시 C</span><span style="display:inline-block;vertical-align:middle;width:100%;height:10px;background:#F1F5F9;border-radius:3px;overflow:hidden;margin-right:8px;"><span style="display:block;height:100%;width:50%;background:#F59E0B;"></span></span><b>12%</b></div><div class="r"><span>예시 D</span><span style="display:inline-block;vertical-align:middle;width:100%;height:10px;background:#F1F5F9;border-radius:3px;overflow:hidden;margin-right:8px;"><span style="display:block;height:100%;width:29%;background:#F59E0B;"></span></span><b>7%</b></div></div>
+<nav aria-label='주요 페이지' class='as-tabbar'>
+      <a data-tab='home' href='/'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'><path d='M4 11l8-7 8 7'/><path d='M6 10v10h12V10'/></svg><span>홈</span></a>
+      <a data-tab='report' href='/search/label/%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%B8%8C%EB%A6%AC%ED%95%91'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'><path d='M4 19h16'/><path d='M6 16l4-5 3 3 5-7'/></svg><span>증시 리포트</span></a>
+      <a data-tab='stock' href='/p/stock-lists.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2.2'><path d='M4 20h16'/><path d='M7.5 16v-5M12 16V6M16.5 16v-8'/></svg><span>종목</span></a>
+      <a data-tab='forecast' href='/p/forecast-list.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='1.8'><path d='M12 3v18M7.5 21h9'/><path d='M4 7h16'/><path d='M6 7l-3 7h6zM18 7l-3 7h6z'/></svg><span>증시 전망</span></a>
+      <a data-tab='my' href='/p/my.html'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><circle cx='12' cy='8.5' r='3.5'/><path d='M5 19.5c.9-3.3 3.6-5 7-5s6.1 1.7 7 5'/></svg><span>MY</span></a>
+      <a data-set='b' data-tab='invest' hidden='hidden' href='/p/invest.html?v=me'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><path d='M2 11.5l4-4 3 3 5-6'/><path d='M10.5 4.5H14v3.5'/></svg><span>모의투자</span></a>
+      <a data-set='b' data-tab='myfc' hidden='hidden' href='/p/scenario.html?me=1'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><circle cx='8' cy='8' r='5.5'/><circle cx='8' cy='8' r='2.5'/></svg><span>내 전망</span></a>
+      <a data-set='b' data-tab='mynews' hidden='hidden' href='/p/my.html?v=news'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' stroke-width='2'><path d='M4 5h12v14H6.5A2.5 2.5 0 0 1 4 16.5z'/><path d='M16 9h4v7.5a2.5 2.5 0 0 1-5 0'/><path d='M7.5 9h5M7.5 12.5h5M7.5 16h3'/></svg><span>뉴스</span></a>
+    </nav>
+<script>
+var R=document.documentElement,bar=document.querySelector('.as-tabbar'),t=document.createElement('button');
+t.type='button';t.className='my-tog';t.setAttribute('aria-label','하단 메뉴 바꾸기');t.innerHTML='<i></i>';bar.appendChild(t);bar.classList.add('my-two');
+function set(b,mv){bar.setAttribute('data-set',b?'b':'a');var up=0;bar.querySelectorAll('a[data-tab]').forEach(function(a){var k=a.getAttribute('data-tab'),was=a.hidden;a.hidden=b?!/^(home|my|invest|myfc|mynews)$/.test(k):/^(invest|myfc|mynews)$/.test(k);a.classList.toggle('on',k==='my');a.classList.remove('my-up');if(mv&&was&&!a.hidden){void a.offsetWidth;a.style.animationDelay=(up++*50)+'ms';a.classList.add('my-up');}});}
+t.onclick=function(){set(bar.getAttribute('data-set')==='a',true);};set(false);
+bar.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault();});
+document.querySelectorAll('.bar button').forEach(function(b){b.onclick=function(){R.className=b.dataset.k;document.querySelectorAll('.bar button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});};});
+</script></body></html>

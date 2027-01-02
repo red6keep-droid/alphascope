@@ -856,7 +856,7 @@ __SEARCH_CSS__
   .as-tabbar.my-two { grid-template-columns: repeat(5, 1fr) 52px; }
   .my-tog { position: relative; display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 0; border: 0; border-left: 1px solid #E2E8F0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .my-tog i { position: relative; display: block; width: 18px; height: 30px; box-sizing: border-box; border: 1px solid #111; border-radius: 9px; }
-  .my-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 5px; background: #111; transition: top .2s cubic-bezier(.2,.8,.2,1); }
+  .my-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 5px; background: #F59E0B; transition: top .2s cubic-bezier(.2,.8,.2,1); }
   .as-tabbar[data-set=b] .my-tog i::after { top: 15px; }
   .as-tabbar.my-two a.my-up { animation: myUp .34s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes myUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
