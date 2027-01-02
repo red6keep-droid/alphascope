@@ -7,6 +7,7 @@
           records/<연>-<월>.jsonl(주문 · 체결 · 환전 · 세금 · 이자 … 덧붙임) · daily/<연>.jsonl(날마다 평가 줄, 덧붙임)
 --divs  = 한국 배당결정 공시 기록 폴더(quick-records 의 records/disclosure_docs/kr — dart_docs 가 쓴 <연>-<월>.jsonl). 미국 배당은 종목 파일의 dv 칸
 --facts = 재무 · 이익 전망 · 소식 · 업종 자금 저장값 폴더(bot_facts.py). 그 값을 쓰는 규칙이 있을 때만 읽는다
+          급락을 지켜보는 규칙(pick 의 dip)은 기록에 `급락`(하락 폭 · 목표 · near 그 앞 5거래일의 실적 발표 · 공시 · 나쁜 소식) · `급락 끝`(매수 주문 · 매수하지 못함 · 반등 없음) 줄을 남긴다
           상태 폴더의 seen.json = 종목마다 마지막으로 본 실적 분기와 처음 본 날(새 실적을 알아보는 데 씀)
 새 수집 · AI 호출이 없다. 재료의 기준일이 그 시장 거래일이 아니거나 이미 정산한 날이면 아무것도 쓰지 않는다.
 """
@@ -133,7 +134,11 @@ def run(data, state, market, rules, fx, cal=market_calendar, board_of=T.Board, d
         else:
             led = rule.get("lead") == market
             b, cs, lead = (other, other_codes, board) if led else (board, codes, None)
+            dip = "dip" in rule["pick"] and market in rule["markets"]
+            notes = T.watch_dips(rule, w, board, day, cs, cal) if dip else []
             orders = T.make_orders(rule, w, b, day, fx, cs, cal, lead)
+            notes += T.dips_done(rule, w, board, orders, T.lacks(rule, board, cs)) if dip else []
+            records += [{"day": day, "mkt": market, "id": w["id"], **x} for x in notes]
             why = T.lacks(rule, b, cs, lead) if led or (market in rule["markets"] and not rule.get("lead")) else None
             if why and (led or T.due(rule, market, day, w["start"], cal, first=market not in w["done"])):
                 records.append({"day": day, "mkt": market, "id": w["id"], "kind": "재료 없음", "why": why})

@@ -11,7 +11,7 @@
    "exit": [{"kind": "dropped"}, {"kind": "stop", "pct": 7}],            # never · dropped · stop · gain · days · where
    "max": 15, "credit": false, "over20": false, "trim": false,
    "gate": {"name": "above:200", "op": ">", "value": 0},                 # 그 나라 지수가 조건에 맞을 때만 매수
-   "add": {"drop": 10, "pct": 2, "times": 4},                            # 평균 매수 가격보다 10% 하락하면 내 돈의 2% 를 더, 종목마다 4번까지
+   "add": {"drop": 10, "pct": 2, "times": 4},                            # 평균 매수 가격보다 10% 하락하면 내 돈의 2% 를 더, 종목마다 4번까지(일부 매도한 뒤에는 하지 않음)
    "tax": ["loss", "fill"]}                                              # 미국 양도세 전략(아래)
    when 은 꼴 둘: 낱말 하나, 또는 {"every": "monthly", "months": [11], "nth": [1, 11], "from_day": 25} · {"every": "weekly", "weekday": 4}
      months = 그 달에만 · nth = 그 달 몇 번째 거래일 · from_day = 그 날짜부터 첫 거래일 · weekday = 월 0 ~ 금 4(쉬는 날이면 다음 거래일)
@@ -27,6 +27,10 @@
    exit 줄에 "due": true 를 적으면 고르는 날에만 본다(한 달에 한 번 보는 규칙은 매도도 한 달에 한 번). 이렇게 전부 매도한 자리는 그날 고른 종목으로 채운다
    each = 나라마다 이 종목 수까지(max 는 두 나라를 합친 수)
    lead = "us" 이면 미국 정산 때 그날 미국 업종을 보고 markets 의 한국 종목을 주문한다(다음 한국 거래일 종가에 체결)
+   pick 에 "dip": {"days": 5, "k": 1.5, "base": 200, "watch": 20, "up": 3, "span": 20, "x": 0.8} 을 적으면 급락한 종목을 지켜보다 반등하면 매수한다 —
+     급락 = days 거래일 수익률이 그 종목의 앞선 base 거래일 표준편차의 k 배보다 더 하락(where 조건도 맞을 때만) · 지켜봄 = watch 거래일 안에 급락 뒤 최저 종가보다 up % 상승하면 매수 신호
+     목표 수익률(goal) = 앞선 base 거래일에서 상승한 span 거래일 구간들의 가운데 값 × x — 급락을 본 날 정해 보유가 끝날 때까지 그대로. 지켜보는 목록은 지갑의 watch 칸(watch_dips · dips_done)
+   exit 의 {"kind": "goal", "x": 1, "part": 0.5} = 평균 매수 가격보다 목표 수익률의 x 배 넘게 상승하면 매도
    size 더: {"kind": "goal", "step": 원} 종목마다 목표 평가 금액이 처음 매수한 달부터 달마다 step 씩 늘어남 — 모자라면 매수, 넘치면 매도(trim)
      {"kind": "calm", "levels": [[0.9, 1.5], [1.1, 1.0], [null, 0.5]]} 지수의 20거래일 움직임 ÷ 1년 평균이 0.9 아래면 내 돈의 150%, 1.1 까지 100%, 그 위 50%
        를 고른 종목에 같은 금액으로. credit 이면 현금이 모자란 만큼만 빌려서 산다
@@ -46,7 +50,9 @@
 """
 import datetime as dt
 import json
+import math
 import os
+import statistics
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -298,6 +304,66 @@ def best_orders(rule, wallet, board, equity, fx, cal, waiting):
     return swap + [{"mkt": m, "code": code, "side": "buy", "qty": qty, "why": memo, "etf": True, "det": det}] if qty > 0 else []
 
 
+def _dip(px, d):
+    """오늘이 급락인가 → {"drop" 수익률 %, "sd" 평소 움직임 %, "goal" 목표 수익률 %} 또는 None(급락이 아니거나 종가 줄이 모자람)."""
+    n, base, span = d["days"], d["base"], d["span"]
+    if len(px) <= base + n:
+        return None
+    past = [px[i] / px[i - n] - 1 for i in range(len(px) - 1 - base, len(px) - 1)]
+    mean = math.fsum(past) / base
+    sd, now = math.sqrt(math.fsum((x - mean) ** 2 for x in past) / base), px[-1] / px[-1 - n] - 1
+    if not sd or now > -d["k"] * sd:
+        return None
+    ups = [x for x in (px[i] / px[i - span] - 1 for i in range(len(px) - 1 - base + span, len(px))) if x > 0]
+    return {"drop": round(now * 100, 4), "sd": round(sd * 100, 4), "goal": round(statistics.median(ups) * d["x"] * 100, 4)} if ups else None
+
+
+def rebounds(rule, wallet, board):
+    """지켜보는 종목 가운데 오늘 반등 신호가 난 것 {코드: {급락 날 · 하락 폭 · 평소 움직임 · 목표 · up 최저 뒤 상승 % · need 기준 %}}."""
+    out, need = {}, rule["pick"]["dip"]["up"]
+    for code, x in (wallet.get("watch") or {}).get(board.m, {}).items():
+        if x.get("off") or not board.fresh(code):
+            continue
+        f = board.file(code)
+        d0 = dt.date.fromisoformat(f["d0"])
+        since = [p for d, p in zip(f["dd"], f["px"]) if (d0 + dt.timedelta(days=d)).isoformat() >= x["day"]]
+        up = (since[-1] / min(since) - 1) * 100
+        if up >= need:
+            out[code] = {**x, "up": round(up, 4), "need": need}
+    return out
+
+
+def watch_dips(rule, wallet, board, day, codes, cal):
+    """주문을 내기 전에 — 기간이 끝난 지켜보기를 빼고 오늘 급락한 종목을 지갑의 watch 에 더한다. 돌려주는 값 = 기록 줄에 넣을 것들."""
+    d, m, out = rule["pick"]["dip"], board.m, []
+    watch = wallet.setdefault("watch", {}).setdefault(m, {})
+    for code in [c for c, x in watch.items() if cal.add_sessions(m, x["day"], d["watch"]) <= day]:
+        if not watch.pop(code).get("off"):
+            out.append({"kind": "급락 끝", "code": code, "why": "반등 없음"})
+    busy = set(wallet["pos"]) | {o["code"] for o in wallet["orders"] if o.get("code")}
+    for code in codes:
+        if code in watch or code in busy or not board.fresh(code):
+            continue
+        x = _dip(board.px(code), d)
+        if x and all((v := board.value(code, n)) is not None and OPS[op](v, want) for n, op, want in rule["pick"].get("where") or []):
+            watch[code] = {"day": day, **x}
+            out.append({"kind": "급락", "code": code, "px": board.file(code)["c"], **x, "near": board.facts.around(code) if board.facts else None})
+    return out
+
+
+def dips_done(rule, wallet, board, orders, skipped):
+    """주문을 낸 뒤에 — 매수 주문을 낸 종목은 지켜보기에서 빼고, 신호가 났는데 주문하지 못한 종목은 기간이 끝날 때까지 다시 보지 않는다. skipped = 고를 재료가 빠진 날(신호를 그대로 둔다)."""
+    watch, out = (wallet.get("watch") or {}).get(board.m, {}), []
+    bought = {o["code"] for o in orders if o["side"] == "buy"}
+    for code in () if skipped else rebounds(rule, wallet, board):
+        if code in bought:
+            del watch[code]
+        else:
+            watch[code]["off"] = 1
+        out.append({"kind": "급락 끝", "code": code, "why": "매수 주문" if code in bought else "매수하지 못함"})
+    return out
+
+
 def tax_day(day, cal):
     """세금 전략을 보는 날 — 12월 셋째 월요일부터 첫 미국 거래일(다음 거래일 체결 · 그 뒤 2거래일 결제가 그해 안에 든다)."""
     d = dt.date(int(day[:4]), 12, 1)
@@ -377,6 +443,8 @@ def pick(rule, board, codes, lead=None, seen=None):
     seen = 빈 dict 를 주면 고른 종목마다 고른 과정을 채운다 {코드: {cond 조건마다 [값 이름, 견줌, 기준, 그날 값] · sort [값 이름, 그날 값, 큰 순인가] 또는 rank [[값 이름, 방향, 그날 값, 순위]] + sum 순위 합
       · pool 후보 종목 수 · ok 조건을 통과한 종목 수 · i 몇 번째 · top 고르는 종목 수 · near 바로 앞 · 뒤 순위 [[순위, 코드, 값]] · etf 상장지수펀드 · sec 업종 고르기}}"""
     p, seen = rule["pick"], {} if seen is None else seen
+    if "dip" in p:      # 지갑의 지켜보는 목록이 있어야 고른다 — make_orders 가 반등한 종목만 추려 이 칸을 떼고 부른다
+        return []
     if "etf" in p:
         out = [(c, "상장지수펀드") for c in p["etf"].get(board.m) or [] if board.fresh(c)]
         seen.update({c: {"etf": True} for c, _ in out})
@@ -565,6 +633,8 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
                 sell(code, p["qty"], f"매수가보다 {chg:.1f}%")
             elif ex["kind"] == "gain" and chg >= ex["pct"] and not p.get("took"):
                 sell(code, max(1, int(p["qty"] * ex.get("part", 1))), f"매수가보다 +{chg:.1f}%", "took" if ex.get("part", 1) < 1 else None)
+            elif ex["kind"] == "goal" and p.get("goal") and chg >= p["goal"] * ex["x"] and not (ex.get("part", 1) < 1 and p.get("took")):
+                sell(code, max(1, int(p["qty"] * ex.get("part", 1))), f"매수가보다 +{chg:.1f}%", "took" if ex.get("part", 1) < 1 else None)
             elif ex["kind"] == "days" and cal.add_sessions(m, p["day0"], ex["n"]) <= day:
                 sell(code, p["qty"], f"매수한 지 {ex['n']}거래일")
             elif ex["kind"] == "where":
@@ -574,7 +644,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
             if ex.get("due") and not before and code in selling and orders[-1]["qty"] == p["qty"]:
                 freed.add(code)
         add = rule.get("add")
-        if add and is_open and chg <= -add["drop"] and p.get("adds", 0) < add["times"] and code not in waiting | selling:
+        if add and is_open and chg <= -add["drop"] and p.get("adds", 0) < add["times"] and not p.get("took") and code not in waiting | selling:
             price = c * rate
             target = p["qty"] * price + equity * add["pct"] / 100
             if not rule.get("over20"):
@@ -604,8 +674,15 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
     if top and rule.get("us_from"):     # 미국 종목은 고르는 날에 시작한다 — 그 전까지 추가 매수는 한국 몫을 줄이지 않는다
         ms = markets_now(rule, wallet, 0)
     share = (rule.get("alloc") or {}).get(m, 1 / len(ms))
+    dips, among = {}, codes       # among = 고를 종목 — codes(거래 대상 전체)는 매수 이유의 시가총액 순위를 셀 때도 쓴다
+    if "dip" in rule["pick"] and not top:
+        dips = rebounds(rule, wallet, board)
+        rule, among = {**rule, "pick": {k: v for k, v in rule["pick"].items() if k != "dip"}}, [c for c in codes if c in dips]
     picks = ([(c, "넣은 금액으로 추가 매수") for c in held if board.fresh(c)] if top
-             else pick(rule, board, affordable(rule, board, codes, held, equity, share, rate), lead, seen))
+             else pick(rule, board, affordable(rule, board, among, held, equity, share, rate), lead, seen))
+    for c, x in dips.items():
+        if c in seen:
+            seen[c]["dip"] = x
     when = ({"k": "top"} if top else {"k": "lead", "src": lead.m, "w": rule["when"]} if lead
             else {"k": "first" if m not in wallet["done"] else "due", "w": rule["when"]})
     cash = round(wallet["krw"] + wallet["usd"] * fx)
@@ -669,6 +746,7 @@ def make_orders(rule, wallet, board, day, fx, codes, cal, lead=None):
                                                    "px": board.file(code)["c"], **({"fx": fx} if m == "us" else {}), **({"cap20": True} if capped else {}),
                                                    **({"calm": round(v, 4), "level": level} if level is not None else {})}),
                            **({"etf": True} if code in board.etf else {}),
+                           **({"goal": dips[code]["goal"]} if code in dips else {}),
                            **({"credit": True} if rule.get("credit") and m == "kr" and level is None else {})})
     if level is not None and level > 1 and rule.get("credit"):      # 현금과 오늘 매도할 금액으로 모자란 만큼만 빌린다 — 금액이 큰 매수부터 대출로
         amt = lambda o: o["qty"] * board.file(o["code"])["c"] * rate  # noqa: E731
