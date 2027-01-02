@@ -236,7 +236,7 @@ def body(mock=False, two=None):
     k = kit(mock, two)
     mine, motion = me_kit(mock, k["here"])
     data = json.dumps({**k, **mine}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    css = (MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
+    css = (MYP.END_CSS + MYP.SL.CSS + MYP.SL.WATCH_CSS + MP.CONTENT_CSS + MP.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS   # MY 보유 종목과 같은 CSS
            + f"<style>#nf-inv details>summary::-webkit-details-marker{{display:none;}}@media(max-width:374px){{#nf-inv .inv-ic{{display:none;}}}}#nf-inv details[open]>summary .acc-chev{{transform:rotate(180deg);}}#nf-inv details[data-fold]>summary .acc-chev{{transform:none;}}[data-my-who] img,[data-my-who] span{{vertical-align:middle;}}@media(max-width:383px){{[data-my-who]{{gap:8px !important;font-size:17px !important;}}}}{TEXT_CSS}{WHO_CSS}</style>")
     css += MI.BAR_CSS + f"<style>{MYP.POP_CSS.replace("#nf-my", "#nf-inv")}{POP_CSS}[data-mi-pop][hidden]{{display:none !important;}}{SHEET_CSS}</style>" + MI.LOCK_JS
     run = "\n".join(f"<script>\n{js[f]}\n</script>" for f in js if f != "invest_open.js") + "\n" + FK.tag(k["here"], MOCK_MY if mock else f"/p/{MYP.KEY}.html", k["face"], k["local"], fix=None if mock else lambda h: MYP.assets(h, False)) + f"<script>\n{js['invest_open.js']}\n</script>"

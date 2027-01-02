@@ -159,6 +159,9 @@ def kit(mock):
     return k, css_sheet
 
 
+# 페이지 끝 — 글이 없는 푸터 · 숨긴 TOP 줄은 빈자리를 남기지 않는다(본문 끝 → 하단 메뉴 40). MY · 모의투자 페이지가 함께 쓴다
+END_CSS = ("<style>html.no-disclaimer body.item-view .site-footer{padding:0;}"
+           "body.item-view .post-shell .post-nav:has(.post-nav-top.is-short){height:0;padding:0 !important;overflow:hidden;}</style>")
 # 내 보유 종목 뉴스 팝업 = Newfact 브리핑 팝업 꼴 — 머리 · 제목 CSS 는 그 페이지 것을 이 페이지 선택자로, 글머리 줄은 종목 페이지 팝업 글(dk.news_pop_body)을 브리핑과 같은 값으로 바꾼다(my_page.js 가 K.popFix 로)
 POP_CSS = "".join(r + "}" for r in KP.POP_CSS.split("}") if r and ".news-pop" in r).replace("body:has([data-krfacts])", "body:has(#nf-my)")
 POP_FIX = [[f"padding-left:{dk.POP_LI_PAD}px;", f"padding-left:{dk.POP_LI_PAD + 5}px;"], [f"line-height:{dk.POP_LH}px;color:#333;", f"line-height:{KP.POP_LH}px;color:#333;"],
@@ -168,7 +171,7 @@ assert POP_CSS.count(".news-pop") == 6, "브리핑 팝업 CSS 가 바뀜"
 
 def css(sheet_css):
     pop = "".join(l for l in re.findall(r"[^\n]*\n", MY.mc.CSS) if re.search(r"cv-tdlg|cv-tbtns|cv-tno|cv-tyes", l) and not re.search(r"cv-toast|tdv-|\.tc|\.tt", l)).replace("<style>", "")
-    return (SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
+    return (END_CSS + SL.CSS + SL.WATCH_CSS + MY.CONTENT_CSS + MY.HOLD_CSS + MS.WEIGHT_CSS + MS.SWIPE_CSS + MS.SWIPE_JS + sheet_css   # 보유 종목 줄 넘겨보기 = 목업과 같은 CSS · 스크립트
             + "<style>html.nf-scrolled .pr-sticky{border-image:linear-gradient(var(--bg,#fff),var(--bg,#fff)) fill 0 / 0 / 0 100vmax;}</style>"   # 스크롤할 때 제목 줄 아래 선 없음(가상 투자자 화면과 같음)
             # 제목 줄 · 탭 줄의 흰 바탕을 시작 화면 그림 너비(좌우 14 더 넓음)까지 — 스크롤할 때 옆으로 그림이 비치지 않게. 선 길이는 그대로
             + "<style>.post:has(#nf-my) .pr-sticky,.post-body:has(#nf-my) .rt-tabs-wrap{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}"
