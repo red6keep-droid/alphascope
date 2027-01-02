@@ -6,7 +6,9 @@
   같은 일 한 줄      merge_rows                         — 같은 쪽 글 줄을 낱말 겹침으로 합치고 차례를 매긴다
   펼칠 줄 차례       by_label · us_core                 — 데이터 줄 · 글 줄의 앞뒤, 앞 OPEN_N 줄
   종목 카드의 칸     part_rows(skip_why · is_core)      — 재료 · 회사 소식 · 업종과 시장
-쓰는 곳 = cause_market(증시 리포트 카드 · 요인 줄) · cause_stock(종목 카드) · my-forecast/forecast_mats(전망 재료).
+  발언 줄 거르기     speech_out                         — 헤드라인 없음 · 주가 말 · 같은 사람의 같은 쪽 둘째 줄 · 그 종목 이야기가 아님
+  글 AI용 차림       not_material · other_board · other_lead · rated_other · last_value · merge_days — 재료가 아닌 글 · 다른 시장 · 다른 회사의 일 · 같은 값의 마지막 · 여러 날의 같은 일
+쓰는 곳 = cause_market(증시 리포트 카드 · 요인 줄) · cause_stock(종목 카드) · cause_serve(글 AI용 재료 차림) · my-forecast/why_rows(전망을 적는 화면의 이유 찾기 — 재료가 아닌 글 낱말).
 """
 import re
 
@@ -245,3 +247,64 @@ def part_rows(key, d):
         else:
             (core if is_core(r[3]["info"]) else news).append(r)
     return core, news, wide
+
+
+# ---------------------------------------------------------------- 요인 줄 후보를 만들 때의 거르기(cause_market.record_rows · people_rows)
+TINY = "(약 0만 달러)"   # 금액이 0 으로 보이는 미국 공시 문장 — 싣지 않는다
+
+
+def speech_out(r, h, k, said, need_name, name, en):
+    """발언 줄을 빼는가 — 한국어 헤드라인(h)이 없음 · 주가를 말하는 글 · 같은 사람의 같은 쪽(k) 둘째 줄(said = 이미 실은 (사람, 쪽)) ·
+    need_name(그 종목 자신의 줄)인데 그 종목 이야기가 아님(헤드라인에 회사 이름이 없고, 붙은 종목이 하나이면서 영어 제목에 회사 이름이 있는 것도 아님)."""
+    return not h or "주가" in h or (r["speaker"], k) in said or (need_name and not (name in h or (r["n_sym"] == 1 and en.lower() in r["text"].lower())))
+
+
+# ---------------------------------------------------------------- 글 AI용 차림(cause_serve)의 고르기
+WHY_PRICE = re.compile(r"급락|급등|폭락|폭등|약세|강세|반등|특징주|신저가|신고가|최고가|최저가|52주|붕괴|거래 시작|\d+(\.\d+)?%\s?(하락|상승|↓|↑)|주가.{0,12}(하락|상승|반토막)|(하락|상승) (마감|출발)|(하락|상승)$")   # 가격 그 자체를 말하는 제목은 이유가 아니라 결과
+ASKING = re.compile(r"\?|까요?$|[는은]가$|(인|한|을|할|된|던|른|운)가$|[가-힣]나$|(이유|전망|투자처|선택|주식|종목|것|점|의미|유통주|배당주|방산주|리티주)[은는]$")      # 묻는 제목은 사실이 아니다
+PICKING = re.compile(r"\bvs\b|또는 .+:|더 나은|단 하나의|\d+\s?(선|가지|개 종목)|TOP\s?\d|최고의 .{0,14}주(식)?|(매수|매도|보유|투자|추천|추가)할 |추천|유망주|알아야 할|기억해야 할|주목(받는|할|해야)|매수 적기|매도하라|매수하라|팔지 (않|말)|저평가|고평가|적정 가치|\d+년간 [\d,]+달러|규모 성장 전망|쏠린 관심|관심 집중|투자 전|일정 안내|지지선|저항선", re.I)   # 종목을 고르거나 견주거나 권하는 글 · 값이 싸다 비싸다는 글 · 시장 규모 광고는 일어난 일이 아니다
+RATED = re.compile(r"목표\s?주?가|투자의견")      # 누구의 값인지가 문장에 있어야 하는 줄
+
+
+def not_material(text):
+    """글 줄이 재료가 아닌가 — 가격 그 자체 · 묻는 글 · 종목을 고르는 글(전망을 적는 화면의 이유 찾기 why_rows 와 같은 규칙)."""
+    return bool(WHY_PRICE.search(text) or ASKING.search(text) or PICKING.search(text))
+
+
+def other_board(key, text):
+    """한국 종목에 그 종목이 속하지 않은 시장의 줄인가(코스피 종목에 코스닥 외국인 수급 · 코스닥 소식)."""
+    return key.endswith(".KS") and "코스닥" in text and "코스피" not in text or key.endswith(".KQ") and "코스피" in text and "코스닥" not in text
+
+
+def other_lead(text, others, mine):
+    """일 이름이 다른 회사 이름(others)으로 시작하고 대상 이름(mine)이 없는가 — 여러 회사를 한 일로 묶은 기사에서 온 줄(그 대상의 일로 읽히지 않는다)."""
+    return re.sub(r"[^0-9A-Za-z가-힣].*", "", text.strip()) in others and not any(n and n in text for n in mine)
+
+
+def rated_other(text, others, mine):
+    """목표가 · 투자의견 줄이 다른 회사의 것인가 — 대상 이름이 없고, 쉼표 앞(말한 곳)을 뗀 글에 다른 회사 이름으로 시작하는 낱말(조사 두 글자까지)이 있음. 증권사 이름(`현대차증권`)은 말한 곳이라 세지 않는다."""
+    if not RATED.search(text) or any(n and n in text for n in mine):
+        return False
+    body = text.split(",", 1)[-1]
+    return any(w == o or w.startswith(o) and len(w) - len(o) <= 2 for w in re.findall(r"[0-9A-Za-z가-힣&]+", body) if "증권" not in w for o in others if len(o) > 1)
+
+
+def last_value(rows):
+    """값 줄(sub = 무엇의 값인가)이 같은 값을 여러 번 적었으면 마지막 것만 — 앞의 전환은 지나간 상태. 줄 차례는 그대로."""
+    last = {r["sub"]: i for i, r in enumerate(rows) if r["sub"]}
+    return [r for i, r in enumerate(rows) if not r["sub"] or last[r["sub"]] == i]
+
+
+def merge_days(rows, name):
+    """여러 날의 차린 줄 [{side, cls, text, d0, d1, when, core, steps}](늦은 날 먼저) → 같은 쪽 · 같은 일의 글 줄(cls 가 hard 아닌 것)은 날이 달라도 한 줄. 낱말 둘 이상 겹침(흔한 낱말 GENERIC · 대상 이름은 세지 않음).
+    합친 줄 = 처음 날(d1 을 늦춰 감 — 부르는 쪽이 늦은 날부터 준다) · cnt 합친 수 · 소식이 하나라도 있으면 소식 · 단계는 가장 멀리 간 것."""
+    groups, skip = [], tuple(name.split())
+    for r in rows:
+        w = LG.words(r["text"], skip) - GENERIC
+        g = next((g for g in groups if r["cls"] != "hard" and g["cls"] != "hard" and g["side"] == r["side"] and len(w & g["w"]) >= 2), None)
+        if g is None:
+            groups.append({**r, "w": w, "cnt": 1})
+        else:
+            g.update(cnt=g["cnt"] + 1, d1=r["d1"], when=r["when"], text=r["text"], core=g["core"] or r["core"], cls="news" if "news" in (g["cls"], r["cls"]) else g["cls"],
+                     **({"steps": r["steps"]} if len(r.get("steps") or []) >= len(g.get("steps") or [1]) else {}))      # 합친 줄의 단계 = 가장 멀리 간 것(늦은 날 것이 먼저 온다)
+    return groups
