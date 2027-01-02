@@ -226,7 +226,7 @@ def build(pub, cache):
             for b in v:
                 why.setdefault(b["why"] or f"{how(b['i'])}의 조건에 맞아 매수했습니다.", []).append(who(b["i"]))
             ppl = len({b["i"] for b in v})
-            sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])} 매수 · {ppl}명</span>' + "".join(
+            sub = f'<span style="display:block;white-space:nowrap;">{md(v[0]["day"])}에 {ppl}명 매수</span>' + "".join(
                 f'<span style="display:block;margin-top:6px;font-size:15px;line-height:23px;color:#111;word-break:keep-all;">{esc(t)}</span>'
                 f'<span style="display:block;font-size:13px;line-height:19px;color:{dk.NOTE};">{" · ".join(ns_)}</span>' for t, ns_ in why.items())
             out.append((v[0]["n"], v[0]["rise"], col(v[0]["rise"], pct(v[0]["rise"])), sub))
